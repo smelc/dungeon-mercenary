@@ -17,6 +17,8 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.onemanarmy.OMALevelGenerator;
 import com.hgames.core.onemanarmy.OMATitleSpecific;
+import com.hgames.core.persistent.HProperties;
+import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
@@ -27,6 +29,7 @@ import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -34,6 +37,7 @@ import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.IRNG;
 
 /**
@@ -97,8 +101,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			lg.reinit(title, textMapInAssetsLoader);
 		}
 		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize, getCellSize(),
-				ColorArrayBuilder.INSTANCE, getColorCenter(), lg, getFirstLevelIdentifier(title), textMapInAssetsLoader,
-				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
+				getStatusPanelDirection(ipd, title), ColorArrayBuilder.INSTANCE, getColorCenter(), lg,
+				getFirstLevelIdentifier(title), textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter(),
+				players, headless);
 		this.game = generateGame(gi, save);
 		this.titleSpecific = createTitleSpecific(game);
 
@@ -293,6 +298,14 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return result;
 		}
 		throw Utils.newUnmatchedTitle(title);
+	}
+
+	private static Direction getStatusPanelDirection(IPlatformHandler platform, HTitle<?> title) {
+		if (title.useVerticalStatusPanel()) {
+			final HProperties props = platform.getProperties();
+			return PlatformDependent.getPreferStatusPanelRight(props) ? Direction.RIGHT : Direction.LEFT;
+		} else
+			return Direction.DOWN;
 	}
 
 }

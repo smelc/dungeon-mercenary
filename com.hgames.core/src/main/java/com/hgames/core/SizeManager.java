@@ -3,6 +3,7 @@ package com.hgames.core;
 import com.hgames.core.game.IGame;
 import com.hgames.rhogue.Tags;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -94,7 +95,8 @@ public class SizeManager {
 		this.rightMargin = getMargin(horizontalPixelDiff, false);
 
 		int verticalPixelDiff = screenPixelsHeight - (verticalCells * cellPixelsHeight);
-		if (0 < verticalPixelDiff && sty.horizontalStatusPanel) {
+		final boolean horizontalStatusPanel = horizontalStatusPanel();
+		if (0 < verticalPixelDiff && horizontalStatusPanel) {
 			this.statusPanelMapMarginHeight = 1;
 			verticalPixelDiff--;
 		} else
@@ -123,8 +125,8 @@ public class SizeManager {
 		this.infoPanelBotLeftY = screenPixelsHeight - (topMargin + infoPanelPixelsHeight);
 		assert 0 <= infoPanelBotLeftY;
 
-		this.statusPanelHorizontalCells = sty.horizontalStatusPanel ? horizontalCells : inventoryPanelWouldBeHCells;
-		this.statusPanelVerticalCells = sty.horizontalStatusPanel ? infoPanelWouldBeVCells : verticalCells;
+		this.statusPanelHorizontalCells = horizontalStatusPanel ? horizontalCells : inventoryPanelWouldBeHCells;
+		this.statusPanelVerticalCells = horizontalStatusPanel ? infoPanelWouldBeVCells : verticalCells;
 
 		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellPixelsWidth;
 		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
@@ -133,7 +135,7 @@ public class SizeManager {
 				&& sty.showInventoryBar) : "The inventory panel and the inventory bar both at the same time is unsupported";
 
 		if (sty.showPermanentInventoryPanel) {
-			assert sty.horizontalStatusPanel : "Vertical status panel and permanent inventory panels are incompatible";
+			assert horizontalStatusPanel : "Vertical status panel and permanent inventory panels are incompatible";
 			this.inventoryHorizontalCells = inventoryPanelWouldBeHCells;
 			this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
 			assert 0 <= inventoryVerticalCells;
@@ -155,14 +157,14 @@ public class SizeManager {
 			this.inventoryPixelsHeight = 0;
 
 			this.mapMaximumVisibleHorizontalCells = horizontalCells
-					- (sty.horizontalStatusPanel ? 0 : statusPanelHorizontalCells);
+					- (horizontalStatusPanel ? 0 : statusPanelHorizontalCells);
 		}
 		/*
 		 * If map has width 0, height cannot be different from 0 (Java 2D arrays); but
 		 * this breaks the final assertion.
 		 */
 		this.mapMaximumVisibleVerticalCells = verticalCells
-				- (infoPanelVerticalCells + (sty.horizontalStatusPanel ? statusPanelVerticalCells : 0));
+				- (infoPanelVerticalCells + (horizontalStatusPanel ? statusPanelVerticalCells : 0));
 
 		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellPixelsWidth;
 		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellPixelsHeight;
@@ -171,7 +173,7 @@ public class SizeManager {
 			print();
 
 		assert !sty.showInfoPanel || leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
-		if (sty.horizontalStatusPanel) {
+		if (horizontalStatusPanel) {
 			assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 			final int consumedHeight = botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
 					+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight + topMargin;
@@ -246,9 +248,13 @@ public class SizeManager {
 	}
 
 	public Coord getMapPixelsBottomLeftIfTakingWholeSpace() {
-		return Coord.get(leftMargin,
-				botMargin + ((sty.horizontalStatusPanel ? statusPanelVerticalCells : 0) * cellPixelsHeight)
-						+ (sty.horizontalStatusPanel ? statusPanelMapMarginHeight : 0));
+		final boolean horizontalStatusPanel = horizontalStatusPanel();
+		int x = leftMargin;
+		int y = botMargin + ((horizontalStatusPanel ? statusPanelVerticalCells : 0) * cellPixelsHeight)
+				+ (horizontalStatusPanel ? statusPanelMapMarginHeight : 0);
+		if (sty.statusPanelDirection == Direction.RIGHT)
+			x += statusPanelPixelsWidth;
+		return Coord.get(x, y);
 	}
 
 	/** The center of the whole screen */
@@ -257,10 +263,19 @@ public class SizeManager {
 	}
 
 	public Coord getStatusPanelBottomLeft() {
-		if (sty.horizontalStatusPanel)
+		if (horizontalStatusPanel())
 			return Coord.get(leftMargin, botMargin);
-		else
-			return Coord.get(screenPixelsWidth - rightMargin - statusPanelPixelsWidth, botMargin);
+		else {
+			final int y = botMargin;
+			final int x;
+			if (sty.statusPanelDirection == Direction.RIGHT)
+				x = screenPixelsWidth - rightMargin - statusPanelPixelsWidth;
+			else {
+				assert sty.statusPanelDirection == Direction.LEFT;
+				x = leftMargin;
+			}
+			return Coord.get(x, y);
+		}
 	}
 
 	public int getVisibleHorizontalCellsOfMap(int mapWidthInCells) {
@@ -269,6 +284,10 @@ public class SizeManager {
 
 	public int getVisibleVerticalCellsOfMap(int mapHeightInCells) {
 		return Math.min(mapMaximumVisibleVerticalCells, mapHeightInCells);
+	}
+
+	private boolean horizontalStatusPanel() {
+		return sty.statusPanelDirection == Direction.DOWN;
 	}
 
 	private void print() {
@@ -313,14 +332,31 @@ public class SizeManager {
 		public final boolean showPermanentInventoryPanel;
 		public final boolean showInventoryBar;
 		public final boolean showInfoPanel;
-		public final boolean horizontalStatusPanel;
+		/** One of DOWN, LEFT, or RIGHT */
+		public final Direction statusPanelDirection;
 
 		public SizeManagerStyle(boolean showPermanentInventoryPanel, boolean showInventoryBar, boolean showInfoPanel,
-				boolean horizontalStatusPanel) {
+				Direction statusPanelDirection) {
 			this.showPermanentInventoryPanel = showPermanentInventoryPanel;
 			this.showInventoryBar = showInventoryBar;
 			this.showInfoPanel = showInfoPanel;
-			this.horizontalStatusPanel = horizontalStatusPanel;
+
+			switch (statusPanelDirection) {
+			case DOWN:
+			case LEFT:
+			case RIGHT:
+				break;
+			case DOWN_LEFT:
+			case DOWN_RIGHT:
+			case NONE:
+			case UP:
+			case UP_LEFT:
+			case UP_RIGHT:
+				Global.errLog(Tags.LAYOUT, "Unexpected status panel position: " + statusPanelDirection
+						+ ". Expected one of DOWN, LEFT, or RIGHT");
+			}
+
+			this.statusPanelDirection = statusPanelDirection;
 		}
 
 	}

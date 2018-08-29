@@ -143,9 +143,9 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 				final String key = HPropertiesKeys.PREFER_STATUS_PANEL_RIGHT;
 				final boolean value;
 				if (idx == leftIdx)
-					value = true;
+					value = HPropertiesValues.STATUS_PANEL_LEFT_VALUE;
 				else if (idx == rightIdx)
-					value = false;
+					value = HPropertiesValues.STATUS_PANEL_RIGHT_VALUE;
 				else {
 					Global.errLog(Tags.MENUS, "Unrecognized preferred font index: " + idx);
 					return;

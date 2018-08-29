@@ -167,8 +167,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		scheduler.setPool(gi.global.pool);
 
 		final SizeManagerStyle sty = new SizeManagerStyle(gi.title.showsPermanentInventoryPanel(),
-				gi.title.showsInventoryBar(), gi.title.showsInfoPanel(),
-				!gi.title.useVerticalStatusPanel());
+				gi.title.showsInventoryBar(), gi.title.showsInfoPanel(), gi.statusPanelDirection);
 		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize, sty);
 
 		this.global = gi.global;
@@ -1047,6 +1046,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public /* @Nullable */ final List<PlayerInput> players;
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
+		public final Direction statusPanelDirection;
 
 		/** The identifier of the first level */
 		public final I first;
@@ -1055,7 +1055,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final HTitle<I> title;
 
 		public GameInput(HTitle<I> title, IMessages msgs, IRNG stable, Global global, Coord screenSize,
-				int desiredMapCellSize, ArrayBuilder<T> ab, HColorCenter<T> icf, LevelGenerator<I, T> lg, I first,
+				int desiredMapCellSize, Direction statusPanelDirection, ArrayBuilder<T> ab, HColorCenter<T> icf,
+				LevelGenerator<I, T> lg, I first,
 				ITextMapsInAssetsLoader textMaploader, AchievementsAndHighScoresCenter ac,
 				/* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.title = title;
@@ -1064,6 +1065,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			this.global = global;
 			this.screenSize = screenSize;
 			this.desiredMapCellSize = desiredMapCellSize;
+			this.statusPanelDirection = statusPanelDirection;
 			this.ab = ab;
 			this.icf = icf;
 			this.lg = lg;

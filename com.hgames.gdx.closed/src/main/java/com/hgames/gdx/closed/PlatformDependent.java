@@ -374,7 +374,8 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 * @return Whether the user wants the status panel to the right or the left
 	 */
 	public static boolean getPreferStatusPanelRight(/* @Nullable */ HProperties props) {
-		return getBooleanProperty(props, HPropertiesKeys.PREFER_STATUS_PANEL_RIGHT, true);
+		return getBooleanProperty(props, HPropertiesKeys.PREFER_STATUS_PANEL_RIGHT,
+				HPropertiesValues.STATUS_PANEL_RIGHT_VALUE);
 	}
 
 	/**
