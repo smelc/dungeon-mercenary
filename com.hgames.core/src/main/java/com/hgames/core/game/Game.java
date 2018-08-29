@@ -70,7 +70,6 @@ import com.hgames.core.move.BumpInanimateMoveResolution;
 import com.hgames.core.move.CanGoMoveResolution;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.move.MoveOption;
-import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
@@ -1031,7 +1030,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @author smelC
 	 * @param <T>
 	 */
-	public static class GameInput<I extends ILevelIdentifier, T> {
+	public static final class GameInput<I extends ILevelIdentifier, T> {
 
 		public final ArrayBuilder<T> ab;
 		public final AchievementsAndHighScoresCenter ac;
@@ -1042,7 +1041,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final boolean headless;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator<I, T> lg;
-		/** Null when loading a saved game */
+		/** Null when loading a saved game or resuming a game (second constructor) */
 		public /* @Nullable */ final List<PlayerInput> players;
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
@@ -1051,13 +1050,11 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		/** The identifier of the first level */
 		public final I first;
 		public final IRNG stable;
-		public final ITextMapsInAssetsLoader textMaploader;
 		public final HTitle<I> title;
 
 		public GameInput(HTitle<I> title, IMessages msgs, IRNG stable, Global global, Coord screenSize,
 				int desiredMapCellSize, Direction statusPanelDirection, ArrayBuilder<T> ab, HColorCenter<T> icf,
-				LevelGenerator<I, T> lg, I first,
-				ITextMapsInAssetsLoader textMaploader, AchievementsAndHighScoresCenter ac,
+				LevelGenerator<I, T> lg, I first, AchievementsAndHighScoresCenter ac,
 				/* @Nullable */ List<PlayerInput> players, boolean headless) {
 			this.title = title;
 			this.msgs = msgs;
@@ -1070,9 +1067,32 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			this.icf = icf;
 			this.lg = lg;
 			this.first = first;
-			this.textMaploader = textMaploader;
 			this.ac = ac;
 			this.players = players;
+			this.headless = headless;
+		}
+
+		public GameInput(Game<I, T> game, IMessages msgs, Coord screenSize, int desiredMapCellSize,
+				Direction statusPanelDirection,
+				ArrayBuilder<T> ab, HColorCenter<T> icf, I first, AchievementsAndHighScoresCenter ac,
+				boolean headless) {
+			/*
+			 * Stuff taken from the previous Game is stuff that should be inherited from the
+			 * previous game, before fiddling the options.
+			 */
+			this.title = game.getTitle();
+			this.msgs = msgs;
+			this.stable = game.getStableRNG();
+			this.global = game.getGlobal();
+			this.screenSize = screenSize;
+			this.desiredMapCellSize = desiredMapCellSize;
+			this.statusPanelDirection = statusPanelDirection;
+			this.ab = ab;
+			this.icf = icf;
+			this.lg = game.lg;
+			this.first = first;
+			this.ac = ac;
+			this.players = null;
 			this.headless = headless;
 		}
 

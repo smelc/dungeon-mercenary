@@ -14,6 +14,7 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.screen.GameScreen.AfterGameScreenKind;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.rhogue.Tags;
 
@@ -63,18 +64,23 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 			/* Delete this panel */
 			game.getMenusManager().closeResumeSaveQuitMenu();
 			game.requestRendering();
-		} else if (idx == 1 && supportsHelp) {
+		} else if (idx == 1) {
+			/* Options */
+			game.gameScreen.next = AfterGameScreenKind.OPTIONS;
+			game.gameScreen.dispose();
+			dispose();
+		} else if (idx == 2 && supportsHelp) {
 			/* Help */
 			/* Delete this panel */
 			game.getMenusManager().closeResumeSaveQuitMenu();
 			/* Open help panel */
 			game.getMenusManager().openHelpTextPanel();
-		} else if ((idx == 1 + helpOffset) && supportsSave) {
+		} else if ((idx == 2 + helpOffset) && supportsSave) {
 			/* Save, then quit */
 			ipd.save(game.toSave());
 			game.gameScreen.goBackToStartupMenu();
 			dispose();
-		} else if (idx == (1 + helpOffset + saveOffset)) {
+		} else if (idx == (2 + helpOffset + saveOffset)) {
 			/* Quit without saving */
 			final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
 			if (center.supportGetsHighScores()) {
@@ -86,6 +92,7 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 			/* Destroy current save, if any */
 			ipd.destroyCurrentSave();
 			game.gameScreen.goBackToStartupMenu();
+			dispose();
 		} else
 			Gdx.app.log(Tags.SCREEN, "Unexpected button index in Resume/Save/Quit screen: " + idx);
 	}
@@ -111,6 +118,7 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
 		result.add(new IColoredString.Impl<Color>(msgs.Resume(), c));
+		result.add(new IColoredString.Impl<Color>(msgs.Options(), c));
 		if (game.getTitle().supportsHelp())
 			result.add(new IColoredString.Impl<Color>(msgs.Help(), c));
 		if (ipd.canSave()) {

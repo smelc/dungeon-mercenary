@@ -23,6 +23,7 @@ import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -46,16 +47,24 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	private final IPlatformDependent<I> ipd;
 
 	public AbstractScreen(ScreenInput<I, T> si) {
-		super(new SquidScreenInput<T>(
-				new ScreenSizeManager(si.screenSize.x, si.screenSize.y, si.mapCellSize, si.mapCellSize), si.colorCenter,
-				si.hpb));
+		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.assetManager = si.assetManager;
-		this.marginColor = colorCenter.get(30, 30, 30);
+		this.marginColor = getMarginColor(colorCenter);
 		this.hcc = si.colorCenter;
 		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
 				ipd.getTitle().useBriefMessages());
 		this.global = new Global(new HPoolImpl(), ipd.newRNG(ipd.getCommandLineSeed()));
+	}
+
+	public AbstractScreen(ScreenInput<I, T> si, IMessages msgs, Global global) {
+		super(si.toSquidScreenInput());
+		this.ipd = si.ipd;
+		this.assetManager = si.assetManager;
+		this.marginColor = getMarginColor(colorCenter);
+		this.hcc = si.colorCenter;
+		this.msgs = msgs;
+		this.global = global;
 	}
 
 	public final IMessages buildMessages(Language language, boolean brief) {
@@ -238,6 +247,10 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return keycode == Keys.ESCAPE || keycode == Keys.BACKSPACE;
 	}
 
+	private static <T> T getMarginColor(IColorCenter<T> colorCenter) {
+		return colorCenter.get(30, 30, 30);
+	}
+
 	/**
 	 * A dumb container holding the state to build an {@link AbstractScreen}.
 	 * 
@@ -264,5 +277,12 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			this.hpb = hpb;
 		}
 
+		protected SquidScreenInput<T> toSquidScreenInput() {
+			return new SquidScreenInput<T>(toScreenSizeManager(), colorCenter, hpb);
+		}
+
+		private ScreenSizeManager toScreenSizeManager() {
+			return new ScreenSizeManager(screenSize.x, screenSize.y, mapCellSize, mapCellSize);
+		}
 	}
 }

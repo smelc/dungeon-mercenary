@@ -31,6 +31,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -56,27 +57,25 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	/**
 	 * The state to show after this screen, if any. Must be set before disposing.
 	 */
-	public/* @Nullable */ScreenKind next;
+	public/* @Nullable */AfterGameScreenKind next;
 
 	/**
 	 * State set when setting {@link #next} to {@ŀink ScreenKind#WIN} or
-	 * {@link ScreenKind#LOSS}.
+	 * {@link AfterGameScreenKind#LOSS}.
 	 */
 	public IWinOrLose wol;
 
 	/**
 	 * @author smelC
 	 */
-	public static enum ScreenKind {
-		LOSS, STARTUP, WIN;
+	public static enum AfterGameScreenKind {
+		LOSS, OPTIONS, STARTUP, WIN;
 	}
 
 	/**
 	 * @param si
 	 * @param save
 	 *            The save to use if any.
-	 * @param clazz
-	 *            The class to use. Only null when {@code save} is not null.
 	 */
 	public GameScreen(HTitle<I> title, ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
 			/* @Nullable */ List<PlayerInput> players) {
@@ -88,7 +87,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		final IRNG rng = save == null ? ipd.newRNG(ipd.getCommandLineSeed()) : ipd.recreateRNG(save.stableRNG);
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = getAssetManager();
 		final LevelGenerator<I, Color> lg;
-		final boolean headless = false;
+		final boolean headless = getHeadless();
 		assert (save == null) != (players == null);
 		if (save == null || save.lg == null) {
 			/* Initial startup or LevelGenerator is not saved */
@@ -100,16 +99,40 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			lg.reinit(title, textMapInAssetsLoader);
 		}
 		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize, getCellSize(),
-				getStatusPanelDirection(ipd, title), ColorArrayBuilder.INSTANCE, getColorCenter(), lg,
-				getFirstLevelIdentifier(title), textMapInAssetsLoader, si.ipd.getAchievementsAndHighScoresCenter(),
-				players, headless);
+				getStatusPanelDirection(ipd, title), getArrayBuilder(), getColorCenter(), lg,
+				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
 		this.titleSpecific = createTitleSpecific(game);
+		setInputProcessor();
+		game.go(save != null, save == null, true);
+	}
 
+	private void setInputProcessor() {
 		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
 		Gdx.input.setInputProcessor(game.inputProcessor);
+	}
 
-		game.go(save != null, save == null, true);
+	public GameScreen(ScreenInput<I, Color> si, GDXGame<I> game) {
+		super(si, game.getMessages(), game.getGlobal());
+		final boolean headless = getHeadless();
+		final HTitle<I> title = game.getTitle();
+		final GameInput<I, Color> gi = new GameInput<I, Color>(game, msgs, si.screenSize, getCellSize(),
+				getStatusPanelDirection(getIPlatformDependent(), title), getArrayBuilder(), getColorCenter(),
+				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), headless);
+		GDXGame<I> gset = null;
+		final Save<I, Color> save = game.toSave();
+		try {
+			gset = new GDXGame<I>(this, gi, save);
+		} catch (UnbuildableLevel e) {
+			Global.errLog(Tags.GENERATION,
+					"Game cannot be rebuilt when resuming, this is weird. Using the old game (this is VERY bad).");
+			gset = game;
+		}
+		this.game = gset;
+		prepareGame(this.game);
+		this.titleSpecific = createTitleSpecific(game);
+		setInputProcessor();
+		this.game.go(true, false, true);
 	}
 
 	private GDXGame<I> generateGame(GameInput<I, Color> gi, /* @Nullable */ Save<I, Color> save) {
@@ -118,8 +141,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		while (frustration < bound) {
 			try {
 				final GDXGame<I> result = new GDXGame<I>(this, gi, save);
-				final IPlatformDependent<?> ipd = getIPlatformDependent();
-				ipd.getAchievementsAndHighScoresCenter().setHandler(result.getMenusManager());
+				prepareGame(result);
 				return result;
 			} catch (UnbuildableLevel e) {
 				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(), false);
@@ -128,6 +150,11 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		}
 		/* Giving up */
 		throw Utils.newLevelBuildingFailure(bound);
+	}
+
+	private void prepareGame(final GDXGame<I> g) {
+		final IPlatformDependent<?> ipd = getIPlatformDependent();
+		ipd.getAchievementsAndHighScoresCenter().setHandler(g.getMenusManager());
 	}
 
 	@Override
@@ -168,7 +195,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	}
 
 	public void goBackToStartupMenu() {
-		next = ScreenKind.STARTUP;
+		next = AfterGameScreenKind.STARTUP;
 		dispose();
 	}
 
@@ -176,12 +203,15 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	protected AbstractScreen<I, Color> getNext0() {
 		if (next == null) {
 			Global.errLog(Tags.GAME, "Unexpected but harmless state in " + getClass().getSimpleName() + ".getNext0()");
-			next = ScreenKind.STARTUP;
+			next = AfterGameScreenKind.STARTUP;
 		}
 		switch (next) {
 		case LOSS:
 		case WIN:
-			return newTextScreen(next == ScreenKind.LOSS, wol == null ? -1 : wol.getScore(), game.getCurrentLevel());
+			return newTextScreen(next == AfterGameScreenKind.LOSS, wol == null ? -1 : wol.getScore(),
+					game.getCurrentLevel());
+		case OPTIONS:
+			return new OptionsScreen<I>(toScreenInput(), game);
 		case STARTUP:
 			return new StartupScreen<I>(toScreenInput());
 		}
@@ -209,8 +239,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 * Ideally I'd like to use a white background when winning, and writing in black
 	 * on it. But it looks bad.
 	 */
-	protected AbstractActorScreen<I, Color> newTextScreen(boolean lossOrWin, int score, /* @Nullable */Level<I, ?> current) {
-		final IColoredString<Color> text = IColoredString.Impl.<Color> create();
+	protected AbstractActorScreen<I, Color> newTextScreen(boolean lossOrWin, int score,
+			/* @Nullable */Level<I, ?> current) {
+		final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 
 		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
 		final int psz = players.size();
@@ -297,6 +328,14 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return result;
 		}
 		throw Utils.newUnmatchedTitle(title);
+	}
+
+	private static ArrayBuilder<Color> getArrayBuilder() {
+		return ColorArrayBuilder.INSTANCE;
+	}
+
+	private static boolean getHeadless() {
+		return false;
 	}
 
 	private static Direction getStatusPanelDirection(IPlatformHandler platform, HTitle<?> title) {

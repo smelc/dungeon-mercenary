@@ -15,6 +15,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.widget.BracketsChoices;
@@ -29,10 +30,16 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  */
 public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
+	/**
+	 * The running game, if opened from a game (as opposed to from the startup menu)
+	 */
+	protected final /* @Nullable */ GDXGame<I> game;
+
 	protected boolean recreate = false;
 
-	public OptionsScreen(ScreenInput<I, Color> si) {
+	public OptionsScreen(ScreenInput<I, Color> si, GDXGame<I> game) {
 		super(si);
+		this.game = game;
 	}
 
 	@Override
@@ -75,12 +82,20 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 	@Override
 	protected AbstractScreen<I, Color> getNext0() {
-		return recreate ? getNextAfterResize() : new StartupScreen<I>(toScreenInput());
+		if (recreate)
+			/* Do not change the Game yet, if any */
+			return getNextAfterResize();
+		else if (game == null)
+			/* Go back to startup screen */
+			return new StartupScreen<I>(toScreenInput());
+		else
+			/* Apply modifications to Game */
+			return new GameScreen<I>(toScreenInput(), game);
 	}
 
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
-		return new OptionsScreen<I>(toScreenInput());
+		return new OptionsScreen<I>(toScreenInput(), game);
 	}
 
 	private void addFontChoice(final IPlatformHandler platform, final HProperties props, final BitmapFont font,

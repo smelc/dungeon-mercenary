@@ -64,7 +64,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		if (error)
 			return new StartupScreen<I>(si);
 		else if (options)
-			return new OptionsScreen<I>(si);
+			return new OptionsScreen<I>(si, null);
 		else if (achievements)
 			return new AchievementsLoadingScreen<I>(si);
 		else if (highScores)

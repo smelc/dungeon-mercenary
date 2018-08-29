@@ -611,7 +611,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			@Override
 			protected void run0() {
 				gameScreen.wol = winOrLose;
-				gameScreen.next = winOrLose.isWin() ? GameScreen.ScreenKind.WIN : GameScreen.ScreenKind.LOSS;
+				gameScreen.next = winOrLose.isWin() ? GameScreen.AfterGameScreenKind.WIN : GameScreen.AfterGameScreenKind.LOSS;
 				gameScreen.dispose();
 			}
 		}, false);
