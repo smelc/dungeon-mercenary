@@ -56,6 +56,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 
 	@Override
 	public void reinit(HTitle<I> titre) {
+		super.reinit(titre);
 		assert titre.getKind() == TitleKind.DM;
 		this.title = titre;
 	}

@@ -146,7 +146,7 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 	 * @param titre
 	 */
 	public void reinit(HTitle<I> titre) {
-		assert title.getKind() == TitleKind.DM;
+		assert titre.getKind() == TitleKind.DM;
 		this.title = titre;
 	}
 

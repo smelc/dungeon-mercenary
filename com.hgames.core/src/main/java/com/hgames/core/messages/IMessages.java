@@ -441,7 +441,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String health();
 
 	/** @return The text for the "Help" button. */
-	public String help();
+	public String Help();
 
 	public String heresYourKillList(boolean plural);
 
@@ -632,7 +632,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String regenerates();
 
 	/** @return The text for the "Resume" button. */
-	public String resume();
+	public String Resume();
 
 	public String rightClickToCancel();
 

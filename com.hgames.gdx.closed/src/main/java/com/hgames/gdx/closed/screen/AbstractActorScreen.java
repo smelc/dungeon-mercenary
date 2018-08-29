@@ -40,6 +40,10 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	/** Set to true when the bottom (back by default) button has been pressed */
 	protected boolean backPressed = false;
 
+	/**
+	 * Whether to give the keyboard input to the scroller (if any). Use that if your
+	 * screen doesn't handle any input.
+	 */
 	protected boolean giveKeyboardFocusToScroller = false;
 
 	protected AbstractActorScreen(ScreenInput<I, T> si) {
@@ -228,7 +232,11 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			}
 
 			private boolean isBackKeycode(int keycode) {
-				return AbstractScreen.isBackKeycode(keycode) || keycode == Keys.ENTER || keycode == Keys.SPACE;
+				if (AbstractScreen.isBackKeycode(keycode))
+					return true;
+				if (giveKeyboardFocusToScroller && (keycode == Keys.ENTER || keycode == Keys.SPACE))
+					return true;
+				return false;
 			}
 		};
 	}

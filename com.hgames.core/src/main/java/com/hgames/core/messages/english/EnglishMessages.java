@@ -1461,8 +1461,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String help() {
-		return briefs.help();
+	public String Help() {
+		return briefs.Help();
 	}
 
 	@Override
@@ -1968,8 +1968,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String resume() {
-		return briefs.resume();
+	public String Resume() {
+		return briefs.Resume();
 	}
 
 	@Override

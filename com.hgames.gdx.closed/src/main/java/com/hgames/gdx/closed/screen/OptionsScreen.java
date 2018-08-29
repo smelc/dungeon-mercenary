@@ -45,8 +45,6 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final HColorCenter<Color> hcc = getColorCenter();
 		final HPanelBuilder hpb = getPanelBuilder();
 
-		final Color colorEnabled = hcc.getWhite();
-		final Color colorDisabled = hcc.getDisabledButtonColor();
 		final Color colorFocused = hcc.getFocusColor();
 
 		final int cellSize = getCellSize();

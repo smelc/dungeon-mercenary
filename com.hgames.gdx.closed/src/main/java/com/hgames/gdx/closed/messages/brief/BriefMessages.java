@@ -740,7 +740,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String help() {
+	public String Help() {
 		return bundle.get("Help");
 	}
 
@@ -1383,7 +1383,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String resume() {
+	public String Resume() {
 		return bundle.get("Resume");
 	}
 

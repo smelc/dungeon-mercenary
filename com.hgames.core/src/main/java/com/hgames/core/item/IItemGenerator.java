@@ -73,7 +73,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 	 */
 	public static abstract class Skeleton<I extends ILevelIdentifier> implements IItemGenerator<I> {
 
-		protected final Foundry foundry;
+		protected transient Foundry foundry;
 		protected boolean generatedStoneHearthPot;
 
 		protected static final ItemKind[] AUTHORIZED_GET_ONE = new ItemKind[ItemKind.values().length - 1];
@@ -178,6 +178,11 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 				result.add(getTreasureRoom(stable, depth, null));
 			}
 			return result;
+		}
+
+		@Override
+		public void reinit(HTitle<I> titre) {
+			this.foundry = titre.getFoundry();
 		}
 
 		@SuppressWarnings("deprecation")

@@ -49,6 +49,8 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public boolean supportsAchievement(Achievement a);
 
+	public boolean supportsHelp();
+
 	/**
 	 * Inverse of {@link #achievementToGameJoltTrophyID(Achievement)}
 	 * 

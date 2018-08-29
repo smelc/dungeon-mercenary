@@ -96,7 +96,6 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		} else {
 			/* Resuming a game that saves its LevelGenerator */
 			assert save.lg != null;
-			assert players != null;
 			lg = save.lg;
 			lg.reinit(title, textMapInAssetsLoader);
 		}

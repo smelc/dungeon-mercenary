@@ -54,28 +54,28 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 	protected void selectedButton(int idx) {
 		@SuppressWarnings("rawtypes")
 		final IPlatformDependent ipd = getIPlatformDependent();
+		final boolean supportsHelp = game.getTitle().supportsHelp();
+		final boolean supportsSave = ipd.canSave();
+		final int helpOffset = supportsHelp ? 1 : 0;
+		final int saveOffset = supportsSave ? 1 : 0;
 		if (idx == 0) {
 			/* Resume */
 			/* Delete this panel */
 			game.getMenusManager().closeResumeSaveQuitMenu();
 			game.requestRendering();
-		} else if (idx == 1) {
+		} else if (idx == 1 && supportsHelp) {
 			/* Help */
 			/* Delete this panel */
 			game.getMenusManager().closeResumeSaveQuitMenu();
 			/* Open help panel */
 			game.getMenusManager().openHelpTextPanel();
-		} else if (idx == 2 && ipd.canSave()) {
+		} else if ((idx == 1 + helpOffset) && supportsSave) {
 			/* Save, then quit */
 			ipd.save(game.toSave());
 			game.gameScreen.goBackToStartupMenu();
 			dispose();
-		} else if (idx == 2 || idx == 3) {
-			/*
-			 * If 'i == 2', then 'ipd.canSave()' does not hold, and panels had only two
-			 * buttons.
-			 */
-
+		} else if (idx == (1 + helpOffset + saveOffset)) {
+			/* Quit without saving */
 			final AchievementsAndHighScoresCenter center = game.getAchievementsCenter();
 			if (center.supportGetsHighScores()) {
 				final HighScore hs = game.getHighScore(new IWinOrLose.Lost(null, game.getExtras().getScore()),
@@ -83,7 +83,6 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 				center.recordHighScore(null, hs);
 			}
 
-			/* Quit without saving */
 			/* Destroy current save, if any */
 			ipd.destroyCurrentSave();
 			game.gameScreen.goBackToStartupMenu();
@@ -101,7 +100,9 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
 		shelper.setFocusedIndex(nbb, 0);
 		final ResumeSaveQuitPanel result = new ResumeSaveQuitPanel(font, game, buttons, shelper);
-		result.backgroundColor = game.getColorCenter().getBlack();
+		final Color bg = game.getColorCenter().getBlack().cpy();
+		bg.a = 0.9f;
+		result.backgroundColor = bg;
 		return result;
 	}
 
@@ -109,8 +110,9 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 		final IMessages msgs = game.getMessages();
 		final List<IColoredString<Color>> result = new ArrayList<IColoredString<Color>>(3);
 		final Color c = game.getColorCenter().getInGameMenusDefaultTextColor();
-		result.add(new IColoredString.Impl<Color>(msgs.resume(), c));
-		result.add(new IColoredString.Impl<Color>(msgs.help(), c));
+		result.add(new IColoredString.Impl<Color>(msgs.Resume(), c));
+		if (game.getTitle().supportsHelp())
+			result.add(new IColoredString.Impl<Color>(msgs.Help(), c));
 		if (ipd.canSave()) {
 			result.add(new IColoredString.Impl<Color>(msgs.saveAndQuit(), c));
 			result.add(new IColoredString.Impl<Color>(msgs.quitWithoutSaving(), c));
