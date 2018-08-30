@@ -23,7 +23,6 @@ import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.IColorCenter;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -38,7 +37,6 @@ import squidpony.squidmath.Coord;
 public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color> extends AbstractSquidScreen<T> {
 
 	protected final Global global;
-	protected final Color marginColor;
 
 	protected IMessages msgs;
 	private final HAssetManager assetManager;
@@ -50,7 +48,6 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.assetManager = si.assetManager;
-		this.marginColor = getMarginColor(colorCenter);
 		this.hcc = si.colorCenter;
 		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
 				ipd.getTitle().useBriefMessages());
@@ -61,7 +58,6 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.assetManager = si.assetManager;
-		this.marginColor = getMarginColor(colorCenter);
 		this.hcc = si.colorCenter;
 		this.msgs = msgs;
 		this.global = global;
@@ -245,10 +241,6 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 	protected static boolean isBackKeycode(int keycode) {
 		return keycode == Keys.ESCAPE || keycode == Keys.BACKSPACE;
-	}
-
-	private static <T> T getMarginColor(IColorCenter<T> colorCenter) {
-		return colorCenter.get(30, 30, 30);
 	}
 
 	/**

@@ -61,21 +61,22 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		/** @return A 0 or negative int */
 		public int getEvasionMalus() {
 			switch (this) {
 			case CHAIN_MAIL:
-				return 3;
+				return -3;
 			case HAUBERK:
-				return 4;
+				return -4;
 			case LEATHER:
-				return 1;
+				return -1;
 			case MONSTER_ONLY:
 				Global.errLog(Tags.GAME, "Evasion malus of monsters' armor should not be requested");
 				return 0;
 			case PLATE_ARMOR:
-				return 4;
+				return -4;
 			case STUDDED_LEATHER:
-				return 2;
+				return -2;
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}

@@ -182,7 +182,7 @@ class PixelsTheme implements IPixelsTheme {
 		case ARMOR_CHAIN_MAIL:
 		case ARMOR_BANDED_MAIL:
 		case ARMOR_LEATHER:
-		case ARMOR_PLATE_ARMOR:
+		case ARMOR_PLATE:
 		case ARMOR_HAUBERK:
 		case ARMOR_STUDDED_LEATHER:
 		case BALL_RED:
@@ -303,10 +303,9 @@ class PixelsTheme implements IPixelsTheme {
 		case RING_CIRCLE_PURPLE:
 		case RING_GOLD:
 		case RING_SQUARE_RED:
-		case SHIELD_CIRCLE_BROWN:
-		case SHIELD_CIRCLE_GREY:
-		case SHIELD_RECTANGULAR_RED_YELLOW:
-		case SHIELD_TRIANGLE_BLUE_GREY:
+		case SHIELD_LIGHT:
+		case SHIELD_HEAVY:
+		case SHIELD_MIDDLE:
 		case SKELETON:
 		case STAIR_DOWN_GREY:
 		case STAIR_UP_GREY:

@@ -313,7 +313,7 @@ public class TileMachine implements ITileMachine {
 			Global.errLog(Tags.RENDER, "Tile of monsters' armor should not be requested");
 			return Tile.ARMOR_LEATHER;
 		case PLATE_ARMOR:
-			return Tile.ARMOR_PLATE_ARMOR;
+			return Tile.ARMOR_PLATE;
 		case HAUBERK:
 			return Tile.ARMOR_HAUBERK;
 		case STUDDED_LEATHER:
@@ -376,11 +376,11 @@ public class TileMachine implements ITileMachine {
 	private static Tile getShieldTile(Shield shield) {
 		switch (shield.getShieldKind()) {
 		case HEAVY_METAL_SHIELD:
-			return Tile.SHIELD_RECTANGULAR_RED_YELLOW;
+			return Tile.SHIELD_HEAVY;
 		case LIGHT_WOOD_SHIELD:
-			return Tile.SHIELD_CIRCLE_BROWN;
+			return Tile.SHIELD_LIGHT;
 		case MIDDLE_WOOD_SHIELD:
-			return Tile.SHIELD_TRIANGLE_BLUE_GREY;
+			return Tile.SHIELD_MIDDLE;
 		}
 		throw newUnmatchedISE(shield.getShieldKind());
 	}

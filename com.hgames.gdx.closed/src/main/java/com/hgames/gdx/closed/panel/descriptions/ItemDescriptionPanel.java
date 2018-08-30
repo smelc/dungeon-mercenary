@@ -115,11 +115,10 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 
 	private static final class ItemTable<I extends ItemWithRunics> extends Table {
 
-		private static final int ALIGN_ELEMENT = Align.left;
-		private static final int ALIGN_LABEL = Align.left;
 		protected static final float LABEL_RIGHT_PAD = 10;
 
 		protected ItemTable(Game<?, Color> game, IMarkup<Color> markup, ItemDescriptionPanelStyle sty, I item) {
+			defaults().align(Align.left);
 			switch (item.getIWRKind()) {
 			case ARMOR:
 				fillWithArmor(game, markup, sty, (Armor) item);
@@ -146,11 +145,24 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			final IDamage reduction = item.getDamageReduction();
 			{
 				/* Protection */
-				add(newStringLabel(sty, msgs.protection(true))).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+				add(newStringLabel(sty, msgs.protection(true))).padRight(LABEL_RIGHT_PAD);
 				final IColoredString<Color> damageText = textOfDamage(reduction);
 				final int vanillaLevel = item.getVanillaLevel();
 				addLevel(hcc, damageText, vanillaLevel, true);
 				add(newICSLabel(sty, damageText, markup));
+			}
+
+			{
+				/* Evasion */
+				final int evasionMalus = item.getArmorKind().getEvasionMalus();
+				if (0 != evasionMalus) {
+					row();
+					add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD);
+					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
+					/* Not a boost, not colorizing */
+					text.append(String.valueOf(evasionMalus));
+					add(newICSLabel(sty, text, markup));
+				}
 			}
 		}
 
@@ -165,11 +177,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 				if (meleeReduction != 0) {
 					/* Melee evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.melee(false) + ")");
-					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+					add(newICSLabel(sty, buf, markup)).padRight(LABEL_RIGHT_PAD);
 					buf.clear();
 					buf.append(String.valueOf(meleeReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL);
+					add(newICSLabel(sty, buf, markup));
 					buf.clear();
 				}
 				row();
@@ -177,11 +189,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 				if (rangedReduction != 0) {
 					/* Ranged evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.rangedAttacks() + ")");
-					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+					add(newICSLabel(sty, buf, markup)).padRight(LABEL_RIGHT_PAD);
 					buf.clear();
 					buf.append(String.valueOf(rangedReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					add(newICSLabel(sty, buf, markup)).align(ALIGN_LABEL);
+					add(newICSLabel(sty, buf, markup));
 					buf.clear();
 				}
 			}
@@ -197,11 +209,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			final int vanillaLevel = item.getVanillaLevel();
 			{
 				/* Damage */
-				add(newStringLabel(sty, msgs.damage(true))).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+				add(newStringLabel(sty, msgs.damage(true))).padRight(LABEL_RIGHT_PAD);
 				final IDamage damage = item.getDamage();
 				final IColoredString<Color> text = textOfDamage(damage);
 				addLevel(hcc, text, vanillaLevel, true);
-				add(newICSLabel(sty, text, markup)).align(ALIGN_ELEMENT);
+				add(newICSLabel(sty, text, markup));
 			}
 
 			{
@@ -209,13 +221,13 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 				final int parry = item.getParry();
 				if (0 != parry) {
 					row();
-					add(newStringLabel(sty, msgs.evasion(true))).align(ALIGN_LABEL).padRight(LABEL_RIGHT_PAD);
+					add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD);
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(parry));
 					if (0 != vanillaLevel)
 						addLevel(hcc, text, vanillaLevel, true);
-					add(newICSLabel(sty, text, markup)).align(ALIGN_ELEMENT);
+					add(newICSLabel(sty, text, markup));
 				}
 			}
 
@@ -254,6 +266,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 		}
 
 		/** @return The text {@code +level} or {code -level} */
+		@SuppressWarnings("unused")
 		private static Actor newLevelLabel(HColorCenter<Color> hcc, ItemDescriptionPanelStyle sty, int level,
 				boolean colorize, IMarkup<Color> markup) {
 			final IColoredString<Color> text = IColoredString.Impl.create();
