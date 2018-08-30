@@ -932,7 +932,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public <T> IColoredString<T> transmuteInto(HColorCenter<T> hcc, RunicKind rk);
 
-	public String twoHanded();
+	public String twoHanded(boolean upperCase);
 
 	public String unequip();
 

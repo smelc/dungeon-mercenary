@@ -694,7 +694,8 @@ public abstract class SkeletalInventory implements IInventory {
 			if (weapons != null) {
 				for (Weapon i : weapons) {
 					if (i != null && !isWielded(i)) {
-						result.add(present(ip, i, i.getWeaponKind().isTwoHanded() ? msg.twoHanded() : null, WIELDED, 1,
+						result.add(present(ip, i, i.getWeaponKind().isTwoHanded() ? msg.twoHanded(false) : null,
+								WIELDED, 1,
 								showItemCharacter));
 					}
 				}

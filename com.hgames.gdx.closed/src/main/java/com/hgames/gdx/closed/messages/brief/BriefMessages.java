@@ -1477,7 +1477,7 @@ public final class BriefMessages implements IMessages {
 		addLevel(result, level, true);
 		if (0 < level)
 			result.append(' ');
-		result.append(presentSpellKind(sk));
+		result.append(bundle.format("spell_vanilla", presentSpellKind(sk)));
 		return result;
 	}
 
@@ -1828,8 +1828,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String twoHanded() {
-		return bundle.get("two_handed");
+	public String twoHanded(boolean upperCase) {
+		return bundle.get(upperCase ? "Two_Handed" : "two_handed");
 	}
 
 	@Override

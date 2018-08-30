@@ -22,6 +22,7 @@ import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 
+import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
@@ -191,6 +192,8 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
+			final int maxcol = 2;
+
 			final int vanillaLevel = item.getVanillaLevel();
 			{
 				/* Damage */
@@ -215,6 +218,16 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 					add(newICSLabel(sty, text, markup)).align(ALIGN_ELEMENT);
 				}
 			}
+
+			{
+				/* Specials */
+				if (item.getWeaponKind().isTwoHanded()) {
+					row();
+					final Label label = newStringLabel(sty, msgs.twoHanded(true));
+					label.setColor(getPropertyColor(hcc));
+					add(label).colspan(maxcol);
+				}
+			}
 		}
 
 		protected static void addLevel(HColorCenter<Color> hcc, IColoredString<Color> builder, int level,
@@ -224,6 +237,10 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			final Color color = hcc.get(getLevelColor(level, colorize));
 			builder.append(level < 0 ? "-" : "+", color);
 			builder.append(String.valueOf(Math.abs(level)), color);
+		}
+
+		private static Color getPropertyColor(IColorCenter<Color> cc) {
+			return cc.get(150, 150, 150);
 		}
 
 		private static /* @Nullable */ IColor getLevelColor(int level, boolean colorize) {
@@ -244,7 +261,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends Table implem
 			return newICSLabel(sty, text, markup);
 		}
 
-		private static Actor newStringLabel(ItemDescriptionPanelStyle sty, String string) {
+		private static Label newStringLabel(ItemDescriptionPanelStyle sty, String string) {
 			final LabelStyle lsty = new LabelStyle(sty.textFont, null);
 			return new Label(string, lsty);
 		}

@@ -3110,8 +3110,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String twoHanded() {
-		return briefs.twoHanded();
+	public String twoHanded(boolean upperCase) {
+		return briefs.twoHanded(upperCase);
 	}
 
 	@Override
@@ -3697,7 +3697,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(en_presentItemKind(toUnequip));
 			if (toUnequip instanceof Weapon && ((Weapon) toUnequip).getWeaponKind().isTwoHanded()) {
 				result.append(" (");
-				result.append(twoHanded());
+				result.append(twoHanded(false));
 				result.append(")");
 			}
 			result.append(", y");
