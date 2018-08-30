@@ -600,8 +600,6 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 					evasion += weapon2.getParry();
 			}
 		}
-		if (DEBUG.booleanValue())
-			System.out.println(". Final evasion: " + evasion);
 		return evasion;
 	}
 

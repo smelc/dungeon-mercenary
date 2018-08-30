@@ -338,21 +338,21 @@ public class TileMachine implements ITileMachine {
 	private static Tile getPotionTile(Potion potion) {
 		switch (potion) {
 		case FURY:
-			return Tile.POTION_CIRCLE_PURPLE;
+			return Tile.POTION_FURY;
 		case HEALTH:
-			return Tile.POTION_CIRCLE_RED;
+			return Tile.POTION_HEALTH;
 		case LIFE:
 			return Tile.POTION_LIFE;
 		case MANY_COLORS:
-			return Tile.POTION_CIRCLE_GREY;
+			return Tile.POTION_MANY_COLORS;
 		case NEGATION:
-			return Tile.POTION_SQUARE_BLUE;
+			return Tile.POTION_NEGATION;
 		case POISON_IMMUNITY:
-			return Tile.POTION_SQUARE_GREEN;
+			return Tile.POTION_POISON_IMMUNITY;
 		case STONE_HEART:
-			return Tile.POTION_CIRCLE_HANDLES_GREY;
+			return Tile.POTION_STONE_HEART;
 		case TELEPATHY:
-			return Tile.POTION_CIRCLE_BLUE;
+			return Tile.POTION_TELEPATHY;
 		}
 		throw newUnmatchedISE(potion);
 	}
