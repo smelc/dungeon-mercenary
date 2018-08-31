@@ -307,7 +307,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return linear.getFirst();
 		case OMA:
 			@SuppressWarnings("unchecked")
-			final I omaFirst = (I) OneManArmyLevelIdentifier.RATS_DUNGEON;
+			final I omaFirst = (I) OneManArmyLevelIdentifier.KOBOLDS1;
 			return omaFirst;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());

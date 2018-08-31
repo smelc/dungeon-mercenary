@@ -1270,61 +1270,62 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
-		case UNICORN:
 		case URUK_HAI:
 		case WHITE_SPIDER:
 			// (MISSING-TILE)
 			return Tile.EYED_CIRCLE;
 		case BLACK_SPIDER:
-			return Tile.BLACK_SPIDER;
+			return Tile.MONSTER_SPIDER_BLACK;
 		case BLUE_KNIGHT:
-			return Tile.BLUE_KNIGHT;
+			return Tile.MONSTER_KNIGHT_BLUE;
 		case BOUNTY_HUNTRESS:
-			return Tile.BOUNTY_HUNTRESS;
+			return Tile.MONSTER_BOUNTY_HUNTRESS;
 		case CHAOS_DOG:
-			return Tile.CHAOS_DOG;
+			return Tile.MONSTER_CHAOS_DOG;
 		case DEATH_MAGE:
-			return Tile.DEATH_MAGE;
+			return Tile.MONSTER_DEATH_MAGE;
 		case FAIRY:
-			return Tile.FAIRY;
+			return Tile.MONSTER_FAIRY;
 		case GOBLIN:
-			return Tile.GOBLIN;
+			return Tile.MONSTER_GOBLIN;
 		case GOBLIN_ARCHER:
-			return Tile.GOBLIN_ARCHER;
+			return Tile.MONSTER_GOBLIN_ARCHER;
 		case GOBLIN_ASSASSIN:
-			return Tile.GOBLIN_ASSASSIN;
+			return Tile.MONSTER_GOBLIN_ASSASSIN;
 		case GOBLIN_KING:
-			return Tile.GOBLIN_KING;
+			return Tile.MONSTER_GOBLIN_KING;
 		case GOBLIN_NECROMANCER:
-			return Tile.GOBLIN_NECROMANCER;
+			return Tile.MONSTER_GOBLIN_NECROMANCER;
 		case GREEN_BABY_DRAGON:
-			return Tile.GREEN_BABY_DRAGON;
+			return Tile.MONSTER_DRAGON_GREEN_BABY;
 		case KNIGHT:
-			return Tile.RED_KNIGHT;
+			return Tile.MONSTER_KNIGHT_RED;
 		case KOBOLD:
-			return Tile.KOBOLD;
+			return Tile.MONSTER_KOBOLD;
 		case KOBOLD_WIZARD:
-			return Tile.KOBOLD_WIZARD;
+			return Tile.MONSTER_KOBOLD_WIZARD;
 		case LICH:
-			return Tile.LICH;
+			return Tile.MONSTER_LICH;
 		case MASTER_OF_RATS:
-			return Tile.MASTER_OF_RATS;
+			return Tile.MONSTER_MASTER_OF_RATS;
 		case MUD_GOLEM:
-			return Tile.MUD_GOLEM;
+			return Tile.MONSTER_MUD_GOLEM;
 		case OGRE:
-			return Tile.OGRE;
+			return Tile.MONSTER_OGRE;
 		case PLAYER: /* This one is handled differently (FIXME CH) */
-			return Tile.SWORDMAN_BLUE;
+			return Tile.MONSTER_SWORDMAN_BLUE;
 		case POISON_WORM:
-			return Tile.POISON_BLOB;
+			return Tile.MONSTER_POISON_BLOB;
 		case RAT:
-			return Tile.RAT;
+			return Tile.MONSTER_RAT;
 		case SKELETON:
-			return Tile.SKELETON;
+			return Tile.MONSTER_SKELETON;
+		case UNICORN:
+			return Tile.MONSTER_UNICORN;
 		case WHITE_GHOST:
-			return Tile.GHOST;
+			return Tile.MONSTER_GHOST;
 		case YOUNG_VAMPIRE:
-			return Tile.VAMPIRE;
+			return Tile.MONSTER_VAMPIRE;
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}

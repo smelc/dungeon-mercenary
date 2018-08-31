@@ -38,24 +38,37 @@ public class OMAMonstersGenerator extends SkeletalMonstersGenerator<OneManArmyLe
 	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(OneManArmyLevelIdentifier depth,
 			boolean exotic) {
 		switch (depth) {
-		case FINAL_DUNGEON:
-			break;
-		case GNOLLS_DUNGEON:
-			break;
-		case GOBLIN_DUNGEON:
-			break;
-		case GOBLIN_ORCS_DUNGEON:
-			break;
-		case OGRES_DUNGEON:
-			break;
-		case RATS_DUNGEON: {
+		case KOBOLDS1:
+		case EVIL1:
+		case EVIL2:
+		case EVIL3:
+		case EVIL4:
+		case GNOLLS1:
+		case GNOLLS2:
+		case GOBLINS1:
+		case GOBLINS2:
+		case OGRES1:
+		case ORCS1:
+		case ORCS2:
+		case ORCS3:
+		case ORCS4:
+		case TROLLS1:
+		case TROLLS2:
+		case TROLLS3:
+		case UNDEAD_EASY_1:
+		case UNDEAD_EASY_2:
+		case UNDEAD_HARD_1:
+		case UNDEAD_HARD_2:
+		case UNDEAD_HARD_3:
+		case UNDEAD_HARD_4:
+		case UNDEAD_HARD_5:
+		case UNDEAD_HARD_6:
+		case UNDEAD_HARD_7:
+		case UNDEAD_HARD_8:
 			final EnumMultiset<MKind> idents = EnumMultiset.noneOf(MKind.class);
 			idents.multiAdd(MKind.RAT, 12);
-			// idents.add(MKind.MASTER_OF_RATS);
+			idents.add(MKind.SKELETON);
 			return MGGBuilder.list(idents);
-		}
-		case TROLLS_DUNGEON:
-			break;
 		}
 		throw Exceptions.newUnmatchedISE(depth);
 	}
@@ -68,7 +81,7 @@ public class OMAMonstersGenerator extends SkeletalMonstersGenerator<OneManArmyLe
 	@Override
 	public void configure(List<IAnimate> monsters, OneManArmyLevelIdentifier depth, DungeonGenerator dgen) {
 		/* Nothing done for now */
-		
+
 	}
 
 	@Override

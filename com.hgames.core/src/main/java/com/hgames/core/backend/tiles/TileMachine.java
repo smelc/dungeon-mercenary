@@ -61,7 +61,7 @@ public class TileMachine implements ITileMachine {
 	public void pushAnimate(IAnimate animate) {
 		final MKind mkind = animate.getMonsterKind();
 		if (mkind == MKind.PLAYER)
-			push(Tile.SWORDMAN_BLUE);
+			push(Tile.MONSTER_SWORDMAN_BLUE);
 		else
 			push(mkind.toTile());
 	}

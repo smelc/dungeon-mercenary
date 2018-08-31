@@ -536,13 +536,15 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public <I extends ILevelIdentifier> String depth(HTitle<I> title, I depth, int score, boolean crash, boolean dies) {
+	public <I extends ILevelIdentifier> /* @Nullable */ String depth(HTitle<I> title, I depth, int score, boolean crash,
+			boolean dies) {
 		switch (title.getKind()) {
 		case DM:
 			return null;
 		case OMA:
 			final OneManArmyLevelIdentifier levelID = (OneManArmyLevelIdentifier) depth;
-			return bundle.get("welcome_to_oma_level_" + levelID.name());
+			final String result = bundle.get("welcome_to_oma_level_" + levelID.name());
+			return result.startsWith("???") ? /* missing */ null : result;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

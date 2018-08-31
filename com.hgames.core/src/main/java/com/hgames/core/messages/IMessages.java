@@ -336,9 +336,10 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 *            Whether this is a jump from the previous level.
 	 * @param dies
 	 *            Whether you die in the process.
-	 * @return The message shown when arriving at {@code depth}.
+	 * @return The message shown when arriving at {@code depth} or null if none.
 	 */
-	public <I extends ILevelIdentifier> String depth(HTitle<I> title, I depth, int score, boolean crash, boolean dies);
+	public <I extends ILevelIdentifier> /* @Nullable */ String depth(HTitle<I> title, I depth, int score, boolean crash,
+			boolean dies);
 
 	public String description();
 

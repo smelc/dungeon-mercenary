@@ -188,28 +188,22 @@ class PixelsTheme implements IPixelsTheme {
 		case BALL_RED:
 		case BARREL:
 		case BENCH:
-		case BLACK_SPIDER:
 		case BLOOD_SPATTER:
 		case BLOOD_SPATTER_MORE:
 		case BLOOD_SPATTER_MORE_MORE:
-		case BLUE_KNIGHT:
 		case BOOK_BROWN:
 		case BOOK_GREY:
 		case BOOK_GREY_RED:
 		case BOOKSHELF_EMPTY:
 		case BOOKSHELF_FILLED:
 		case BOULDER_GREY:
-		case BOUNTY_HUNTRESS:
 		case BULLET1:
-		case CHAOS_DOG:
 		case CHASM:
 		case CHEST_CLOSED:
 		case CHEST_EMPTY:
 		case CHEST_FILLED:
-		case DEATH_MAGE:
 		case DOOR_OPENABLE:
 		case EYED_CIRCLE:
-		case FAIRY:
 		case FENCE_CLOSED:
 		case FENCE_OPEN:
 		case FIREBALL1:
@@ -227,13 +221,7 @@ class PixelsTheme implements IPixelsTheme {
 		case FLOOR_GREY_TAINTED_3:
 		case FLOOR_GREY_TAINTED_4:
 		case FOW:
-		case GHOST:
 		case GLOVE:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_NECROMANCER:
 			/* Green grasses */
 		case GRASS_GREEN:
 			/* Green borders */
@@ -278,15 +266,34 @@ class PixelsTheme implements IPixelsTheme {
 		case GRASS_PATCH_GREEN_SOUTH_WEST:
 		case GRASS_PATCH_GREEN_WEST:
 		case GRAVAS:
-		case GREEN_BABY_DRAGON:
 		case KEY_GREY:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case LICH:
-		case MASTER_OF_RATS:
-		case MUD_GOLEM:
-		case OGRE:
-		case POISON_BLOB:
+			/* Monsters */
+		case MONSTER_BOUNTY_HUNTRESS:
+		case MONSTER_CHAOS_DOG:
+		case MONSTER_DEATH_MAGE:
+		case MONSTER_DRAGON_GREEN_BABY:
+		case MONSTER_FAIRY:
+		case MONSTER_GHOST:
+		case MONSTER_GOBLIN:
+		case MONSTER_GOBLIN_ARCHER:
+		case MONSTER_GOBLIN_ASSASSIN:
+		case MONSTER_GOBLIN_KING:
+		case MONSTER_GOBLIN_NECROMANCER:
+		case MONSTER_KNIGHT_BLUE:
+		case MONSTER_KNIGHT_RED:
+		case MONSTER_KOBOLD:
+		case MONSTER_KOBOLD_WIZARD:
+		case MONSTER_LICH:
+		case MONSTER_MASTER_OF_RATS:
+		case MONSTER_MUD_GOLEM:
+		case MONSTER_OGRE:
+		case MONSTER_POISON_BLOB:
+		case MONSTER_RAT:
+		case MONSTER_SKELETON:
+		case MONSTER_SPIDER_BLACK:
+		case MONSTER_SWORDMAN_BLUE:
+		case MONSTER_UNICORN:
+		case MONSTER_VAMPIRE:
 		case POTION_TELEPATHY:
 		case POTION_MANY_COLORS:
 		case POTION_HEALTH:
@@ -296,8 +303,6 @@ class PixelsTheme implements IPixelsTheme {
 		case POTION_NEGATION:
 		case POTION_POISON_IMMUNITY:
 		case RACK_SWORD:
-		case RAT:
-		case RED_KNIGHT:
 		case RING_BRONZE:
 		case RING_CIRCLE_BLUE:
 		case RING_CIRCLE_PURPLE:
@@ -306,15 +311,12 @@ class PixelsTheme implements IPixelsTheme {
 		case SHIELD_LIGHT:
 		case SHIELD_HEAVY:
 		case SHIELD_MIDDLE:
-		case SKELETON:
 		case STAIR_DOWN_GREY:
 		case STAIR_UP_GREY:
 		case STATUE:
 		case STONE_PRECIOUS_GREY:
-		case SWORDMAN_BLUE:
 		case TOMB:
 		case TORCH:
-		case VAMPIRE:
 			/* Grey walls */
 		case WALL_GREY_0:
 		case WALL_GREY_BORDER_SOUTH_WEST:

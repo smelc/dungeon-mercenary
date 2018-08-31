@@ -3,9 +3,9 @@ package com.hgames.core.title;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.ui.OryxTheme;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -34,19 +34,66 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	@Override
-	public void addConnections(OneManArmyLevelIdentifier levelID, boolean before, Collection<OneManArmyLevelIdentifier> acc,
-			boolean after) {
+	public void addConnections(OneManArmyLevelIdentifier levelID, boolean before,
+			Collection<OneManArmyLevelIdentifier> acc, boolean after) {
 		/* Nothing to do, levels are not connected */
 	}
 
 	@Override
 	public boolean areConnected(OneManArmyLevelIdentifier levelID1, OneManArmyLevelIdentifier levelID2) {
-		return false;
+		return levelID1.getLevelKind() == levelID2.getLevelKind() && Math.abs(levelID1.depth() - levelID2.depth()) <= 1;
 	}
 
 	@Override
 	public boolean destroyFallingFrom(OneManArmyLevelIdentifier levelID) {
-		return true;
+		switch (levelID) {
+		case EVIL1:
+		case EVIL2:
+		case EVIL3:
+			return false;
+		case EVIL4:
+			return true;
+		case GNOLLS1:
+			return false;
+		case GNOLLS2:
+			return true;
+		case GOBLINS1:
+			return false;
+		case GOBLINS2:
+			return true;
+		case KOBOLDS1:
+			return true;
+		case OGRES1:
+			return true;
+		case ORCS1:
+		case ORCS2:
+		case ORCS3:
+			return false;
+		case ORCS4:
+			return true;
+		case TROLLS1:
+		case TROLLS2:
+			return false;
+		case TROLLS3:
+			return true;
+		case UNDEAD_EASY_1:
+			return false;
+		case UNDEAD_EASY_2:
+			return true;
+		case UNDEAD_HARD_1:
+			/* Because those levels are inverted (they go up with the depth) */
+			return true;
+		case UNDEAD_HARD_2:
+		case UNDEAD_HARD_3:
+		case UNDEAD_HARD_4:
+		case UNDEAD_HARD_5:
+		case UNDEAD_HARD_6:
+		case UNDEAD_HARD_7:
+		case UNDEAD_HARD_8:
+			/* Because those levels are inverted (they go up with the depth) */
+			return false;
+		}
+		throw Exceptions.newUnmatchedISE(levelID);
 	}
 
 	@Override
@@ -56,8 +103,7 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 
 	@Override
 	public boolean fallIntoTheAbyss(OneManArmyLevelIdentifier levelID) {
-		/* Because levels are disconnected */
-		return true;
+		return destroyFallingFrom(levelID);
 	}
 
 	@Override
@@ -101,37 +147,245 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	/**
-	 * Level identifiers for One Man Army
+	 * Level identifiers
 	 * 
 	 * @author smelC
 	 */
 	public static enum OneManArmyLevelIdentifier implements ILevelIdentifier {
-		// Do not rename me, names are used in i18n
-		FINAL_DUNGEON, GNOLLS_DUNGEON, GOBLIN_DUNGEON, GOBLIN_ORCS_DUNGEON, OGRES_DUNGEON, RATS_DUNGEON, TROLLS_DUNGEON,;
+		/** KOBOLDS1 */
+		KOBOLDS1,
+		/** GNOLLS1 */
+		GNOLLS1,
+		/** GNOLLS2 */
+		GNOLLS2,
+		/** GOBLINS1 */
+		GOBLINS1,
+		/** GOBLINS2 */
+		GOBLINS2,
+		/** ORCS1 */
+		ORCS1,
+		/** ORCS2 */
+		ORCS2,
+		/** ORCS3 */
+		ORCS3,
+		/** ORCS4 */
+		ORCS4,
+		/** UNDEAD_EASY_1 */
+		UNDEAD_EASY_1,
+		/** UNDEAD_EASY_2 */
+		UNDEAD_EASY_2,
+		/** OGRES1 */
+		OGRES1,
+		/** TROLLS1 */
+		TROLLS1,
+		/** TROLLS2 */
+		TROLLS2,
+		/** TROLLS3 */
+		TROLLS3,
+		/** UNDEAD_HARD_1 */
+		UNDEAD_HARD_1,
+		/** UNDEAD_HARD_2 */
+		UNDEAD_HARD_2,
+		/** UNDEAD_HARD_3 */
+		UNDEAD_HARD_3,
+		/** UNDEAD_HARD_4 */
+		UNDEAD_HARD_4,
+		/** UNDEAD_HARD_5 */
+		UNDEAD_HARD_5,
+		/** UNDEAD_HARD_6 */
+		UNDEAD_HARD_6,
+		/** UNDEAD_HARD_7 */
+		UNDEAD_HARD_7,
+		/** UNDEAD_HARD_8 */
+		UNDEAD_HARD_8,
+		/** EVIL1 */
+		EVIL1,
+		/** EVIL2 */
+		EVIL2,
+		/** EVIL3 */
+		EVIL3,
+		/** EVIL4 */
+		EVIL4;
+
+		public int depth() {
+			switch (this) {
+			case EVIL1:
+				return 1;
+			case EVIL2:
+				return 2;
+			case EVIL3:
+				return 3;
+			case EVIL4:
+				return 4;
+			case GNOLLS1:
+				return 1;
+			case GNOLLS2:
+				return 2;
+			case GOBLINS1:
+				return 1;
+			case GOBLINS2:
+				return 2;
+			case KOBOLDS1:
+				return 1;
+			case OGRES1:
+				return 1;
+			case ORCS1:
+				return 1;
+			case ORCS2:
+				return 2;
+			case ORCS3:
+				return 3;
+			case ORCS4:
+				return 4;
+			case TROLLS1:
+				return 1;
+			case TROLLS2:
+				return 2;
+			case TROLLS3:
+				return 3;
+			case UNDEAD_EASY_1:
+				return 1;
+			case UNDEAD_EASY_2:
+				return 2;
+			case UNDEAD_HARD_1:
+				return 1;
+			case UNDEAD_HARD_2:
+				return 2;
+			case UNDEAD_HARD_3:
+				return 3;
+			case UNDEAD_HARD_4:
+				return 4;
+			case UNDEAD_HARD_5:
+				return 5;
+			case UNDEAD_HARD_6:
+				return 6;
+			case UNDEAD_HARD_7:
+				return 7;
+			case UNDEAD_HARD_8:
+				return 8;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 
 		/**
 		 * @return The next more difficult level or this itself if the most difficult
 		 */
 		public OneManArmyLevelIdentifier getMoreDifficult() {
 			switch (this) {
-			case FINAL_DUNGEON:
-				return FINAL_DUNGEON;
-			case GNOLLS_DUNGEON:
-				return GOBLIN_ORCS_DUNGEON;
-			case GOBLIN_DUNGEON:
-				return GOBLIN_ORCS_DUNGEON;
-			case GOBLIN_ORCS_DUNGEON:
-				return OGRES_DUNGEON;
-			case OGRES_DUNGEON:
-				return TROLLS_DUNGEON;
-			case RATS_DUNGEON:
-				return GOBLIN_DUNGEON;
-			case TROLLS_DUNGEON:
-				return FINAL_DUNGEON;
+			case EVIL1:
+				return EVIL2;
+			case EVIL2:
+				return EVIL3;
+			case EVIL3:
+				return EVIL4;
+			case EVIL4:
+				/* Do not use another dungeon */
+				return EVIL4;
+			case GNOLLS1:
+				return GNOLLS2;
+			case GNOLLS2:
+				/* Do not use another dungeon */
+				return GNOLLS2;
+			case GOBLINS1:
+				return GOBLINS2;
+			case GOBLINS2:
+				/* Do not use another dungeon */
+				return GOBLINS2;
+			case KOBOLDS1:
+				/* Do not use another dungeon */
+				return KOBOLDS1;
+			case OGRES1:
+				/* Do not use another dungeon */
+				return OGRES1;
+			case ORCS1:
+				return ORCS2;
+			case ORCS2:
+				return ORCS3;
+			case ORCS3:
+				return ORCS4;
+			case ORCS4:
+				/* Do not use another dungeon */
+				return ORCS4;
+			case TROLLS1:
+				return TROLLS2;
+			case TROLLS2:
+				return TROLLS3;
+			case TROLLS3:
+				/* Do not use another dungeon */
+				return TROLLS3;
+			case UNDEAD_EASY_1:
+				return UNDEAD_EASY_2;
+			case UNDEAD_EASY_2:
+				/* Do not use another dungeon */
+				return UNDEAD_EASY_2;
+			case UNDEAD_HARD_1:
+				return UNDEAD_HARD_2;
+			case UNDEAD_HARD_2:
+				return UNDEAD_HARD_3;
+			case UNDEAD_HARD_3:
+				return UNDEAD_HARD_4;
+			case UNDEAD_HARD_4:
+				return UNDEAD_HARD_5;
+			case UNDEAD_HARD_5:
+				return UNDEAD_HARD_6;
+			case UNDEAD_HARD_6:
+				return UNDEAD_HARD_7;
+			case UNDEAD_HARD_7:
+				return UNDEAD_HARD_8;
+			case UNDEAD_HARD_8:
+				/* Do not use another dungeon */
+				return UNDEAD_HARD_8;
 			}
-			throw Utils.newUnmatchedISE(this);
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		public OneManArmyLevelKind getLevelKind() {
+			switch (this) {
+			case EVIL1:
+			case EVIL2:
+			case EVIL3:
+			case EVIL4:
+				return OneManArmyLevelKind.EVIL;
+			case GNOLLS1:
+			case GNOLLS2:
+				return OneManArmyLevelKind.GNOLLS;
+			case GOBLINS1:
+			case GOBLINS2:
+				return OneManArmyLevelKind.GOBLINS;
+			case KOBOLDS1:
+				return OneManArmyLevelKind.KOBOLDS;
+			case OGRES1:
+				return OneManArmyLevelKind.OGRES;
+			case ORCS1:
+			case ORCS2:
+			case ORCS3:
+			case ORCS4:
+				return OneManArmyLevelKind.ORCS;
+			case TROLLS1:
+			case TROLLS2:
+			case TROLLS3:
+				return OneManArmyLevelKind.TROLLS;
+			case UNDEAD_EASY_1:
+			case UNDEAD_EASY_2:
+				return OneManArmyLevelKind.UNDEAD_EASY;
+			case UNDEAD_HARD_1:
+			case UNDEAD_HARD_2:
+			case UNDEAD_HARD_3:
+			case UNDEAD_HARD_4:
+			case UNDEAD_HARD_5:
+			case UNDEAD_HARD_6:
+			case UNDEAD_HARD_7:
+			case UNDEAD_HARD_8:
+				return OneManArmyLevelKind.UNDEAD_EASY;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+	}
+
+	public static enum OneManArmyLevelKind {
+		// Do not rename me, names are used in i18n
+		KOBOLDS, GNOLLS, GOBLINS, ORCS, UNDEAD_EASY, OGRES, TROLLS, UNDEAD_HARD, EVIL
 	}
 
 }
