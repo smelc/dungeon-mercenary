@@ -38,7 +38,7 @@ public interface ILevelColors<C> {
 	public C getGrass(int i);
 
 	/** @return Lighter color first */
-	public Pair<C, C> getHealths();
+	public Pair<C, C> getHealths(boolean ally);
 
 	public C getOpenDoorsBG();
 

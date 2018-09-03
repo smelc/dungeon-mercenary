@@ -19,6 +19,7 @@ public class LevelColors<C> implements ILevelColors<C> {
 	protected final ColorTheme theme;
 	protected final IPixelsTheme pixels;
 
+	protected final Pair<C, C> allyHealths;
 	protected final C chasmBG;
 	protected final C chasmFG;
 	protected final C chasmNeighborBG;
@@ -55,9 +56,10 @@ public class LevelColors<C> implements ILevelColors<C> {
 	 * @param deepWatersFG
 	 */
 	public LevelColors(ColorTheme theme, List<C> wallsFG, List<C> wallsBG, List<C> floorsBG, List<C> grasses,
-			Pair<C, C> healths, List<C> deepWatersBG, List<C> deepWatersFG, List<C> shallowWatersBG,
-			List<C> shallowWatersFG, /* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG, List<C> closedDoorsBG,
-			C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG, C pedestalBG, C poisonFG) {
+			Pair<C, C> healths, Pair<C, C> allyHealths, List<C> deepWatersBG, List<C> deepWatersFG,
+			List<C> shallowWatersBG, List<C> shallowWatersFG, /* @Nullable */ C doorsFG, /* @Nullable */ C openDoorsBG,
+			List<C> closedDoorsBG, C tomb, C torch, List<C> redCarpetBG, C chasmBG, C chasmFG, C chasmNeighborBG,
+			C pedestalBG, C poisonFG) {
 		this.theme = theme;
 		this.pixels = new PixelsTheme(theme);
 
@@ -71,6 +73,7 @@ public class LevelColors<C> implements ILevelColors<C> {
 		this.floorsBG = floorsBG;
 		this.grasses = grasses;
 		this.healths = healths;
+		this.allyHealths = allyHealths;
 		this.openDoorsBG = openDoorsBG == null ? wallsBG.get(0) : openDoorsBG;
 		this.pedestalBG = pedestalBG;
 		this.poisonFG = poisonFG;
@@ -86,11 +89,11 @@ public class LevelColors<C> implements ILevelColors<C> {
 	@Override
 	public ILevelColors<C> applyFilter(EndoFilter<C> f) {
 		return new LevelColors<C>(theme, applyFilter(f, wallsFG), applyFilter(f, wallsBG), applyFilter(f, floorsBG),
-				applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, deepWatersBG),
-				applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG), applyFilter(f, shallowWatersFG),
-				f.alter(doorsFG), f.alter(openDoorsBG), applyFilter(f, closedDoorsBG), f.alter(tomb), f.alter(torch),
-				applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG), f.alter(chasmNeighborBG),
-				f.alter(pedestalBG), f.alter(poisonFG));
+				applyFilter(f, grasses), applyFilter(f, healths), applyFilter(f, allyHealths),
+				applyFilter(f, deepWatersBG), applyFilter(f, deepWatersFG), applyFilter(f, shallowWatersBG),
+				applyFilter(f, shallowWatersFG), f.alter(doorsFG), f.alter(openDoorsBG), applyFilter(f, closedDoorsBG),
+				f.alter(tomb), f.alter(torch), applyFilter(f, redCarpetBG), f.alter(chasmBG), f.alter(chasmFG),
+				f.alter(chasmNeighborBG), f.alter(pedestalBG), f.alter(poisonFG));
 	}
 
 	@Override
@@ -139,8 +142,8 @@ public class LevelColors<C> implements ILevelColors<C> {
 	}
 
 	@Override
-	public Pair<C, C> getHealths() {
-		return healths;
+	public Pair<C, C> getHealths(boolean ally) {
+		return ally ? allyHealths : healths;
 	}
 
 	@Override

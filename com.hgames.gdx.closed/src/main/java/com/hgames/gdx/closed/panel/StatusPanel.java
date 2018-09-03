@@ -1335,7 +1335,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			/* We're initializing, should not happen */
 			return;
 
-		final Pair<Color, Color> healths = levelColors.getHealths();
+		final boolean ally = player.getTeam().allies(ae.getTeam(), false);
+		final Pair<Color, Color> healths = levelColors.getHealths(ally);
 
 		final int aeh = Math.max(0, ae.getHealth());
 		final int aefh = Math.max(0, ae.getFullHealth());
