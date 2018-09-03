@@ -519,19 +519,19 @@ public class TextMapParser {
 			return 'ḑ';
 		case CHAOS_DOG:
 			return 'd';
-		case BLUE_BABY_DRAGON:
+		case DRAGON_BLUE_BABY:
 			return 'ḑ';
-		case GREEN_BABY_DRAGON:
+		case DRAGON_GREEN_BABY:
 			return 'ḋ';
-		case GREEN_DRAGON:
+		case DRAGON_GREEN:
 			return 'Ḋ';
-		case BLUE_DRAGON:
+		case DRAGON_BLUE:
 			return 'Ḑ';
-		case BLACK_DRAGON:
+		case DRAGON_BLACK:
 			return 'Ď';
-		case RED_DRAGON:
+		case DRAGON_RED:
 			return 'Ḍ';
-		case GOLD_DRAGON:
+		case DRAGON_GOLD:
 			return 'Đ';
 		case CHAOS_DWARF_HANDGUNNER:
 			return 'ẁ';

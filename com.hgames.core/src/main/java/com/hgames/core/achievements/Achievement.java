@@ -211,11 +211,11 @@ public enum Achievement {
 			return Achievement.GKING_SLAYER;
 		case GOBLIN_QUEEN:
 			return Achievement.GQUEEN_SLAYER;
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
+		case DRAGON_GREEN:
+		case DRAGON_BLUE:
+		case DRAGON_BLACK:
+		case DRAGON_RED:
+		case DRAGON_GOLD:
 			return Achievement.DRAGON_SLAYER;
 		case LICH:
 			return Achievement.PURIFIER;
@@ -230,8 +230,8 @@ public enum Achievement {
 		case GARGOYLE:
 		case GHOUL:
 		case WHITE_GHOST:
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
+		case DRAGON_BLUE_BABY:
+		case DRAGON_GREEN_BABY:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
 		case GOBLIN_ASSASSIN:

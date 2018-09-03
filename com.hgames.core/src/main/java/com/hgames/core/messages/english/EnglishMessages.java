@@ -1032,13 +1032,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 				result.append("slaps");
 				break;
 			case CHAOS_DOG:
-			case GREEN_BABY_DRAGON:
-			case BLUE_BABY_DRAGON:
-			case GREEN_DRAGON:
-			case BLUE_DRAGON:
-			case BLACK_DRAGON:
-			case RED_DRAGON:
-			case GOLD_DRAGON:
+			case DRAGON_GREEN_BABY:
+			case DRAGON_BLUE_BABY:
+			case DRAGON_GREEN:
+			case DRAGON_BLUE:
+			case DRAGON_BLACK:
+			case DRAGON_RED:
+			case DRAGON_GOLD:
 			case RAT:
 			case POISON_WORM:
 				result.append("bites");
@@ -4353,14 +4353,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "goblin ninja";
 		case GOBLIN_QUEEN:
 			return "goblin queen";
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
+		case DRAGON_GREEN_BABY:
+		case DRAGON_BLUE_BABY:
 			return colorOf(mkind.toDragonColor(), false) + " baby dragon";
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
+		case DRAGON_GREEN:
+		case DRAGON_BLUE:
+		case DRAGON_BLACK:
+		case DRAGON_RED:
+		case DRAGON_GOLD:
 			return colorOf(mkind.toDragonColor(), false) + " dragon";
 		case KNIGHT:
 			return "knight";
@@ -4493,11 +4493,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
 		case DEATH_MAGE:
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
+		case DRAGON_GREEN:
+		case DRAGON_BLUE:
+		case DRAGON_BLACK:
+		case DRAGON_RED:
+		case DRAGON_GOLD:
 		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_ARCHER:
@@ -4506,8 +4506,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
+		case DRAGON_GREEN_BABY:
+		case DRAGON_BLUE_BABY:
 		case KNIGHT:
 		case BLUE_KNIGHT:
 		case MUD_GOLEM:

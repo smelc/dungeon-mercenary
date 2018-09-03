@@ -574,13 +574,13 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		switch (mk) {
 		case CERBERUS:
 		case CHAOS_DWARF_HANDGUNNER:
-		case BLACK_DRAGON:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
+		case DRAGON_BLACK:
+		case DRAGON_BLUE_BABY:
+		case DRAGON_BLUE:
 		case GOBLIN_ASSASSIN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
+		case DRAGON_GOLD:
+		case DRAGON_GREEN_BABY:
+		case DRAGON_GREEN:
 		case KNIGHT:
 		case BLUE_KNIGHT:
 		case KOBOLD_WIZARD:
@@ -595,7 +595,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case RED_DRAGON:
+		case DRAGON_RED:
 		case TROLL:
 		case URUK_HAI:
 		case YOUNG_VAMPIRE:

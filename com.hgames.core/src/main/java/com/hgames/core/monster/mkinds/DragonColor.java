@@ -19,15 +19,15 @@ public enum DragonColor {
 	public /* @Nullable */ MKind toMKind(boolean baby) {
 		switch (this) {
 		case GREEN:
-			return baby ? MKind.GREEN_BABY_DRAGON : MKind.GREEN_DRAGON;
+			return baby ? MKind.DRAGON_GREEN_BABY : MKind.DRAGON_GREEN;
 		case BLUE:
-			return baby ? MKind.BLUE_BABY_DRAGON : MKind.BLUE_DRAGON;
+			return baby ? MKind.DRAGON_BLUE_BABY : MKind.DRAGON_BLUE;
 		case BLACK:
-			return baby ? null : MKind.BLACK_DRAGON;
+			return baby ? null : MKind.DRAGON_BLACK;
 		case RED:
-			return baby ? null : MKind.RED_DRAGON;
+			return baby ? null : MKind.DRAGON_RED;
 		case GOLD:
-			return baby ? null : MKind.GOLD_DRAGON;
+			return baby ? null : MKind.DRAGON_GOLD;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}

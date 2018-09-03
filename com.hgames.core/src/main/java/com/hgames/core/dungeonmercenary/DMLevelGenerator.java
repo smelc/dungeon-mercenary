@@ -355,14 +355,14 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		assert title.getKind() == TitleKind.DM;
 		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 		switch (mk) {
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
+		case DRAGON_BLUE_BABY:
+		case DRAGON_GREEN_BABY:
 			return depth < 6;
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
+		case DRAGON_GREEN:
+		case DRAGON_BLUE:
+		case DRAGON_BLACK:
+		case DRAGON_RED:
+		case DRAGON_GOLD:
 			return depth < 18;
 		case PINK_ARCHER:
 		case CERBERUS:

@@ -804,17 +804,17 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return ninja;
 			case GOBLIN_QUEEN:
 				return queen;
-			case GREEN_BABY_DRAGON:
-			case GREEN_DRAGON:
+			case DRAGON_GREEN_BABY:
+			case DRAGON_GREEN:
 				return greenDragon;
-			case BLUE_BABY_DRAGON:
-			case BLUE_DRAGON:
+			case DRAGON_BLUE_BABY:
+			case DRAGON_BLUE:
 				return blueDragon;
-			case RED_DRAGON:
+			case DRAGON_RED:
 				return redDragon;
-			case BLACK_DRAGON:
+			case DRAGON_BLACK:
 				return blackDragon;
-			case GOLD_DRAGON:
+			case DRAGON_GOLD:
 				return goldDragon;
 			case CERBERUS:
 			case FAIRY:

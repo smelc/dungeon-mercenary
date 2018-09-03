@@ -1045,10 +1045,10 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
-		case BLACK_DRAGON:
+		case DRAGON_BLACK:
 		case BLACK_SPIDER:
-		case BLUE_BABY_DRAGON:
-		case BLUE_DRAGON:
+		case DRAGON_BLUE_BABY:
+		case DRAGON_BLUE:
 		case BLUE_KNIGHT:
 		case BOUNTY_HUNTRESS:
 		case CERBERUS:
@@ -1068,9 +1068,9 @@ public final class BriefMessages implements IMessages {
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
-		case GOLD_DRAGON:
-		case GREEN_BABY_DRAGON:
-		case GREEN_DRAGON:
+		case DRAGON_GOLD:
+		case DRAGON_GREEN_BABY:
+		case DRAGON_GREEN:
 		case GREEN_SPIDER:
 		case KNIGHT:
 		case KOBOLD:
@@ -1092,7 +1092,7 @@ public final class BriefMessages implements IMessages {
 		case PLAYER:
 		case POISON_WORM:
 		case RAT:
-		case RED_DRAGON:
+		case DRAGON_RED:
 		case SKELETON:
 		case SPIDER_EGG:
 		case TOTEM_FURY:

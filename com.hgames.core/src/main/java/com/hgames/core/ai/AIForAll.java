@@ -1616,9 +1616,9 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 				return SpecialPathKind.CHESS_KNIGHT;
 			case PINK_ARCHER:
 			case CERBERUS:
-			case BLACK_DRAGON:
-			case BLUE_BABY_DRAGON:
-			case BLUE_DRAGON:
+			case DRAGON_BLACK:
+			case DRAGON_BLUE_BABY:
+			case DRAGON_BLUE:
 			case CHAOS_DOG:
 			case CHAOS_DWARF_HANDGUNNER:
 			case CHAOS_FAIRY:
@@ -1634,9 +1634,9 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_NINJA:
 			case GOBLIN_QUEEN:
-			case GOLD_DRAGON:
-			case GREEN_BABY_DRAGON:
-			case GREEN_DRAGON:
+			case DRAGON_GOLD:
+			case DRAGON_GREEN_BABY:
+			case DRAGON_GREEN:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case MOUNTAIN_TROLL:
@@ -1653,7 +1653,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			case PLAYER:
 			case RAT:
 			case MASTER_OF_RATS:
-			case RED_DRAGON:
+			case DRAGON_RED:
 			case SKELETON:
 			case MOTHER_OF_SPIDERS:
 			case BLACK_SPIDER:

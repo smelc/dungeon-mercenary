@@ -24,11 +24,11 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This archer wields a magnificent long bow engraved with pink runics. His muscular arms show it's been exercising for years to master this weapon.";
 		case CERBERUS:
 			return "This cerberus is a mountain of muscles and hate. And it is blazing fast! You see smoke coming out of one of its heads";
-		case BLACK_DRAGON:
+		case DRAGON_BLACK:
 			return "This black dragon demands your fear. Its mighty obsidian scales shimmer, and its throat glows with eternal fire.";
-		case BLUE_BABY_DRAGON:
+		case DRAGON_BLUE_BABY:
 			return "This blue baby dragon has just finished a meal, playing with a goblin's bone like a toothpick. You consider that it could try your bones next.";
-		case BLUE_DRAGON:
+		case DRAGON_BLUE:
 			return "The blue dragon causes all to tremble who see it. It spreads it's wings and roars; it sounds like an orchestra as it echoes through the caves.";
 		case CHAOS_DANCER:
 			return "This chaos dancer is amazingly fast. His moves are fascinating. He would do well as a perverted king's entertainer.";
@@ -63,11 +63,11 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This goblin ninja is hard to spot. He's always hiding in the darkest corners of rooms.";
 		case GOBLIN_QUEEN:
 			return "The goblin queen proves that beauty is in the eye of the beholder. You better go find a beholder.";
-		case GOLD_DRAGON:
+		case DRAGON_GOLD:
 			return "This dragon's gold scales are covered in gemstones. It dazzles, fabulously. You feel as if serving him for the rest of your life could be a wise decision.";
-		case GREEN_BABY_DRAGON:
+		case DRAGON_GREEN_BABY:
 			return "The green baby dragon has lime-green scales with purple eyes. It coos, threateningly and its muscular body does nothing else than making you watch out.";
-		case GREEN_DRAGON:
+		case DRAGON_GREEN:
 			return "This green dragon opens and closes its mouth, poison dripping from its jaws. It has an ancient will and scales shimmer with brilliance.";
 		case KNIGHT:
 			return "This heavily armored knight is no more encumbered than you with a leather armor. He blinks from place to place.";
@@ -109,7 +109,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This rat has a long tail and a cute nose. It wants to attack you with its teeth.";
 		case MASTER_OF_RATS:
 			return "This old man is wearing a cloak made of rat pelt. His perfume clearly suggests he spent too much time in this filthy dungeon, surrounded by its disgusting friends.";
-		case RED_DRAGON:
+		case DRAGON_RED:
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
 			return "This skeleton has a ring around its finger with a name on it. It was married, long ago.";

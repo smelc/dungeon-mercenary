@@ -65,14 +65,14 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 			return newPinkArcher(team, mas);
 		case CERBERUS:
 			return newCerberus(team, mas);
-		case GREEN_BABY_DRAGON:
-		case BLUE_BABY_DRAGON:
+		case DRAGON_GREEN_BABY:
+		case DRAGON_BLUE_BABY:
 			return newDragon(team, mas, mkind.toDragonColor(), true);
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case BLACK_DRAGON:
-		case RED_DRAGON:
-		case GOLD_DRAGON:
+		case DRAGON_GREEN:
+		case DRAGON_BLUE:
+		case DRAGON_BLACK:
+		case DRAGON_RED:
+		case DRAGON_GOLD:
 			return newDragon(team, mas, mkind.toDragonColor(), false);
 		case CHAOS_DANCER:
 			return newChaosDancer(team, mas);

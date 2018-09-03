@@ -274,9 +274,9 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 		switch (pkind) {
 		case CANCEL_CAST_THROW:
 		case HELP:
-		case FULLSCREEN:
 			Global.errLog(Tags.MENUS, "Unexpected state in TextMenu::getAlignments");
 			return null;
+		case FULLSCREEN:
 		case INVENTORY:
 			return null;
 		case CAST:

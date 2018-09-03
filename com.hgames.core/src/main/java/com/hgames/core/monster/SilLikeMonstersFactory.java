@@ -64,19 +64,19 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		Attributes attrs = null;
 
 		switch (mkind) {
-		case BLACK_DRAGON:
-		case GOLD_DRAGON:
-		case GREEN_DRAGON:
-		case BLUE_DRAGON:
-		case RED_DRAGON:
+		case DRAGON_BLACK:
+		case DRAGON_GOLD:
+		case DRAGON_GREEN:
+		case DRAGON_BLUE:
+		case DRAGON_RED:
 			attack = 20;
 			evasion = 20;
 			health = OGRE_HEALTH + TROLL_HEALTH;
 			race = IRace.DRAGON;
 			attrs = Attributes.create(mkind, SpellBook.createDragonSpellBook(mkind.toDragonColor(), false));
 			break;
-		case BLUE_BABY_DRAGON:
-		case GREEN_BABY_DRAGON:
+		case DRAGON_BLUE_BABY:
+		case DRAGON_GREEN_BABY:
 			attack = 5;
 			evasion = 5;
 			health = 20;
@@ -305,16 +305,16 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case PLAYER:
 				/* Not concerned */
 				continue;
-			case BLACK_DRAGON:
-			case BLUE_DRAGON:
-			case GOLD_DRAGON:
-			case GREEN_DRAGON:
-			case RED_DRAGON:
+			case DRAGON_BLACK:
+			case DRAGON_BLUE:
+			case DRAGON_GOLD:
+			case DRAGON_GREEN:
+			case DRAGON_RED:
 				armor = Dices.manyD6(2);
 				weapon = createWeapon(Dices.manyD6(6), mkind.toDragonColor().toRunic(), 3);
 				break;
-			case BLUE_BABY_DRAGON:
-			case GREEN_BABY_DRAGON:
+			case DRAGON_BLUE_BABY:
+			case DRAGON_GREEN_BABY:
 				armor = oneD2;
 				weapon = createWeapon(oneD6, mkind.toDragonColor().toRunic(), 1);
 				break;

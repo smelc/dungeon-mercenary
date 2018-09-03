@@ -42,7 +42,7 @@ public class EnglishMessagesTests {
 		final HTitle<?> title = Global.getTitle();
 		final HMonstersFactory mfactory = title.getHatchery();
 		final IAnimate sk = mfactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
-		final IAnimate rd = mfactory.create(Team.MONSTERS, MKind.RED_DRAGON, AIState.WANDERING);
+		final IAnimate rd = mfactory.create(Team.MONSTERS, MKind.DRAGON_RED, AIState.WANDERING);
 		final IAnimate rat = mfactory.create(Team.MONSTERS, MKind.RAT, AIState.WANDERING);
 		final IAnimate pw = mfactory.create(Team.MONSTERS, MKind.POISON_WORM, AIState.WANDERING);
 		final IRace race = IRace.DWARF;
@@ -66,11 +66,11 @@ public class EnglishMessagesTests {
 		System.out.println(msgs.wavesHisHandsAndAFooBloodLustGetsDecupled(sk, null));
 		System.out.println(msgs.wavesHisHandsAndAFooBloodLustGetsDecupled(sk, sk));
 		System.out.println("---");
-		System.out.println(msgs.wavesHisHandsAndAFooAppear(sk, MKind.BLACK_DRAGON));
-		System.out.println(msgs.wavesHisHandsAndAFooAppear(p1, MKind.BLACK_DRAGON));
+		System.out.println(msgs.wavesHisHandsAndAFooAppear(sk, MKind.DRAGON_BLACK));
+		System.out.println(msgs.wavesHisHandsAndAFooAppear(p1, MKind.DRAGON_BLACK));
 		System.out.println(msgs.wavesHisHandsAndAFooAppear(p1, null));
 		System.out.println(msgs.wavesHisHandsAndAFooAppear(sk, null));
-		System.out.println(msgs.wavesHisHandsAndAFooAppear(null, MKind.BLACK_DRAGON));
+		System.out.println(msgs.wavesHisHandsAndAFooAppear(null, MKind.DRAGON_BLACK));
 		System.out.println("---");
 		System.out.println(msgs.wavesHisHandsButProtectionFails(sk, rd));
 		System.out.println(msgs.wavesHisHandsButProtectionFails(sk, p1));
