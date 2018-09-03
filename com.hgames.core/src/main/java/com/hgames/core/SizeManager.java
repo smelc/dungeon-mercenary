@@ -126,7 +126,8 @@ public class SizeManager {
 		assert 0 <= infoPanelBotLeftY;
 
 		this.statusPanelHorizontalCells = horizontalStatusPanel ? horizontalCells : inventoryPanelWouldBeHCells;
-		this.statusPanelVerticalCells = horizontalStatusPanel ? infoPanelWouldBeVCells : verticalCells;
+		this.statusPanelVerticalCells = horizontalStatusPanel ? infoPanelWouldBeVCells
+				: (verticalCells - (sty.showInfoPanel ? infoPanelWouldBeVCells : 0));
 
 		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellPixelsWidth;
 		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
