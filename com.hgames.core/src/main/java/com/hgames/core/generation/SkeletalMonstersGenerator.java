@@ -1,6 +1,6 @@
 package com.hgames.core.generation;
 
-import static com.hgames.core.monster.MKind.BLUE_KNIGHT;
+import static com.hgames.core.monster.MKind.KNIGHT_BLUE;
 import static com.hgames.core.monster.MKind.CHAOS_DWARF_HANDGUNNER;
 import static com.hgames.core.monster.MKind.GOBLIN_ARCHER;
 import static com.hgames.core.monster.MKind.GOBLIN_MECHANIC;
@@ -13,7 +13,7 @@ import static com.hgames.core.monster.MKind.OGRE_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_CROSSBOWMAN;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
 import static com.hgames.core.monster.MKind.ORC_WITCH;
-import static com.hgames.core.monster.MKind.URUK_HAI;
+import static com.hgames.core.monster.MKind.ORC_WARRIOR;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.and;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.roulette3;
@@ -50,12 +50,12 @@ public abstract class SkeletalMonstersGenerator<I extends ILevelIdentifier> impl
 			.disjunct(GOBLIN_MECHANIC, 1);
 	protected static final IMonstersGroupGenerator<MKind, IAnimate> KNIGHT_N_SUPPORT = and(KNIGHT,
 			CHAOS_DWARF_HANDGUNNER, CHAOS_DWARF_HANDGUNNER);
-	protected static final IMonstersGroupGenerator<MKind, IAnimate> BLUE_KNIGHT_N_SUPPORT = and(BLUE_KNIGHT,
+	protected static final IMonstersGroupGenerator<MKind, IAnimate> BLUE_KNIGHT_N_SUPPORT = and(KNIGHT_BLUE,
 			CHAOS_DWARF_HANDGUNNER, CHAOS_DWARF_HANDGUNNER);
 	protected static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_SPICING = or(ORC_CROSSBOWMAN, ORC_SHAMAN,
 			ORC_WITCH);
 	protected static final IMonstersGroupGenerator<MKind, IAnimate> ORCS_HOT_SPICING = or(ORC_CROSSBOWMAN, ORC_SHAMAN,
-			ORC_WITCH, OGRE, URUK_HAI);
+			ORC_WITCH, OGRE, ORC_WARRIOR);
 	private static final IMonstersGroupGenerator<MKind, IAnimate> OGRE_SPICING = or(OGRE_ARTILLERYMAN, OGRE_SHAMAN);
 	protected static final IMonstersGroupGenerator<MKind, IAnimate> OGRE_ROULETTE = roulette3(OGRE, OGRE_SPICING);
 	protected static final IMonstersGroupGenerator<MKind, IAnimate> SMALL_SPIDERS;

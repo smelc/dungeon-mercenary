@@ -822,7 +822,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return get(Colors.MAGIC_DRAIN);
 			case KNIGHT:
 				return knight;
-			case BLUE_KNIGHT:
+			case KNIGHT_BLUE:
 				return get(RunicKind.LIGHTNING.getColor());
 			case MUD_GOLEM:
 				return mudGolem;
@@ -844,21 +844,21 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GHOUL:
 			case MASTER_OF_RATS:
 			case POISON_WORM:
-			case GREEN_SPIDER:
+			case SPIDER_GREEN:
 				return get(RunicKind.POISON.getColor());
 			case GARGOYLE:
 			case RAT:
 				return rat;
 			case SKELETON:
 				return skeleton;
-			case BLACK_SPIDER:
+			case SPIDER_BLACK:
 				return getBlack();
-			case PINK_SPIDER:
+			case SPIDER_PINK:
 				return get(RunicKind.PARALYSIS.getColor());
-			case WHITE_SPIDER:
+			case SPIDER_WHITE:
 				return getWhite();
 			case SPIDER_EGG:
-			case MOTHER_OF_SPIDERS:
+			case SPIDER_MOTHER:
 				return spiderMother;
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
@@ -874,7 +874,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return youngVampire;
 			case UNICORN:
 				return unicorn;
-			case URUK_HAI:
+			case ORC_WARRIOR:
 				return urukHai;
 			case WHITE_GHOST:
 				return getWhite();

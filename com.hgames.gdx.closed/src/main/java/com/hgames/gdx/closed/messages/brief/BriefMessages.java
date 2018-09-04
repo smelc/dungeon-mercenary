@@ -1046,10 +1046,10 @@ public final class BriefMessages implements IMessages {
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
 		case DRAGON_BLACK:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case DRAGON_BLUE_BABY:
 		case DRAGON_BLUE:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case BOUNTY_HUNTRESS:
 		case CERBERUS:
 		case CHAOS_DANCER:
@@ -1071,13 +1071,13 @@ public final class BriefMessages implements IMessages {
 		case DRAGON_GOLD:
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
-		case GREEN_SPIDER:
+		case SPIDER_GREEN:
 		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case LICH:
 		case MASTER_OF_RATS:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -1088,7 +1088,7 @@ public final class BriefMessages implements IMessages {
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PINK_ARCHER:
-		case PINK_SPIDER:
+		case SPIDER_PINK:
 		case PLAYER:
 		case POISON_WORM:
 		case RAT:
@@ -1102,9 +1102,9 @@ public final class BriefMessages implements IMessages {
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 		case YOUNG_VAMPIRE:
 			return bundle.get("monster_" + mkind.name());
 		}

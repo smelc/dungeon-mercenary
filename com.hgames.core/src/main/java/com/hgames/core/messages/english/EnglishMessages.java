@@ -1000,7 +1000,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case GOBLIN_NECROMANCER:
 			case GOBLIN_QUEEN:
 			case KNIGHT:
-			case BLUE_KNIGHT:
+			case KNIGHT_BLUE:
 			case SKELETON:
 				result.append("cuts");
 				break;
@@ -1043,11 +1043,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case POISON_WORM:
 				result.append("bites");
 				break;
-			case BLACK_SPIDER:
-			case GREEN_SPIDER:
-			case MOTHER_OF_SPIDERS:
-			case PINK_SPIDER:
-			case WHITE_SPIDER:
+			case SPIDER_BLACK:
+			case SPIDER_GREEN:
+			case SPIDER_MOTHER:
+			case SPIDER_PINK:
+			case SPIDER_WHITE:
 				result.append("stings");
 				break;
 			case OGRE:
@@ -1057,7 +1057,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case GOBLIN_KING:
 			case TROLL:
 			case MOUNTAIN_TROLL:
-			case URUK_HAI:
+			case ORC_WARRIOR:
 				result.append("slams");
 				break;
 			case UNICORN:
@@ -3381,7 +3381,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(", because you killed a spider!", null);
 			break;
 		case GIMLI:
-			result.append(", because you killed an uruk-hai!", null);
+			result.append(", because you killed an orc warrior!", null);
 			break;
 		case GKING_SLAYER:
 			result.append(", because you killed the goblin king!", null);
@@ -4364,7 +4364,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return colorOf(mkind.toDragonColor(), false) + " dragon";
 		case KNIGHT:
 			return "knight";
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 			return "blue knight";
 		case BOUNTY_HUNTRESS:
 			return "bounty huntress";
@@ -4390,8 +4390,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "orc shaman";
 		case ORC_WITCH:
 			return "orc witch";
-		case URUK_HAI:
-			return "uruk hai";
+		case ORC_WARRIOR:
+			return "orc warrior";
 		case PLAYER:
 			return "him";
 		case RAT:
@@ -4400,17 +4400,17 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "master of rats";
 		case SKELETON:
 			return "skeleton";
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 			return "black spider";
-		case GREEN_SPIDER:
+		case SPIDER_GREEN:
 			return "green spider";
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			return "mother of spiders";
 		case SPIDER_EGG:
 			return "spider egg";
-		case PINK_SPIDER:
+		case SPIDER_PINK:
 			return "pink spider";
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 			return "white spider";
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
@@ -4509,7 +4509,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case DRAGON_GREEN_BABY:
 		case DRAGON_BLUE_BABY:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case MUD_GOLEM:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
@@ -4519,7 +4519,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case MASTER_OF_RATS:
 		case TROLL:
 		case MOUNTAIN_TROLL:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
 		case PLAYER:
 			return Gender.MALE;
@@ -4531,11 +4531,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
 		case ORC_WITCH:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case UNICORN:
 			return Gender.FEMALE;
 		case CERBERUS:

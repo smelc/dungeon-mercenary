@@ -149,7 +149,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			health = GOBLIN_HEALTH * 2;
 			race = IRace.GOBLIN;
 			break;
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KNIGHT:
 			attack = 7;
 			evasion = 7;
@@ -213,16 +213,16 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			health = GOBLIN_HEALTH - 2;
 			race = IRace.DUMB_UNDEAD;
 			break;
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			attack = 12;
 			evasion = 16;
 			health = SPIDER_HEALTH * 4;
 			race = IRace.SPIDER;
 			break;
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 			attack = 3;
 			evasion = 8;
 			health = SPIDER_HEALTH;
@@ -251,7 +251,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case UNICORN:
 			race = IRace.UNICORN;
 			break;
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			throw new IllegalStateException("Remove me");
 		case WHITE_GHOST:
 			attack = 0;
@@ -351,11 +351,11 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case GOBLIN_QUEEN:
 				armor = oneD4;
 				break;
-			case BLUE_KNIGHT:
+			case KNIGHT_BLUE:
 			case KNIGHT:
 			case LICH:
 			case MASTER_OF_RATS:
-			case MOTHER_OF_SPIDERS:
+			case SPIDER_MOTHER:
 			case MUD_GOLEM:
 				break;
 			case OGRE:
@@ -370,9 +370,9 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				armor = oneD2;
 				break;
 			case PINK_ARCHER:
-			case PINK_SPIDER:
-			case GREEN_SPIDER:
-			case BLACK_SPIDER:
+			case SPIDER_PINK:
+			case SPIDER_GREEN:
+			case SPIDER_BLACK:
 				armor = oneD4;
 				break;
 			case POISON_WORM:
@@ -393,8 +393,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				armor = Dices.manyD4(3);
 				break;
 			case UNICORN:
-			case URUK_HAI:
-			case WHITE_SPIDER:
+			case ORC_WARRIOR:
+			case SPIDER_WHITE:
 			case YOUNG_VAMPIRE:
 				break;
 			}

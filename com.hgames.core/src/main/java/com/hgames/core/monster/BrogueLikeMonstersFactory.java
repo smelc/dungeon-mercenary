@@ -110,7 +110,7 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 			return newGoblinKingOrQueen(team, false, mas);
 		case KNIGHT:
 			return newKnight(team, mas, KnightKind.VANILLA);
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 			return newKnight(team, mas, KnightKind.BLUE);
 		case BOUNTY_HUNTRESS:
 			return newMageHuntress(team, mas);
@@ -145,12 +145,12 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 			return newRat(team, mas);
 		case SKELETON:
 			return newSkeleton(team, mas);
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
 		case SPIDER_EGG:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 			return newSpider(team, SpiderKind.of(mkind), mas);
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
@@ -164,7 +164,7 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 			return newMoutainTroll(team, mas);
 		case UNICORN:
 			return newUnicorn(team, mas);
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return newUrukHai(team, mas);
 		case YOUNG_VAMPIRE:
 			return newYoungVampire(team, mas);
@@ -468,7 +468,7 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 
 	/** @return An uruk hai at (0, 0). */
 	private IAnimate newUrukHai(Team team, AI mas) {
-		return build(IRace.ORC, team, MKind.URUK_HAI, BrogueLikeMonstersFactory.ORC_HEALTH, mas, null,
+		return build(IRace.ORC, team, MKind.ORC_WARRIOR, BrogueLikeMonstersFactory.ORC_HEALTH, mas, null,
 				BrogueLikeInventories.URUK_HAI_INVENTORY);
 	}
 

@@ -346,7 +346,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			 * that "You become colorblind" is written after.
 			 */
 			if (0 < damageDealt && attacked.isPlayer() && attacker.getAttackerKind() == AttackerKind.ANIMATE_ELEMENT) {
-				if (attacker.getMonsterKind() == MKind.BLACK_SPIDER) {
+				if (attacker.getMonsterKind() == MKind.SPIDER_BLACK) {
 					attacked.getAttributes().addTemporaryEffect(EffectKind.MONOCHROMATISM, -1);
 					game.setColorFilter(ColorFilterKind.MONOCHROMATIC);
 					addInfo(game.getMessages().youBecomeColorblind());

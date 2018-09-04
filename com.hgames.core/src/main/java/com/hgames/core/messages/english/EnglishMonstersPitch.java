@@ -71,7 +71,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This green dragon opens and closes its mouth, poison dripping from its jaws. It has an ancient will and scales shimmer with brilliance.";
 		case KNIGHT:
 			return "This heavily armored knight is no more encumbered than you with a leather armor. He blinks from place to place.";
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 			return "This heavily armored knight is no more encumbered than you with a leather armor. His coat of arms consists in a lightning going through a warp portal.";
 		case KOBOLD:
 			return "This kobold is chewing on its tails. Its staring at you like you're the one with the problem.";
@@ -113,17 +113,17 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This red dragon has claws that pierce the ground like it was soft sand. Its eyes shimmer with rage.";
 		case SKELETON:
 			return "This skeleton has a ring around its finger with a name on it. It was married, long ago.";
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 			return "This black spider has eyes that shimmer like a rainbow. It yearns for your eyes.";
-		case GREEN_SPIDER:
+		case SPIDER_GREEN:
 			return "This green spider has red eyes and its sting drips of slimy liquid.";
 		case SPIDER_EGG:
 			return "This big egg stinks. You discern that something is moving in there.";
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			return "This enormous spider is covered in sticky eggs. Its pink carapace is covered in sores. Vicious intelligence shows through its numerous eyes.";
-		case PINK_SPIDER:
+		case SPIDER_PINK:
 			return "This pink spider has yellow eyes and you wonder what its sharp sting could do to you.";
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 			return "This spider is as white as bone, and it hisses when it sees you.";
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
@@ -135,7 +135,7 @@ public class EnglishMonstersPitch implements IMonstersPitch {
 			return "This troll is lanky and lime-green, with big feet. It's covered in tattoos, and smiling at you.";
 		case UNICORN:
 			return "This unicorn moves so gracefully, you wonder what brought her in this slummy dungeon. Or maybe it's bringing a fragment of its inner light to combat darkness?";
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return "This orc glows from the various runes painted on its body. Its war-cry has many different pitches.";
 		case WHITE_GHOST:
 			return "This ghost is just floating in anguish. You can feel its sad aura as it drifts around.";

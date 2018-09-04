@@ -73,10 +73,10 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 				continue;
 			case CERBERUS:
 			case DRAGON_BLACK:
-			case BLACK_SPIDER:
+			case SPIDER_BLACK:
 			case DRAGON_BLUE_BABY:
 			case DRAGON_BLUE:
-			case BLUE_KNIGHT:
+			case KNIGHT_BLUE:
 			case CHAOS_DANCER:
 			case CHAOS_DOG:
 			case CHAOS_FAIRY:
@@ -94,14 +94,14 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			case DRAGON_GOLD:
 			case DRAGON_GREEN_BABY:
 			case DRAGON_GREEN:
-			case GREEN_SPIDER:
+			case SPIDER_GREEN:
 			case KNIGHT:
 			case KOBOLD:
 			case KOBOLD_WIZARD:
 			case BOUNTY_HUNTRESS:
 			case LICH:
 			case MASTER_OF_RATS:
-			case MOTHER_OF_SPIDERS:
+			case SPIDER_MOTHER:
 			case MOUNTAIN_TROLL:
 			case MUD_GOLEM:
 			case OGRE:
@@ -110,7 +110,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			case ORC_SHAMAN:
 			case ORC_WITCH:
 			case PINK_ARCHER:
-			case PINK_SPIDER:
+			case SPIDER_PINK:
 			case PLAYER:
 			case POISON_WORM:
 			case RAT:
@@ -124,9 +124,9 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			case TOTEM_TOUGHNESS:
 			case TROLL:
 			case UNICORN:
-			case URUK_HAI:
+			case ORC_WARRIOR:
 			case WHITE_GHOST:
-			case WHITE_SPIDER:
+			case SPIDER_WHITE:
 			case YOUNG_VAMPIRE:
 				continue;
 			}

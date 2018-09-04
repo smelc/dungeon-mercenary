@@ -582,7 +582,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
 		case BOUNTY_HUNTRESS:
@@ -597,7 +597,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case ORC_WITCH:
 		case DRAGON_RED:
 		case TROLL:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
 			return true;
 		case PINK_ARCHER:
@@ -625,12 +625,12 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
 		case SPIDER_EGG:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case UNICORN:
 		case WHITE_GHOST:
 		case POISON_WORM:

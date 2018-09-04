@@ -13,34 +13,34 @@ public enum SpiderKind {
 	public MKind toMKind() {
 		switch (this) {
 		case BLACK:
-			return MKind.BLACK_SPIDER;
+			return MKind.SPIDER_BLACK;
 		case EGG:
 			return MKind.SPIDER_EGG;
 		case GREEN:
-			return MKind.GREEN_SPIDER;
+			return MKind.SPIDER_GREEN;
 		case MOTHER:
-			return MKind.MOTHER_OF_SPIDERS;
+			return MKind.SPIDER_MOTHER;
 		case PINK:
-			return MKind.PINK_SPIDER;
+			return MKind.SPIDER_PINK;
 		case WHITE:
-			return MKind.WHITE_SPIDER;
+			return MKind.SPIDER_WHITE;
 		}
 		throw Utils.newUnmatchedISE(this);
 	}
 
 	public static SpiderKind of(MKind mkind) {
 		switch (mkind) {
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 			return SpiderKind.BLACK;
-		case GREEN_SPIDER:
+		case SPIDER_GREEN:
 			return SpiderKind.GREEN;
 		case SPIDER_EGG:
 			return SpiderKind.EGG;
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			return SpiderKind.MOTHER;
-		case PINK_SPIDER:
+		case SPIDER_PINK:
 			return SpiderKind.PINK;
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 			return SpiderKind.WHITE;
 		case PINK_ARCHER:
 		case CERBERUS:
@@ -67,7 +67,7 @@ public enum SpiderKind {
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -93,7 +93,7 @@ public enum SpiderKind {
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:

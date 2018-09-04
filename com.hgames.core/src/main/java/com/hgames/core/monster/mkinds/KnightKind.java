@@ -12,7 +12,7 @@ public enum KnightKind {
 	public MKind toMKind() {
 		switch (this) {
 		case BLUE:
-			return MKind.BLUE_KNIGHT;
+			return MKind.KNIGHT_BLUE;
 		case VANILLA:
 			return MKind.KNIGHT;
 		}

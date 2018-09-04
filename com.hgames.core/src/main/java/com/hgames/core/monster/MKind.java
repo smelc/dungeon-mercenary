@@ -46,7 +46,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	/** Dancer with a special move */
 	CHAOS_DANCER, CHAOS_DOG, CHAOS_DWARF_HANDGUNNER, CHAOS_FAIRY, DEATH_MAGE,
 	/** Usually an ally */
-	FAIRY, GARGOYLE, WHITE_GHOST, GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_MECHANIC, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, DRAGON_GREEN_BABY, DRAGON_BLUE_BABY, DRAGON_GREEN, DRAGON_BLUE, DRAGON_RED, DRAGON_BLACK, DRAGON_GOLD, GHOUL, KNIGHT, BLUE_KNIGHT, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, BOUNTY_HUNTRESS, LICH, OGRE, OGRE_SHAMAN, OGRE_ARTILLERYMAN, ORC, ORC_CROSSBOWMAN, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, MASTER_OF_RATS, SKELETON,
+	FAIRY, GARGOYLE, WHITE_GHOST, GOBLIN, GOBLIN_ARCHER, GOBLIN_ASSASSIN, GOBLIN_KING, GOBLIN_MECHANIC, GOBLIN_NECROMANCER, GOBLIN_NINJA, GOBLIN_QUEEN, DRAGON_GREEN_BABY, DRAGON_BLUE_BABY, DRAGON_GREEN, DRAGON_BLUE, DRAGON_RED, DRAGON_BLACK, DRAGON_GOLD, GHOUL, KNIGHT, KNIGHT_BLUE, MUD_GOLEM, KOBOLD, KOBOLD_WIZARD, BOUNTY_HUNTRESS, LICH, OGRE, OGRE_SHAMAN, OGRE_ARTILLERYMAN, ORC, ORC_CROSSBOWMAN, ORC_SHAMAN, ORC_WITCH, PLAYER, RAT, MASTER_OF_RATS, SKELETON,
 	/** Totem that makes nearby monster as if they drank a fury potion */
 	TOTEM_FURY,
 	/** Totems that makes nearby monsters regenerate */
@@ -60,9 +60,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	/** Vanilla troll */
 	TROLL,
 	/** Usually an ally */
-	UNICORN, MOUNTAIN_TROLL, BLACK_SPIDER, GREEN_SPIDER, SPIDER_EGG, MOTHER_OF_SPIDERS, PINK_SPIDER, WHITE_SPIDER,
+	UNICORN, MOUNTAIN_TROLL,
+	/** Spiders */
+	SPIDER_BLACK, SPIDER_EGG, SPIDER_GREEN, SPIDER_MOTHER, SPIDER_PINK, SPIDER_WHITE,
 	// FIXME Rename into ORC_WARRIOR
-	URUK_HAI, YOUNG_VAMPIRE,
+	ORC_WARRIOR, YOUNG_VAMPIRE,
 	POISON_WORM;
 
 	public static final MKind[] BABY_DRAGON_KINDS;
@@ -104,7 +106,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN:
 		case GHOUL:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -116,12 +118,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
 		case SPIDER_EGG:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
@@ -129,7 +131,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return true;
@@ -172,11 +174,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
 		case MASTER_OF_RATS:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 		case SPIDER_EGG:
 		case CERBERUS:
 		case DRAGON_BLACK:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case DRAGON_BLUE_BABY:
 		case DRAGON_BLUE:
 		case CHAOS_DANCER:
@@ -196,7 +198,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
@@ -213,16 +215,16 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RAT:
 		case DRAGON_RED:
 		case SKELETON:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
+		case SPIDER_GREEN:
+		case SPIDER_PINK:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
-		case URUK_HAI:
-		case WHITE_SPIDER:
+		case ORC_WARRIOR:
+		case SPIDER_WHITE:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return Team.MONSTERS;
@@ -249,7 +251,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GOLD:
 		case FAIRY:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case GARGOYLE:
@@ -270,11 +272,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return null;
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case WHITE_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_WHITE:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
 		case SPIDER_EGG:
 			return GroupKind.SPIDER_GROUP;
 		case GOBLIN:
@@ -294,7 +296,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return GroupKind.ORC_GROUP;
 		case MASTER_OF_RATS:
 		case RAT:
@@ -345,7 +347,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -362,16 +364,16 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RAT:
 		case DRAGON_RED:
 		case SKELETON:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
 		case SPIDER_EGG:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
 		case YOUNG_VAMPIRE:
 			return null;
@@ -412,7 +414,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -429,19 +431,19 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case MASTER_OF_RATS:
 		case DRAGON_RED:
 		case SKELETON:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
 		case SPIDER_EGG:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
 		case YOUNG_VAMPIRE:
 			return 0;
@@ -461,13 +463,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case SPIDER_EGG:
 			return ImpossibleSlithing.NO_THROAT;
 		case RAT:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 			return ImpossibleSlithing.TOO_SMALL;
 		case CERBERUS:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 		case DRAGON_BLUE:
 		case DRAGON_GREEN:
 		case DRAGON_BLACK:
@@ -500,7 +502,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -514,7 +516,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case SKELETON:
 		case UNICORN:
 		case YOUNG_VAMPIRE:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return null;
 		}
 		throw Utils.newUnmatchedISE(this);
@@ -567,7 +569,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case BOUNTY_HUNTRESS:
 			return 'h';
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 			return 'κ';
 		case KOBOLD:
 		case KOBOLD_WIZARD:
@@ -587,7 +589,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return 'o';
 		case ORC:
 		case ORC_WITCH:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return 'o';
 		case DEATH_MAGE:
 		case MASTER_OF_RATS:
@@ -610,12 +612,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 			return 'ş';
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			return 'Ş';
 		case SPIDER_EGG:
 			return '•'; // doesn't render :-( 'ѳ';
@@ -666,7 +668,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -685,14 +687,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_RED:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
 		case SPIDER_EGG:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case POISON_WORM:
 			return false;
 		}
@@ -738,7 +740,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case MOUNTAIN_TROLL:
@@ -759,13 +761,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case SKELETON:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return false;
@@ -791,11 +793,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN:
 		case GOBLIN_MECHANIC:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case OGRE_SHAMAN:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			switch (gk) {
 			case CHEST:
 				return ((Chest) guardable).getItem() != null;
@@ -836,7 +838,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case PLAYER:
 		case RAT:
 		case SKELETON:
@@ -849,11 +851,11 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case MOUNTAIN_TROLL:
 		case UNICORN:
 		case YOUNG_VAMPIRE:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
 		case SPIDER_EGG:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case POISON_WORM:
 			return false;
 		}
@@ -892,12 +894,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case POISON_WORM:
 		case RAT:
 		case SKELETON:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
 		case SPIDER_EGG:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
@@ -930,10 +932,10 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_WITCH:
 		case DRAGON_RED:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return 1;
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
 			/* Because those are very good for support and kinda powerful */
@@ -955,10 +957,10 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case PINK_ARCHER:
 		case CERBERUS:
 		case DRAGON_BLACK:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case DRAGON_BLUE_BABY:
 		case DRAGON_BLUE:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
@@ -978,14 +980,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GOLD:
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
-		case GREEN_SPIDER:
+		case SPIDER_GREEN:
 		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
 		case LICH:
 		case MASTER_OF_RATS:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -995,7 +997,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
-		case PINK_SPIDER:
+		case SPIDER_PINK:
 		case PLAYER:
 		case RAT:
 		case DRAGON_RED:
@@ -1008,9 +1010,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 		case YOUNG_VAMPIRE:
 			/* No effect */
 			return null;
@@ -1053,7 +1055,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -1069,12 +1071,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case PLAYER:
 		case RAT:
 		case MASTER_OF_RATS:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case SPIDER_EGG:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case SKELETON:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
@@ -1084,7 +1086,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return null;
@@ -1112,7 +1114,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case GHOUL:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -1129,12 +1131,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case RAT:
 		case MASTER_OF_RATS:
 		case SKELETON:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
 		case SPIDER_EGG:
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -1143,7 +1145,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TROLL:
 		case MOUNTAIN_TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return null;
@@ -1168,9 +1170,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	public MoverKind toMoverKind() {
 		switch (this) {
 		case CERBERUS:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case DRAGON_BLUE_BABY:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case BOUNTY_HUNTRESS:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
@@ -1186,13 +1188,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case DRAGON_GREEN_BABY:
-		case GREEN_SPIDER:
+		case SPIDER_GREEN:
 		case KNIGHT:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case LICH:
 		case MASTER_OF_RATS:
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
 		case OGRE:
@@ -1203,7 +1205,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_SHAMAN:
 		case ORC_WITCH:
 		case PINK_ARCHER:
-		case PINK_SPIDER:
+		case SPIDER_PINK:
 		case PLAYER:
 		case POISON_WORM:
 		case RAT:
@@ -1216,9 +1218,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 		case YOUNG_VAMPIRE:
 			return MoverKind.WALKER;
 		case DRAGON_BLACK:
@@ -1236,45 +1238,29 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 
 	public /* @Nullable */ Tile toTile() {
 		switch (this) {
-		case DRAGON_BLUE_BABY:
 		case CERBERUS:
 		case CHAOS_DANCER:
-		case CHAOS_DWARF_HANDGUNNER:
+		case DRAGON_BLUE_BABY:
 		case GARGOYLE:
 		case GHOUL:
 		case GOBLIN_MECHANIC:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
 		case MOUNTAIN_TROLL:
 		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
 		case PINK_ARCHER:
-		case PINK_SPIDER:
-		case SPIDER_EGG:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 		case TROLL:
-		case URUK_HAI:
-		case WHITE_SPIDER:
 			// (MISSING-TILE)
 			return Tile.EYED_CIRCLE;
-		case BLACK_SPIDER:
-			return Tile.MONSTER_SPIDER_BLACK;
-		case BLUE_KNIGHT:
-			return Tile.MONSTER_KNIGHT_BLUE;
 		case BOUNTY_HUNTRESS:
 			return Tile.MONSTER_BOUNTY_HUNTRESS;
 		case CHAOS_DOG:
 			return Tile.MONSTER_CHAOS_DOG;
+		case CHAOS_DWARF_HANDGUNNER:
+			return Tile.MONSTER_CHAOS_DWARF_HANDGUNNER;
 		case DEATH_MAGE:
 			return Tile.MONSTER_DEATH_MAGE;
 		case DRAGON_BLACK:
@@ -1301,10 +1287,16 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return Tile.MONSTER_GOBLIN_KING;
 		case GOBLIN_NECROMANCER:
 			return Tile.MONSTER_GOBLIN_NECROMANCER;
+		case GOBLIN_NINJA:
+			return Tile.MONSTER_GOBLIN_NINJA;
+		case GOBLIN_QUEEN:
+			return Tile.MONSTER_GOBLIN_QUEEN;
 		case DRAGON_GREEN_BABY:
 			return Tile.MONSTER_DRAGON_GREEN_BABY;
 		case KNIGHT:
-			return Tile.MONSTER_KNIGHT_RED;
+			return Tile.MONSTER_KNIGHT;
+		case KNIGHT_BLUE:
+			return Tile.MONSTER_KNIGHT_BLUE;
 		case KOBOLD:
 			return Tile.MONSTER_KOBOLD;
 		case KOBOLD_WIZARD:
@@ -1317,7 +1309,19 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return Tile.MONSTER_MUD_GOLEM;
 		case OGRE:
 			return Tile.MONSTER_OGRE;
-		case PLAYER: /* This one is handled differently (FIXME CH) */
+		case OGRE_SHAMAN:
+			return Tile.MONSTER_OGRE_SHAMAN;
+		case ORC:
+			return Tile.MONSTER_ORC;
+		case ORC_CROSSBOWMAN:
+			return Tile.MONSTER_ORC_CROSSBOWMAN;
+		case ORC_SHAMAN:
+			return Tile.MONSTER_ORC_SHAMAN;
+		case ORC_WARRIOR:
+			return Tile.MONSTER_ORC_WARRIOR;
+		case ORC_WITCH:
+			return Tile.MONSTER_ORC_WITCH;
+		case PLAYER:
 			return Tile.MONSTER_SWORDMAN_BLUE;
 		case POISON_WORM:
 			return Tile.MONSTER_POISON_BLOB;
@@ -1325,6 +1329,18 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 			return Tile.MONSTER_RAT;
 		case SKELETON:
 			return Tile.MONSTER_SKELETON;
+		case SPIDER_BLACK:
+			return Tile.MONSTER_SPIDER_BLACK;
+		case SPIDER_EGG:
+			return Tile.MONSTER_SPIDER_EGG;
+		case SPIDER_GREEN:
+			return Tile.MONSTER_SPIDER_GREEN;
+		case SPIDER_MOTHER:
+			return Tile.MONSTER_SPIDER_MOTHER;
+		case SPIDER_PINK:
+			return Tile.MONSTER_SPIDER_PINK;
+		case SPIDER_WHITE:
+			return Tile.MONSTER_SPIDER_WHITE;
 		case UNICORN:
 			return Tile.MONSTER_UNICORN;
 		case WHITE_GHOST:
@@ -1372,7 +1388,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case LICH:
@@ -1393,14 +1409,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case SKELETON:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case BLACK_SPIDER:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
+		case SPIDER_BLACK:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
 		case SPIDER_EGG:
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 		case YOUNG_VAMPIRE:
 		case POISON_WORM:
 			return null;

@@ -1,7 +1,7 @@
 package com.hgames.core.dungeonmercenary;
 
-import static com.hgames.core.monster.MKind.BLACK_SPIDER;
-import static com.hgames.core.monster.MKind.BLUE_KNIGHT;
+import static com.hgames.core.monster.MKind.SPIDER_BLACK;
+import static com.hgames.core.monster.MKind.KNIGHT_BLUE;
 import static com.hgames.core.monster.MKind.BOUNTY_HUNTRESS;
 import static com.hgames.core.monster.MKind.CERBERUS;
 import static com.hgames.core.monster.MKind.CHAOS_DANCER;
@@ -14,26 +14,26 @@ import static com.hgames.core.monster.MKind.GOBLIN;
 import static com.hgames.core.monster.MKind.GOBLIN_ARCHER;
 import static com.hgames.core.monster.MKind.GOBLIN_ASSASSIN;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
-import static com.hgames.core.monster.MKind.GREEN_SPIDER;
+import static com.hgames.core.monster.MKind.SPIDER_GREEN;
 import static com.hgames.core.monster.MKind.KNIGHT;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
 import static com.hgames.core.monster.MKind.LICH;
-import static com.hgames.core.monster.MKind.MOTHER_OF_SPIDERS;
+import static com.hgames.core.monster.MKind.SPIDER_MOTHER;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
 import static com.hgames.core.monster.MKind.OGRE;
 import static com.hgames.core.monster.MKind.ORC;
 import static com.hgames.core.monster.MKind.ORC_CROSSBOWMAN;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
-import static com.hgames.core.monster.MKind.PINK_SPIDER;
+import static com.hgames.core.monster.MKind.SPIDER_PINK;
 import static com.hgames.core.monster.MKind.POISON_WORM;
 import static com.hgames.core.monster.MKind.RAT;
 import static com.hgames.core.monster.MKind.SKELETON;
 import static com.hgames.core.monster.MKind.TROLL;
-import static com.hgames.core.monster.MKind.URUK_HAI;
+import static com.hgames.core.monster.MKind.ORC_WARRIOR;
 import static com.hgames.core.monster.MKind.WHITE_GHOST;
-import static com.hgames.core.monster.MKind.WHITE_SPIDER;
+import static com.hgames.core.monster.MKind.SPIDER_WHITE;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.and;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.maybe;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
@@ -373,7 +373,7 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 			table.add(roulette(ORC, ORCS_SPICING), 2);
 			table.add(SKELETON, 1);
 			/* Baby dragons are still dangerous as this level, hence optional */
-			table.add(or(BABY_DRAGONS, WHITE_SPIDER), 1);
+			table.add(or(BABY_DRAGONS, SPIDER_WHITE), 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			if (table.getDomain().contains(BOUNTY_HUNTRESS))
 				ort.markOneShot(BOUNTY_HUNTRESS);
@@ -391,11 +391,11 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 					.create(MGGBuilder.<MKind, IAnimate>list(GHOUL, 2, 4));
 			table.add(ghouls, 2);
 			table.add(or(GOBLIN, GOBLINS_HOT_SPICING), 1);
-			table.add(or(BLUE_KNIGHT, KNIGHT), 1);
+			table.add(or(KNIGHT_BLUE, KNIGHT), 1);
 			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(roulette(ORC, ORCS_HOT_SPICING), 3);
-			table.add(or(BLACK_SPIDER, WHITE_SPIDER), 1);
+			table.add(or(SPIDER_BLACK, SPIDER_WHITE), 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			if (!exotic)
 				ort.markOneShot(DEATH_MAGE);
@@ -410,11 +410,11 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 			if (!generatedAlready(DEATH_MAGE) && !exotic)
 				table.add(DEATH_MAGE, 1);
 			table.add(roulette(GOBLIN, or(GOBLIN_NINJA, GOBLIN_ASSASSIN)), 1);
-			table.add(BLUE_KNIGHT, 1);
+			table.add(KNIGHT_BLUE, 1);
 			if (generateds.count(BOUNTY_HUNTRESS) < 2)
 				table.add(BOUNTY_HUNTRESS, 1);
 			table.add(MUD_GOLEM, 2);
-			table.add(roulette(ORC, URUK_HAI), 4);
+			table.add(roulette(ORC, ORC_WARRIOR), 4);
 			table.add(SMALL_SPIDERS, 1);
 			table.add(BABY_DRAGONS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
@@ -432,7 +432,7 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 				table.add(DEATH_MAGE, 1);
 			table.add(KNIGHT_N_SUPPORT, 1);
 			table.add(MUD_GOLEM, 2);
-			table.add(roulette(ORC, or(OGRE, URUK_HAI)), 4);
+			table.add(roulette(ORC, or(OGRE, ORC_WARRIOR)), 4);
 			table.add(SMALL_SPIDERS, 1);
 			final IMonstersGroupGenerator<MKind, IAnimate> totemg = getTotemGroup(TotemAdorators.ORCS);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
@@ -452,8 +452,8 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 			table.add(ORC, 2);
 			/* First depth with OGRE_SHAMAN, used in DMItemGenerator */
 			table.add(OGRE_ROULETTE, 3);
-			table.add(or(GREEN_SPIDER, PINK_SPIDER), 1);
-			table.add(URUK_HAI, 2);
+			table.add(or(SPIDER_GREEN, SPIDER_PINK), 1);
+			table.add(ORC_WARRIOR, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			if (dm)
 				ort.markOneShot(DEATH_MAGE);
@@ -467,7 +467,7 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 			table.add(ORC, 2);
 			table.add(OGRE_ROULETTE, 4);
 			table.add(TROLL, 1);
-			table.add(URUK_HAI, 2);
+			table.add(ORC_WARRIOR, 2);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(BLUE_KNIGHT_N_SUPPORT);
 			return MonstersGenerator.create(ort);
@@ -477,45 +477,45 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 			table.add(ORC, 1);
 			table.add(OGRE_ROULETTE, 3);
 			table.add(TROLL, 1);
-			table.add(URUK_HAI, 1);
+			table.add(ORC_WARRIOR, 1);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), or(table));
 		} else if (depth == 13) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(BLACK_SPIDER, 1);
+			table.add(SPIDER_BLACK, 1);
 			table.add(ADULT_DRAGONS, 1);
 			table.add(CERBERUS, 1);
 			sleepers.add(CERBERUS);
 			table.add(LICH, 1);
 			table.add(MUD_GOLEM, 1);
-			table.add(MOTHER_OF_SPIDERS, 1);
+			table.add(SPIDER_MOTHER, 1);
 			table.add(OGRE_ROULETTE, 2);
 			table.add(TROLL, 2);
 			table.add(MOUNTAIN_TROLL, 2);
-			table.add(URUK_HAI, 1);
+			table.add(ORC_WARRIOR, 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			ort.markOneShot(ADULT_DRAGONS);
 			ort.markOneShot(CERBERUS);
 			ort.markOneShot(LICH);
-			ort.markOneShot(MOTHER_OF_SPIDERS);
+			ort.markOneShot(SPIDER_MOTHER);
 			return MonstersGenerator.create(or(KOBOLD_WIZARD, TROLL), ort);
 		} else if (depth == DMTitle.MAX_DEPTH) {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create(5);
-			table.add(BLACK_SPIDER, 1);
+			table.add(SPIDER_BLACK, 1);
 			final boolean cerberus = !generatedAlready(CERBERUS) && !exotic;
 			if (cerberus)
 				table.add(CERBERUS, 1);
 			table.add(LICH, 1);
 			table.add(MUD_GOLEM, 1);
-			final boolean mos = !generatedAlready(MOTHER_OF_SPIDERS);
+			final boolean mos = !generatedAlready(SPIDER_MOTHER);
 			if (mos)
-				table.add(MOTHER_OF_SPIDERS, 1);
+				table.add(SPIDER_MOTHER, 1);
 			table.add(OGRE_ROULETTE, 2);
 			table.add(TROLL, 2);
 			table.add(MOUNTAIN_TROLL, 2);
-			table.add(URUK_HAI, 1);
+			table.add(ORC_WARRIOR, 1);
 			final IMonstersGroupGenerator.Or<MKind, IAnimate> ort = or(table);
 			if (mos)
-				ort.markOneShot(MOTHER_OF_SPIDERS);
+				ort.markOneShot(SPIDER_MOTHER);
 			if (cerberus)
 				ort.markOneShot(CERBERUS);
 			ort.markOneShot(LICH);

@@ -1612,7 +1612,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			case CHAOS_DANCER:
 				return SpecialPathKind.JUMP;
 			case KNIGHT:
-			case BLUE_KNIGHT:
+			case KNIGHT_BLUE:
 				return SpecialPathKind.CHESS_KNIGHT;
 			case PINK_ARCHER:
 			case CERBERUS:
@@ -1655,12 +1655,12 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			case MASTER_OF_RATS:
 			case DRAGON_RED:
 			case SKELETON:
-			case MOTHER_OF_SPIDERS:
-			case BLACK_SPIDER:
-			case GREEN_SPIDER:
+			case SPIDER_MOTHER:
+			case SPIDER_BLACK:
+			case SPIDER_GREEN:
 			case SPIDER_EGG:
-			case PINK_SPIDER:
-			case WHITE_SPIDER:
+			case SPIDER_PINK:
+			case SPIDER_WHITE:
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
@@ -1668,7 +1668,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			case TOTEM_TOUGHNESS:
 			case TROLL:
 			case UNICORN:
-			case URUK_HAI:
+			case ORC_WARRIOR:
 			case WHITE_GHOST:
 			case YOUNG_VAMPIRE:
 			case POISON_WORM:

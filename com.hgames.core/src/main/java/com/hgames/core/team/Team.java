@@ -110,8 +110,6 @@ public enum Team implements com.hgames.rhogue.team.Team {
 			case PLAYER:
 				return true;
 			case PLAYER_ALLIES:
-				/* Handled before */
-				assert false;
 				return considerItselfAsAlly;
 			}
 			throw Exceptions.newUnmatchedISE(other);

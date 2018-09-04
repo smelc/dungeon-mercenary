@@ -577,17 +577,17 @@ public class TextMapParser {
 			return 'ó';
 		case ORC_WITCH:
 			return 'ȯ';
-		case URUK_HAI:
+		case ORC_WARRIOR:
 			return 'ö';
 		case SKELETON:
 			return 's';
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			return 'Ş';
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 			return 'ş';
 		case SPIDER_EGG:
 			return MKind.SPIDER_EGG.getSymbol(); // some dot
-		case WHITE_SPIDER:
+		case SPIDER_WHITE:
 			return 'ṡ';
 		case PLAYER:
 			return Constants.AT;
@@ -604,7 +604,7 @@ public class TextMapParser {
 		case GARGOYLE:
 		case GHOUL:
 		case PINK_ARCHER:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:
 		case LICH:
@@ -616,8 +616,8 @@ public class TextMapParser {
 		case TOTEM_HASTE:
 		case TOTEM_TOUGHNESS:
 		case POISON_WORM:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
+		case SPIDER_GREEN:
+		case SPIDER_PINK:
 			// Unsupported in text maps
 			return UNSUPPORTED_MKINDS;
 		}

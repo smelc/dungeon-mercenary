@@ -384,7 +384,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
 		case KNIGHT:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case KOBOLD:
 		case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -409,14 +409,14 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		case TOTEM_TOUGHNESS:
 		case SKELETON:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case YOUNG_VAMPIRE:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case SPIDER_EGG:
-		case GREEN_SPIDER:
-		case MOTHER_OF_SPIDERS:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_GREEN:
+		case SPIDER_MOTHER:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 		case POISON_WORM:
 			return false;
 		}

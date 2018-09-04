@@ -416,7 +416,7 @@ public final class Animate implements IAnimate {
 		case DRAGON_GREEN_BABY:
 		case DRAGON_GREEN:
 		case DRAGON_RED:
-		case BLUE_KNIGHT:
+		case KNIGHT_BLUE:
 		case BOUNTY_HUNTRESS:
 		case YOUNG_VAMPIRE:
 			/* Those have a spellbook, but are nonetheless contact fighters */
@@ -424,7 +424,7 @@ public final class Animate implements IAnimate {
 		case DEATH_MAGE:
 			/* This one's main spell is an adjacency one */
 			return true;
-		case MOTHER_OF_SPIDERS:
+		case SPIDER_MOTHER:
 			return true;
 		case PINK_ARCHER:
 		case CHAOS_DANCER:
@@ -467,13 +467,13 @@ public final class Animate implements IAnimate {
 		case TOTEM_TOUGHNESS:
 		case TROLL:
 		case UNICORN:
-		case URUK_HAI:
+		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case BLACK_SPIDER:
+		case SPIDER_BLACK:
 		case SPIDER_EGG:
-		case GREEN_SPIDER:
-		case PINK_SPIDER:
-		case WHITE_SPIDER:
+		case SPIDER_GREEN:
+		case SPIDER_PINK:
+		case SPIDER_WHITE:
 			/*
 			 * The default, if 'true' should be returned; it should have been handled
 			 * before.
