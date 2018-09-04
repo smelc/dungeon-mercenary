@@ -284,8 +284,15 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			if (gdxPos != null) {
 				final UniformActor tintingActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight);
 				tintingActor.getColor().set(Color.CLEAR);
-				tintingActor.addAction(Actions.sequence(GDXActions.tintAction(tintingActor, tinter, duration * 2f),
-						new RecallAction(tintingActor)));
+				final boolean bdelay = 0 < delay;
+				final int nbActions = 2 + (bdelay ? 1 : 0);
+				final Action[] actions = new Action[nbActions];
+				int i = 0;
+				if (bdelay)
+					actions[i++] = Actions.delay(delay);
+				actions[i++] = GDXActions.tintAction(tintingActor, tinter, duration * 2f);
+				actions[i++] = new RecallAction(tintingActor);
+				tintingActor.addAction(Actions.sequence(actions));
 				GDXUtils.setPosition(tintingActor, gdxPos);
 				actor.addActor(tintingActor);
 			}
