@@ -25,6 +25,8 @@ public interface IPlatformDependent<I extends ILevelIdentifier> extends IPlatfor
 
 	public HTitle<I> getTitle();
 
+	public boolean isBackendAsciiOrPixels();
+
 	/**
 	 * @param seed
 	 *            The seed to use or anything negative to use a random seed

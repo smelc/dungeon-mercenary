@@ -33,7 +33,7 @@ public class MonsterGeneratorTest {
 	public static void main(String[] args) {
 		final HAssetManager assetManager = new HAssetManager(true);
 		final IMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
-		final HTitle<IntegerLevelIdentifier> title = new DMTitle();
+		final HTitle<IntegerLevelIdentifier> title = new DMTitle(true);
 		final List<IntegerLevelIdentifier> allLevelIDs = title.getAllLevelIDs();
 		for (IntegerLevelIdentifier levelID : allLevelIDs) {
 			final int depth = levelID.getDepth().intValue();

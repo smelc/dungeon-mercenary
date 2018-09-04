@@ -28,7 +28,8 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	/** Please avoid adding references to this field */
 	public static final int STARTING_DEPTH = 1;
 
-	public DMTitle() {
+	public DMTitle(boolean ascii) {
+		super(ascii);
 		this.allLevelIDs = new ArrayList<IntegerLevelIdentifier>((MAX_DEPTH - STARTING_DEPTH) + 1);
 		for (int i = STARTING_DEPTH; i <= MAX_DEPTH; i++)
 			this.allLevelIDs.add(IntegerLevelIdentifier.get(Integer.valueOf(i)));

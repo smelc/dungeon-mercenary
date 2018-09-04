@@ -222,10 +222,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 
 	/* Not done at initialization time because libgdx isn't ready yet */
 	protected /* @Nullable */ TilesMapping getTilesMapping(HTitle<?> title) {
-		if (!Global.PIXELS) {
-			Global.errLog(Tags.ASSETS, "Tiles mapping should not be requested in ASCII backend");
-			return null;
-		}
 		if (tilesMapping == null) {
 			final String filename = title.getOryxTheme().getTilesMappingFile();
 			Global.infoLog(Tags.ASSETS, "About to load " + filename);

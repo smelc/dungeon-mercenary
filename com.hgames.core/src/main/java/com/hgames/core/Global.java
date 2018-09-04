@@ -38,10 +38,18 @@ public class Global {
 	/** The gap between two consecutive cell sizes */
 	public static final int PIXELS_OFFSET = PIXELS_TILE_SIZE / 4;
 
-	/** <b>No reference to this field should be added.</b> */
+	/**
+	 * <b>No reference to this field should be added.</b>
+	 * 
+	 * Can be overridden by the command line when {@link #DEBUG} holds (give --ascii
+	 * or --pixels).
+	 */
 	public static final boolean PIXELS = true;
 
-	/** This field configures the instance of the game. */
+	/**
+	 * This field configures the instance of the game. Can be overridden by the
+	 * command line when {@link #DEBUG} holds (give "--game foo")
+	 */
 	private static final String TITLE_ACRONYM = "oma"; // "dm"
 
 	public static final String VERSION = "18-04-30";
@@ -92,13 +100,15 @@ public class Global {
 	 * 
 	 * @param acronym
 	 *            The acronym overriding {@link #TITLE_ACRONYM} or null
+	 * @param ascii
+	 *            Whether to use the ASCII backend or the pixels one
 	 */
-	public static HTitle<?> getTitle(/* @Nullable */ String acronym) {
+	public static HTitle<?> getTitle(/* @Nullable */ String acronym, boolean ascii) {
 		final String base = acronym == null ? TITLE_ACRONYM : acronym;
-		final HTitle<?> dm = new DMTitle();
+		final HTitle<?> dm = new DMTitle(ascii);
 		if (base.equals(dm.getAcronym()))
 			return dm;
-		final HTitle<?> oma = new OMATitle();
+		final HTitle<?> oma = new OMATitle(ascii);
 		if (base.equals(oma.getAcronym()))
 			return oma;
 		throw new IllegalStateException("Unrecognized game acronym: " + base);

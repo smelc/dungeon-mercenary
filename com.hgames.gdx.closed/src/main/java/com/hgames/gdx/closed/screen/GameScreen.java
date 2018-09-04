@@ -104,7 +104,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		this.game = generateGame(gi, save);
 		this.titleSpecific = createTitleSpecific(game);
 		setInputProcessor();
-		game.go(save != null, save == null, true);
+		game.go(!ipd.isBackendAsciiOrPixels(), save != null, save == null, true);
 	}
 
 	private void setInputProcessor() {
@@ -116,8 +116,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		super(si, game.getMessages(), game.getGlobal());
 		final boolean headless = getHeadless();
 		final HTitle<I> title = game.getTitle();
+		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		final GameInput<I, Color> gi = new GameInput<I, Color>(game, msgs, si.screenSize, getCellSize(),
-				getStatusPanelDirection(getIPlatformDependent(), title), getArrayBuilder(), getColorCenter(),
+				getStatusPanelDirection(ipd, title), getArrayBuilder(), getColorCenter(),
 				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), headless);
 		GDXGame<I> gset = null;
 		final Save<I, Color> save = game.toSave();
@@ -132,7 +133,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		prepareGame(this.game);
 		this.titleSpecific = createTitleSpecific(game);
 		setInputProcessor();
-		this.game.go(true, false, true);
+		this.game.go(!ipd.isBackendAsciiOrPixels(), true, false, true);
 	}
 
 	private GDXGame<I> generateGame(GameInput<I, Color> gi, /* @Nullable */ Save<I, Color> save) {

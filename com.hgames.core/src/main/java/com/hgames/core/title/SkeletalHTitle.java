@@ -3,7 +3,6 @@ package com.hgames.core.title;
 import java.util.Collection;
 import java.util.List;
 
-import com.hgames.core.Global;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.foundry.SilLikeFoundry;
@@ -19,10 +18,16 @@ import com.hgames.rhogue.title.SkeletalTitle;
  */
 public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends SkeletalTitle<I> implements HTitle<I> {
 
+	protected final boolean ascii;
 	protected final Foundry foundry;
 	protected final HMonstersFactory hatchery;
 
-	protected SkeletalHTitle() {
+	/**
+	 * @param ascii
+	 *            Whether the backend is ASCII or pixels
+	 */
+	protected SkeletalHTitle(boolean ascii) {
+		this.ascii = ascii;
 		this.foundry = new SilLikeFoundry();
 		this.hatchery = new SilLikeMonstersFactory(foundry);
 	}
@@ -72,7 +77,7 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 
 	@Override
 	public boolean showItemCharacter() {
-		return !Global.PIXELS;
+		return ascii;
 	}
 
 	@Override
@@ -87,7 +92,7 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 
 	@Override
 	public final boolean showsPermanentInventoryPanel() {
-		return !Global.PIXELS;
+		return ascii;
 	}
 
 	@Override
@@ -115,12 +120,12 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 
 	@Override
 	public final boolean useRust() {
-		return !Global.PIXELS;
+		return ascii;
 	}
 
 	@Override
 	public final boolean useVerticalStatusPanel() {
-		return Global.PIXELS;
+		return !ascii;
 	}
 
 }

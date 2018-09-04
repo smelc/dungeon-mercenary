@@ -21,7 +21,8 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	/**
 	 * A fresh instance
 	 */
-	public OMATitle() {
+	public OMATitle(boolean ascii) {
+		super(ascii);
 		final OneManArmyLevelIdentifier[] values = OneManArmyLevelIdentifier.values();
 		this.allLevelIDs = Lists.<OneManArmyLevelIdentifier>newArrayListWithExpectedSize(values.length);
 		for (OneManArmyLevelIdentifier value : values)

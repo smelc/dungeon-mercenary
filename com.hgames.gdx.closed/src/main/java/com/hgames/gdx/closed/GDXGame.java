@@ -516,19 +516,21 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	/**
+	 * @param pixels
+	 *            Whether the pixels or ascii backend should be used.
 	 * @param save
 	 *            Whether the game was loaded.
 	 * @param startup
 	 *            If the game is starting (nouvelle partie)
 	 */
-	public void go(boolean save, boolean startup, boolean buildNonMapPanels) {
+	public void go(boolean pixels, boolean save, boolean startup, boolean buildNonMapPanels) {
 		final Level<I, Color> current = getCurrentLevel();
 		if (current == null) {
 			Global.errLog(Tags.LAYOUT, "Cannot go, because current level isn't set. This is really really bad.");
 			return;
 		}
 
-		this.mapBackend = buildMapBackend(current.getWidth(), current.getHeight());
+		this.mapBackend = buildMapBackend(pixels, current.getWidth(), current.getHeight());
 		if (buildNonMapPanels) {
 			buildInfoPanel();
 			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
@@ -639,7 +641,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public boolean isBackendAsciiOrPixels() {
-		return gdxMapBackend.isASCII();
+		final boolean result = gdxMapBackend.isASCII();
+		assert result == gameScreen.getIPlatformDependent().isBackendAsciiOrPixels();
+		return result;
 	}
 
 	@Override
@@ -1189,8 +1193,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@SuppressWarnings("unused")
-	private final IMapBackend<Color> buildMapBackend(int levelWidth, int levelHeight) {
-		final FullMapBackend<Color> result = Global.PIXELS ? new PixelsMapBackend(this) : new AsciiMapBackend(this);
+	private final IMapBackend<Color> buildMapBackend(boolean pixels, int levelWidth, int levelHeight) {
+		final FullMapBackend<Color> result = pixels ? new PixelsMapBackend(this) : new AsciiMapBackend(this);
 		this.mapBackend = result;
 		this.gdxMapBackend = result;
 		return result;
@@ -1232,6 +1236,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		/* Cleanup existing state */
 		stage.dispose();
 
+		final boolean pixels = !isBackendAsciiOrPixels();
 		mapBackend.dispose();
 		mapBackend = null;
 
@@ -1255,7 +1260,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// scheduled.setLayers(buildFreshLayers(scheduled.getWidth(),
 		// scheduled.getHeight()));
 
-		go(false, false, true);
+		go(pixels, false, false, true);
 
 		Global.infoLog(Tags.LAYOUT, "New cell size: " + sizeManager.cellPixelsHeight);
 	}

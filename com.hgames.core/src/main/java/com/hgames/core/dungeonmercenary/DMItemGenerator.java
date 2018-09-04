@@ -334,7 +334,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	}
 
 	public static void main(String[] args) {
-		final HTitle<IntegerLevelIdentifier> dm = new DMTitle();
+		final HTitle<IntegerLevelIdentifier> dm = new DMTitle(true);
 		final List<IntegerLevelIdentifier> allLevelIDs = dm.getAllLevelIDs();
 		System.out.println("About to generate items until depth " + allLevelIDs.get(allLevelIDs.size() - 1));
 		final DMItemGenerator<IntegerLevelIdentifier> igen = new DMItemGenerator<IntegerLevelIdentifier>(dm);

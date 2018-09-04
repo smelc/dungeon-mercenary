@@ -108,7 +108,7 @@ public class LevelGeneratorTest {
 		classes.add(com.hgames.core.player.Class.BARBARIAN);
 		final HAssetManager assetManager = new HAssetManager(asciiOrPixels);
 		final ITextMapsInAssetsLoader assetLoader = assetManager;
-		final HTitle<IntegerLevelIdentifier> title = new DMTitle();
+		final HTitle<IntegerLevelIdentifier> title = new DMTitle(true);
 		final LevelGenerator<IntegerLevelIdentifier, Color> lg = new DMLevelGenerator<IntegerLevelIdentifier, Color>(
 				title, assetLoader, stable, headless);
 		final HPool pool = new HPoolImpl();

@@ -55,13 +55,15 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	private final ILogger logger;
 
 	private final HTitle<I> title;
+	private final boolean ascii;
 
 	/**
 	 * @param gameAcronym
 	 */
 	@SuppressWarnings("unchecked")
 	public PlatformDependent(ILogger logger, String[] commandLine) {
-		this.title = (HTitle<I>) Global.getTitle(Global.DEBUG ? readGameAcronym(commandLine) : null);
+		this.ascii = readAsciiOrPixels(commandLine);
+		this.title = (HTitle<I>) Global.getTitle(Global.DEBUG ? readGameAcronym(commandLine) : null, this.ascii);
 		this.logger = logger;
 	}
 
@@ -154,6 +156,11 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	@Override
 	public final HTitle<I> getTitle() {
 		return title;
+	}
+
+	@Override
+	public final boolean isBackendAsciiOrPixels() {
+		return ascii;
 	}
 
 	@Override
@@ -490,6 +497,33 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		}
 
 		return result;
+	}
+
+	/**
+	 * @param commandLine
+	 * @return Whether to use the ascii or pixels backend.
+	 */
+	private static boolean readAsciiOrPixels(String[] commandLine) {
+		Boolean result = null;
+
+		if (Global.DEBUG && commandLine != null) {
+			for (int i = 0; i < commandLine.length; i++) {
+				final String arg = commandLine[i];
+				if ("--ascii".equals(arg)) {
+					if (result == null)
+						result = Boolean.TRUE;
+					else if (!result.booleanValue())
+						throw new IllegalStateException("--ascii and --pixels are exclusive");
+				} else if ("--pixels".equals(arg)) {
+					if (result == null)
+						result = Boolean.FALSE;
+					else if (result.booleanValue())
+						throw new IllegalStateException("--ascii and --pixels are exclusive");
+				}
+			}
+		}
+
+		return result == null ? !Global.PIXELS : result.booleanValue();
 	}
 
 	/**
