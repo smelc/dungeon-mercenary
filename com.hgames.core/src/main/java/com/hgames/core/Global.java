@@ -42,7 +42,7 @@ public class Global {
 	public static final boolean PIXELS = true;
 
 	/** This field configures the instance of the game. */
-	public static final String TITLE_ACRONYM = "oma"; // "dm"
+	private static final String TITLE_ACRONYM = "oma"; // "dm"
 
 	public static final String VERSION = "18-04-30";
 
@@ -89,15 +89,19 @@ public class Global {
 
 	/**
 	 * <b>No calls to this method should be added.</b>
+	 * 
+	 * @param acronym
+	 *            The acronym overriding {@link #TITLE_ACRONYM} or null
 	 */
-	public static HTitle<?> getTitle() {
+	public static HTitle<?> getTitle(/* @Nullable */ String acronym) {
+		final String base = acronym == null ? TITLE_ACRONYM : acronym;
 		final HTitle<?> dm = new DMTitle();
-		if (TITLE_ACRONYM.equals(dm.getAcronym()))
+		if (base.equals(dm.getAcronym()))
 			return dm;
 		final HTitle<?> oma = new OMATitle();
-		if (TITLE_ACRONYM.equals(oma.getAcronym()))
+		if (base.equals(oma.getAcronym()))
 			return oma;
-		throw new IllegalStateException("Unrecognized game acronym: " + TITLE_ACRONYM);
+		throw new IllegalStateException("Unrecognized game acronym: " + base);
 	}
 
 	/**

@@ -142,7 +142,7 @@ public class HtmlLauncher extends GwtApplication {
 	private static class HtmlPlatformDependent<I extends ILevelIdentifier> extends PlatformDependent<I> {
 
 		public HtmlPlatformDependent() {
-			super(buildLogger());
+			super(buildLogger(), /* no command line parameters */ null);
 		}
 
 		@Override

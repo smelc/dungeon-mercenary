@@ -42,8 +42,8 @@ import squidpony.squidmath.IRNG;
 @GwtIncompatible
 public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> extends PlatformDependent<I> {
 
-	public AndroidOrDesktopPlatformDependent() {
-		super(buildLogger());
+	public AndroidOrDesktopPlatformDependent(String[] commandLine) {
+		super(buildLogger(), commandLine);
 	}
 
 	@Override

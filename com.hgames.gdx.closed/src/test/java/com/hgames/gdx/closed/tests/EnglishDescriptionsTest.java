@@ -38,7 +38,7 @@ public class EnglishDescriptionsTest {
 		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		final EnglishDescriptions descs = new EnglishDescriptions(msgs);
 		final IRNG stable = new DefaultRNG();
-		final HTitle<?> title = Global.getTitle();
+		final HTitle<?> title = Global.getTitle(null);
 		final HMonstersFactory mf = title.getHatchery();
 		final Foundry foundry = title.getFoundry();
 		final IAnimate p1 = Players.createPlayer(foundry, IRace.DWARF, "player", 0, 0,

@@ -277,6 +277,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 						final String seed = commandLine[i];
 						result = Long.parseLong(seed);
 						Global.infoLog(Tags.CMDLINE, "Read command line seed: " + result);
+						break;
 					}
 				}
 			}

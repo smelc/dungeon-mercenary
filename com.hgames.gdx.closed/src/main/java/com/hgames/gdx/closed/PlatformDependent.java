@@ -60,8 +60,8 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 * @param gameAcronym
 	 */
 	@SuppressWarnings("unchecked")
-	public PlatformDependent(ILogger logger) {
-		this.title = (HTitle<I>) Global.getTitle();
+	public PlatformDependent(ILogger logger, String[] commandLine) {
+		this.title = (HTitle<I>) Global.getTitle(Global.DEBUG ? readGameAcronym(commandLine) : null);
 		this.logger = logger;
 	}
 
@@ -468,6 +468,28 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 				return -1;
 			}
 		}
+	}
+
+	private static String readGameAcronym(String[] commandLine) {
+		String result = null;
+
+		if (commandLine != null) {
+			for (int i = 0; i < commandLine.length; i++) {
+				final String arg = commandLine[i];
+				if ("--game".equals(arg)) {
+					if (i == commandLine.length - 1)
+						Global.errLog(Tags.CMDLINE, "--game should be followed by an argument");
+					else {
+						i++;
+						result = commandLine[i];
+						Global.infoLog(Tags.CMDLINE, "Read command line game acronym: " + result);
+						break;
+					}
+				}
+			}
+		}
+
+		return result;
 	}
 
 	/**

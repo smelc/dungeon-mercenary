@@ -39,7 +39,7 @@ public class EnglishMessagesTests {
 	 */
 	public static void main(String[] args) {
 		final IRNG rng = new DefaultRNG();
-		final HTitle<?> title = Global.getTitle();
+		final HTitle<?> title = Global.getTitle(null);
 		final HMonstersFactory mfactory = title.getHatchery();
 		final IAnimate sk = mfactory.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING);
 		final IAnimate rd = mfactory.create(Team.MONSTERS, MKind.DRAGON_RED, AIState.WANDERING);

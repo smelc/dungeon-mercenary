@@ -18,10 +18,10 @@ public class DesktopLauncher {
 	/**
 	 * The entry point.
 	 * 
-	 * @param arg
+	 * @param args
 	 */
 	@SuppressWarnings({ "rawtypes", "unused" })
-	public static void main(String[] arg) {
+	public static void main(String[] args) {
 		assert staticChecks();
 
 		try {
@@ -36,7 +36,7 @@ public class DesktopLauncher {
 			/* Nexus 4/2 */
 			// config.width = 768 / 2;
 			// config.height = 1280 / 2;
-			final PlatformDependent<?> ipd = new AndroidOrDesktopPlatformDependent();
+			final PlatformDependent<?> ipd = new AndroidOrDesktopPlatformDependent(args);
 
 			final HTitle title = ipd.getTitle();
 			final String titleName = title.getName();
@@ -47,7 +47,7 @@ public class DesktopLauncher {
 			config.addIcon(acronym + "-icon-32x32.png", FileType.Internal);
 			config.addIcon(acronym + "-icon-128x128.png", FileType.Internal);
 
-			new LwjglApplication(new GdxApplicationAdapter(ipd, arg), config);
+			new LwjglApplication(new GdxApplicationAdapter(ipd, args), config);
 		} catch (Throwable e) {
 			e.printStackTrace();
 		}
