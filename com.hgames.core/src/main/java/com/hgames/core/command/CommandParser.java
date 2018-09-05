@@ -224,16 +224,20 @@ public class CommandParser {
 					for (MKind mk : MKind.values()) {
 						if (mk == MKind.PLAYER)
 							continue;
-						final String presented = emsgs.presentMonsterKind(mk);
+						final String presented = presentMonsterKindInInvoke(emsgs, mk);
 						/* (EOL) */
 						msg.append("\n  " + presented);
 					}
 					return explanation(msg.toString());
 				} else {
-					final String presented = emsgs.presentMonsterKind(match);
-					final boolean ally = tail.equals(presented + " ally");
+					final String presented = presentMonsterKindInInvoke(emsgs, match);
+					final String rest = tail.substring(presented.length());
+					final boolean ally = rest.contains(" ally");
+					final boolean group = rest.contains(" group");
+					final boolean hord = rest.contains(" hord");
+					final int howMany = hord ? 6 : group ? 3 : 1;
 					return Sum.<Command, String>createLeft(
-							new InvokeCommand(CommandKind.INVOKE, true, full, match, ally));
+							new InvokeCommand(CommandKind.INVOKE, true, full, match, ally, howMany));
 				}
 			}
 
