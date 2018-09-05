@@ -10,6 +10,7 @@ import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.ILevelFovService;
@@ -855,20 +856,27 @@ public interface IAnimation {
 		public /* @Nullable */ Set<Coord> notVisibleByPlayers;
 
 		public final IColor color;
+		public final Tile tile;
 
 		public IMapCellAffector affector;
 
 		/**
 		 * @param level
+		 * @param color
+		 *            The color to tint cells with (ascii backend or tile == null)
+		 * @param tile
+		 *            The tile to show (pixels backend only)
 		 * @param distance2Cells
 		 *            A map from the distance of the caster, to the cells affected by
 		 *            the breath, at this distance. The caller should forget its
 		 *            reference.
 		 */
-		public Breath(Level<?, ?> level, Map<Integer, List<Coord>> distance2Cells, IColor color, boolean filterWalls) {
+		public Breath(Level<?, ?> level, Map<Integer, List<Coord>> distance2Cells, IColor color,
+				/* @Nullable */ Tile tile, boolean filterWalls) {
 			super(level, AnimationKind.BREATH, -1, Boolean.valueOf(filterWalls));
 			this.distance2Cells = distance2Cells;
 			this.color = color;
+			this.tile = tile;
 		}
 
 	}

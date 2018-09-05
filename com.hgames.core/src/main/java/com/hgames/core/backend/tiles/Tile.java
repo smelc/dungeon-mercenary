@@ -45,7 +45,7 @@ public enum Tile {
 	/** Fences */
 	FENCE_CLOSED, FENCE_OPEN,
 	/** Fireballs */
-	FIREBALL1,
+	FIREBALL_1,
 	/** Fires */
 	FIRE_1, FIRE_2,
 	/** Flasks */
@@ -157,6 +157,8 @@ public enum Tile {
 
 	public float alpha() {
 		switch (this) {
+		case FIRE_1:
+		case FIRE_2:
 		case TORCH:
 			return 0.65f;
 		case WATER_DEEP:

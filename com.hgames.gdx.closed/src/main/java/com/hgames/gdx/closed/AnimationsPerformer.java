@@ -27,6 +27,7 @@ import com.hgames.core.animations.statuspanel.StatusPanelAnimation;
 import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.backend.IMapBackend.MapPanelKind;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.GameExtras;
 import com.hgames.core.game.InputService;
@@ -338,12 +339,12 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	 *            The x coordinate, relative to the viewport
 	 */
 	private void addTint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
-			float duration, Runnable runnable) {
+			/* @Nullable */ Tile tile, float duration, Runnable runnable) {
 		final FullMapBackend<Color> backend = game.getMapBackend();
 		if (backend == null)
 			Global.errLog(Tags.ANIMATIONS, "Map backend is missing, not tinting");
 		else
-			backend.tint(pkind, delay, absolute, relativex, relativey, tinter, duration, runnable);
+			backend.tint(pkind, delay, absolute, relativex, relativey, tinter, tile, duration, runnable);
 	}
 
 	private void perform0(IAnimation todo, float delay) {
@@ -373,6 +374,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		registerMustRunnableIfAny(todo);
 
 		Color tinter = null;
+		Tile tile = null;
 
 		final HColorCenter<Color> cc = game.getColorCenter();
 		final /* @Nullable */ Level<?, ?> level;
@@ -417,6 +419,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				}
 			}
 			tinter = cc.get(b.color);
+			tile = b.tile;
 			skipTint = b.notVisibleByPlayers;
 			break;
 		}
@@ -569,14 +572,14 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 					 * Using 'abs' here, because 'customDelay' is in terms of 'applications' *keys*
 					 */
 					extraDelay = customDelay.containsKey(abs.c) ? customDelay.get(abs.c).floatValue() : 0f;
-				put(level, abs.c, x, y, tinter, delay + extraDelay, duration, affector, skipTint,
+				put(level, abs.c, x, y, tinter, tile, delay + extraDelay, duration, affector, skipTint,
 						lastToTerminate == abs ? post : null);
 			}
 		}
 	}
 
 	private void put(final Level<?, ?> level, final Coord absolute, int relativex, int relativey, Color tinter,
-			float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
+			/* @Nullable */ Tile tile, float delay, float duration, final /* @Nullable */ IMapCellAffector affector,
 			/* @Nullable */ Collection<Coord> skipTint, final /* @Nullable */ Runnable post) {
 		final Runnable raffector = affector == null ? null : new Runnable() {
 			@Override
@@ -607,7 +610,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			// System.out.println(
 			// "Tinting " + relativex + "," + relativey + (delay == 0 ? " now" : (" with
 			// delay " + delay)));
-			addTint(MapPanelKind.BG, delay, absolute, relativex, relativey, tinter, duration, runnable);
+			addTint(MapPanelKind.BG, delay, absolute, relativex, relativey, tinter, tile, duration, runnable);
 		} else {
 			assert skipTint.contains(absolute);
 			// System.out.println("Skipping " + absolute);

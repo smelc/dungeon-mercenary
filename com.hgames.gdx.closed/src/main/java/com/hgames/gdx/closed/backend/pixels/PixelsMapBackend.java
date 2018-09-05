@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed.backend.pixels;
 
+import static com.hgames.gdx.actions.GDXActions.TINT_BACK_RATIO;
+import static com.hgames.gdx.actions.GDXActions.TINT_GO_RATIO;
+
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -59,7 +62,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private final TileToTextureRegion tile2TextureRegion;
 
 	public static final float DEFAULT_ALPHA = -1f;
-	public static final float DEFAULT_ROTATION = 0f;
 
 	private static final boolean debug_grass_neighbor_bits = false;
 	private static final boolean debug_wall_neighbor_bits = false;
@@ -96,27 +98,17 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		}
 	}
 
-	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn) {
-		drawStack(batch, stack, xdrawn, ydrawn, DEFAULT_ALPHA, DEFAULT_ROTATION);
-	}
-
-	/**
-	 * @param rotation
-	 *            TODO
-	 * @param alpha_
-	 *            The alpha to use or anything negative to use a default.
-	 */
-	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float alpha, float rotation) {
+	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float rotation) {
 		final int sz = stack.size();
 		final IPixelsTheme theme = getPixelsTheme();
 		for (int i = 0; i < sz; i++) {
 			final Tile tile = stack.get(i);
-			drawTile(batch, tile, theme, xdrawn, ydrawn, alpha, rotation);
+			drawTile(batch, tile, theme, xdrawn, ydrawn, rotation);
 		}
 	}
 
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn) {
-		drawTile(batch, tile_, theme_, xdrawn, ydrawn, DEFAULT_ALPHA, DEFAULT_ROTATION);
+		drawTile(batch, tile_, theme_, xdrawn, ydrawn, /* no rotation */ 0f);
 	}
 
 	/**
@@ -124,13 +116,11 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	 * @param tile_
 	 * @param xdrawn
 	 * @param ydrawn
-	 * @param alpha_
-	 *            The alpha to use or anything negative to use a default.
 	 * @param theme
 	 *            To give if at hand, otherwise obtained internally.
 	 */
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
-			float alpha_, float rotation) {
+			float rotation) {
 		if (tile_ == null) {
 			assert false;
 			return;
@@ -141,10 +131,9 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			assert theme != null;
 			tile = theme == null ? tile_ : theme.interpret(tile_);
 		}
-		final float alpha = alpha_ < 0 ? tile.alpha() : alpha_;
-		final boolean achange = alpha != 1f;
-		if (achange)
-			batch.setColor(1, 1, 1, alpha);
+		/* Set tile alpha */
+		final Color bcolor = batch.getColor();
+		batch.setColor(bcolor.r, bcolor.g, bcolor.b, bcolor.a * tile.alpha());
 		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
 		final SizeManager sizeManager = game.getSizeManager();
 		final int width = sizeManager.cellPixelsWidth;
@@ -157,8 +146,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		// float originY, float width, float height,
 		// float scaleX, float scaleY, float rotation);
 		batch.draw(region, xdrawn, ydrawn, originx, originy, width, height, scaleX, scaleY, rotation);
-		if (achange)
-			batch.setColor(1, 1, 1, 1);
+		/* Restore */
+		batch.setColor(1, 1, 1, 1);
 	}
 
 	@Override
@@ -277,24 +266,41 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
-			float duration, Runnable post) {
+			Tile tile, float duration, Runnable post) {
 		if (actor != null && ldrawer != null) {
 			final SizeManager szm = game.getSizeManager();
 			final Coord gdxPos = ldrawer.absoluteToGdxViewPort(szm, absolute, true);
 			if (gdxPos != null) {
-				final UniformActor tintingActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight);
-				tintingActor.getColor().set(Color.CLEAR);
+				/* Because base durations are too small */
+				final float pixelsDuration = duration * 2f;
+				/* Prepare actions */
 				final boolean bdelay = 0 < delay;
-				final int nbActions = 2 + (bdelay ? 1 : 0);
+				final int nbActions = (bdelay ? 1 : 0) + (tile == null ? 1 : 2) + 1;
 				final Action[] actions = new Action[nbActions];
 				int i = 0;
 				if (bdelay)
 					actions[i++] = Actions.delay(delay);
-				actions[i++] = GDXActions.tintAction(tintingActor, tinter, duration * 2f);
-				actions[i++] = new RecallAction(tintingActor);
-				tintingActor.addAction(Actions.sequence(actions));
-				GDXUtils.setPosition(tintingActor, gdxPos);
-				actor.addActor(tintingActor);
+
+				/* Build the actor */
+				final Actor tintedActor;
+				if (tile == null) {
+					tintedActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight);
+					tintedActor.getColor().set(Color.CLEAR);
+					actions[i++] = GDXActions.tintAction(tintedActor, tinter, pixelsDuration);
+				} else {
+					tintedActor = new StandaloneTileActor(this, tile);
+					tintedActor.setColor(1, 1, 1, 0);
+					actions[i++] = Actions.fadeIn(TINT_GO_RATIO * pixelsDuration);
+					actions[i++] = Actions.fadeOut(TINT_BACK_RATIO * pixelsDuration);
+				}
+
+				/* Finish actions */
+				actions[i++] = new RecallAction(tintedActor);
+				tintedActor.addAction(Actions.sequence(actions));
+
+				/* Prepare display */
+				GDXUtils.setPosition(tintedActor, gdxPos);
+				actor.addActor(tintedActor);
 			}
 		}
 		addPost(duration, post);
@@ -455,13 +461,16 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final float xdrawn = x * tileWidth;
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
-				for (int i = 0; i < sz; i++) {
-					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn, debugNeighborsBits ? 0.5f : DEFAULT_ALPHA,
-							DEFAULT_ROTATION);
-				}
 				if (debugNeighborsBits)
+					batch.setColor(1, 1, 1, 0.5f);
+				for (int i = 0; i < sz; i++) {
+					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn);
+				}
+				if (debugNeighborsBits) {
+					batch.setColor(1, 1, 1, 1);
 					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,
 							debug_wall_neighbor_bits);
+				}
 
 			}
 		}

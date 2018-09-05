@@ -3,6 +3,7 @@ package com.hgames.core.backend;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.item.Item;
@@ -69,11 +70,14 @@ public interface IMapBackend<T> {
 	 *            The x coordinate, relative to the viewport
 	 * @param relativey
 	 *            The x coordinate, relative to the viewport
+	 * @param tile
+	 *            The tile to display or null. The tile is not affected by
+	 *            {@code tinter} instead its alpha changes.
 	 * @param post
 	 *            What to execute after the tinting
 	 */
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, T tinter,
-			float duration, /* @Nullable */ Runnable post);
+			/* @Nullable */ Tile tile, float duration, /* @Nullable */ Runnable post);
 
 	/**
 	 * @return The number of horizontal cells that this backend shows, or anything

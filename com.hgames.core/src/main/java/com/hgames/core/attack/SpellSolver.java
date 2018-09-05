@@ -419,8 +419,24 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			}
 		}
 
+		Tile tile = null;
+		if (dragonColor == null)
+			tile = Tile.FIRE_1;
+		else {
+			switch (dragonColor) {
+			case RED:
+				tile = Tile.FIRE_1;
+				break;
+			case BLACK:
+			case BLUE:
+			case GOLD:
+			case GREEN:
+				break;
+			}
+		}
+
 		final ILevelFovService fovService = level.getFovService();
-		final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, false);
+		final IAnimation.Breath anim = new IAnimation.Breath(level, distance2Cells, color, tile, false);
 		for (CoordNDouble cnd : area) {
 			if (!fovService.visibleByPlayersFOV(cnd.c)) {
 				if (anim.notVisibleByPlayers == null)
@@ -440,11 +456,11 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 				affector.affect(c, mc, false);
 			}
 		} else {
-			/* Defer animation and lock game */
+			/* Defer affector and lock game */
 			anim.affector = affector;
 			anim.setLockInputAndIgnoreScheduling();
-			addAnimation(anim);
 		}
+		addAnimation(anim);
 		return true;
 	}
 
@@ -732,7 +748,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
 			final StandaloneTileMachine tiles = game.isBackendAsciiOrPixels() ? null
-					: StandaloneTileMachine.create(Tile.FIREBALL1);
+					: StandaloneTileMachine.create(Tile.FIREBALL_1);
 			animation = new IAnimation.Slide(attackerLevel, attackerCoord, tiles, sym, offensiveColor, targetCoord,
 					createLight);
 			affector = new FireboltOrSlayingCellAffector<I, T>(game, this, offensiveColor,
