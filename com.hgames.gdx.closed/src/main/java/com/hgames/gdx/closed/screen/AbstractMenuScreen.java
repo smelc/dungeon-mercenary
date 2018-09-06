@@ -1,7 +1,5 @@
 package com.hgames.gdx.closed.screen;
 
-import static com.hgames.gdx.closed.assets.HAssetManager.NPD_BORDER_SIZE;
-
 import java.util.Collection;
 import java.util.List;
 
@@ -10,10 +8,8 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.KeysInterpretation;
@@ -24,11 +20,9 @@ import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
-import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.gdx.closed.widget.TextMenu.TextMenuStyle;
-import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -64,49 +58,6 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			menu.dispose();
 	}
 
-	/**
-	 * @param plusOrMinus
-	 *            Whether cell size must be increased or decreased.
-	 * @return Whether the resize is accepted.
-	 */
-	public boolean internalResize(boolean plusOrMinus) {
-		/* Because this method is called by the ZSpinner which is built after menus */
-		assert menu != null;
-
-		final HPanelBuilder hpb = getPanelBuilder();
-		final IPlatformDependent<I> platDep = getIPlatformDependent();
-		final int smallestCellSize = hpb.getSmallestCellSize();
-		final int largestCellSize = hpb.getLargestCellSize();
-
-		/*
-		 * Valid call, because called after buildMenu hence preferred cell size has been
-		 * saved
-		 */
-		final int cellSizeNow = getCellSize();
-		final int newCellSize = cellSizeNow + ((plusOrMinus ? 1 : -1) * hpb.getCellJump());
-		if (plusOrMinus) {
-			if (newCellSize > largestCellSize)
-				return false;
-		} else {
-			if (newCellSize < smallestCellSize)
-				return false;
-		}
-		final BitmapFont font = hpb.getFontSafely(false, newCellSize);
-		if (font == null)
-			/* No change */
-			return false;
-
-		/* Store new desired cell size, which will make next screen change its size */
-		Global.infoLog(Tags.LAYOUT, "Changing desired cell size: " + cellSizeNow + "->" + newCellSize);
-		final HProperties props = platDep.getProperties();
-		props.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(newCellSize));
-		platDep.writePreferences(props);
-
-		resize(sizeManager.screenWidth, sizeManager.screenHeight);
-
-		return true;
-	}
-
 	@Override
 	public void render(float delta) {
 		assert (menu == null) == (stage == null);
@@ -121,7 +72,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		menu = buildMenu();
 		menu.setPosition(sizeManager.screenWidth / 3, 0);
 		stage.addActor(menu);
-		stage.addActor(buildZSpinner());
+		stage.addActor(buildZSpinner(false));
 
 		menu.addListener(buildMenuInputListener());
 
@@ -222,24 +173,6 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 			}
 
 		};
-	}
-
-	private Actor buildZSpinner() {
-		/*
-		 * Valid call, because called after buildMenu hence preferred cell size has been
-		 * saved
-		 */
-		final int cellSize = getCellSize();
-		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
-		final float x = sizeManager.screenWidth - (cellSize * 2) - NPD_BORDER_SIZE;
-		final float y = sizeManager.cellHeight;
-		final Table borderer = new Table();
-		borderer.add(zspinner);
-		borderer.setSize(zspinner.getWidth() + NPD_BORDER_SIZE, zspinner.getHeight() + NPD_BORDER_SIZE);
-		borderer.setBackground(getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
-		final Actor result = borderer;
-		result.setPosition(x, y);
-		return borderer;
 	}
 
 	/** This method saves a preferred cell size */

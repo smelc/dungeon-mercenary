@@ -22,7 +22,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
-import com.hgames.gdx.closed.screen.AbstractMenuScreen;
+import com.hgames.gdx.closed.screen.AbstractScreen;
 
 /**
  * @author smelC
@@ -32,10 +32,10 @@ public class ZoomSpinner extends Table implements Disposable {
 	protected final BitmapFont font;
 
 	/** The enclosing screen */
-	protected final AbstractMenuScreen<?> screen;
+	protected final AbstractScreen<?, ? extends Color> screen;
 	protected final Texture texture;
 
-	public ZoomSpinner(AbstractMenuScreen<?> screen, int cellSize) {
+	public ZoomSpinner(AbstractScreen<?, ? extends Color> screen, int cellSize) {
 		this.screen = screen;
 		this.texture = GDXUtils.createTexture(null);
 
@@ -134,7 +134,7 @@ public class ZoomSpinner extends Table implements Disposable {
 				GDXUtils.drawRectangle(batch, texture, null, x, drawny, width, stripeHeight);
 			}
 			// Draw lines
-			final HColorCenter<Color> hcc = screen.getColorCenter();
+			final HColorCenter<? extends Color> hcc = screen.getColorCenter();
 			batch.setColor(hcc.getButtonsMargin());
 			batch.draw(texture, x, getY(), width, 1);
 			batch.draw(texture, x, getY() + height, width, 1);

@@ -86,7 +86,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	@Override
-	protected AbstractMenuScreen<I> getNextAfterResize() {
+	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new StartupScreen<I>(toScreenInput());
 	}
 

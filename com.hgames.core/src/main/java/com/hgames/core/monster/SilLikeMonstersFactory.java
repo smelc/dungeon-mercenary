@@ -189,6 +189,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:
 		case ORC_WITCH:
+		case ORC_WARRIOR:
 			attack = ORC_ATTACK;
 			evasion = ORC_EVASION;
 			health = ORC_HEALTH;
@@ -251,8 +252,6 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case UNICORN:
 			race = IRace.UNICORN;
 			break;
-		case ORC_WARRIOR:
-			throw new IllegalStateException("Remove me");
 		case WHITE_GHOST:
 			attack = 0;
 			evasion = 0;

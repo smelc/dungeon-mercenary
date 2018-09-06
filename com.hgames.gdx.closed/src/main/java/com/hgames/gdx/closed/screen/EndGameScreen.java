@@ -48,6 +48,17 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 	}
 
 	@Override
+	protected void afterStageCreation() {
+		super.afterStageCreation();
+		assert stage != null;
+		final Actor zspinner = buildZSpinner(true);
+		stage.addActor(zspinner);
+		if (stage.getScrollFocus() == null)
+			stage.setScrollFocus(zspinner);
+		stage.setKeyboardFocus(zspinner);
+	}
+
+	@Override
 	protected Actor buildMaster() {
 		final Table master = new Table();
 		master.defaults().align(Align.left);

@@ -1,11 +1,19 @@
 package com.hgames.gdx.closed.screen;
 
+import static com.hgames.gdx.closed.assets.HAssetManager.NPD_BORDER_SIZE;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.hgames.core.Global;
+import com.hgames.core.IKeysInterpretation;
+import com.hgames.core.KeysInterpretation;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
@@ -20,6 +28,8 @@ import com.hgames.gdx.closed.HPoolImpl;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -113,6 +123,46 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	/**
+	 * @param plusOrMinus
+	 *            Whether cell size must be increased or decreased.
+	 * @return Whether the resize is accepted.
+	 */
+	public boolean internalResize(boolean plusOrMinus) {
+		final HPanelBuilder hpb = getPanelBuilder();
+		final IPlatformDependent<I> platDep = getIPlatformDependent();
+		final int smallestCellSize = hpb.getSmallestCellSize();
+		final int largestCellSize = hpb.getLargestCellSize();
+
+		/*
+		 * Valid call, because called after buildMenu hence preferred cell size has been
+		 * saved
+		 */
+		final int cellSizeNow = getCellSize();
+		final int newCellSize = cellSizeNow + ((plusOrMinus ? 1 : -1) * hpb.getCellJump());
+		if (plusOrMinus) {
+			if (newCellSize > largestCellSize)
+				return false;
+		} else {
+			if (newCellSize < smallestCellSize)
+				return false;
+		}
+		final BitmapFont font = hpb.getFontSafely(false, newCellSize);
+		if (font == null)
+			/* No change */
+			return false;
+
+		/* Store new desired cell size, which will make next screen change its size */
+		Global.infoLog(Tags.LAYOUT, "Changing desired cell size: " + cellSizeNow + "->" + newCellSize);
+		final HProperties props = platDep.getProperties();
+		props.setProperty(HPropertiesKeys.DESIRED_CELL_SIZE, String.valueOf(newCellSize));
+		platDep.writePreferences(props);
+
+		resize(sizeManager.screenWidth, sizeManager.screenHeight);
+
+		return true;
+	}
+
+	/**
 	 * @param delta
 	 *            the time span between the current frame and the last frame in
 	 *            seconds. Might be smoothed over n frames.
@@ -154,25 +204,47 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	public final ScreenInput<I, T> toScreenInput() {
-		return new ScreenInput<I, T>(ipd, assetManager, sizeManager.toScreenSize(), sizeManager.cellWidth, hcc, ipb);
+		return new ScreenInput<I, T>(ipb, ipd, assetManager, sizeManager.toScreenSize(), hcc, ipb);
 	}
 
-	/**
-	 * This method must be called after having stored a preferred cell size
-	 * 
-	 * @return The cell size. Normally taken from the preferences, because it must
-	 *         have been written already, but allows a fallback method just in case.
-	 */
+	protected Actor buildZSpinner(boolean plugInputProcessor) {
+		/*
+		 * Valid call, because called after buildMenu hence preferred cell size has been
+		 * saved
+		 */
+		final int cellSize = getCellSize();
+		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
+		final float x = sizeManager.screenWidth - (cellSize * 2) - NPD_BORDER_SIZE;
+		final float y = sizeManager.cellHeight;
+		final Table borderer = new Table();
+		borderer.add(zspinner);
+		borderer.setSize(zspinner.getWidth() + NPD_BORDER_SIZE, zspinner.getHeight() + NPD_BORDER_SIZE);
+		borderer.setBackground(getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
+		final Actor result = borderer;
+		result.setPosition(x, y);
+
+		if (plugInputProcessor) {
+			final IKeysInterpretation keysInterpretation = new KeysInterpretation();
+			result.addListener(new InputListener() {
+
+				@Override
+				public boolean keyTyped(InputEvent event, char character) {
+					final Boolean offset = keysInterpretation.isOffset(character);
+					return offset != null && internalResize(offset.booleanValue());
+				}
+
+				@Override
+				public boolean scrolled(InputEvent event, float x_, float y_, int amount) {
+					return internalResize(amount < 0);
+				}
+			});
+		}
+
+		return borderer;
+	}
+
 	protected int getCellSize() {
-		final HPanelBuilder hpb = getPanelBuilder();
-		final IPlatformDependent<I> platDep = getIPlatformDependent();
-		final HProperties props = platDep.getProperties();
-		int cellSizeNow = PlatformDependent.getDesiredCellSize(props);
-		if (cellSizeNow < 0) {
-			assert false;
-			return (hpb.getSmallestCellSize() + hpb.getLargestCellSize()) / 2;
-		} else
-			return cellSizeNow;
+		return sizeManager.cellWidth;
 	}
 
 	protected abstract/* @Nullable */AbstractScreen<I, T> getNext0();
@@ -256,15 +328,15 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		public final IPanelBuilder hpb;
 		public final IPlatformDependent<I> ipd;
 
-		public final int mapCellSize;
+		private final int mapCellSize;
 		public final Coord screenSize;
 
-		public ScreenInput(IPlatformDependent<I> ipd, HAssetManager assetManager, Coord screenSize, int mapCellSize,
+		public ScreenInput(IPanelBuilder ipb, IPlatformDependent<I> ipd, HAssetManager assetManager, Coord screenSize,
 				HColorCenter<T> colorCenter, IPanelBuilder hpb) {
 			this.ipd = ipd;
 			this.assetManager = assetManager;
 			this.screenSize = screenSize;
-			this.mapCellSize = mapCellSize;
+			this.mapCellSize = getCellSize(ipb, ipd, screenSize.x, screenSize.y);
 			this.colorCenter = colorCenter;
 			this.hpb = hpb;
 		}
@@ -276,5 +348,55 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		private ScreenSizeManager toScreenSizeManager() {
 			return new ScreenSizeManager(screenSize.x, screenSize.y, mapCellSize, mapCellSize);
 		}
+
+		/**
+		 * @param desiredCellSize_
+		 *            The cell size to use, or {@code -1} to let this algorithm choose.
+		 * @return The cell size to use, trying to honor {@code desiredCellSize}.
+		 */
+		private static int chooseCellSize(IPanelBuilder ipb, int desiredCellSize_, int screenWidth, int screenHeight) {
+			if (desiredCellSize_ < 0) {
+				/* Let's choose on our own */
+				/* We would like 18 cells height, and 32 cells wide (16/9 ratio) */
+				final int hsize = screenWidth / 18;
+				final int vsize = screenHeight / 32;
+				int mean = (hsize + vsize) / 2;
+				if (!Utils.isEven(mean)) {
+					if (ipb.cellSizeTooSmall(mean))
+						mean += 1;
+					else
+						mean -= 1;
+				}
+				assert Utils.isEven(mean);
+
+				/* Recurse */
+				return chooseCellSize(ipb, mean, screenWidth, screenHeight);
+			} else {
+				final int sz = Utils.isEven(desiredCellSize_) ? desiredCellSize_ : desiredCellSize_ - 1;
+				assert Utils.isEven(sz);
+				return ipb.adjustCellSize(sz);
+			}
+		}
+
+		/**
+		 * This method must be called after having stored a preferred cell size
+		 * 
+		 * @return The cell size. Normally taken from the preferences, because it must
+		 *         have been written already, but allows a fallback method just in case.
+		 */
+		private static int getCellSize(IPanelBuilder hpb, IPlatformDependent<?> plat, int screenWidth,
+				int screenHeight) {
+			final HProperties props = plat.getProperties();
+			int cellSizeNow = PlatformDependent.getDesiredCellSize(props);
+			if (cellSizeNow < 0) {
+				/*
+				 * Use the screen size as a hint, this is important when launching the game for
+				 * the very first time.
+				 */
+				return chooseCellSize(hpb, -1, screenWidth, screenHeight);
+			} else
+				return cellSizeNow;
+		}
+
 	}
 }

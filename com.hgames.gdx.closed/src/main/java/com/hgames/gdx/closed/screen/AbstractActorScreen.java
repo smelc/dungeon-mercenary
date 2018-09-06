@@ -157,6 +157,12 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		if (scroller != null)
 			scroller.addListener(new ScrollPaneInputListener(scroller, true));
 		Gdx.graphics.requestRendering();
+
+		afterStageCreation();
+	}
+
+	protected void afterStageCreation() {
+		/* Nothing done */
 	}
 
 	protected abstract Actor buildMaster();

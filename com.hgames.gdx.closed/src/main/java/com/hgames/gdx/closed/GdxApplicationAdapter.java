@@ -40,7 +40,6 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	protected Coord screenSize;
 
 	protected int desiredCellSize = -1;
-	protected int chosenCellSize;
 
 	protected boolean initialRender = true;
 
@@ -203,10 +202,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			/* Reload, in case it changed */
 			final int w = Gdx.graphics.getWidth();
 			final int h = Gdx.graphics.getHeight();
-			chosenCellSize = chooseCellSize(desiredCellSize, w, h);
 			screenSize = Coord.get(w, h);
 			@SuppressWarnings({ "rawtypes", "unchecked" })
-			final ScreenInput si = new ScreenInput(ipd, assetManager, screenSize, chosenCellSize, colorCenter, ipb);
+			final ScreenInput si = new ScreenInput(ipb, ipd, assetManager, screenSize, colorCenter,
+					ipb);
 			@SuppressWarnings({ "rawtypes", "unchecked" })
 			final StartupScreen startupScreen = new StartupScreen(si);
 			screen = startupScreen;
@@ -233,34 +232,6 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESUME event");
 		if (screen != null)
 			screen.resume();
-	}
-
-	/**
-	 * @param desiredCellSize_
-	 *            The cell size to use, or {@code -1} to let this algorithm choose.
-	 * @return The cell size to use, trying to honor {@code desiredCellSize}.
-	 */
-	private int chooseCellSize(int desiredCellSize_, int screenWidth, int screenHeight) {
-		if (desiredCellSize_ < 0) {
-			/* Let's choose on our own */
-			/* We would like 18 cells height, and 32 cells wide (16/9 ratio) */
-			final int hsize = screenWidth / 18;
-			final int vsize = screenHeight / 32;
-			int mean = (hsize + vsize) / 2;
-			if (!Utils.isEven(mean)) {
-				if (ipb.cellSizeTooSmall(mean))
-					mean += 1;
-				else
-					mean -= 1;
-			}
-			assert Utils.isEven(mean);
-
-			return chooseCellSize(mean, screenWidth, screenHeight);
-		} else {
-			final int sz = Utils.isEven(desiredCellSize_) ? desiredCellSize_ : desiredCellSize_ - 1;
-			assert Utils.isEven(sz);
-			return ipb.adjustCellSize(sz);
-		}
 	}
 
 	private static long readSeed(String[] commandLine) {
