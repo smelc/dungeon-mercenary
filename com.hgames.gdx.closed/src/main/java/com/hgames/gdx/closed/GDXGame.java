@@ -9,7 +9,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
@@ -613,7 +612,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			@Override
 			protected void run0() {
 				gameScreen.wol = winOrLose;
-				gameScreen.next = winOrLose.isWin() ? GameScreen.AfterGameScreenKind.WIN : GameScreen.AfterGameScreenKind.LOSS;
+				gameScreen.next = winOrLose.isWin() ? GameScreen.AfterGameScreenKind.WIN
+						: GameScreen.AfterGameScreenKind.LOSS;
 				gameScreen.dispose();
 			}
 		}, false);
@@ -704,8 +704,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (!getInputService().isInputIgnored())
 			gameInputProcessor.handleContinuousMove(delta);
 
-		Gdx.gl.glClearColor(0, 0, 0, 1);
-		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+		gameScreen.clearScreen();
 
 		/* Do animations */
 		animationsPerformer.perform();
@@ -720,7 +719,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			if (gameScreen.isDisposed())
 				/*
 				 * Because this can be disposed from the WinOrLose Fade action, this can happen.
-				 * We should not continue, since the ShapeRenderer got disposed.
 				 */
 				return;
 		}
@@ -758,10 +756,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		// stage.setDebugAll(true);
 		stage.draw();
-
-		// (MENU-LOSS)
-		// if (menus.panel != null)
-		// menus.panel.drawBorder(stage.getBatch());
 
 		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawGameInnerMargins())
 			putMarginsWithinStage();

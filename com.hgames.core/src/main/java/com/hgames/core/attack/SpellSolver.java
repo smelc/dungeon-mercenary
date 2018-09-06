@@ -424,13 +424,20 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			tile = Tile.FIRE_1;
 		else {
 			switch (dragonColor) {
+			case BLACK:
+				tile = Tile.FIRE_BLACK_1;
+				break;
+			case BLUE:
+				tile = Tile.FIRE_BLUE_1;
+				break;
+			case GREEN:
+				tile = Tile.FIRE_GREEN_1;
+				break;
+			case GOLD:
+				tile = Tile.FIRE_GOLD_1;
+				break;
 			case RED:
 				tile = Tile.FIRE_1;
-				break;
-			case BLACK:
-			case BLUE:
-			case GOLD:
-			case GREEN:
 				break;
 			}
 		}

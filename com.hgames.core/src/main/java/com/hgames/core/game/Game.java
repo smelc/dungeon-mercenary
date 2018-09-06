@@ -385,9 +385,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 	}
 
-	/**
-	 * Reputs all graphics components, which will get redraw soon.
-	 */
+	/** Reputs all graphics components, which will get redraw soon. */
 	public void putAllOnScreen() {
 		putMapsForPlayersOnScreen();
 		putStatusPanelOfAllPlayers(true, true);

@@ -47,7 +47,7 @@ public enum Tile {
 	/** Fireballs */
 	FIREBALL_1,
 	/** Fires */
-	FIRE_1, FIRE_2,
+	FIRE_1, FIRE_2, FIRE_BLACK_1, FIRE_BLUE_1, FIRE_GOLD_1, FIRE_GREEN_1,
 	/** Flasks */
 	FLASK_BROWN, FLASK_GREY, FLASK_YELLOW, FLASK_PURPLE,
 	/** Floors */

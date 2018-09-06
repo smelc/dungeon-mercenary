@@ -115,21 +115,27 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 						 * dragon's breath while it is being animated. Although I don't understand why,
 						 * because if we're here the animation should be finished. But also, if there
 						 * are multiple locking animations running, the first one would unlock too
-						 * early.
+						 * early. But then I guess it'rare to have two locking animations running at the
+						 * same time. They would need to be enqueue by a single animate, because if an
+						 * animate locks the scheduling; then the next animates won't proceed until the
+						 * animation is over.
+						 */
+						/*
+						 * Also I don't see why it's necessary because the player can trigger the
+						 * scheduler by doing some input.
 						 */
 						// /* To give control back to the player */
 						// final boolean put = game.playUntilPlayerTurn();
 						// assert put;
 						// if (!put) {
-						// /*
-						// * Users of IAnimation and friends should not rely on that to consider that
-						// the
-						// * game has been appropriately redrawn. Indeed, it may not be the case if the
-						// * action was to an Actor of SquidPanel (tint), because this Runnable is added
-						// * to SquidPanel itself, and a parent's action run before its children action
-						// * (see Group::act).
-						// */
-						// game.putAllOnScreen();
+						/*
+						 * Users of IAnimation and friends should not rely on that to consider that the
+						 * game has been appropriately redrawn. Indeed, it may not be the case if the
+						 * action was to an Actor of SquidPanel (tint), because this Runnable is added
+						 * to SquidPanel itself, and a parent's action run before its children action
+						 * (see Group::act).
+						 */
+						game.putAllOnScreen();
 						// }
 					}
 				}
