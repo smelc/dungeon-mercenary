@@ -4,19 +4,13 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
-import com.hgames.core.dungeonmercenary.DMTitleSpecific;
-import com.hgames.core.game.Game;
 import com.hgames.core.game.Game.GameInput;
 import com.hgames.core.game.Game.UnbuildableLevel;
-import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.onemanarmy.OMALevelGenerator;
-import com.hgames.core.onemanarmy.OMATitleSpecific;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
@@ -24,7 +18,6 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.ITitleSpecific;
 import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
@@ -34,10 +27,8 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
-import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
 
-import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.IRNG;
 
@@ -50,10 +41,6 @@ import squidpony.squidmath.IRNG;
  */
 public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
-	protected final GDXGame<I> game;
-
-	protected final ITitleSpecific<I, Color> titleSpecific;
-
 	/**
 	 * The state to show after this screen, if any. Must be set before disposing.
 	 */
@@ -65,12 +52,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 */
 	public IWinOrLose wol;
 
-	/**
-	 * @author smelC
-	 */
-	public static enum AfterGameScreenKind {
-		LOSS, OPTIONS, STARTUP, WIN;
-	}
+	protected final GDXGame<I> game;
 
 	/**
 	 * @param si
@@ -102,14 +84,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 				getStatusPanelDirection(ipd, title), getArrayBuilder(), getColorCenter(), lg,
 				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
-		this.titleSpecific = createTitleSpecific(game);
 		setInputProcessor();
 		game.go(!ipd.isBackendAsciiOrPixels(), save != null, save == null, true);
-	}
-
-	private void setInputProcessor() {
-		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
-		Gdx.input.setInputProcessor(game.inputProcessor);
 	}
 
 	public GameScreen(ScreenInput<I, Color> si, GDXGame<I> game) {
@@ -131,31 +107,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		}
 		this.game = gset;
 		prepareGame(this.game);
-		this.titleSpecific = createTitleSpecific(game);
 		setInputProcessor();
 		this.game.go(!ipd.isBackendAsciiOrPixels(), true, false, true);
-	}
-
-	private GDXGame<I> generateGame(GameInput<I, Color> gi, /* @Nullable */ Save<I, Color> save) {
-		int frustration = 0;
-		final int bound = 32;
-		while (frustration < bound) {
-			try {
-				final GDXGame<I> result = new GDXGame<I>(this, gi, save);
-				prepareGame(result);
-				return result;
-			} catch (UnbuildableLevel e) {
-				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(), false);
-				frustration++;
-			}
-		}
-		/* Giving up */
-		throw Utils.newLevelBuildingFailure(bound);
-	}
-
-	private void prepareGame(final GDXGame<I> g) {
-		final IPlatformDependent<?> ipd = getIPlatformDependent();
-		ipd.getAchievementsAndHighScoresCenter().setHandler(g.getMenusManager());
 	}
 
 	@Override
@@ -170,15 +123,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		super.dispose();
 	}
 
-	@Override
-	public void render(float delta) {
-		game.render(delta);
-	}
-
-	@Override
-	public void resize(int width, int height) {
-		super.resize(width, height);
-		game.handleResize(width, height);
+	public void goBackToStartupMenu() {
+		next = AfterGameScreenKind.STARTUP;
+		dispose();
 	}
 
 	@Override
@@ -191,13 +138,24 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	}
 
 	@Override
+	public void render(float delta) {
+		game.render(delta);
+	}
+
+	@Override
+	public void resize(int width, int height) {
+		super.resize(width, height);
+		game.handleResize(width, height);
+	}
+
+	@Override
 	public void resume() {
 		game.resume();
 	}
 
-	public void goBackToStartupMenu() {
-		next = AfterGameScreenKind.STARTUP;
-		dispose();
+	@Override
+	protected boolean disposeAtResize() {
+		return false;
 	}
 
 	@Override
@@ -209,8 +167,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		switch (next) {
 		case LOSS:
 		case WIN:
-			return newTextScreen(next == AfterGameScreenKind.LOSS, wol == null ? -1 : wol.getScore(),
-					game.getCurrentLevel());
+			return new EndGameScreen<I>(toScreenInput(), game, next == AfterGameScreenKind.LOSS,
+					wol == null ? -1 : wol.getScore());
 		case OPTIONS:
 			return new OptionsScreen<I>(toScreenInput(), game);
 		case STARTUP:
@@ -231,57 +189,6 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		return this;
 	}
 
-	@Override
-	protected boolean disposeAtResize() {
-		return false;
-	}
-
-	/*
-	 * Ideally I'd like to use a white background when winning, and writing in black
-	 * on it. But it looks bad.
-	 */
-	protected AbstractActorScreen<I, Color> newTextScreen(boolean lossOrWin, int score,
-			/* @Nullable */Level<I, ?> current) {
-		final IColoredString<Color> text = IColoredString.Impl.<Color>create();
-
-		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
-		final int psz = players.size();
-		for (int i = 0; i < psz; i++) {
-			// FIXME CH (MENU-LOSS) REPLUG ME ASAP
-			// titleSpecific.contributeKillList(score, text, current, players.get(i),
-			// lossOrWin);
-		}
-
-		/* Trick to handle recursion in this class in getNextAfterResize */
-		class ResultClass extends AbstractActorScreen<I, Color> {
-
-			public ResultClass(ScreenInput<I, Color> si) {
-				super(si);
-			}
-
-			@Override
-			protected Actor buildMaster() {
-				// FIXME CH (MENU-LOSS) REPLUG ME ASAP
-				// final Label label = new Label(text.presentWithMarkup(new GDXMarkup()),
-				// new LabelStyle()
-				return null;
-			}
-
-			@Override
-			protected/* @Nullable */AbstractScreen<I, Color> getNext0() {
-				return new StartupScreen<I>(toScreenInput());
-			}
-
-			@Override
-			protected AbstractScreen<I, Color> getNextAfterResize() {
-				return new ResultClass(toScreenInput());
-			}
-
-		}
-
-		return new ResultClass(toScreenInput());
-	}
-
 	private LevelGenerator<I, Color> createLevelGenerator(HTitle<I> title, final IRNG rng,
 			final ITextMapsInAssetsLoader textMapInAssetsLoader, final boolean headless) {
 		switch (title.getKind()) {
@@ -296,6 +203,23 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return omaLG_;
 		}
 		throw Utils.newUnmatchedTitle(title);
+	}
+
+	private GDXGame<I> generateGame(GameInput<I, Color> gi, /* @Nullable */ Save<I, Color> save) {
+		int frustration = 0;
+		final int bound = 32;
+		while (frustration < bound) {
+			try {
+				final GDXGame<I> result = new GDXGame<I>(this, gi, save);
+				prepareGame(result);
+				return result;
+			} catch (UnbuildableLevel e) {
+				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(), false);
+				frustration++;
+			}
+		}
+		/* Giving up */
+		throw Utils.newLevelBuildingFailure(bound);
 	}
 
 	// This method is intentionally NOT in HTitle because it is bad practice
@@ -314,21 +238,14 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}
 
-	@SuppressWarnings("unchecked")
-	private static <I extends ILevelIdentifier> ITitleSpecific<I, Color> createTitleSpecific(Game<I, Color> game) {
-		final HTitle<I> title = game.getTitle();
-		switch (title.getKind()) {
-		case DM: {
-			@SuppressWarnings("rawtypes")
-			final ITitleSpecific result = new DMTitleSpecific<Color>((Game<IntegerLevelIdentifier, Color>) game);
-			return result;
-		}
-		case OMA:
-			@SuppressWarnings("rawtypes")
-			final ITitleSpecific result = new OMATitleSpecific<Color>((Game<OneManArmyLevelIdentifier, Color>) game);
-			return result;
-		}
-		throw Utils.newUnmatchedTitle(title);
+	private void prepareGame(final GDXGame<I> g) {
+		final IPlatformDependent<?> ipd = getIPlatformDependent();
+		ipd.getAchievementsAndHighScoresCenter().setHandler(g.getMenusManager());
+	}
+
+	private void setInputProcessor() {
+		Global.logIfDebug(Tags.INPUT, "Setting the game as input processor", false);
+		Gdx.input.setInputProcessor(game.inputProcessor);
 	}
 
 	private static ArrayBuilder<Color> getArrayBuilder() {
@@ -345,6 +262,13 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return PlatformDependent.getPreferStatusPanelRight(props) ? Direction.RIGHT : Direction.LEFT;
 		} else
 			return Direction.DOWN;
+	}
+
+	/**
+	 * @author smelC
+	 */
+	public static enum AfterGameScreenKind {
+		LOSS, OPTIONS, STARTUP, WIN;
 	}
 
 }

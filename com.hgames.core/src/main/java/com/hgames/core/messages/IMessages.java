@@ -410,10 +410,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 * @param howItWent
 	 *            {@code -1} if the player did not get far, {@code 0} if he went to
 	 *            the middle depths, {@code 1} if he went really far.
-	 * @param score
 	 * @return The text displayed before the kill list after loosing.
 	 */
-	public IColoredString<IColor> getLooseText(int howItWent, int score);
+	public String getLoseText(int howItWent);
 
 	public String getMenuName(ToggableMenu tm, boolean firstWord);
 
@@ -427,11 +426,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/** @return Where to display the last message */
 	public /* @Nullable */ Coord getWhere();
 
-	/**
-	 * @param score
-	 * @return The text displayed before the kill list after a win.
-	 */
-	public IColoredString<IColor> getWinText(int score);
+	/** @return The text displayed before the kill list after a win. */
+	public String getWinText();
 
 	/**
 	 * @return The string put on the right of an item (a weapon or shield) when it
@@ -1105,6 +1101,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youreInWaterUntilTheKnees();
 
+	public String yourFinalScoreIs(int score);
+
 	/**
 	 * @param dealer
 	 * @param w
@@ -1151,6 +1149,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String youWait(IAnimate animate);
 
 	public String youWield(Weapon item, Hands hands);
+
+	public String youWinOrLose(boolean winOrLose);
 
 	/**
 	 * Enum that makes sense for many languages.

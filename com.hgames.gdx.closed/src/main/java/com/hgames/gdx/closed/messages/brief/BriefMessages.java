@@ -650,30 +650,19 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public IColoredString<IColor> getLooseText(int howItWent, int score) {
-		final IColoredString<IColor> result = IColoredString.Impl.create();
+	public String getLoseText(int howItWent) {
 		switch (howItWent) {
-		case -2:
-			break;
 		case -1:
-			result.append(bundle.get("you_need_some_training"));
-			break;
+			return bundle.get("you_need_some_training");
 		case 0:
-			result.append(bundle.get("monsters_will_remember_your_name"));
-			break;
+			return bundle.get("monsters_will_remember_your_name");
 		case 1:
-			result.append(bundle.get("monsters_will_fear_you"));
-			break;
+			return bundle.get("monsters_will_fear_you");
 		default:
 			Global.errLog(Tags.GAME,
-					"Unexpected value in " + getClass().getSimpleName() + "::getLooseText: " + howItWent);
-			break;
+					"Unexpected value in " + getClass().getSimpleName() + "::getLoseText: " + howItWent);
+			return null;
 		}
-		if (!result.isEmpty())
-			result.append(" ");
-		result.append(bundle.format("your_final_score_is",
-				IColoredString.Impl.create(String.valueOf(score), Colors.DESCRIPTION_POSITIVE)));
-		return result;
 	}
 
 	@Override
@@ -715,12 +704,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public IColoredString<IColor> getWinText(int score) {
-		final IColoredString<IColor> result = IColoredString.Impl.<IColor>create();
-		result.append(bundle.get("return_to_your_village"), null);
-		result.append(bundle.format("your_final_score_is",
-				IColoredString.Impl.create(String.valueOf(score), Colors.DESCRIPTION_POSITIVE)));
-		return result;
+	public String getWinText() {
+		return bundle.get("win_text");
 	}
 
 	@Override
@@ -2134,6 +2119,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String yourFinalScoreIs(int score) {
+		return bundle.format("your_final_score_is", String.valueOf(score));
+	}
+
+	@Override
 	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, Weapon w, RunicKind weakness, IAnimate hit) {
 		setWhere(hit);
 		setColor(weakness.getColor());
@@ -2240,6 +2230,11 @@ public final class BriefMessages implements IMessages {
 		if (wk.hasSpecialAttack())
 			result.append(". " + bundle.get("special_attack_handy"));
 		return result.toString();
+	}
+
+	@Override
+	public String youWinOrLose(boolean winOrLose) {
+		return bundle.get(winOrLose ? "you_win" : "you_lose");
 	}
 
 	protected void setColor(IColor c) {

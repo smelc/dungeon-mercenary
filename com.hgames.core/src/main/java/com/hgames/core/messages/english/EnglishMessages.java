@@ -1409,8 +1409,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public IColoredString<IColor> getLooseText(int howItWent, int score) {
-		return briefs.getLooseText(howItWent, score);
+	public String getLoseText(int howItWent) {
+		return briefs.getLoseText(howItWent);
 	}
 
 	@Override
@@ -1439,15 +1439,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public IColoredString<IColor> getWinText(int score) {
-		IColoredString<IColor> result = IColoredString.Impl.create();
-		result.append(
-				"You return to your village, with enough treasures to live a long peaceful life, surrounded by admirers…",
-				null);
-		result.append(" Your final score is ", null);
-		result.appendInt(score, com.hgames.core.Colors.DESCRIPTION_POSITIVE);
-		result.append(".", null);
-		return result;
+	public String getWinText() {
+		return briefs.getWinText();
 	}
 
 	@Override
@@ -3742,6 +3735,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String yourFinalScoreIs(int score) {
+		return briefs.yourFinalScoreIs(score);
+	}
+
+	@Override
 	public String yourFooGlowsAsYouHitTheBlah(IAnimate dealer, Weapon w, RunicKind weakness, IAnimate hit) {
 		final StringBuilder result = new StringBuilder();
 		if (dealer.isPlayer())
@@ -3947,6 +3945,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String youWield(Weapon item, Hands hands) {
 		return briefs.youWield(item, hands);
+	}
+
+	@Override
+	public String youWinOrLose(boolean winOrLose) {
+		return briefs.youWinOrLose(winOrLose);
 	}
 
 	/* You may be searching for getSimpleNounPhrase(Item) */
