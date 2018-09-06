@@ -489,6 +489,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
 			application = AOEs.explosion(t.target, Direction.NONE, 1);
 			tinter = cc.get(t.tint);
+			tile = t.tile;
 			break;
 		}
 		}

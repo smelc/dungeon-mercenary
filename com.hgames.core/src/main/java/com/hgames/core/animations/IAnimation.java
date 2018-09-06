@@ -670,6 +670,8 @@ public interface IAnimation {
 
 		public final Coord target;
 		public final IColor tint;
+		/** The tile to use (instead of {@link #tint}), or null */
+		public final /*@Nullable*/ Tile tile;
 
 		/**
 		 * @param duration
@@ -677,15 +679,26 @@ public interface IAnimation {
 		 * @param filterWalls
 		 *            If true, filter walls; if false not; if null only consider walls
 		 */
-		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
+		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, Tile tile, Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
 			assert tint != null;
 			this.target = target;
 			this.tint = tint;
+			this.tile = tile;
+		}
+
+		/** Constructor to transition to the addition of the {@link #tile} field */
+		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, Boolean filterWalls) {
+			this(level, duration, target, tint, null, filterWalls);
+
 		}
 
 		public Tint(Level<?, ?> level, Coord target, IColor tint, Boolean filterWalls) {
 			this(level, -1, target, tint, filterWalls);
+		}
+
+		public Tint(Level<?, ?> level, Coord target, IColor tint, Tile tile, Boolean filterWalls) {
+			this(level, -1, target, tint, tile, filterWalls);
 		}
 
 		public Tint(IAnimate target, IColor tint, Boolean filterWalls) {

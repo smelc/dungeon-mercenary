@@ -1165,20 +1165,35 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 					addInfo(msgs.wavesHisHandsButProtectionFails(filteredAttacker, filteredChosen));
 			}
 		} else {
+			final boolean ascii = game.isBackendAsciiOrPixels();
 			chosen.getAttributes().addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
 			if (msg) {
 				if (msgs.isBrief()) {
 					/* Because we need to highlight two locations */
-					if (filteredAttacker != null)
-						addInfo(msgs.theFooCastsSomething(filteredAttacker));
-					if (filteredChosen != null)
-						addInfo(msgs.theFooIsProtected(filteredChosen), ic);
+					if (filteredAttacker != null) {
+						/* right-hand side: show no text if casting on itself, the tile suffices */
+						if (ascii || (filteredAttacker != filteredChosen))
+							addInfo(msgs.theFooCastsSomething(filteredAttacker));
+					}
+					if (filteredChosen != null) {
+						if (ascii)
+							addInfo(msgs.theFooIsProtected(filteredChosen), ic);
+					}
 				} else
 					addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
 			}
-			if (filteredChosen != null && attacker.hasLevel())
-				addAnimation(IAnimation.Sequence.createNineSparks(attacker.getLevel(), chosen.toCoord(), ic,
-						game.getDetailRNG(), false));
+			if (filteredChosen != null && attacker.hasLevel()) {
+				final IAnimation anim;
+				final Coord targetCoord = chosen.toCoord();
+				final Level<?, ?> level = attacker.getLevel();
+				final Boolean filterWalls = Boolean.FALSE;
+				if (ascii) {
+					anim = IAnimation.Sequence.createNineSparks(level, targetCoord, ic, game.getDetailRNG(),
+							filterWalls.booleanValue());
+				} else
+					anim = new IAnimation.Tint(level, targetCoord, ic, Tile.SKILL_PROTECTION, filterWalls);
+				addAnimation(anim);
+			}
 		}
 		return true;
 	}
