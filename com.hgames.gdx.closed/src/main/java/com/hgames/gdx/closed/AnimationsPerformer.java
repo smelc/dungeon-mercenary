@@ -110,19 +110,27 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 						if (Global.DEBUG)
 							Global.infoLog(Tags.GAME, "Unlocking the scheduling");
 						is_.considerScheduling();
-						/* To give control back to the player */
-						final boolean put = game.playUntilPlayerTurn();
-						assert put;
-						if (!put) {
-							/*
-							 * Users of IAnimation and friends should not rely on that to consider that the
-							 * game has been appropriately redrawn. Indeed, it may not be the case if the
-							 * action was to an Actor of SquidPanel (tint), because this Runnable is added
-							 * to SquidPanel itself, and a parent's action run before its children action
-							 * (see Group::act).
-							 */
-							game.putAllOnScreen();
-						}
+						/*
+						 * This was there in the past because it was causing monsters to avoid a
+						 * dragon's breath while it is being animated. Although I don't understand why,
+						 * because if we're here the animation should be finished. But also, if there
+						 * are multiple locking animations running, the first one would unlock too
+						 * early.
+						 */
+						// /* To give control back to the player */
+						// final boolean put = game.playUntilPlayerTurn();
+						// assert put;
+						// if (!put) {
+						// /*
+						// * Users of IAnimation and friends should not rely on that to consider that
+						// the
+						// * game has been appropriately redrawn. Indeed, it may not be the case if the
+						// * action was to an Actor of SquidPanel (tint), because this Runnable is added
+						// * to SquidPanel itself, and a parent's action run before its children action
+						// * (see Group::act).
+						// */
+						// game.putAllOnScreen();
+						// }
 					}
 				}
 
@@ -149,18 +157,8 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 	@Override
 	public void enqueueAllAnimations(List<IAnimation> animations) {
 		final int sz = animations.size();
-		switch (sz) {
-		case 0:
-			return;
-		case 1:
-			/* Avoid allocating the Iterator */
-			enqueueAnimation(animations.get(0));
-			return;
-		default:
-			for (IAnimation a : animations)
-				enqueueAnimation(a);
-			return;
-		}
+		for (int i = 0; i < sz; i++)
+			enqueueAnimation(animations.get(i));
 	}
 
 	@Override

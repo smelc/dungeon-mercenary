@@ -63,13 +63,15 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * <b>Callers of this method should honor
 	 * {@link InputService#considerScheduling()}.</b>
 	 */
-	public boolean playBeforePlayerTurn() {
+	public boolean playBeforePlayerTurn(InputService is) {
+		assert !is.isIgnoringScheduling() : "I should not be called while scheduling is ignored";
+
 		if (!hasPlayerTurnEvent())
 			return false;
 
 		boolean result = false;
-		while (!isPlayerTurnNext()) {
-			playFirstBatchBeforePlayerTurn();
+		while (!isPlayerTurnNext() && !is.isIgnoringScheduling()) {
+			playFirstBatchBeforePlayerTurn(is);
 			result |= true;
 		}
 		return result;
@@ -79,7 +81,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 * Play the first batch of events before the player's turn. This method only
 	 * plays the first batch, if you want to do more, you should recall it.
 	 */
-	private void playFirstBatchBeforePlayerTurn() {
+	private void playFirstBatchBeforePlayerTurn(InputService is) {
 		if (toSchedule.isEmpty())
 			return;
 
@@ -92,7 +94,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				/* Consume useless data (should not happen but hey) */
 				final Bucket rmed = toSchedule.removeFirst();
 				assert rmed == b;
-				playFirstBatchBeforePlayerTurn();
+				playFirstBatchBeforePlayerTurn(is);
 				return;
 			}
 
@@ -102,7 +104,8 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 
 			loop: while (i < bound) {
 				final IEvent e = b.events.get(i);
-				if (e.getEventKind() == EventKind.PLAYER_TURN) {
+				/* Right-hand side: an event required to stop the scheduling */
+				if (e.getEventKind() == EventKind.PLAYER_TURN || is.isIgnoringScheduling()) {
 					/* We stop executing */
 					interrupted = true;
 					break loop;
@@ -134,7 +137,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				 */
 				/* The player's turn */
 				final Bucket newFirst = getFreshBucket(time, b.events.get(x));
-				assert b.events.get(x).getEventKind() == EventKind.PLAYER_TURN;
+				assert b.events.get(x).getEventKind() == EventKind.PLAYER_TURN || is.isIgnoringScheduling();
 				x++;
 				/*
 				 * Add events after the player's turn, that were in the same bucket, and that

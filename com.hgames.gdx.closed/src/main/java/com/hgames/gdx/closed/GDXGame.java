@@ -660,10 +660,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public boolean playUntilPlayerTurn() {
-		if (getInputService().isIgnoringScheduling())
+		final InputService is = getInputService();
+		if (is.isIgnoringScheduling())
 			return false;
 
-		scheduler.playBeforePlayerTurn();
+		scheduler.playBeforePlayerTurn(is);
 		boolean put = false;
 		if (scheduler.isPlayerTurnNext()) {
 			final IAnimate player = scheduler.getPlayerWhoseTurnIsNext();

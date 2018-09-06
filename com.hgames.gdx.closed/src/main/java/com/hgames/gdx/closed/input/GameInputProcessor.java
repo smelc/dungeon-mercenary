@@ -715,7 +715,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 			}
 		}
 		final Scheduler scheduler = game.getScheduler();
-		scheduler.playBeforePlayerTurn();
+		scheduler.playBeforePlayerTurn(is);
 		return scheduler.isPlayerTurnNext() ? scheduler.getPlayerWhoseTurnIsNext() : null;
 	}
 
