@@ -131,7 +131,8 @@ public enum Tile {
 	/** Shields */
 	SHIELD_LIGHT, SHIELD_HEAVY, SHIELD_MIDDLE,
 	/** Skills */
-	SKILL_PROTECTION,
+	/** This one is used for vampirism */
+	SKILL_BLOOD, SKILL_BLOOD_RED, SKILL_PROTECTION, SKILL_X_RED,
 	/** Stairs */
 	STAIR_DOWN, STAIR_DOWN_GREY, STAIR_UP, STAIR_UP_GREY,
 	/** Statue */

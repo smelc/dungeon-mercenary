@@ -360,6 +360,7 @@ public interface IAnimation {
 			return "(" + com.hgames.lib.Strings.join(subs, "; ") + ")";
 		}
 
+		/** Some callers uses the null filtering! Do not change it. */
 		public static /* @Nullable */ IAnimation create(/* @Nullable */ IAnimation first,
 				/* @Nullable */ IAnimation second) {
 			if (first == null)
@@ -671,7 +672,7 @@ public interface IAnimation {
 		public final Coord target;
 		public final IColor tint;
 		/** The tile to use (instead of {@link #tint}), or null */
-		public final /*@Nullable*/ Tile tile;
+		public final /* @Nullable */ StandaloneTileMachine machine;
 
 		/**
 		 * @param duration
@@ -679,12 +680,13 @@ public interface IAnimation {
 		 * @param filterWalls
 		 *            If true, filter walls; if false not; if null only consider walls
 		 */
-		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, Tile tile, Boolean filterWalls) {
+		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, StandaloneTileMachine machine,
+				Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
 			assert tint != null;
 			this.target = target;
 			this.tint = tint;
-			this.tile = tile;
+			this.machine = machine;
 		}
 
 		/** Constructor to transition to the addition of the {@link #tile} field */
@@ -697,7 +699,7 @@ public interface IAnimation {
 			this(level, -1, target, tint, filterWalls);
 		}
 
-		public Tint(Level<?, ?> level, Coord target, IColor tint, Tile tile, Boolean filterWalls) {
+		public Tint(Level<?, ?> level, Coord target, IColor tint, StandaloneTileMachine tile, Boolean filterWalls) {
 			this(level, -1, target, tint, tile, filterWalls);
 		}
 
@@ -707,6 +709,14 @@ public interface IAnimation {
 
 		public Tint(IAnimate animate, Coord target, IColor tint, Boolean filterWalls) {
 			this(animate.getLevel(), -1, target, tint, filterWalls);
+		}
+
+		public Tint(IAnimate animate, Coord target, IColor tint, StandaloneTileMachine tile, Boolean filterWalls) {
+			this(animate.getLevel(), -1, target, tint, tile, filterWalls);
+		}
+
+		public Tint(IAnimate target, IColor tint, StandaloneTileMachine tile, Boolean filterWalls) {
+			this(target.getLevel(), -1, target.toCoord(), tint, tile, filterWalls);
 		}
 
 		/**

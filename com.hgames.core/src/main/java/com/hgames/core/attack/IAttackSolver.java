@@ -115,7 +115,12 @@ public interface IAttackSolver extends ISkeletalSolver {
 
 	public void addSpatter(Spatter spatter);
 
-	public void addAnimation(IAnimation a);
+	/**
+	 * @param a
+	 *            The animation to add, or null not to do anything (convenient for
+	 *            complex animation conditionals)
+	 */
+	public void addAnimation(/* @Nullable */ IAnimation a);
 
 	public void addKill(IAnimate kill);
 
@@ -319,6 +324,9 @@ public interface IAttackSolver extends ISkeletalSolver {
 
 		@Override
 		public final void addAnimation(IAnimation a) {
+			if (a == null)
+				/* OK. It's in the spec. */
+				return;
 			if (animations == null)
 				animations = new ArrayList<IAnimation>();
 			animations.add(a);

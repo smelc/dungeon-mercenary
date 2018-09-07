@@ -266,7 +266,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
-			Tile tile, float duration, Runnable post) {
+			StandaloneTileMachine machine, float duration, Runnable post) {
 		if (actor != null && ldrawer != null) {
 			final SizeManager szm = game.getSizeManager();
 			final Coord gdxPos = ldrawer.absoluteToGdxViewPort(szm, absolute, true);
@@ -275,7 +275,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final float pixelsDuration = duration * 2f;
 				/* Prepare actions */
 				final boolean bdelay = 0 < delay;
-				final int nbActions = (bdelay ? 1 : 0) + (tile == null ? 1 : 2) + 1;
+				final int nbActions = (bdelay ? 1 : 0) + (machine == null ? 1 : 2) + 1;
 				final Action[] actions = new Action[nbActions];
 				int i = 0;
 				if (bdelay)
@@ -283,12 +283,12 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 				/* Build the actor */
 				final Actor tintedActor;
-				if (tile == null) {
+				if (machine == null) {
 					tintedActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight);
 					tintedActor.getColor().set(Color.CLEAR);
 					actions[i++] = GDXActions.tintAction(tintedActor, tinter, pixelsDuration);
 				} else {
-					tintedActor = new StandaloneTileActor(this, tile);
+					tintedActor = new StandaloneTileActor(this, machine);
 					tintedActor.setColor(1, 1, 1, 0);
 					actions[i++] = Actions.fadeIn(TINT_GO_RATIO * pixelsDuration);
 					actions[i++] = Actions.fadeOut(TINT_BACK_RATIO * pixelsDuration);

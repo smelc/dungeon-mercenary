@@ -1187,11 +1187,11 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 				final Coord targetCoord = chosen.toCoord();
 				final Level<?, ?> level = attacker.getLevel();
 				final Boolean filterWalls = Boolean.FALSE;
-				if (ascii) {
-					anim = IAnimation.Sequence.createNineSparks(level, targetCoord, ic, game.getDetailRNG(),
-							filterWalls.booleanValue());
-				} else
-					anim = new IAnimation.Tint(level, targetCoord, ic, Tile.SKILL_PROTECTION, filterWalls);
+				anim = ascii
+						? IAnimation.Sequence.createNineSparks(level, targetCoord, ic, game.getDetailRNG(),
+								filterWalls.booleanValue())
+						: new IAnimation.Tint(level, targetCoord, ic,
+								StandaloneTileMachine.create(Tile.SKILL_PROTECTION), filterWalls);
 				addAnimation(anim);
 			}
 		}
@@ -1656,6 +1656,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		if (spellTarget == null)
 			return false;
 		final boolean affected = !spellTarget.isImmuneTo(rk, true);
+		final boolean ascii = game.isBackendAsciiOrPixels();
 		if (affected) {
 			final int maxSuckedOut = SpellKind.getDamage(SpellKind.VAMPIRISM, spell.getEffectiveLevel());
 			int actuallySuckedOut = spellTarget.getHealth();
@@ -1677,7 +1678,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			if (ah < afh) {
 				final int gained = Math.min(afh - ah, actuallySuckedOut);
 				final Coord[] line = Bresenham.line2D_(end, start);
-				returnAnim = new IAnimation.Beam(level, line, filterPlayerFOV, color, filterWalls);
+				returnAnim = !ascii ? null : new IAnimation.Beam(level, line, filterPlayerFOV, color, filterWalls);
 				final int newh = ah + gained;
 				assert newh <= afh;
 				attacker.setHealth(newh);
@@ -1686,18 +1687,42 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 							.enqueueStatusPanelAnimation(new VampirismAnimation(attacker, ah, newh));
 			} else
 				returnAnim = null;
-			final IAnimation goAnim = new IAnimation.Beam(level, Lines.lineFrom(start, false, end, true),
-					filterPlayerFOV, color, filterWalls);
-			addAnimation(returnAnim == null ? goAnim : IAnimation.Sequence.create(goAnim, returnAnim));
+			if (ascii) {
+				final IAnimation goAnim = new IAnimation.Beam(level, Lines.lineFrom(start, false, end, true),
+						filterPlayerFOV, color, filterWalls);
+				addAnimation(IAnimation.Sequence.create(goAnim, /* @Nullable */ returnAnim));
+			} /* else all done afterwards */
 			wakeUp(spellTarget);
 		}
 		final BeamSpellKind bsk = BeamSpellKind.VAMPIRISM;
 		final boolean casterVisible = visibleByPlayersFOV(attacker);
 		final IMessages msgs = game.getMessages();
+		final IAnimation pixelTarget;
 		if (visibleByPlayersFOV(spellTarget)) {
-			addtheFooIsAffectedOrNotByTheBeamFiredByInfo(spellTarget, bsk, casterVisible ? attacker : null, affected);
-		} else if (casterVisible)
+			if (ascii) {
+				addtheFooIsAffectedOrNotByTheBeamFiredByInfo(spellTarget, bsk, casterVisible ? attacker : null,
+						affected);
+				pixelTarget = null;
+			} else {
+				final StandaloneTileMachine machine = new StandaloneTileMachine();
+				machine.push(Tile.SKILL_BLOOD);
+				if (!affected)
+					machine.push(Tile.SKILL_X_RED);
+				pixelTarget = new IAnimation.Tint(spellTarget, color, machine, Boolean.FALSE);
+			}
+		} else if (casterVisible) {
 			addInfo(msgs.wavesHisHandsToCastSomething(attacker));
+			pixelTarget = null;
+		} else
+			pixelTarget = null;
+		if (!ascii) {
+			final IAnimation pixelCaster = casterVisible
+					? new IAnimation.Tint(attacker, color, StandaloneTileMachine.create(Tile.SKILL_BLOOD_RED),
+							Boolean.FALSE)
+					: null;
+			/* create returns null if both arguments are null, intended */
+			addAnimation(IAnimation.Sequence.create(pixelTarget, pixelCaster));
+		}
 		return true;
 	}
 

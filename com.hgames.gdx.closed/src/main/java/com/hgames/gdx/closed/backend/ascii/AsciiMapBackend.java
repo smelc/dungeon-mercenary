@@ -12,7 +12,6 @@ import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.AbstractCellHighlighter;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.item.Item;
@@ -193,7 +192,7 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
-			Tile tile, float duration, Runnable post) {
+			StandaloneTileMachine machine, float duration, Runnable post) {
 		final SquidPanel panel = getPanel(pkind);
 		if (panel == null)
 			Global.errLog(Tags.RENDER, "Cannot honor tint request on " + pkind);
