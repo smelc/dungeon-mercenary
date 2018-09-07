@@ -705,11 +705,25 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final float protectionWidth = width - untouchedWidth;
 		assert protectionWidth <= width;
 		toDisplay.clear();
-		final IMessages msgs = game.getMessages();
-		toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final Color pfg = hcc.get(EffectKind.PROTECTION.toColor(1, EffectColorClient.STATUS_PANEL_BAR_LEFT));
-		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, false, toDisplay, protectionWidth);
+		final boolean showTile;
+		if (tileStack == null) {
+			/* Show text */
+			assert game.isBackendAsciiOrPixels();
+			showTile = false;
+			final IMessages msgs = game.getMessages();
+			toDisplay.append(msgs.presentEffectKind(EffectKind.PROTECTION, false));
+		} else {
+			/* Show tile */
+			assert !game.isBackendAsciiOrPixels();
+			assert tileStack.isEmpty();
+			tileStack.push(Tile.SKILL_PROTECTION);
+			showTile = true;
+		}
+		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, showTile, toDisplay, protectionWidth);
+		if (showTile)
+			tileStack.clear();
 		return protectionWidth;
 	}
 
@@ -1415,6 +1429,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		putBar(batch, x, y, fg, bg, aeh, aefh, !ascii, toDisplay, width - protectionWidth);
 		if (highlight)
 			drawMarginsAroundBar(batch, x, y, width);
+		if (!ascii)
+			tileStack.clear();
 	}
 
 	private void putItem(Batch batch, Item item, float x, float y, float width, boolean highlight) {
