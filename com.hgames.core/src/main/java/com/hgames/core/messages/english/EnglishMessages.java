@@ -2239,8 +2239,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String theFooCastsSomething(IAnimate caster) {
-		if (caster.isPlayer())
+	public /* @Nullable */ String theFooCastsSomething(/* @Nullable */ IAnimate caster) {
+		if (caster == null)
+			return null;
+		else if (caster.isPlayer())
 			return "You cast a spell.";
 		else
 			return "The " + presentMonsterKind(caster.getMonsterKind()) + " casts a spell.";

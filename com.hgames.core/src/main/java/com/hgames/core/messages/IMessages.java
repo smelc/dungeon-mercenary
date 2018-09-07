@@ -754,7 +754,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String theFooBecomesOfManyColors(IAnimate ae, boolean hadAlready, boolean drinkOrSpill);
 
-	public String theFooCastsSomething(IAnimate caster);
+	public /* @Nullable */ String theFooCastsSomething(/* @Nullable */ IAnimate caster);
 
 	public String theFooDiesOfPoisoning(IAnimate ae);
 

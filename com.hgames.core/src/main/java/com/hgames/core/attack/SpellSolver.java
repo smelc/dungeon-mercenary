@@ -76,7 +76,6 @@ import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
-import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.ILevelService;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -248,7 +247,9 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 
 	/** @return Whether the spell was cast. */
 	protected boolean solveBloodLust() {
-		final IAnimate chosen = genericSolveDefensiveSpell(new ImmutableIColor(255, 0, 0), EffectKind.BLOOD_LUST, true);
+		final IAnimate chosen = genericSolveDefensiveSpell(com.hgames.lib.color.Colors.RED,
+				game.isBackendAsciiOrPixels() ? null : StandaloneTileMachine.create(Tile.SKILL_BLOOD_LUST),
+				EffectKind.BLOOD_LUST, true);
 		if (chosen == null)
 			return attacker.isPlayer();
 
@@ -256,14 +257,18 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
 		if (filteredAttacker != null || filteredChosen != null) {
 			final IMessages msgs = game.getMessages();
-			if (msgs.isBrief()) {
-				/* Because we need to highlight two locations */
-				if (filteredAttacker != null)
-					addInfo(msgs.theFooCastsSomething(filteredAttacker));
-				if (filteredChosen != null)
-					addInfo(msgs.theFooIsBloodLusted(filteredChosen));
+			if (game.isBackendAsciiOrPixels()) {
+				if (msgs.isBrief()) {
+					/* Because we need to highlight two locations */
+
+					addInfo(/* @Nullable */ msgs.theFooCastsSomething(filteredAttacker));
+					if (filteredChosen != null)
+						addInfo(msgs.theFooIsBloodLusted(filteredChosen));
+				} else
+					addInfo(msgs.wavesHisHandsAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen), null);
 			} else
-				addInfo(msgs.wavesHisHandsAndAFooBloodLustGetsDecupled(filteredAttacker, filteredChosen), null);
+				/* Target gets highlighted with a Tile, only write text for caster */
+				addInfo(/* @Nullable */ msgs.theFooCastsSomething(filteredAttacker));
 		}
 		return true;
 	}
@@ -808,7 +813,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 
 	protected boolean solveHealth() {
 		final IColor icolor = Potion.HEALTH.getIColor();
-		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null, false);
+		// FIXME CH pass a Tile
+		final IAnimate spellTarget = genericSolveDefensiveSpell(icolor, null, null, false);
 		if (spellTarget == null)
 			return attacker.isPlayer();
 		final int currentHealth = spellTarget.getHealth();
@@ -1146,26 +1152,33 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	protected boolean solveProtection() {
 		final EffectKind tek = EffectKind.PROTECTION;
 		final IColor ic = tek.toColor(spellLevelToColorLevel(), EffectColorClient.TINT);
-		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, false);
+		final IAnimate chosen = genericSolveDefensiveSpell(ic, null, null, false);
 		if (chosen == null)
 			return attacker.isPlayer();
 		final IMessages msgs = game.getMessages();
 		final IAnimate filteredAttacker = filterByPlayersVisibility(attacker);
 		final IAnimate filteredChosen = filterByPlayersVisibility(chosen);
 		final boolean msg = filteredAttacker != null || filteredChosen != null;
+		final boolean ascii = game.isBackendAsciiOrPixels();
 		if (MonsterSpellTargetChooser.protectionWouldBeUseless(chosen)) {
 			if (msg) {
 				if (msgs.isBrief()) {
 					/* Because we need to highlight two locations */
 					if (filteredAttacker != null)
 						addInfo(msgs.theFooCastsSomething(filteredAttacker));
-					if (filteredChosen != null)
-						addInfo(msgs.somethingUselessHappens(filteredChosen), ic);
+					if (filteredChosen != null) {
+						if (ascii)
+							addInfo(msgs.somethingUselessHappens(filteredChosen), ic);
+						else if (chosen.hasLevel()) {
+							final StandaloneTileMachine machine = StandaloneTileMachine.create(Tile.SKILL_PROTECTION);
+							machine.push(Tile.SKILL_X_RED);
+							addAnimation(new IAnimation.Tint(chosen, ic, machine, Boolean.FALSE));
+						}
+					}
 				} else
 					addInfo(msgs.wavesHisHandsButProtectionFails(filteredAttacker, filteredChosen));
 			}
 		} else {
-			final boolean ascii = game.isBackendAsciiOrPixels();
 			chosen.getAttributes().addToProtectionEffect(SpellKind.getProtectionAmount(spell.getEffectiveLevel()));
 			if (msg) {
 				if (msgs.isBrief()) {
@@ -1179,8 +1192,15 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						if (ascii)
 							addInfo(msgs.theFooIsProtected(filteredChosen), ic);
 					}
-				} else
-					addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen), ic);
+				} else {
+					if (ascii)
+						/* Message concerns both caster and protected */
+						addInfo(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(filteredAttacker, filteredChosen),
+								ic);
+					else if (filteredAttacker != null)
+						/* Target will be highlighted with Tile below */
+						addInfo(msgs.theFooCastsSomething(filteredAttacker));
+				}
 			}
 			if (filteredChosen != null && attacker.hasLevel()) {
 				final IAnimation anim;
@@ -1351,10 +1371,14 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		}
 		if (skeletonVisible) {
 			final HColorCenter<T> hcc = game.getColorCenter();
-			final T color = hcc.getFGColor(skeleton);
-			if (color != null)
-				addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
-						game.getDetailRNG(), false));
+			if (game.isBackendAsciiOrPixels()) {
+				final T color = hcc.getFGColor(skeleton);
+				if (color != null)
+					addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
+							game.getDetailRNG(), false));
+			} else
+				addAnimation(new IAnimation.Tint(level, skeleton_c, StandaloneTileMachine.create(Tile.SKILL_SKULL),
+						Boolean.FALSE));
 		}
 		return true;
 	}
@@ -1890,23 +1914,31 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	}
 
 	/**
+	 * @param machine
+	 *            The machine to use instead of {@code tint} if in the pixels
+	 *            backend and if not null
 	 * @param tint
 	 *            The color, for an animation
 	 * @param tek
 	 *            The effect to put on the target, if non-{@code null}.
 	 * @return The friend on which the spell was cast, if any.
 	 */
-	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor tint, /* @Nullable */ EffectKind tek,
-			boolean addAnim) {
+	protected/* @Nullable */IAnimate genericSolveDefensiveSpell(IColor tint,
+			/* @Nullable */ StandaloneTileMachine machine, /* @Nullable */ EffectKind tek, boolean addAnim) {
 		assert spell.getSpellKind().toBeamSpellKind() == null;
 		final boolean player = attacker.isPlayer();
 		final Coord targetCoord = player ? target : getTargetChooser().chooseTargetForDefensiveSpell(tek);
 		if (targetCoord == null && !attacker.isPlayer())
 			return null;
 		final Level<?, ?> attackerLevel = attacker.getLevel();
-		if (addAnim)
-			addAnimation(
-					IAnimation.Sequence.createNineSparks(attackerLevel, targetCoord, tint, game.getDetailRNG(), true));
+		if (addAnim) {
+			if (game.isBackendAsciiOrPixels() || machine == null)
+				/* Visibility is checked automatically */
+				addAnimation(IAnimation.Sequence.createNineSparks(attackerLevel, targetCoord, tint, game.getDetailRNG(),
+						true));
+			else if (visibleByPlayersFOV(attackerLevel, targetCoord))
+				addAnimation(new IAnimation.Tint(attackerLevel, targetCoord, machine, Boolean.FALSE));
+		}
 		final IAnimate walker = attackerLevel.extras.getWalkerAt(targetCoord);
 		if (walker != null && tek != null) {
 			final Attributes attrs = walker.getAttributes();

@@ -45,6 +45,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
+		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 
 		buttonsText.addText(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":");
 		final /* @Nullable */ EnumMultiset<Potion> potionsInInventory = player.getInventory().getPotions();
@@ -61,7 +62,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 				continue;
 			potions.add(pk);
 			/* 1: Because a potion is quaffed one at a time */
-			final IColoredString<Color> text = ip.present(pk, 1, true);
+			final IColoredString<Color> text = ip.present(pk, 1, showItemCharacter);
 			if (dead) {
 				/*
 				 * Normally this is useless because this panel cannot be opened when dead, but

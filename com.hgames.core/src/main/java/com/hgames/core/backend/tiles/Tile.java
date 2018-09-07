@@ -73,8 +73,7 @@ public enum Tile {
 	/** Gravas */
 	GRAVAS,
 	/** Knights */
-	MONSTER_KNIGHT,
-	MONSTER_KNIGHT_BLUE,
+	MONSTER_KNIGHT, MONSTER_KNIGHT_BLUE,
 	/** Bounty huntress */
 	MONSTER_BOUNTY_HUNTRESS,
 	/** Chaos dog */
@@ -104,8 +103,7 @@ public enum Tile {
 	/** Mud Golem */
 	MONSTER_MUD_GOLEM,
 	/** Ogres */
-	MONSTER_OGRE,
-	MONSTER_OGRE_SHAMAN,
+	MONSTER_OGRE, MONSTER_OGRE_SHAMAN,
 	/** Orcs */
 	MONSTER_ORC, MONSTER_ORC_CROSSBOWMAN, MONSTER_ORC_SHAMAN, MONSTER_ORC_WITCH, MONSTER_ORC_WARRIOR,
 	/** Poison blob */
@@ -131,8 +129,12 @@ public enum Tile {
 	/** Shields */
 	SHIELD_LIGHT, SHIELD_HEAVY, SHIELD_MIDDLE,
 	/** Skills */
-	/** This one is used for vampirism */
-	SKILL_BLOOD, SKILL_BLOOD_RED, SKILL_PROTECTION, SKILL_X_RED,
+	/** This one is used for vampirism's target */
+	SKILL_BLOOD, SKILL_BLOOD_LUST,
+	/** This one is used for vampirism's caster */
+	SKILL_BLOOD_RED, SKILL_PROTECTION, SKILL_SKULL,
+	/** This one is used for spells that do not have an effect (immunities) */
+	SKILL_X_RED,
 	/** Stairs */
 	STAIR_DOWN, STAIR_DOWN_GREY, STAIR_UP, STAIR_UP_GREY,
 	/** Statue */

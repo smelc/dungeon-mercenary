@@ -1561,9 +1561,13 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String theFooCastsSomething(IAnimate caster) {
-		setWhere(caster);
-		return bundle.get("casts_spell");
+	public /* @Nullable */ String theFooCastsSomething(/* @Nullable */ IAnimate caster) {
+		if (caster == null)
+			return null;
+		else {
+			setWhere(caster);
+			return bundle.get("casts_spell");
+		}
 	}
 
 	@Override

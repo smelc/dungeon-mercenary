@@ -458,6 +458,9 @@ public interface IAnimation {
 
 		/**
 		 * @param duration
+		 * @param checkVisibility
+		 *            Whether to check for player visibility (will do nop instead of
+		 *            tint).
 		 * @return An animation that tints the center of nine cells, and randomly tint
 		 *         members of the nine cells around this center.
 		 */
@@ -466,6 +469,11 @@ public interface IAnimation {
 			return createNSparks(level, duration, center, tinter, detail, 10, checkVisibility);
 		}
 
+		/**
+		 * @param checkVisibility
+		 *            Whether to check for player visibility (will do nop instead of
+		 *            tint).
+		 */
 		public static IAnimation createNineSparks(Level<?, ?> level, Coord center, IColor tinter, IRNG detail,
 				boolean checkVisibility) {
 			return createNineSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, tinter, detail, checkVisibility);
@@ -670,8 +678,11 @@ public interface IAnimation {
 	public static final class Tint extends AtomicAnimation {
 
 		public final Coord target;
-		public final IColor tint;
-		/** The tile to use (instead of {@link #tint}), or null */
+		/** Unused if {@link #machine} is used */
+		public final /* @Nullable */ IColor tint;
+		/**
+		 * The tile to use (instead of {@link #tint}) (only in pixels backend), or null
+		 */
 		public final /* @Nullable */ StandaloneTileMachine machine;
 
 		/**
@@ -680,10 +691,10 @@ public interface IAnimation {
 		 * @param filterWalls
 		 *            If true, filter walls; if false not; if null only consider walls
 		 */
-		public Tint(Level<?, ?> level, float duration, Coord target, IColor tint, StandaloneTileMachine machine,
-				Boolean filterWalls) {
+		public Tint(Level<?, ?> level, float duration, Coord target, final /* @Nullable */ IColor tint,
+				final /* @Nullable */ StandaloneTileMachine machine, Boolean filterWalls) {
 			super(level, AnimationKind.TINT, duration, filterWalls);
-			assert tint != null;
+			assert !(tint == null && machine == null);
 			this.target = target;
 			this.tint = tint;
 			this.machine = machine;
@@ -719,14 +730,18 @@ public interface IAnimation {
 			this(target.getLevel(), -1, target.toCoord(), tint, tile, filterWalls);
 		}
 
+		public Tint(Level<?, ?> level, Coord target, StandaloneTileMachine tile, Boolean filterWalls) {
+			this(level, -1, target, null, tile, filterWalls);
+		}
+
 		/**
 		 * @param level
 		 * @param target
 		 * @param tint
 		 * @return A tint with a default duration.
 		 */
-		public static Tint create(Level<?, ?> level, Coord target, IColor tint, boolean filterWalls) {
-			return new Tint(level, target, tint, Boolean.valueOf(filterWalls));
+		public static Tint create(/* @Nullable */ Level<?, ?> level, Coord target, IColor tint, boolean filterWalls) {
+			return level == null ? null : new Tint(level, target, tint, Boolean.valueOf(filterWalls));
 		}
 
 		@Override

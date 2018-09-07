@@ -61,7 +61,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		short attack = -128;
 		short evasion = -128;
 		short health = -128;
-		Attributes attrs = null;
+		SpellBook spellBook = null;
 
 		switch (mkind) {
 		case DRAGON_BLACK:
@@ -73,7 +73,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 20;
 			health = OGRE_HEALTH + TROLL_HEALTH;
 			race = IRace.DRAGON;
-			attrs = Attributes.create(mkind, SpellBook.createDragonSpellBook(mkind.toDragonColor(), false));
+			spellBook = SpellBook.createDragonSpellBook(mkind.toDragonColor(), false);
 			break;
 		case DRAGON_BLUE_BABY:
 		case DRAGON_GREEN_BABY:
@@ -81,16 +81,17 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 5;
 			health = 20;
 			race = IRace.DRAGON;
-			attrs = Attributes.create(mkind, SpellBook.createDragonSpellBook(mkind.toDragonColor(), true));
+			spellBook = SpellBook.createDragonSpellBook(mkind.toDragonColor(), true);
 			break;
 		case BOUNTY_HUNTRESS:
+			spellBook = SpellBook.createMageHuntressSpellBook();
 			break;
 		case CERBERUS:
 			attack = 18;
 			evasion = 20;
 			health = TROLL_HEALTH;
 			race = IRace.DOG;
-			attrs = Attributes.create(mkind, SpellBook.createCerberusSpellBook());
+			spellBook = SpellBook.createCerberusSpellBook();
 			break;
 		case CHAOS_DANCER:
 			break;
@@ -106,7 +107,11 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			health = ORC_HEALTH;
 			break;
 		case CHAOS_FAIRY:
+			spellBook = SpellBook.createChaosFairySpellBook();
+			break;
 		case DEATH_MAGE:
+			spellBook = SpellBook.createDeathMageSpellBook();
+			break;
 		case FAIRY:
 		case GARGOYLE:
 			break;
@@ -124,6 +129,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = GOBLIN_EVASION;
 			health = GOBLIN_HEALTH;
 			race = IRace.GOBLIN;
+			spellBook = SpellBook.createGoblinNecromancerSpellBook();
 			break;
 		case GOBLIN_ASSASSIN:
 			attack = GOBLIN_ATTACK * 3;
@@ -162,18 +168,21 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 3;
 			health = KOBOLD_HEALTH;
 			race = IRace.KOBOLD;
+			spellBook = SpellBook.createKoboldWizardSpellBook();
 			break;
 		case LICH:
 			attack = 10;
 			evasion = 10;
 			health = YOUNG_VAMPIRE_HEALTH;
 			race = IRace.SMART_UNDEAD;
+			spellBook = SpellBook.createLichSpellBook();
 			break;
 		case MASTER_OF_RATS:
 			attack = 4;
 			evasion = 4;
 			health = Players.INITIAL_PLAYER_HEALTH;
 			race = IRace.HUMAN;
+			spellBook = SpellBook.createMasterOfRatsSpellBook();
 			break;
 		case MUD_GOLEM:
 			break;
@@ -184,6 +193,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 8;
 			health = OGRE_HEALTH;
 			race = IRace.OGRE;
+			if (mkind == MKind.OGRE_SHAMAN)
+				spellBook = SpellBook.createOgreShamanSpellBook();
 			break;
 		case ORC:
 		case ORC_CROSSBOWMAN:
@@ -194,6 +205,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = ORC_EVASION;
 			health = ORC_HEALTH;
 			race = IRace.ORC;
+			if (mkind == MKind.ORC_SHAMAN || mkind == MKind.ORC_WITCH)
+				spellBook = SpellBook.createOrcSpellBook(mkind == MKind.ORC_SHAMAN);
 			break;
 		case PINK_ARCHER:
 			break;
@@ -219,6 +232,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 16;
 			health = SPIDER_HEALTH * 4;
 			race = IRace.SPIDER;
+			spellBook = SpellBook.createMotherOfSpidersSpellBook();
 			break;
 		case SPIDER_BLACK:
 		case SPIDER_GREEN:
@@ -251,6 +265,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			break;
 		case UNICORN:
 			race = IRace.UNICORN;
+			spellBook = SpellBook.createUnicornSpellBook();
 			break;
 		case WHITE_GHOST:
 			attack = 0;
@@ -263,8 +278,11 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 18;
 			health = YOUNG_VAMPIRE_HEALTH;
 			race = IRace.SMART_UNDEAD;
+			spellBook = SpellBook.createVampireSpellBook(true);
 			break;
 		}
+
+		final Attributes attrs = spellBook == null ? null : Attributes.create(mkind, spellBook);
 
 		assert !mkind.isImmobile() || evasion == IMMOBILE_EVASION;
 
