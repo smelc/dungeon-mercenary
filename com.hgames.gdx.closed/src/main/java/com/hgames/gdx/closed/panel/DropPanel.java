@@ -21,7 +21,6 @@ import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -44,8 +43,8 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 
-		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
-		buttonsText.addText(msgs.getMenuName(ToggableMenu.DROP, true) + ":");
+		final List<IColoredString<Color>> buttonsText = new ArrayList<IColoredString<Color>>();
+		buttonsText.add(IColoredString.Impl.<Color>create(msgs.getMenuName(ToggableMenu.DROP, true) + ":"));
 		final List<InventoryItemDisplay<IColor>> iids = player.getInventory().present(game.getItemPresenter(),
 				showItemCharacter);
 		final int nbi = iids.size();
@@ -56,6 +55,9 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 		final boolean dead = player.isDead();
 		for (int i = 0; i < nbi; i++) {
 			final InventoryItemDisplay<IColor> iid = iids.get(i);
+			if (iid.item == null)
+				/* The header, skip it */
+				continue;
 			final boolean cursed = iid.item instanceof ItemWithRunics && ((ItemWithRunics) iid.item).isCursed();
 			toDrop.add(iid.item);
 			final boolean disabled = dead || cursed;
@@ -67,7 +69,7 @@ public final class DropPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 				shelper.addDoNotBind(i + 1);
 		}
 
-		buttonsText.addTextOnNewLine(msgs.cancel());
+		buttonsText.add(IColoredString.Impl.<Color>create(msgs.cancel()));
 		final int nbb = buttonsText.size();
 
 		/* So that panel can be toggled */

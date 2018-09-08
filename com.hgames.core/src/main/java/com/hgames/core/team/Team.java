@@ -88,8 +88,7 @@ public enum Team implements com.hgames.rhogue.team.Team {
 			}
 			throw Exceptions.newUnmatchedISE(other);
 		case NEUTRAL:
-			assert other != NEUTRAL;
-			return false;
+			return considerItselfAsAlly && other == Team.NEUTRAL;
 		case PLAYER:
 			switch (other) {
 			case MONSTERS:

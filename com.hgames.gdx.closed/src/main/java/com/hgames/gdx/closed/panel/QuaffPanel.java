@@ -21,7 +21,6 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.ColoredStringList;
 import squidpony.panel.IColoredString;
 
 /**
@@ -43,11 +42,11 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 	public static <I extends ILevelIdentifier> QuaffPanel<I> create(GDXGame<I> game, IAnimate player) {
 		final IMessages msgs = game.getMessages();
 
-		final ColoredStringList<Color> buttonsText = ColoredStringList.create();
+		final List<IColoredString<Color>> buttonsText = new ArrayList<IColoredString<Color>>();
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
 		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 
-		buttonsText.addText(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":");
+		buttonsText.add(IColoredString.Impl.<Color>create(msgs.getMenuName(ToggableMenu.QUAFF, true) + ":"));
 		final /* @Nullable */ EnumMultiset<Potion> potionsInInventory = player.getInventory().getPotions();
 		final List<Potion> potions = new ArrayList<Potion>(potionsInInventory == null ? 0 : potionsInInventory.size());
 		final ItemPresenter<Color> ip = game.getItemPresenter();
@@ -75,7 +74,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			shelper.addUnbindable(pk.toDraw());
 		}
 
-		buttonsText.addTextOnNewLine(msgs.cancel());
+		buttonsText.add(IColoredString.Impl.<Color>create(msgs.cancel()));
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
@@ -86,7 +85,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 		shelper.setFocusedIndex(buttonsText.size(), 1);
 
-		return new QuaffPanel<>(game, player, potions, buttonsText, shelper);
+		return new QuaffPanel<I>(game, player, potions, buttonsText, shelper);
 	}
 
 	@Override
