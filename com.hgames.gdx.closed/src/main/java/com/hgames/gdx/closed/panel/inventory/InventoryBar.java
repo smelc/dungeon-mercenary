@@ -506,12 +506,16 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			super.draw(batch, parentAlpha);
 			tileMachine.clear();
 			if (1 < toDraw.count) {
-				final SizeManager szm = game.getSizeManager();
-				final BitmapFont font = game.gameScreen.getAssetManager().getSerifFont(szm.cellPixelsWidth / 2, false);
+				final BitmapFont font = getSubscriptFont();
 				final String str = String.valueOf(toDraw.count);
-				final float lineHeight = font.getLineHeight();
-				font.draw(batch, str, (getX() + getSlotWidth()) - 1, lineHeight + 1, str.length(), Align.bottomRight,
-						false);
+				writeSubscript(batch, font, str, null, Align.bottomRight);
+			}
+			final /* @Nuullable */ Character binding = shortcutsSubscripts == null || toDraw.item == null ? null
+					: shortcutsSubscripts.get(toDraw.item);
+			if (binding != null) {
+				final BitmapFont font = getSubscriptFont();
+				final String str = String.valueOf(binding);
+				writeSubscript(batch, font, str, game.getColorCenter().getShortcutColor(), Align.bottomLeft);
 			}
 			if (highlight != null) {
 				if (highlight == toDraw.item && !downlight) {
@@ -531,12 +535,31 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			}
 		}
 
+		private void writeSubscript(Batch batch, final BitmapFont font, final CharSequence str,
+				/* @Nullable */ Color color, int align) {
+			final float lineHeight = font.getLineHeight();
+			final Color save = color == null ? null : font.getColor();
+			if (color != null)
+				font.setColor(color);
+			font.draw(batch, str, getX(), lineHeight / 2, str.length(), align, false);
+			if (save != null)
+				/* Reset */
+				font.setColor(save);
+
+		}
+
 		boolean hasItem() {
 			return toDraw != null && toDraw.item != null;
 		}
 
 		void setToDraw(/* @Nullable */ ToDraw toDraw) {
 			this.toDraw = toDraw;
+		}
+
+		private BitmapFont getSubscriptFont() {
+			final SizeManager szm = game.getSizeManager();
+			final BitmapFont font = game.gameScreen.getAssetManager().getSerifFont(szm.cellPixelsWidth / 2, false);
+			return font;
 		}
 
 	}

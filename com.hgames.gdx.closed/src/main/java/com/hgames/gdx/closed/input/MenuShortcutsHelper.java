@@ -282,6 +282,11 @@ public class MenuShortcutsHelper {
 		return focusIndex;
 	}
 
+	/** @return {@link #stuctrohs} */
+	public /* @Nullable */ Map<Integer, Character> getStuctrohs() {
+		return stuctrohs;
+	}
+
 	public boolean isVertical() {
 		return verticalMenu;
 	}

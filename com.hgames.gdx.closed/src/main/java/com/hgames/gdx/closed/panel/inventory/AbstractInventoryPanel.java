@@ -1,5 +1,7 @@
 package com.hgames.gdx.closed.panel.inventory;
 
+import java.util.Map;
+
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -31,6 +33,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	protected final GDXGame<?> game;
 
 	protected /* @Nullable */ Item highlight;
+	protected /* @Nullable */ Map<Item, Character> shortcutsSubscripts;
 
 	/** An item thats books a cell, but isnt't displayed */
 	/* We only support one phantom at a time. It would be too complex otherwise. */
@@ -98,6 +101,11 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 			boolean flyToInventoryOrFlyFrom);
 
 	public abstract boolean setsPositionItself();
+
+	@Override
+	public void setShortcutsSubscripts(/* @Nullable */ Map<Item, Character> map) {
+		this.shortcutsSubscripts = map;
+	}
 
 	protected boolean isPhantom(Item i) {
 		if (phantom == null)

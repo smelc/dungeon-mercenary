@@ -1,6 +1,7 @@
 package com.hgames.core.panel;
 
 import java.util.EnumMap;
+import java.util.Map;
 
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
@@ -44,6 +45,8 @@ public interface InventoryPanel {
 	public void removePhantom();
 
 	public void setHighlight(/* @Nullable */Item item);
+
+	public void setShortcutsSubscripts(/* @Nullable */ Map<Item, Character> map);
 
 	public boolean showsTitle();
 

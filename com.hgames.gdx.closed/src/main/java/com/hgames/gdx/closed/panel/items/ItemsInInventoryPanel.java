@@ -1,6 +1,8 @@
 package com.hgames.gdx.closed.panel.items;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -8,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.hgames.core.Global;
 import com.hgames.core.item.Item;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.StuffPanel;
@@ -31,6 +34,8 @@ public abstract class ItemsInInventoryPanel<I extends ILevelIdentifier, T extend
 			MenuShortcutsHelper shelper, List<T> items) {
 		super(game, buttonTexts, shelper);
 		this.items = items;
+
+		setInventoryPanelShortcutsSubscripts();
 
 		/*
 		 * Trigger the call to 'highlight' that would be done by the ChangeListener if
@@ -77,8 +82,10 @@ public abstract class ItemsInInventoryPanel<I extends ILevelIdentifier, T extend
 	@Override
 	public void dispose() {
 		final com.hgames.core.panel.InventoryPanel inv = game.getInventoryPanel();
-		if (inv != null)
+		if (inv != null) {
 			inv.setHighlight(null);
+			inv.setShortcutsSubscripts(null);
+		}
 	}
 
 	/**
@@ -109,6 +116,30 @@ public abstract class ItemsInInventoryPanel<I extends ILevelIdentifier, T extend
 		final com.hgames.core.panel.InventoryPanel inv = game.getInventoryPanel();
 		if (inv != null)
 			inv.setHighlight(item);
+	}
+
+	private void setInventoryPanelShortcutsSubscripts() {
+		final InventoryPanel invPanel = game.getInventoryPanel();
+		if (invPanel == null)
+			return;
+		final Map<Integer, Character> stuctrohs = shortcutsHelper.getStuctrohs();
+		if (stuctrohs == null)
+			return;
+		final Map<Item, Character> subscripts = new HashMap<Item, Character>(stuctrohs.size());
+		for (Integer index : stuctrohs.keySet()) {
+			final int itemIndex = toItemIndex(index.intValue());
+			switch (itemIndex) {
+			case -2:
+			case -1:
+				continue;
+			default:
+				final T item = items.get(itemIndex);
+				if (!subscripts.containsKey(item))
+					subscripts.put(item, stuctrohs.get(index));
+				continue;
+			}
+		}
+		invPanel.setShortcutsSubscripts(subscripts);
 	}
 
 }
