@@ -16,7 +16,7 @@ import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
-import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
+import com.hgames.gdx.closed.panel.item.SpellCastingSolver;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
 

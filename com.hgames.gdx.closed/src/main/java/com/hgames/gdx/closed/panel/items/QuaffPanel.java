@@ -1,10 +1,9 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.items;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
@@ -18,7 +17,6 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.lib.collection.multiset.EnumMultiset;
-import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
@@ -26,17 +24,14 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
+public final class QuaffPanel<I extends ILevelIdentifier> extends ItemsInInventoryPanel<I, Potion> {
 
 	private final IAnimate player;
-	private final List<Potion> potions;
 
 	private QuaffPanel(GDXGame<I> game, IAnimate player, List<Potion> potions, List<IColoredString<Color>> buttons,
 			MenuShortcutsHelper shelper) {
-		super(game, buttons, shelper);
-
+		super(game, buttons, shelper, potions);
 		this.player = player;
-		this.potions = potions;
 	}
 
 	public static <I extends ILevelIdentifier> QuaffPanel<I> create(GDXGame<I> game, IAnimate player) {
@@ -100,39 +95,30 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 	@Override
 	protected void selectedButton(int index) {
-		if (index == 0) {
-			/* The header */
+		final int jdx = toItemIndex(index);
+		switch (jdx) {
+		case -2:
 			return;
-		}
-
-		final int tsz = potions.size();
-		final int jdx = index - 1;
-		if (jdx == tsz) {
+		case -1:
 			/* The cancel button */
 			back();
 			return;
-		}
+		default:
+			if (player.isDead())
+				/* Cannot quaff when dead */
+				return;
 
-		if (jdx < 0) {
-			Global.errLog(Tags.MENUS, "Unexpected index in quaff menu: " + index);
+			final Potion pk = items.get(jdx);
+			final PotionSolver<I, Color> solver = new GdxPotionSolver<I, Color>(game, player, pk,
+					PotionActionKind.DRINK, false);
+			solver.solve();
+			if (solver.isTurnConsumed())
+				game.rightAfterPlayerTurn(player);
+
+			/* Close menu */
+			back();
 			return;
 		}
-
-		if (player.isDead())
-			/* Cannot quaff when dead */
-			return;
-
-		assert jdx < tsz;
-
-		final Potion pk = potions.get(jdx);
-		final PotionSolver<I, Color> solver = new GdxPotionSolver<I, Color>(game, player, pk, PotionActionKind.DRINK,
-				false);
-		solver.solve();
-		if (solver.isTurnConsumed())
-			game.rightAfterPlayerTurn(player);
-
-		/* Close menu */
-		back();
 	}
 
 }

@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel.itempanel;
+package com.hgames.gdx.closed.panel.item;
 
 import java.util.EnumMap;
 import java.util.Map;

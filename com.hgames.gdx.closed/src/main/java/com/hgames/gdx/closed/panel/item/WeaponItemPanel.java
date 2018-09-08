@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel.itempanel;
+package com.hgames.gdx.closed.panel.item;
 
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item.WeaponOrShieldActionKind;

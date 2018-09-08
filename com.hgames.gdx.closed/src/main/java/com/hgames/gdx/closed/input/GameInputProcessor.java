@@ -40,7 +40,7 @@ import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
-import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
+import com.hgames.gdx.closed.panel.item.SpellCastingSolver;
 import com.hgames.gdx.closed.widget.YesNoPanel;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.collection.list.Lists;

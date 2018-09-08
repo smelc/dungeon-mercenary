@@ -51,6 +51,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	protected final Texture borders;
 
 	protected boolean needScrollPane;
+	/** Whether to turn the dual highlight ON */
+	protected boolean downlight;
 	protected int phantomPosition = -1;
 
 	protected final float scrollPaneWidth;
@@ -166,6 +168,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		phantomPosition = -1; /* reset value */
+		downlight = false; /* reset value */
 		draw0(batch, parentAlpha);
 	}
 
@@ -510,10 +513,21 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 				font.draw(batch, str, (getX() + getSlotWidth()) - 1, lineHeight + 1, str.length(), Align.bottomRight,
 						false);
 			}
-			if (highlight != null && highlight != toDraw.item) {
-				GDXUtils.drawRectangle(batch, borders, game.getColorCenter().get(125, 125, 125, 125), getX(), getY(),
-						getSlotWidth(), getSlotHeight());
-				// highlight = null;
+			if (highlight != null) {
+				if (highlight == toDraw.item && !downlight) {
+					/*
+					 * The item to highlight, do nothing but record that all items following should
+					 * not be highlight.
+					 */
+					downlight = true;
+				} else if (highlight != toDraw.item || downlight) {
+					/*
+					 * Either an element that is not highlighted or the element to highlight was
+					 * shown already and all next ones should be downlighted.
+					 */
+					GDXUtils.drawRectangle(batch, borders, game.getColorCenter().get(150, 150, 150, 150), getX(),
+							getY(), getSlotWidth(), getSlotHeight());
+				}
 			}
 		}
 
