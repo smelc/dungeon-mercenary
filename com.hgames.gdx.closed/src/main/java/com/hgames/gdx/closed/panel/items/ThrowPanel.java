@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +22,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.panel.InventoryPanel;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.rhogue.Tags;
@@ -32,17 +33,14 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
+public final class ThrowPanel<I extends ILevelIdentifier> extends ItemsInInventoryPanel<I, DistanceItem> {
 
 	private final IAnimate player;
-	/** Either {@link Potion} or {@link Bomb} */
-	private final List<DistanceItem> items;
 
 	private ThrowPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, MenuShortcutsHelper shelper,
 			IAnimate player, List<DistanceItem> items) {
-		super(game, buttons, shelper);
+		super(game, buttons, shelper, items);
 		this.player = player;
-		this.items = items;
 	}
 
 	public static <I extends ILevelIdentifier> ThrowPanel<I> create(GDXGame<I> game, IAnimate player) {
@@ -84,12 +82,13 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 		for (BombKind k : BombKind.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				final Bomb stub = Bombs.getReadOnly(k);
 				items.add(stub);
 				/* 1: Because a bomb is thrown one at a time */
-				final IColoredString<Color> text = ip.present(stub, 1, true);
+				final IColoredString<Color> text = ip.present(stub, 1, showItemCharacter);
 				buttons.add(text);
 			}
 		}
@@ -102,11 +101,12 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		if (inventory == null)
 			return;
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		final boolean showItemCharacter = game.getTitle().showItemCharacter();
 		for (Potion k : Potion.values()) {
 			if (inventory.hasAtLeastOne(k)) {
 				items.add(k);
 				/* 1: Because a potion is thrown one at a time */
-				final IColoredString<Color> text = ip.present(k, 1, true);
+				final IColoredString<Color> text = ip.present(k, 1, showItemCharacter);
 				buttons.add(text);
 			}
 		}
@@ -124,43 +124,35 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 
 	@Override
 	protected void selectedButton(int index) {
-		if (index == 0) {
-			/* The header */
+		final int jdx = toItemIndex(index);
+		switch (jdx) {
+		case -2:
 			return;
-		}
-
-		final int tsz = items.size();
-		final int jdx = index - 1;
-		if (jdx == tsz) {
+		case -1:
 			/* The cancel button */
 			back();
 			return;
-		}
+		default:
+			if (player.isDead())
+				return;
 
-		if (jdx < 0) {
-			Global.errLog(Tags.MENUS, "Unexpected index in throw menu: " + index);
+			final DistanceItem item = items.get(jdx);
+			switch (item.getDistanceItemKind()) {
+			case BOMB:
+				goIntoCastingMode(((Bomb) item).getBombKind());
+				break;
+			case POTION:
+				goIntoCastingMode((Potion) item);
+				break;
+			case SPELL:
+				Global.errLog(Tags.MENUS, "Spells aren't supposed to appear in " + getClass().getSimpleName());
+				return;
+			}
+
+			/* Close menu */
+			back();
 			return;
 		}
-
-		if (player.isDead())
-			return;
-
-		assert jdx < tsz;
-		final DistanceItem item = items.get(jdx);
-		switch (item.getDistanceItemKind()) {
-		case BOMB:
-			goIntoCastingMode(((Bomb) item).getBombKind());
-			break;
-		case POTION:
-			goIntoCastingMode((Potion) item);
-			break;
-		case SPELL:
-			Global.errLog(Tags.MENUS, "Spells aren't supposed to appear in " + getClass().getSimpleName());
-			return;
-		}
-
-		/* Close menu */
-		back();
 	}
 
 	private void goIntoCastingMode(BombKind k) {
