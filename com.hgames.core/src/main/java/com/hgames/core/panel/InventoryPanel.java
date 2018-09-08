@@ -43,6 +43,8 @@ public interface InventoryPanel {
 
 	public void removePhantom();
 
+	public void setHighlight(/* @Nullable */Item item);
+
 	public boolean showsTitle();
 
 }

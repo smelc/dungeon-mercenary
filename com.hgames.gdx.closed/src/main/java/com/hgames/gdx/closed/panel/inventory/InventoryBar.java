@@ -510,6 +510,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 				font.draw(batch, str, (getX() + getSlotWidth()) - 1, lineHeight + 1, str.length(), Align.bottomRight,
 						false);
 			}
+			if (highlight != null && highlight != toDraw.item) {
+				GDXUtils.drawRectangle(batch, borders, game.getColorCenter().get(125, 125, 125, 125), getX(), getY(),
+						getSlotWidth(), getSlotHeight());
+				// highlight = null;
+			}
 		}
 
 		boolean hasItem() {

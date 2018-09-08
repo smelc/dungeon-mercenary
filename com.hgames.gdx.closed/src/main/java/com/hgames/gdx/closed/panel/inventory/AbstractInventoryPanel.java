@@ -30,6 +30,8 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 
 	protected final GDXGame<?> game;
 
+	protected /* @Nullable */ Item highlight;
+
 	/** An item thats books a cell, but isnt't displayed */
 	/* We only support one phantom at a time. It would be too complex otherwise. */
 	protected /* @Nullable */ Item phantom;
@@ -75,6 +77,11 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	@Override
 	public final void removePhantom() {
 		phantom = null;
+	}
+
+	@Override
+	public final void setHighlight(/* @Nullable */ Item item) {
+		this.highlight = item;
 	}
 
 	/**
