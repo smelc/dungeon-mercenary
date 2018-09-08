@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +16,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.panel.InventoryPanel;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -24,7 +25,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class DropPanel<I extends ILevelIdentifier> extends ItemsInInventoryPanel<I> {
+public final class DropPanel<I extends ILevelIdentifier> extends ItemsInInventoryPanel<I, Item> {
 
 	private final IAnimate player;
 

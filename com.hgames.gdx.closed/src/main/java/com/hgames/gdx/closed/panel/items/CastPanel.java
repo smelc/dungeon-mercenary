@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.items;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
@@ -19,7 +18,6 @@ import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.inventory.PermanentInventoryPanel;
 import com.hgames.gdx.closed.panel.itempanel.SpellCastingSolver;
 import com.hgames.lib.color.IColor;
-import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.ColoredStringList;
@@ -28,16 +26,14 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
+public final class CastPanel<I extends ILevelIdentifier> extends ItemsInInventoryPanel<I, Spell> {
 
 	private final IAnimate player;
-	private final List<Spell> spells;
 
 	private CastPanel(GDXGame<I> game, IAnimate player, List<IColoredString<Color>> buttons, List<Spell> spells,
 			MenuShortcutsHelper shelper) {
-		super(game, buttons, shelper);
+		super(game, buttons, shelper, spells);
 		this.player = player;
-		this.spells = spells;
 	}
 
 	public static <I extends ILevelIdentifier> CastPanel<I> create(GDXGame<I> game, IAnimate player) {
@@ -128,34 +124,28 @@ public final class CastPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
 
 	@Override
 	protected void selectedButton(int index) {
-		if (index == 0) {
-			/* The header */
+		final int tsz = items.size();
+		final int jdx = toItemIndex(index);
+		switch (jdx) {
+		case -2:
 			return;
-		}
-
-		final int tsz = spells.size();
-		final int jdx = index - 1;
-		if (jdx == tsz) {
+		case -1:
+			back();
 			/* The cancel button */
+			return;
+		default:
+			assert jdx < tsz;
+			final Spell spell = items.get(jdx);
+			if (!spell.isReady() || player.isDead())
+				return;
+
+			/* Go into casting mode */
+			goIntoCastingMode(spell);
+
+			/* Close menu */
 			back();
 			return;
 		}
-
-		if (jdx < 0) {
-			Global.errLog(Tags.MENUS, "Unexpected index in cast menu: " + index);
-			return;
-		}
-
-		assert jdx < tsz;
-		final Spell spell = spells.get(jdx);
-		if (!spell.isReady() || player.isDead())
-			return;
-
-		/* Go into casting mode */
-		goIntoCastingMode(spell);
-
-		/* Close menu */
-		back();
 	}
 
 	private void goIntoCastingMode(Spell spell) {

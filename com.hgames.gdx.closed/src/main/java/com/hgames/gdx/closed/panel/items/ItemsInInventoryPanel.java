@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.items;
 
 import java.util.List;
 
@@ -10,6 +10,7 @@ import com.hgames.core.Global;
 import com.hgames.core.item.Item;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.panel.StuffPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -22,12 +23,12 @@ import squidpony.panel.IColoredString;
  *
  * @param <I>
  */
-public abstract class ItemsInInventoryPanel<I extends ILevelIdentifier> extends StuffPanel<I> {
+public abstract class ItemsInInventoryPanel<I extends ILevelIdentifier, T extends Item> extends StuffPanel<I> {
 
-	protected final List<Item> items;
+	protected final List<T> items;
 
 	protected ItemsInInventoryPanel(GDXGame<I> game, /* @Nullable */ List<IColoredString<Color>> buttonTexts,
-			MenuShortcutsHelper shelper, List<Item> items) {
+			MenuShortcutsHelper shelper, List<T> items) {
 		super(game, buttonTexts, shelper);
 		this.items = items;
 
