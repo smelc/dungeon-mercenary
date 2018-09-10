@@ -31,7 +31,6 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.inventory.IInventory;
-import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.potion.Potion;
@@ -55,6 +54,8 @@ import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.closed.panel.ForgePanel;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
+import com.hgames.gdx.closed.panel.ResumeSaveQuitPanel;
+import com.hgames.gdx.closed.panel.UnequipPanel;
 import com.hgames.gdx.closed.panel.item.ArmorItemPanel;
 import com.hgames.gdx.closed.panel.item.BombItemPanel;
 import com.hgames.gdx.closed.panel.item.IRunicItemPanel;
@@ -65,11 +66,9 @@ import com.hgames.gdx.closed.panel.item.RingItemPanel;
 import com.hgames.gdx.closed.panel.item.ShieldItemPanel;
 import com.hgames.gdx.closed.panel.item.SpellItemPanel;
 import com.hgames.gdx.closed.panel.item.WeaponItemPanel;
-import com.hgames.gdx.closed.panel.InventoryPanel;
-import com.hgames.gdx.closed.panel.ResumeSaveQuitPanel;
-import com.hgames.gdx.closed.panel.UnequipPanel;
 import com.hgames.gdx.closed.panel.items.CastPanel;
 import com.hgames.gdx.closed.panel.items.DropPanel;
+import com.hgames.gdx.closed.panel.items.InventoryPanel;
 import com.hgames.gdx.closed.panel.items.QuaffPanel;
 import com.hgames.gdx.closed.panel.items.ThrowPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
@@ -416,17 +415,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 
 			rootPanelIsTemporaryInventory = Boolean.TRUE;
 
-			final HColorCenter<Color> colorCenter = game.getColorCenter();
-			final boolean showItemCharacter = game.getTitle().showItemCharacter();
-
-			final List<InventoryItemDisplay<Color>> content = InventoryItemDisplay.transform(colorCenter,
-					inventory.present(game.getItemPresenter(), showItemCharacter));
-
-			int maxTextWidth = 0;
-			for (InventoryItemDisplay<?> iid : content)
-				maxTextWidth = Math.max(iid.display.length(), maxTextWidth);
-
-			final InventoryPanel<I> inventoryPanel = InventoryPanel.create(game, player, content);
+			final InventoryPanel<I> inventoryPanel = InventoryPanel.create(game, player);
 
 			/*
 			 * We want the inventory to be aligned in the map's top left corner (margins

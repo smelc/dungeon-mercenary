@@ -1,5 +1,6 @@
-package com.hgames.gdx.closed.panel;
+package com.hgames.gdx.closed.panel.items;
 
+import java.util.Collections;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -10,6 +11,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bombs;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
@@ -17,6 +19,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -27,14 +30,10 @@ import squidpony.panel.IColoredString;
  * 
  * @author smelC
  */
-public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
+public final class InventoryPanel<I extends ILevelIdentifier> extends ItemsInInventoryPanel<I, Item> {
 
 	/** The player whose inventory is being open */
 	protected final IAnimate player;
-
-	protected final List<InventoryItemDisplay<Color>> content;
-
-	protected final boolean skipFirstEntry;
 
 	/**
 	 * Non-{@code null} if a submenu for a weapon or shield is opened (i.e. it only
@@ -54,45 +53,64 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 	/**
 	 * @param game
 	 * @param player
-	 * @param content
+	 * @param items
 	 *            A list forgotten by the caller.
 	 */
-	private InventoryPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, IAnimate player,
-			List<InventoryItemDisplay<Color>> content, boolean skipFirstEntry, MenuShortcutsHelper shelper) {
-		super(game, buttons, shelper);
-		this.content = content;
+	private InventoryPanel(GDXGame<I> game, List<IColoredString<Color>> buttons, IAnimate player, List<Item> items,
+			MenuShortcutsHelper shelper) {
+		super(game, buttons, shelper, items);
 		this.player = player;
-		this.skipFirstEntry = skipFirstEntry;
 	}
 
-	public static <I extends ILevelIdentifier> InventoryPanel<I> create(GDXGame<I> game, IAnimate player,
-			List<InventoryItemDisplay<Color>> content) {
+	public static <I extends ILevelIdentifier> InventoryPanel<I> create(GDXGame<I> game, IAnimate player) {
+		final HColorCenter<Color> hcc = game.getColorCenter();
+
+		final List<IColoredString<Color>> buttons;
+		final List<Item> items;
+
 		boolean skipFirstEntry = false;
 
 		/* Header is written in SkeletalInventory::present */
 
-		final int csz = content.size();
-		final List<IColoredString<Color>> buttonTexts = Lists.newArrayListWithExpectedSize(csz);
-		int idx = 0;
-		for (; idx < csz; idx++) {
-			final InventoryItemDisplay<Color> c = content.get(idx);
-			if (c.item == null) {
-				/* A placeholder. Should be the first or the last item. */
-				assert idx == 0 || idx == csz - 1;
-				if (idx == 0)
+		final IInventory inventory = player.getInventory();
+		final List<InventoryItemDisplay<Color>> iids;
+		if (inventory == null) {
+			iids = Collections.<InventoryItemDisplay<Color>>emptyList();
+			buttons = Collections.<IColoredString<Color>>emptyList();
+			items = Collections.<Item>emptyList();
+		} else {
+			final boolean showItemCharacter = game.getTitle().showItemCharacter();
+			final List<InventoryItemDisplay<IColor>> iidsIC = inventory.present(game.getItemPresenter(),
+					showItemCharacter);
+			final int sz = iidsIC.size();
+			iids = Lists.newArrayListWithExpectedSize(sz);
+			buttons = Lists.newArrayListWithExpectedSize(sz);
+			items = Lists.newArrayListWithExpectedSize(Math.max(0, sz - 1));
+			for (int i = 0; i < sz; i++) {
+				final InventoryItemDisplay<IColor> iid = iidsIC.get(i);
+				buttons.add(hcc.translate(iid.display));
+				if (iid.item != null)
+					items.add(iid.item);
+				else {
+					/* The header */
+					assert i == 0;
 					skipFirstEntry = true;
+				}
 			}
-			buttonTexts.add(c.toColoredString());
 		}
 
-		final HColorCenter<Color> hcc = game.getColorCenter();
+		assert skipFirstEntry;
+
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
 
-		buttonTexts.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
-		shelper.addPredefinedShortcut(Integer.valueOf(idx), Character.valueOf(CommonMenuAction.CANCEL.getShortcut()));
-		idx++;
+		{
+			final int idx = buttons.size();
+			buttons.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
+			shelper.addPredefinedShortcut(Integer.valueOf(idx),
+					Character.valueOf(CommonMenuAction.CANCEL.getShortcut()));
+		}
 
-		final int nbb = buttonTexts.size();
+		final int nbb = buttons.size();
 
 		if (skipFirstEntry)
 			shelper.addDoNotBind(0);
@@ -101,7 +119,7 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does
 		 * bindings
 		 */
-		addUnbindables_(shelper, content);
+		addUnbindables_(shelper, iids);
 		/*
 		 * So that 'i' isn't bound by this panel, and can be used to toggle the
 		 * inventory.
@@ -120,8 +138,7 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			break;
 		}
 
-		final InventoryPanel<I> result = new InventoryPanel<I>(game, buttonTexts, player, content, skipFirstEntry,
-				shelper);
+		final InventoryPanel<I> result = new InventoryPanel<I>(game, buttons, player, items, shelper);
 		result.backgroundColor = hcc.getInventoryBackgroundColor();
 		return result;
 	}
@@ -189,26 +206,20 @@ public class InventoryPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 	@Override
 	protected void selectedButton(int i) {
-		final int csz = content.size();
-		if (csz == i) {
+		final int jdx = toItemIndex(i);
+		switch (jdx) {
+		case -2:
+			return;
+		case -1:
 			back();
 			return;
-		} else if (csz < i) {
-			Global.errLog(Tags.MENUS, getClass().getSimpleName() + ": ignoring out of bounds button index: " + i
-					+ " to avoid crashing. Maximum index is " + (content.size() - 1));
+		default:
+			final Item item = items.get(i);
+			Global.infoLog(Tags.MENUS, "Selected " + item);
+
+			selectedButton(item, true);
 			return;
 		}
-
-		final InventoryItemDisplay<Color> iid = content.get(i);
-
-		final Item item = iid.item;
-		if (item == null)
-			/* A placeholder */
-			return;
-
-		Global.infoLog(Tags.MENUS, "Selected " + iid.display.toString());
-
-		selectedButton(item, true);
 	}
 
 	@Override
