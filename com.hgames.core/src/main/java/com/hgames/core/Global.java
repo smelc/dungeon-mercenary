@@ -3,7 +3,7 @@ package com.hgames.core;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OMATitle;
+import com.hgames.core.title.RVETitle;
 
 import squidpony.squidmath.IRNG;
 
@@ -108,7 +108,7 @@ public class Global {
 		final HTitle<?> dm = new DMTitle(ascii);
 		if (base.equals(dm.getAcronym()))
 			return dm;
-		final HTitle<?> oma = new OMATitle(ascii);
+		final HTitle<?> oma = new RVETitle(ascii);
 		if (base.equals(oma.getAcronym()))
 			return oma;
 		throw new IllegalStateException("Unrecognized game acronym: " + base);

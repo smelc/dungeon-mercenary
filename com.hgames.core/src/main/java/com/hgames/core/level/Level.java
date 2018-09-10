@@ -1493,7 +1493,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 						case DM:
 							sk = ((IntegerLevelIdentifier) getIdentifier()).isFirst() ? StairKind.ARCH : StairKind.UP;
 							break;
-						case OMA:
+						case RVE:
 							/* Never show ARCH or ESCAPE */
 							sk = StairKind.UP;
 							break;
@@ -1506,7 +1506,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 							final LinearTitle<I> linear = (LinearTitle<I>) title;
 							last = linear.isLast(getIdentifier());
 							break;
-						case OMA:
+						case RVE:
 							/* Never show ARCH or ESCAPE */
 							last = false;
 							break;

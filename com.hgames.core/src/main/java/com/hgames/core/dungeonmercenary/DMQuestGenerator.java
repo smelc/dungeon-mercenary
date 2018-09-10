@@ -148,7 +148,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 				}
 			}
 			break;
-		case OMA:
+		case RVE:
 			assert false;
 			break;
 		}
@@ -177,7 +177,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	 */
 	private int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk) {
 		switch (title.getKind()) {
-		case OMA:
+		case RVE:
 			assert false;
 			return 0;
 		case DM:
@@ -389,7 +389,7 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 				return true;
 			}
 			throw Exceptions.newUnmatchedISE(qk);
-		case OMA:
+		case RVE:
 			assert false;
 			return false;
 		}

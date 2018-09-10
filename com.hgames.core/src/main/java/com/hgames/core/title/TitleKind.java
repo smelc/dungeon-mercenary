@@ -6,6 +6,6 @@ package com.hgames.core.title;
 public enum TitleKind {
 	/** Dungeon Mercenary */
 	DM,
-	/** One Man Army */
-	OMA;
+	/** Rogue Versus Evil */
+	RVE;
 }

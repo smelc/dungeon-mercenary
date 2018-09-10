@@ -39,7 +39,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -514,10 +514,10 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 				}
 				break;
 			}
-			case OMA:
-				final OneManArmyLevelIdentifier levelDepth = (OneManArmyLevelIdentifier) input.getLevel()
+			case RVE:
+				final RVELevelIdentifier levelDepth = (RVELevelIdentifier) input.getLevel()
 						.getIdentifier();
-				final OneManArmyLevelIdentifier moreDifficult = levelDepth.getMoreDifficult();
+				final RVELevelIdentifier moreDifficult = levelDepth.getMoreDifficult();
 				@SuppressWarnings("unchecked")
 				final I moreDifficult_ = (I) moreDifficult;
 				generators = Lists.newSingletonArrayList(hmg.getDepthSpecificGenerator(moreDifficult_, exotic));

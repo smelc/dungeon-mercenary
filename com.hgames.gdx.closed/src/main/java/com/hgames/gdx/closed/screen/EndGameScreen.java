@@ -120,7 +120,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 							text.append(desc);
 					}
 					break;
-				case OMA:
+				case RVE:
 					/* Nothing done */
 					break;
 				}

@@ -5,6 +5,10 @@ import com.hgames.core.Utils;
 import com.hgames.gdx.closed.InfoPanel;
 import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.panel.items.CastPanel;
+import com.hgames.gdx.closed.panel.items.DropPanel;
+import com.hgames.gdx.closed.panel.items.QuaffPanel;
+import com.hgames.gdx.closed.panel.items.ThrowPanel;
 
 /**
  * @author smelC
@@ -33,6 +37,9 @@ public interface HPanel {
 	public boolean needsBorder();
 
 	/**
+	 * I'd like to get rid of this enum which is imprecise, but it's quite difficult
+	 * (I've tried it twice already).
+	 * 
 	 * @author smelC
 	 */
 	public static enum PanelKind {

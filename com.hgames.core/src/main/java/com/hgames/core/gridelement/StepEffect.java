@@ -111,7 +111,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 					/* Not a noob: don't spam */
 					return;
 				break;
-			case OMA:
+			case RVE:
 				/* Never write it */
 				break;
 			}

@@ -44,7 +44,7 @@ public enum SpecialRoomKind {
 			switch (title.getKind()) {
 			case DM:
 				return new DefendedRewardCreator<I, T>(((IntegerLevelIdentifier) depth).getDepth().intValue());
-			case OMA:
+			case RVE:
 				return new DefendedRewardCreator<I, T>();
 			}
 			throw Utils.newUnmatchedTitle(title);

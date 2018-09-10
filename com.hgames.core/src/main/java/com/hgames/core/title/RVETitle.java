@@ -10,22 +10,22 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 /**
- * The implementation of {@link HTitle} for "One Man Army: Unius Exercitus"
+ * The implementation of {@link HTitle} for "Rogue Versus Evil"
  * 
  * @author smelC
  */
-public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier> {
+public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 
-	private final List<OneManArmyLevelIdentifier> allLevelIDs;
+	private final List<RVELevelIdentifier> allLevelIDs;
 
 	/**
 	 * A fresh instance
 	 */
-	public OMATitle(boolean ascii) {
+	public RVETitle(boolean ascii) {
 		super(ascii);
-		final OneManArmyLevelIdentifier[] values = OneManArmyLevelIdentifier.values();
-		this.allLevelIDs = Lists.<OneManArmyLevelIdentifier>newArrayListWithExpectedSize(values.length);
-		for (OneManArmyLevelIdentifier value : values)
+		final RVELevelIdentifier[] values = RVELevelIdentifier.values();
+		this.allLevelIDs = Lists.<RVELevelIdentifier>newArrayListWithExpectedSize(values.length);
+		for (RVELevelIdentifier value : values)
 			this.allLevelIDs.add(value);
 	}
 
@@ -35,18 +35,18 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	@Override
-	public void addConnections(OneManArmyLevelIdentifier levelID, boolean before,
-			Collection<OneManArmyLevelIdentifier> acc, boolean after) {
+	public void addConnections(RVELevelIdentifier levelID, boolean before,
+			Collection<RVELevelIdentifier> acc, boolean after) {
 		/* Nothing to do, levels are not connected */
 	}
 
 	@Override
-	public boolean areConnected(OneManArmyLevelIdentifier levelID1, OneManArmyLevelIdentifier levelID2) {
+	public boolean areConnected(RVELevelIdentifier levelID1, RVELevelIdentifier levelID2) {
 		return levelID1.getLevelKind() == levelID2.getLevelKind() && Math.abs(levelID1.depth() - levelID2.depth()) <= 1;
 	}
 
 	@Override
-	public boolean destroyFallingFrom(OneManArmyLevelIdentifier levelID) {
+	public boolean destroyFallingFrom(RVELevelIdentifier levelID) {
 		switch (levelID) {
 		case EVIL1:
 		case EVIL2:
@@ -98,28 +98,28 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	}
 
 	@Override
-	public boolean exists(OneManArmyLevelIdentifier levelID) {
+	public boolean exists(RVELevelIdentifier levelID) {
 		return true;
 	}
 
 	@Override
-	public boolean fallIntoTheAbyss(OneManArmyLevelIdentifier levelID) {
+	public boolean fallIntoTheAbyss(RVELevelIdentifier levelID) {
 		return destroyFallingFrom(levelID);
 	}
 
 	@Override
 	public String getAcronym() {
-		return "oma";
+		return "rve";
 	}
 
 	@Override
-	public List<OneManArmyLevelIdentifier> getAllLevelIDs() {
+	public List<RVELevelIdentifier> getAllLevelIDs() {
 		return allLevelIDs;
 	}
 
 	@Override
 	public TitleKind getKind() {
-		return TitleKind.OMA;
+		return TitleKind.RVE;
 	}
 
 	@Override
@@ -129,7 +129,7 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 
 	@Override
 	public String getName() {
-		return "One Man Army: Unius Exercitus";
+		return "Rogue Versus Evil";
 	}
 
 	@Override
@@ -152,7 +152,7 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 	 * 
 	 * @author smelC
 	 */
-	public static enum OneManArmyLevelIdentifier implements ILevelIdentifier {
+	public static enum RVELevelIdentifier implements ILevelIdentifier {
 		/** KOBOLDS1 */
 		KOBOLDS1,
 		/** GNOLLS1 */
@@ -271,7 +271,7 @@ public class OMATitle extends SkeletalHTitle<OMATitle.OneManArmyLevelIdentifier>
 		/**
 		 * @return The next more difficult level or this itself if the most difficult
 		 */
-		public OneManArmyLevelIdentifier getMoreDifficult() {
+		public RVELevelIdentifier getMoreDifficult() {
 			switch (this) {
 			case EVIL1:
 				return EVIL2;

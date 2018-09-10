@@ -112,7 +112,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 				result.add(Potion.NEGATION);
 			}
 			break;
-		case OMA:
+		case RVE:
 			break;
 		}
 

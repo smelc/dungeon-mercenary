@@ -227,7 +227,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			 */
 			switch (title.getKind()) {
 			case DM:
-			case OMA:
+			case RVE:
 				final IGamePool<I, T> gpool = getGamePool();
 				final ArrayList<Level<I, T>> adjacents = gpool.obtainLevelList();
 				try {
@@ -923,7 +923,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 										new PlacementFallbackStrategies.Radius(3), false);
 							}
 							break;
-						case OMA:
+						case RVE:
 							assert title.destroyFallingFrom(current.getIdentifier());
 							break;
 						}

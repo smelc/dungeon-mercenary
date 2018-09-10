@@ -10,15 +10,15 @@ import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.game.Game.GameInput;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.level.LevelGenerator;
-import com.hgames.core.onemanarmy.OMALevelGenerator;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
+import com.hgames.core.rogueversusevil.RVELevelGenerator;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
@@ -194,10 +194,10 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		switch (title.getKind()) {
 		case DM:
 			return new DMLevelGenerator<I, Color>(title, textMapInAssetsLoader, rng, headless);
-		case OMA:
+		case RVE:
 			@SuppressWarnings("unchecked")
-			final LevelGenerator<OneManArmyLevelIdentifier, Color> omaLG = new OMALevelGenerator<Color>(
-					(HTitle<OneManArmyLevelIdentifier>) title);
+			final LevelGenerator<RVELevelIdentifier, Color> omaLG = new RVELevelGenerator<Color>(
+					(HTitle<RVELevelIdentifier>) title);
 			@SuppressWarnings("unchecked")
 			final LevelGenerator<I, Color> omaLG_ = (LevelGenerator<I, Color>) omaLG;
 			return omaLG_;
@@ -230,9 +230,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			@SuppressWarnings("unchecked")
 			final LinearTitle<I> linear = (LinearTitle<I>) title;
 			return linear.getFirst();
-		case OMA:
+		case RVE:
 			@SuppressWarnings("unchecked")
-			final I omaFirst = (I) OneManArmyLevelIdentifier.KOBOLDS1;
+			final I omaFirst = (I) RVELevelIdentifier.KOBOLDS1;
 			return omaFirst;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());

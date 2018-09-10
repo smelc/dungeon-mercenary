@@ -486,7 +486,7 @@ public final class Grid<T> extends SkeletalGrid {
 					/* No wall spattering in last level of DM */
 					return;
 				break;
-			case OMA:
+			case RVE:
 				break;
 			}
 			map[x][y].increaseBloodSpatter();

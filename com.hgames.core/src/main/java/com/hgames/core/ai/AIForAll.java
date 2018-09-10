@@ -688,7 +688,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 				/* Not willing to go down */
 				return false;
 			break;
-		case OMA:
+		case RVE:
 			/* You cannot go down in this game */
 			return false;
 		}
@@ -825,7 +825,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			final boolean b = levelID.intValue() < targetID.intValue();
 			down_ = Boolean.valueOf(b);
 			break;
-		case OMA:
+		case RVE:
 			/*
 			 * Because levels are not connected, at a a given time all the actions are
 			 * taking place in the same level.

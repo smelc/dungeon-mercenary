@@ -436,7 +436,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						if (a != null)
 							game.ac.recordAchievement(a);
 						break;
-					case OMA:
+					case RVE:
 						/* No depth achievement, because levels are named */
 						break;
 					}
@@ -760,7 +760,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			if (nextDepth == null)
 				throw new DeathByFallingIntoTheAbyss();
 			break;
-		case OMA:
+		case RVE:
 			if (down)
 				throw new DeathByFallingIntoTheAbyss();
 			Global.errLog(Tags.GAME, "One should not go up one level in " + title.getName());
@@ -819,7 +819,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				else
 					toReschedule = null;
 				break;
-			case OMA:
+			case RVE:
 				/* Levels are not connected */
 				toReschedule = null;
 			}
@@ -851,7 +851,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			if (levelFarAway != null)
 				toUnschedule.add(levelFarAway);
 			break;
-		case OMA:
+		case RVE:
 			/* Works for any non linear title */
 			final List<I> acc = Lists.<I>newArrayListWithExpectedSize(1);
 			/*

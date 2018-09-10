@@ -1,4 +1,4 @@
-package com.hgames.core.onemanarmy;
+package com.hgames.core.rogueversusevil;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -10,7 +10,7 @@ import com.hgames.core.generation.SkeletalMonstersGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
@@ -23,7 +23,7 @@ import squidpony.squidmath.IRNG;
 /**
  * @author smelC
  */
-public class OMAMonstersGenerator extends SkeletalMonstersGenerator<OneManArmyLevelIdentifier> {
+public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIdentifier> {
 
 	private static final EnumSet<MKind> UNIQUES;
 
@@ -35,7 +35,7 @@ public class OMAMonstersGenerator extends SkeletalMonstersGenerator<OneManArmyLe
 	private static final long serialVersionUID = -5680549991855270142L;
 
 	@Override
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(OneManArmyLevelIdentifier depth,
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(RVELevelIdentifier depth,
 			boolean exotic) {
 		switch (depth) {
 		case KOBOLDS1:
@@ -79,13 +79,13 @@ public class OMAMonstersGenerator extends SkeletalMonstersGenerator<OneManArmyLe
 	}
 
 	@Override
-	public void configure(List<IAnimate> monsters, OneManArmyLevelIdentifier depth, DungeonGenerator dgen) {
+	public void configure(List<IAnimate> monsters, RVELevelIdentifier depth, DungeonGenerator dgen) {
 		/* Nothing done for now */
 
 	}
 
 	@Override
-	public Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, OneManArmyLevelIdentifier depth,
+	public Map<IAnimate, Zone> configure(IRNG stable, ArrayList<IAnimate> monsters, RVELevelIdentifier depth,
 			DungeonGenerator dgen, DungeonPrepper prepper) {
 		/* Nothing done for now */
 		return null;

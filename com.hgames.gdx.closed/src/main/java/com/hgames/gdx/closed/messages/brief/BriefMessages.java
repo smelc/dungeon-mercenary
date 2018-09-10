@@ -74,7 +74,7 @@ import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.status.Burnable;
 import com.hgames.core.status.Wetable;
 import com.hgames.core.title.HTitle;
-import com.hgames.core.title.OMATitle.OneManArmyLevelIdentifier;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -541,8 +541,8 @@ public final class BriefMessages implements IMessages {
 		switch (title.getKind()) {
 		case DM:
 			return null;
-		case OMA:
-			final OneManArmyLevelIdentifier levelID = (OneManArmyLevelIdentifier) depth;
+		case RVE:
+			final RVELevelIdentifier levelID = (RVELevelIdentifier) depth;
 			final String result = bundle.get("welcome_to_oma_level_" + levelID.name());
 			return result.startsWith("???") ? /* missing */ null : result;
 		}
