@@ -53,6 +53,7 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -453,7 +454,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			I destDepth = null;
 			final HTitle<I> title = game.getTitle();
 			switch (title.getKind()) {
-			case DM:
+			case DM: {
 				final IntegerLevelIdentifier nowID = (IntegerLevelIdentifier) now.getIdentifier();
 				final int destInt = nowID.getDepth().intValue() + (down ? 1 : -1);
 				final IntegerLevelIdentifier destID = IntegerLevelIdentifier.get(Integer.valueOf(destInt));
@@ -468,6 +469,16 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				final I iDestID = (I) destID;
 				destDepth = iDestID;
 				break;
+			}
+			case RVE:
+				final RVELevelIdentifier nowID = (RVELevelIdentifier) now.getIdentifier();
+				final RVELevelIdentifier nextID = down ? nowID.getMoreDifficult() : nowID.getLessDifficult();
+				if (nowID == nextID)
+					/* Cannot take this stair */
+					return TryMoveResult.NOT_CONSUMED;
+				@SuppressWarnings("unchecked")
+				final I iDestID = (I) nextID;
+				destDepth = iDestID;
 			}
 			if (destDepth == null)
 				throw Utils.newUnmatchedTitle(title);
@@ -761,11 +772,19 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 				throw new DeathByFallingIntoTheAbyss();
 			break;
 		case RVE:
-			if (down)
+			final RVELevelIdentifier nowID = (RVELevelIdentifier) depthNow;
+			final RVELevelIdentifier nextID = down ? nowID.getMoreDifficult() : nowID.getLessDifficult();
+			if (down && nowID == nextID)
 				throw new DeathByFallingIntoTheAbyss();
 			Global.errLog(Tags.GAME, "One should not go up one level in " + title.getName());
-			assert false;
-			return null;
+			if (nowID == nextID) {
+				assert !down;
+				Global.errLog(Tags.GAME, "Fact that going up leads to the same level should likely be handled before");
+				return current;
+			}
+			@SuppressWarnings("unchecked")
+			final I next = (I) nextID;
+			nextDepth = next;
 		}
 
 		if (nextDepth == null)

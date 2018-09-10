@@ -35,8 +35,8 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 	}
 
 	@Override
-	public void addConnections(RVELevelIdentifier levelID, boolean before,
-			Collection<RVELevelIdentifier> acc, boolean after) {
+	public void addConnections(RVELevelIdentifier levelID, boolean before, Collection<RVELevelIdentifier> acc,
+			boolean after) {
 		/* Nothing to do, levels are not connected */
 	}
 
@@ -59,8 +59,10 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 		case GNOLLS2:
 			return true;
 		case GOBLINS1:
-			return false;
 		case GOBLINS2:
+		case GOBLINS3:
+			return false;
+		case GOBLINS4:
 			return true;
 		case KOBOLDS1:
 			return true;
@@ -68,9 +70,6 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 			return true;
 		case ORCS1:
 		case ORCS2:
-		case ORCS3:
-			return false;
-		case ORCS4:
 			return true;
 		case TROLLS1:
 		case TROLLS2:
@@ -163,14 +162,14 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 		GOBLINS1,
 		/** GOBLINS2 */
 		GOBLINS2,
+		/** GOBLINS3 */
+		GOBLINS3,
+		/** GOBLINS4 */
+		GOBLINS4,
 		/** ORCS1 */
 		ORCS1,
 		/** ORCS2 */
 		ORCS2,
-		/** ORCS3 */
-		ORCS3,
-		/** ORCS4 */
-		ORCS4,
 		/** UNDEAD_EASY_1 */
 		UNDEAD_EASY_1,
 		/** UNDEAD_EASY_2 */
@@ -226,6 +225,10 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 				return 1;
 			case GOBLINS2:
 				return 2;
+			case GOBLINS3:
+				return 3;
+			case GOBLINS4:
+				return 4;
 			case KOBOLDS1:
 				return 1;
 			case OGRES1:
@@ -234,10 +237,6 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 				return 1;
 			case ORCS2:
 				return 2;
-			case ORCS3:
-				return 3;
-			case ORCS4:
-				return 4;
 			case TROLLS1:
 				return 1;
 			case TROLLS2:
@@ -269,7 +268,81 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 		}
 
 		/**
-		 * @return The next more difficult level or this itself if the most difficult
+		 * @return The less difficult level or this itself if the first in its raw. Used
+		 *         to the find the level to go up too.
+		 */
+		public RVELevelIdentifier getLessDifficult() {
+			switch (this) {
+			case EVIL1:
+				/* No previous level */
+				return this;
+			case EVIL2:
+				return EVIL1;
+			case EVIL3:
+				return EVIL2;
+			case EVIL4:
+				return EVIL3;
+			case GNOLLS1:
+				/* No previous level */
+				return this;
+			case GNOLLS2:
+				return GNOLLS1;
+			case GOBLINS1:
+				/* No previous level */
+				return this;
+			case GOBLINS2:
+				return GOBLINS1;
+			case GOBLINS3:
+				return GOBLINS2;
+			case GOBLINS4:
+				return GOBLINS3;
+			case KOBOLDS1:
+				/* No previous level */
+				return this;
+			case OGRES1:
+				/* No previous level */
+				return this;
+			case ORCS1:
+				/* No previous level */
+				return this;
+			case ORCS2:
+				return ORCS1;
+			case TROLLS1:
+				/* No previous level */
+				return this;
+			case TROLLS2:
+				return TROLLS1;
+			case TROLLS3:
+				return TROLLS2;
+			case UNDEAD_EASY_1:
+				/* No previous level */
+				return this;
+			case UNDEAD_EASY_2:
+				return UNDEAD_EASY_1;
+			case UNDEAD_HARD_1:
+				/* No previous level */
+				return this;
+			case UNDEAD_HARD_2:
+				return UNDEAD_HARD_1;
+			case UNDEAD_HARD_3:
+				return UNDEAD_HARD_2;
+			case UNDEAD_HARD_4:
+				return UNDEAD_HARD_3;
+			case UNDEAD_HARD_5:
+				return UNDEAD_HARD_4;
+			case UNDEAD_HARD_6:
+				return UNDEAD_HARD_5;
+			case UNDEAD_HARD_7:
+				return UNDEAD_HARD_6;
+			case UNDEAD_HARD_8:
+				return UNDEAD_HARD_7;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		/**
+		 * @return The next more difficult level or this itself if the most difficult.
+		 *         Used to find the level to go down too.
 		 */
 		public RVELevelIdentifier getMoreDifficult() {
 			switch (this) {
@@ -290,8 +363,12 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 			case GOBLINS1:
 				return GOBLINS2;
 			case GOBLINS2:
+				return GOBLINS3;
+			case GOBLINS3:
+				return GOBLINS4;
+			case GOBLINS4:
 				/* Do not use another dungeon */
-				return GOBLINS2;
+				return GOBLINS4;
 			case KOBOLDS1:
 				/* Do not use another dungeon */
 				return KOBOLDS1;
@@ -301,12 +378,8 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 			case ORCS1:
 				return ORCS2;
 			case ORCS2:
-				return ORCS3;
-			case ORCS3:
-				return ORCS4;
-			case ORCS4:
 				/* Do not use another dungeon */
-				return ORCS4;
+				return ORCS2;
 			case TROLLS1:
 				return TROLLS2;
 			case TROLLS2:
@@ -352,6 +425,8 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 				return OneManArmyLevelKind.GNOLLS;
 			case GOBLINS1:
 			case GOBLINS2:
+			case GOBLINS3:
+			case GOBLINS4:
 				return OneManArmyLevelKind.GOBLINS;
 			case KOBOLDS1:
 				return OneManArmyLevelKind.KOBOLDS;
@@ -359,8 +434,6 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 				return OneManArmyLevelKind.OGRES;
 			case ORCS1:
 			case ORCS2:
-			case ORCS3:
-			case ORCS4:
 				return OneManArmyLevelKind.ORCS;
 			case TROLLS1:
 			case TROLLS2:

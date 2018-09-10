@@ -47,11 +47,11 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		case GNOLLS2:
 		case GOBLINS1:
 		case GOBLINS2:
+		case GOBLINS3:
+		case GOBLINS4:
 		case OGRES1:
 		case ORCS1:
 		case ORCS2:
-		case ORCS3:
-		case ORCS4:
 		case TROLLS1:
 		case TROLLS2:
 		case TROLLS3:
