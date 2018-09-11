@@ -20,6 +20,7 @@ public class TilesMapping {
 
 	private final List<Bucket> tiles; // (JSON-DEPENDENT)
 	private transient Map<String, Bucket> asMap;
+	private transient String filename;
 
 	private TilesMapping() {
 		this.tiles = new ArrayList<Bucket>();
@@ -27,10 +28,17 @@ public class TilesMapping {
 
 	/**
 	 * @param filename
-	 *            The name of the tiles_mapping.json file (for debug)
+	 *            The path of the file from which {@code this} was loaded (for
+	 *            debug)
+	 */
+	void setFilename(String filename) {
+		this.filename = filename;
+	}
+
+	/**
 	 * @param acc
 	 */
-	public void addFilenames(String filename, Collection<String> acc) {
+	public void addFilenames(Collection<String> acc) {
 		if (tiles == null)
 			return;
 		final int sz = tiles.size();
@@ -47,7 +55,7 @@ public class TilesMapping {
 	 * @param filename
 	 *            The name of the tiles_mapping.json file (for debug)
 	 */
-	public /* @Nullable */ Map<String, Bucket> asMap(String filename) {
+	public /* @Nullable */ Map<String, Bucket> asMap() {
 		if (asMap == null && tiles != null) {
 			asMap = new HashMap<String, Bucket>();
 			final int sz = tiles.size();
@@ -64,6 +72,11 @@ public class TilesMapping {
 			}
 		}
 		return asMap;
+	}
+
+	/** @return The path from which {@code this} was loaded (for debug) */
+	public String getFilename() {
+		return filename;
 	}
 
 	/**

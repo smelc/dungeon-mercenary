@@ -207,23 +207,22 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	public /* @Nullable */ TileToTextureRegion getTileToTextureRegion(HTitle<?> title) {
+	public TileToTextureRegion getTileToTextureRegion(HTitle<?> title) {
 		if (tile2TextureRegion == null) {
-			final TilesMapping mapping = getTilesMapping(title);
+			final String filename = title.getOryxTheme().getTilesMappingFile();
+			final TilesMapping mapping = getTilesMapping(filename);
 			if (mapping == null) {
 				Global.errLog(Tags.ASSETS, title.getOryxTheme().getTilesMappingFile()
 						+ " cannot be obtained. Cannot get textures for tiles.");
 				return null;
 			}
-			tile2TextureRegion = new TileToTextureRegion(this, mapping, title);
+			tile2TextureRegion = new TileToTextureRegion(this, mapping);
 		}
 		return tile2TextureRegion;
 	}
 
-	/* Not done at initialization time because libgdx isn't ready yet */
-	protected /* @Nullable */ TilesMapping getTilesMapping(HTitle<?> title) {
+	public /* @Nullable */ TilesMapping getTilesMapping(String filename) {
 		if (tilesMapping == null) {
-			final String filename = title.getOryxTheme().getTilesMappingFile();
 			Global.infoLog(Tags.ASSETS, "About to load " + filename);
 			final FileHandle handler = Gdx.files.internal(filename);
 			final Json json = new Json();
@@ -232,8 +231,10 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			if (tilesMapping == null)
 				Global.errLog(Tags.ASSETS, "Could not load " + filename);
 			else {
+				/* Do this one asap */
+				tilesMapping.setFilename(filename);
 				Global.infoLog(Tags.ASSETS, "Loaded " + tilesMapping.size() + " mappings from " + filename);
-				assert validFilenames(title, tilesMapping);
+				assert validFilenames(tilesMapping);
 			}
 		}
 		return tilesMapping;
@@ -276,10 +277,10 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	private static boolean validFilenames(HTitle<?> title, TilesMapping tilesMapping) {
+	private static boolean validFilenames(TilesMapping tilesMapping) {
+		final String tilesMappingFile = tilesMapping.getFilename();
 		final Set<String> filenames = new HashSet<String>();
-		final String tilesMappingFile = title.getOryxTheme().getTilesMappingFile();
-		tilesMapping.addFilenames(tilesMappingFile, filenames);
+		tilesMapping.addFilenames(filenames);
 		Global.infoLog(Tags.ASSETS,
 				tilesMappingFile + " mentions " + filenames.size() + " files: " + filenames.toString());
 		boolean result = true;

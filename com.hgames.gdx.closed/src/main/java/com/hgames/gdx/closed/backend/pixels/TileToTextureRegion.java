@@ -4,7 +4,6 @@ import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.hgames.core.backend.tiles.Tile;
-import com.hgames.core.title.HTitle;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.AbstractTileToTextureRegion;
 import com.hgames.gdx.closed.assets.TilesMapping;
@@ -16,8 +15,8 @@ import com.hgames.gdx.closed.assets.TilesMapping;
  */
 public class TileToTextureRegion extends AbstractTileToTextureRegion<Tile> {
 
-	public TileToTextureRegion(AssetManager assetManager, TilesMapping mapping, HTitle<?> title) {
-		super(assetManager, mapping, title, Tile.class);
+	public TileToTextureRegion(AssetManager assetManager, TilesMapping mapping) {
+		super(assetManager, mapping, Tile.class);
 	}
 
 	@Override

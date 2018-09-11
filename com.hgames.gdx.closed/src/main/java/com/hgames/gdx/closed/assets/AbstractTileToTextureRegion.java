@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.hgames.core.Global;
-import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.rhogue.Tags;
 
@@ -24,7 +23,6 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 
 	private final AssetManager assetManager;
 	private final TilesMapping mapping;
-	private final HTitle<?> title;
 
 	/** Tiles whose texture is loaded by {@link #assetManager} */
 	private final EnumMap<T, TextureRegion> tile2ManagedRegion;
@@ -36,11 +34,9 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 	 */
 	private final EnumMap<T, TextureRegion> tile2UnmanagedRegion;
 
-	public AbstractTileToTextureRegion(AssetManager assetManager, TilesMapping mapping, HTitle<?> title,
-			Class<T> clazz) {
+	public AbstractTileToTextureRegion(AssetManager assetManager, TilesMapping mapping, Class<T> clazz) {
 		this.assetManager = assetManager;
 		this.mapping = mapping;
-		this.title = title;
 		this.tile2ManagedRegion = new EnumMap<T, TextureRegion>(clazz);
 		this.tile2UnmanagedRegion = new EnumMap<T, TextureRegion>(clazz);
 	}
@@ -82,8 +78,7 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 
 		/* Not generated: Load it from disk */
 		final String tname = tile.name().toLowerCase(Locale.ROOT);
-		final String tilesMappingFilename = title.getOryxTheme().getTilesMappingFile();
-		final Bucket bucket = mapping.asMap(tilesMappingFilename).get(tname);
+		final Bucket bucket = mapping.asMap().get(tname);
 		if (bucket == null) {
 			Global.errLog(Tags.ASSETS,
 					tname + " doesn't correspond to a tile identifier. Valid identifiers are: " + mapping.getNames());
@@ -91,7 +86,7 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 			return null;
 		}
 		if (bucket.file == null) {
-			Global.errLog(Tags.ASSETS, "Entry in " + tilesMappingFilename + " specifies no file");
+			Global.errLog(Tags.ASSETS, "Entry in " + mapping.getFilename() + " specifies no file");
 			tile2ManagedRegion.put(tile, null);
 			return null;
 		}
