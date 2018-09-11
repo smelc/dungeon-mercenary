@@ -33,6 +33,7 @@ public class EnglishDescriptionsTest {
 	/**
 	 * @param args
 	 */
+	@SuppressWarnings("deprecation")
 	public static void main(String[] args) {
 		final HAssetManager assetManager = new HAssetManager(true);
 		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
