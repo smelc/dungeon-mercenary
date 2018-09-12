@@ -89,8 +89,7 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 			final MapActorStyle sty = new MapActorStyle(getCellSize(), mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
 					MAP_CELL_SIZE);
 			final Coord start = getAllowedPathStart();
-			final MapActor map = new MapActor(assets, sty, mapping, tileToTextureRegion, start.x, start.y,
-					buildAllowedPath());
+			final MapActor map = new MapActor(sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
 			map.setSize(mapWidth, ssm.screenHeight);
 			map.setPosition(rosaceWidth, 0);
 

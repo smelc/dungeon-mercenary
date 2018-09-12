@@ -6,4 +6,5 @@ package com.hgames.gdx.closed.map;
 public enum MapTile {
 	/** The tile of the full map */
 	MAP,
+	MONSTER_SWORDMAN_BLUE,
 }

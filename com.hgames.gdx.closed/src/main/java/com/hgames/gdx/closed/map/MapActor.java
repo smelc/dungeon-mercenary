@@ -6,10 +6,10 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.gdx.closed.assets.AbstractTileToTextureRegion;
-import com.hgames.gdx.closed.assets.HAssetManager;
-import com.hgames.gdx.closed.assets.TilesMapping;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
 
@@ -18,26 +18,38 @@ import squidpony.squidmath.Coord;
  */
 public final class MapActor extends Actor {
 
-	@SuppressWarnings("unused")
-	private final HAssetManager assets;
 	private final MapActorStyle style;
-	private final TilesMapping mapping;
-
 	private final AbstractTileToTextureRegion<MapTile> tileToTextureRegion;
 
+	@SuppressWarnings("unused")
 	private final Set<Coord> allowedPath;
 
+	/** The player's point of view (in cells) */
 	private int povx;
+	/** The player's point of view (in cells) */
 	private int povy;
 
-	public MapActor(HAssetManager assets, MapActorStyle sty, TilesMapping mapping,
-			AbstractTileToTextureRegion<MapTile> tileToTextureRegion, int povx, int povy, Set<Coord> allowedPath) {
-		this.assets = assets;
+	public MapActor(MapActorStyle sty, AbstractTileToTextureRegion<MapTile> tileToTextureRegion, int povx, int povy,
+			Set<Coord> allowedPath) {
 		this.style = sty;
-		this.mapping = mapping;
 		this.tileToTextureRegion = tileToTextureRegion;
-		this.povx = povx;
-		this.povy = povy;
+		if (allowedPath.contains(Coord.get(povx, povy))) {
+			this.povx = povx;
+			this.povy = povy;
+		} else {
+			Global.errLog(Tags.GAME,
+					"Initial position (" + povx + "," + povy + ") should be in the allowed path (" + allowedPath + ")");
+			if (allowedPath.isEmpty()) {
+				Global.errLog(Tags.GAME, "Allowed path is empty, defaulting pov to (0,0)");
+				this.povx = 0;
+				this.povy = 0;
+			} else {
+				final Coord fst = allowedPath.iterator().next();
+				this.povx = fst.x;
+				this.povy = fst.y;
+			}
+			assert false;
+		}
 		this.allowedPath = allowedPath;
 	}
 
@@ -59,7 +71,16 @@ public final class MapActor extends Actor {
 		mapRegion.setRegion(leftx * style.mapCellWidthSize, boty * style.mapCellHeightSize,
 				horizontalCellsDrawn * style.mapCellWidthSize, verticalCellsDrawn * style.mapCellHeightSize);
 
-		batch.draw(mapRegion, getX(), getY(), width, height);
+		final float x = getX();
+		final float y = getY();
+
+		/* Draw map */
+		batch.draw(mapRegion, x, y, width, height);
+
+		/* Draw POV atop */
+		final TextureRegion playerRegion = tileToTextureRegion.getTextureRegion(getPOVTile());
+		batch.draw(playerRegion, x + (povx * style.drawnCellSize), y + (povy * style.drawnCellSize),
+				style.drawnCellSize, style.drawnCellSize);
 	}
 
 	protected int computeLeftXOrBotY(int playerX, int visibleCells, boolean xOrY) {
@@ -87,6 +108,10 @@ public final class MapActor extends Actor {
 				/* We're good to go */
 				return r;
 		}
+	}
+
+	protected MapTile getPOVTile() {
+		return MapTile.MONSTER_SWORDMAN_BLUE;
 	}
 
 	/**
