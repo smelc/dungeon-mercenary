@@ -199,7 +199,7 @@ public class LevelMapService implements ILevelMapService {
 		switch (otheme) {
 		case SIXTEEN_BITS_FANTASY:
 			final FloorTerrain.Kind grassKind = FloorTerrain.Kind.GRASS;
-			int bits = 0;
+			short bits = 0;
 			final Direction[] dirs = Directions.OUTWARDS_FOR_BITMASKING;
 			for (int i = 0; i < dirs.length; i++) {
 				final Direction dir = dirs[i];
@@ -219,13 +219,13 @@ public class LevelMapService implements ILevelMapService {
 						 * neighboring tiles (reachable from the center) are also present.
 						 */
 						continue;
-					bits += (int) Math.pow(2, i);
+					bits += (short) Math.pow(2, i);
 				}
 			}
 			mc.setGrassNeighborsBits(bits);
 			return;
 		case TINY_DUNGEON:
-			mc.setGrassNeighborsBits(0);
+			mc.setGrassNeighborsBits((short) 0);
 			return;
 		}
 	}

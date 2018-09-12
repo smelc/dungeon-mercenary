@@ -307,8 +307,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		protected /* @Nullable */ PoisonousAreaKind passiveTrap;
 
-		// FIXME CH Convert me to short
-		private transient int grassNeighborsBits = -1;
+		private transient short grassNeighborsBits = -1;
 
 		private /* @Nullable */FloorTerrain lop;
 
@@ -708,7 +707,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this.feature = ids;
 		}
 
-		public void setGrassNeighborsBits(int value) {
+		public void setGrassNeighborsBits(short value) {
 			assert 0 <= value;
 			this.grassNeighborsBits = value;
 		}
