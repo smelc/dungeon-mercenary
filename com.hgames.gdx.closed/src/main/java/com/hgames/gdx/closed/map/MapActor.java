@@ -59,7 +59,7 @@ public final class MapActor extends Actor {
 		mapRegion.setRegion(leftx * style.mapCellWidthSize, boty * style.mapCellHeightSize,
 				horizontalCellsDrawn * style.mapCellWidthSize, verticalCellsDrawn * style.mapCellHeightSize);
 
-		batch.draw(mapRegion, 0, 0, width, height);
+		batch.draw(mapRegion, getX(), getY(), width, height);
 	}
 
 	protected int computeLeftXOrBotY(int playerX, int visibleCells, boolean xOrY) {

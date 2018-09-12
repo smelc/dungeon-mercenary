@@ -128,7 +128,9 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 
 	@Override
 	public String getName() {
-		return "Rogue Versus Evil";
+		// return "Rogue Versus Evil" <- don't want to reveal the name until websites
+		// are ready. Good names are precious.
+		return "One Man Army: Unius Exercitus";
 	}
 
 	@Override
