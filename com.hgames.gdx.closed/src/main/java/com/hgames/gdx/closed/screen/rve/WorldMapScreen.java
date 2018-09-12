@@ -10,8 +10,11 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.hgames.core.IKeysInterpretation;
+import com.hgames.core.KeysInterpretation;
 import com.hgames.core.title.RVETitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.actor.RosaceActor;
 import com.hgames.gdx.closed.actor.RosaceActor.RosaceActorStyle;
@@ -19,11 +22,12 @@ import com.hgames.gdx.closed.assets.AbstractTileToTextureRegion;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
-import com.hgames.gdx.closed.map.MapActor;
-import com.hgames.gdx.closed.map.MapActor.MapActorStyle;
-import com.hgames.gdx.closed.map.MapTile;
+import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 import com.hgames.gdx.closed.screen.StartupScreen;
+import com.hgames.gdx.closed.world.WorldTile;
+import com.hgames.gdx.closed.world.WorldMapActor;
+import com.hgames.gdx.closed.world.WorldMapActor.MapActorStyle;
 import com.hgames.lib.collection.set.Sets;
 
 import squidpony.squidgrid.Direction;
@@ -36,11 +40,22 @@ import squidpony.squidmath.Coord;
 public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, Color> {
 
 	protected boolean back = false;
+	protected final IKeysInterpretation keys;
+	protected /* @Nullable */ WorldMapActor worldMap;
 
 	private static final int MAP_CELL_SIZE = 24;
 
 	public WorldMapScreen(ScreenInput<RVELevelIdentifier, Color> si) {
 		super(si);
+		this.keys = new KeysInterpretation();
+	}
+
+	@Override
+	public void dispose() {
+		super.dispose();
+
+		if (worldMap != null)
+			Disposables.safeDispose(worldMap);
 	}
 
 	@Override
@@ -71,14 +86,14 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 		{
 			/* The map */
 			final TilesMapping mapping = assets.getTilesMapping("map/rve_map.json");
-			final AbstractTileToTextureRegion<MapTile> tileToTextureRegion = new AbstractTileToTextureRegion<MapTile>(
-					assets, mapping, MapTile.class) {
+			final AbstractTileToTextureRegion<WorldTile> tileToTextureRegion = new AbstractTileToTextureRegion<WorldTile>(
+					assets, mapping, WorldTile.class) {
 				@Override
-				protected Texture generateTexture(MapTile tile) {
+				protected Texture generateTexture(WorldTile tile) {
 					return null;
 				}
 			};
-			final Bucket bucket = tileToTextureRegion.getBucket(MapTile.MAP);
+			final Bucket bucket = tileToTextureRegion.getBucket(WorldTile.MAP);
 			assert bucket != null;
 			final int mapPixelsWidth = bucket == null ? 0 : bucket.w;
 			final int mapPixelsHeight = bucket == null ? 0 : bucket.h;
@@ -89,11 +104,11 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 			final MapActorStyle sty = new MapActorStyle(getCellSize(), mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
 					MAP_CELL_SIZE);
 			final Coord start = getAllowedPathStart();
-			final MapActor map = new MapActor(sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
-			map.setSize(mapWidth, ssm.screenHeight);
-			map.setPosition(rosaceWidth, 0);
+			worldMap = new WorldMapActor(sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
+			worldMap.setSize(mapWidth, ssm.screenHeight);
+			worldMap.setPosition(rosaceWidth, 0);
 
-			stage.addActor(map);
+			stage.addActor(worldMap);
 
 			Gdx.graphics.requestRendering();
 		}
@@ -116,6 +131,11 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 		return new WorldMapScreen(toScreenInput());
 	}
 
+	protected void handleDirection(Direction dir) {
+		if (worldMap != null)
+			worldMap.tryMove(dir, false);
+	}
+
 	private List<InputProcessor> buildInputProcessors() {
 		final List<InputProcessor> result = new ArrayList<InputProcessor>();
 		result.add(new AnywhereInputProcessor(this));
@@ -136,18 +156,49 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 				return false;
 			};
 		});
+		result.add(buildDirectionsInputProcessor());
 		return result;
+	}
+
+	private InputProcessor buildDirectionsInputProcessor() {
+		return new InputAdapter() {
+			@Override
+			public boolean keyDown(int keycode) {
+				return GameInputProcessor.getArrowDirection(keycode) != null;
+			}
+
+			@Override
+			public boolean keyUp(int keycode) {
+				final Direction dir = GameInputProcessor.getArrowDirection(keycode);
+				if (dir != null) {
+					handleDirection(dir);
+					return true;
+				} else
+					return false;
+			}
+
+			@Override
+			public boolean keyTyped(char character) {
+				final Direction dir = keys.getDirection(character);
+				if (dir != null) {
+					handleDirection(dir);
+					return true;
+				} else
+					return false;
+			}
+		};
 	}
 
 	private static Set<Coord> buildAllowedPath() {
 		final Set<Coord> result = Sets.newHashSet();
 		Coord now = getAllowedPathStart();
 		result.add(now);
-		now = now.translate(Direction.UP);
+		/* World map is bottom up (contrary to SquidLib) */
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
 		result.add(now);
-		now = now.translate(Direction.UP);
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
 		result.add(now);
-		now = now.translate(Direction.UP);
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
 		result.add(now);
 		/* At a crossroad */
 		/* Left path */
@@ -155,7 +206,7 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 		/* Right path */
 		now = now.translate(Direction.RIGHT);
 		result.add(now);
-		now = now.translate(Direction.UP);
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
 		result.add(now); // The first castle
 		return result;
 	}

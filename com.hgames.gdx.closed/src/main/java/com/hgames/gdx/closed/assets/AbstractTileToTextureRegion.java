@@ -8,6 +8,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.rhogue.Tags;
@@ -19,7 +20,7 @@ import com.hgames.rhogue.Tags;
  * @param <T>
  *            The enumeration of tiles
  */
-public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
+public abstract class AbstractTileToTextureRegion<T extends Enum<T>> implements Disposable {
 
 	private final AssetManager assetManager;
 	private final TilesMapping mapping;
@@ -41,6 +42,7 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 		this.tile2UnmanagedRegion = new EnumMap<T, TextureRegion>(clazz);
 	}
 
+	@Override
 	public final void dispose() {
 		for (TextureRegion region : tile2UnmanagedRegion.values())
 			region.getTexture().dispose();
