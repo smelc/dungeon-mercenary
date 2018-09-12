@@ -34,7 +34,6 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-// FIXME Rename into 'Pool'
 public class HPoolImpl implements HPool {
 
 	private final ArrayListPool<IAnimate> alaPool = new ArrayListPool<IAnimate>(IAnimate.class);

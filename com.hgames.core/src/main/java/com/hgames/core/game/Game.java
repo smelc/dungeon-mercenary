@@ -807,12 +807,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	protected abstract void increasePerlinCounter(float delta);
 
 	/**
-	 * Rewrites outside margins to screen
-	 */
-	// FIXME CH Rename me into drawMargins
-	protected abstract void putMargins();
-
-	/**
 	 * @param current
 	 * @param mc
 	 * @param element

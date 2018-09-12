@@ -9,9 +9,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
@@ -68,6 +68,7 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.gdx.Disposables;
+import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.backend.FullMapBackend;
@@ -145,8 +146,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	private final InputService inputService;
 	private KeysInterpretation keysInterpretation;
 
-	/* Lazily created */
-	private ShapeRenderer renderer = null;
+	private Texture texture = null;
+
+	private boolean disposed = false;
 
 	public GDXGame(GameScreen<I> gameScreen, GameInput<I, Color> gi, /* @Nullable */Save<I, Color> save)
 			throws UnbuildableLevel {
@@ -174,23 +176,25 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	 * method, you should call {@link GameScreen#goBackToStartupMenu()}.
 	 */
 	public void dispose() {
-		if (renderer == null)
+		if (disposed)
 			/* Disposed already (should not happen) */
 			return;
 
-		Disposables.safeDisposeRenderer(renderer);
+		if (texture != null)
+			Disposables.safeDispose(texture);
+
 		if (statusPanel != null)
 			statusPanel.dispose();
 		if (inventoryPanel != null)
 			inventoryPanel.dispose();
 
-		// To avoid disposing twice
-		renderer = null;
-
 		if (gdxMapBackend != null) {
 			gdxMapBackend.dispose();
 			gdxMapBackend = null;
 		}
+
+		// To avoid disposing twice
+		disposed |= true;
 	}
 
 	@Override
@@ -589,8 +593,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	public void handleResize(int width, int height) {
 		/* Required, otherwise margins get screwed up when resizing O_o */
-		renderer.dispose();
-		renderer = null;
 		handleWindowOrCellResize(sizeManager.changeScreenSize(width, height));
 	}
 
@@ -735,7 +737,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		}
 
 		/* Now the usual business */
-		putMargins();
+		final Batch batch = stage.getBatch();
+		batch.begin();
+		drawMargins(batch, /* true doesn't suffice, redrawing them below */ false);
+		batch.end();
 
 		final Level<I, Color> current = getCurrentLevel();
 		if (current != null && isBackendAsciiOrPixels()) {
@@ -757,8 +762,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// stage.setDebugAll(true);
 		stage.draw();
 
-		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawGameInnerMargins())
-			putMarginsWithinStage();
+		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawGameInnerMargins()) {
+			batch.begin();
+			/* Doesn't work if called within drawMargins */
+			drawMarginsWithinStage(batch);
+			batch.end();
+		}
 
 		if (!gameInputProcessor.getCurrentlyMoving().isEmpty())
 			// So that this method is called again soon and we handle the move
@@ -1162,31 +1171,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		perlinCounter += d * 15;
 	}
 
-	@Override
-	protected void putMargins() {
-		// FIXME Do that with SpriteBatch
-		if (renderer == null)
-			renderer = new ShapeRenderer();
-		final Color c = Global.DEBUG ? colorCenter.get(30, 30, 30) : colorCenter.getBlack();
-		renderer.setColor(c);
-		renderer.begin(ShapeType.Filled);
-		if (0 < sizeManager.botMargin)
-			renderer.rect(0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
-		putMarginsWithinStage();
-		renderer.setColor(c);
-		if (0 < sizeManager.topMargin)
-			renderer.rect(0,
-					sizeManager.getInfoPanelBottomLeft().y
-							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellPixelsHeight),
-					sizeManager.screenPixelsWidth, sizeManager.topMargin);
-		if (0 < sizeManager.leftMargin)
-			renderer.rect(0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
-		if (0 < sizeManager.rightMargin)
-			renderer.rect(sizeManager.leftMargin + sizeManager.pixelsWidth, 0, sizeManager.rightMargin,
-					sizeManager.screenPixelsHeight);
-		renderer.end();
-	}
-
 	@SuppressWarnings("unused")
 	private final IMapBackend<Color> buildMapBackend(boolean pixels, int levelWidth, int levelHeight) {
 		final FullMapBackend<Color> result = pixels ? new PixelsMapBackend(this) : new AsciiMapBackend(this);
@@ -1215,6 +1199,42 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final int cw = cellWidth < 0 ? sizeManager.cellPixelsWidth : cellWidth;
 		final int ch = cellHeight < 0 ? sizeManager.cellPixelsHeight : cellHeight;
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
+	}
+
+	private void drawMargins(Batch batch, boolean drawMarginsWithinStage) {
+		final Color c = Global.DEBUG ? colorCenter.getStageMarginColor() : colorCenter.getBlack();
+		if (texture == null)
+			texture = GDXUtils.createTexture(null);
+		if (0 < sizeManager.botMargin)
+			GDXUtils.drawRectangle(batch, texture, c, 0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
+		if (drawMarginsWithinStage)
+			drawMarginsWithinStage(batch);
+		if (0 < sizeManager.topMargin)
+			GDXUtils.drawRectangle(batch, texture, c, 0,
+					sizeManager.getInfoPanelBottomLeft().y
+							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellPixelsHeight),
+					sizeManager.screenPixelsWidth, sizeManager.topMargin);
+		if (0 < sizeManager.leftMargin)
+			GDXUtils.drawRectangle(batch, texture, c, 0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
+		if (0 < sizeManager.rightMargin)
+			GDXUtils.drawRectangle(batch, texture, c, sizeManager.leftMargin + sizeManager.pixelsWidth, 0,
+					sizeManager.rightMargin, sizeManager.screenPixelsHeight);
+	}
+
+	private void drawMarginsWithinStage(Batch batch) {
+		if (texture == null)
+			texture = GDXUtils.createTexture(null);
+		final Color color = colorCenter.getStageMarginColor();
+		if (0 < sizeManager.statusPanelMapMarginHeight)
+			GDXUtils.drawRectangle(
+					batch, texture, color, 0, sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
+							+ sizeManager.statusPanelMapMarginHeight + 1,
+					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
+		if (0 < sizeManager.mapInfoPanelMarginHeight) {
+			final Coord bl = sizeManager.getInfoPanelBottomLeft();
+			GDXUtils.drawRectangle(batch, texture, color, 0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1,
+					sizeManager.screenPixelsWidth, sizeManager.mapInfoPanelMarginHeight);
+		}
 	}
 
 	private void handleWindowOrCellResize(SizeManager novel) {
@@ -1323,28 +1343,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
 					getStatusPanelHighlight()));
 		}
-	}
-
-	private void putMarginsWithinStage() {
-		if (renderer == null)
-			renderer = new ShapeRenderer();
-		final boolean drawing = renderer.isDrawing();
-		if (!drawing)
-			renderer.begin(ShapeType.Filled);
-		renderer.setColor(colorCenter.get(30, 30, 30));
-		if (0 < sizeManager.statusPanelMapMarginHeight)
-			renderer.rect(
-					0, sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
-							+ sizeManager.statusPanelMapMarginHeight + 1,
-					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
-		if (0 < sizeManager.mapInfoPanelMarginHeight) {
-			final Coord bl = sizeManager.getInfoPanelBottomLeft();
-			renderer.rect(0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1, sizeManager.screenPixelsWidth,
-					sizeManager.mapInfoPanelMarginHeight);
-		}
-		if (!drawing)
-			/* I started it, I end it */
-			renderer.end();
 	}
 
 	private static Stage buildStage() {

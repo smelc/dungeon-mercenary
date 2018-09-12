@@ -153,7 +153,6 @@ public class Global {
 	/**
 	 * @author smelC
 	 */
-	// FIXME Use hgameslib's ILogger
 	public interface ILogger {
 
 		public void log(String tag, String message, boolean err);

@@ -63,7 +63,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	UNICORN, MOUNTAIN_TROLL,
 	/** Spiders */
 	SPIDER_BLACK, SPIDER_EGG, SPIDER_GREEN, SPIDER_MOTHER, SPIDER_PINK, SPIDER_WHITE,
-	// FIXME Rename into ORC_WARRIOR
 	ORC_WARRIOR, YOUNG_VAMPIRE,
 	POISON_WORM;
 

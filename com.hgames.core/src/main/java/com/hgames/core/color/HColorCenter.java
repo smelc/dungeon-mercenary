@@ -183,10 +183,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T getArchOrEscapeOrStairColor();
 
-	/**
-	 * @return The color for characters that are shortcuts.
-	 */
+	/** @return The color for characters that are shortcuts. */
 	public T getShortcutColor();
+
+	public T getStageMarginColor();
 
 	/**
 	 * Method that should be called before the first usage, and to change the theme
@@ -614,6 +614,11 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		@Override
 		public T getShortcutColor() {
 			return get(245, 151, 8);
+		}
+
+		@Override
+		public T getStageMarginColor() {
+			return get(30, 30, 30);
 		}
 
 		@Override

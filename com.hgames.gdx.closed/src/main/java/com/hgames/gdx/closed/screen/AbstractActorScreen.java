@@ -106,18 +106,16 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		/* Build back button */
 		final float backHeight;
 		final Container<Actor> backContainer;
-		final Actor backBorderer;
-		final Actor backLabel;
 		{
 			backHeight = ssm.screenHeight - masterAvailableHeight;
 			assert 0 <= backHeight;
 			final int fontHeight = MathUtils.floor(backHeight / 2);
 			final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
 			final LabelStyle backSty = new LabelStyle(backFont, null);
-			backLabel = new Label(getBottomButtonText(), backSty);
+			final Actor backLabel = new Label(getBottomButtonText(), backSty);
 			backLabel.addListener(buildBackClickListener());
 			backLabel.setDebug(debug);
-			backBorderer = UI.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
+			final Actor backBorderer = UI.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
 			backBorderer.setSize(backLabel.getWidth() + cellSize, backLabel.getHeight() + cellSize);
 			backBorderer.setDebug(debug);
 			backContainer = new Container<Actor>(backBorderer);
