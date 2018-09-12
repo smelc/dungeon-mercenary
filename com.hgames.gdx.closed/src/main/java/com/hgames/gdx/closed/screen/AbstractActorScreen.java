@@ -1,5 +1,8 @@
 package com.hgames.gdx.closed.screen;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputMultiplexer;
@@ -149,14 +152,25 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		}
 
 		/* Gdx globals */
-		final InputMultiplexer multiplexer = new InputMultiplexer(new AnywhereInputProcessor(this),
-				buildInputProcessor());
+		final List<InputProcessor> inputs = new ArrayList<InputProcessor>(4);
+		inputs.add(new AnywhereInputProcessor(this));
+		inputs.add(buildInputProcessor());
+		addInputProcessors(inputs);
+		final InputMultiplexer multiplexer = new InputMultiplexer(inputs.toArray(new InputProcessor[inputs.size()]));
 		Gdx.input.setInputProcessor(multiplexer);
 		if (scroller != null)
 			scroller.addListener(new ScrollPaneInputListener(scroller, true));
 		Gdx.graphics.requestRendering();
 
 		afterStageCreation();
+	}
+
+	/**
+	 * @param processors
+	 *            The list to modify
+	 */
+	protected void addInputProcessors(List<InputProcessor> processors) {
+		/* Nothing done */
 	}
 
 	protected void afterStageCreation() {

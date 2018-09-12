@@ -9,6 +9,9 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Buttons;
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -89,6 +92,33 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	}
 
 	@Override
+	protected void addInputProcessors(List<InputProcessor> processors) {
+		processors.add(new InputAdapter() {
+			@Override
+			public boolean keyDown(int keycode) {
+				/* To receive keyUp */
+				return keycode == Keys.ENTER;
+			}
+
+			@Override
+			public boolean keyUp(int keycode) {
+				if (keycode == Keys.ENTER) {
+					if (classToActors != null) {
+						for (ClassActors classActor : classToActors.values()) {
+							if (classActor.goContainer.isVisible()) {
+								/* That's the one */
+								handleGo();
+								return true;
+							}
+						}
+					}
+				}
+				return false;
+			}
+		});
+	}
+
+	@Override
 	protected Actor buildMaster() {
 		final Table all = new Table();
 		final ScreenSizeManager ssm = getScreenSizeManager();
@@ -99,6 +129,10 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		addClasses(all);
 
 		return all;
+	}
+
+	protected void handleGo() {
+		ClassChoosingScreen.this.dispose();
 	}
 
 	private void addIntro(Table parent) {
@@ -190,7 +224,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 			public void touchUp(InputEvent event, float x, float y, int pointer, int button_) {
 				Global.infoLog(Tags.MENUS, "Go! button selected on " + clazz);
 				if (button_ == Buttons.LEFT)
-					ClassChoosingScreen.this.dispose();
+					handleGo();
 			}
 		});
 		actors.goButton = goButton;
@@ -212,6 +246,12 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		table.add(goContainer).prefWidth(goContainer.getWidth());
 
 		table.addListener(new InputListener() {
+
+			/*
+			 * Not handling keyboard here (see addInputProcessors), because this Table may
+			 * not have the keyboard focus if there's a scroller.
+			 */
+
 			@Override
 			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
 				/* To receive touchUp */
