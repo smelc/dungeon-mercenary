@@ -8,10 +8,11 @@ import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.Save;
-import com.hgames.core.player.PlayerInput;
+import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
-import com.hgames.lib.collection.list.Lists;
+import com.hgames.gdx.closed.screen.rve.WorldMapScreen;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -72,16 +73,25 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		else if (credits)
 			return new CreditsScreen<I>(si);
 		else {
+			final HTitle<I> title = getTitle();
 			if (save == null) {
-				if (getTitle().useClasses())
+				if (title.useClasses())
 					return new ClassChoosingScreen<I>(si);
-				else {
-					final PlayerInput playerInput = new PlayerInput(com.hgames.core.player.Class.getDefaultClass());
-					return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null,
-							Lists.newSingletonArrayList(playerInput));
-				}
+				else if (title.useWorldMap()) {
+					@SuppressWarnings("unchecked")
+					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen(
+							(ScreenInput<RVELevelIdentifier, Color>) si);
+					@SuppressWarnings("unchecked")
+					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;
+					return inext;
+					// final PlayerInput playerInput = new
+					// PlayerInput(com.hgames.core.player.Class.getDefaultClass());
+					// return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null,
+					// Lists.newSingletonArrayList(playerInput));
+				} else
+					throw new IllegalStateException("Game should either use classes or world map");
 			} else
-				return new GameScreen<I>(getTitle(), si, save, null);
+				return new GameScreen<I>(title, si, save, null);
 		}
 	}
 

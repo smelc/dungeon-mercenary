@@ -67,4 +67,5 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	boolean useVerticalStatusPanel();
 
+	boolean useWorldMap();
 }

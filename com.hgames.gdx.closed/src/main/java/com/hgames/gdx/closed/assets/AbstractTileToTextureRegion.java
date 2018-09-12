@@ -41,14 +41,19 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 		this.tile2UnmanagedRegion = new EnumMap<T, TextureRegion>(clazz);
 	}
 
-	public void dispose() {
+	public final void dispose() {
 		for (TextureRegion region : tile2UnmanagedRegion.values())
 			region.getTexture().dispose();
 		/* So that they get recreated next time (for context loss) */
 		tile2UnmanagedRegion.clear();
 	}
 
-	public TextureRegion getTextureRegion(T tile) {
+	public final Bucket getBucket(T tile) {
+		final String tname = getMappingKey(tile);
+		return mapping.asMap().get(tname);
+	}
+
+	public final TextureRegion getTextureRegion(T tile) {
 		/* Is the region available ? */
 		TextureRegion region = tile2ManagedRegion.get(tile);
 		if (region != null)
@@ -77,11 +82,10 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 		}
 
 		/* Not generated: Load it from disk */
-		final String tname = tile.name().toLowerCase(Locale.ROOT);
-		final Bucket bucket = mapping.asMap().get(tname);
+		final Bucket bucket = getBucket(tile);
 		if (bucket == null) {
-			Global.errLog(Tags.ASSETS,
-					tname + " doesn't correspond to a tile identifier. Valid identifiers are: " + mapping.getNames());
+			Global.errLog(Tags.ASSETS, getMappingKey(tile)
+					+ " doesn't correspond to a tile identifier. Valid identifiers are: " + mapping.getNames());
 			tile2ManagedRegion.put(tile, null);
 			return null;
 		}
@@ -106,5 +110,9 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> {
 	}
 
 	protected abstract Texture generateTexture(T tile);
+
+	private String getMappingKey(T tile) {
+		return tile.name().toLowerCase(Locale.ROOT);
+	}
 
 }

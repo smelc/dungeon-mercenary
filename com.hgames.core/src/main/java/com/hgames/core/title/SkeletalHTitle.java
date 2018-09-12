@@ -128,4 +128,8 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 		return !ascii;
 	}
 
+	@Override
+	public boolean useWorldMap() {
+		return !useClasses();
+	}
 }
