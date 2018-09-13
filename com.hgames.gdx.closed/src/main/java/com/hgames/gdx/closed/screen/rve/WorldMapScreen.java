@@ -35,7 +35,7 @@ import com.hgames.gdx.closed.screen.AbstractScreen;
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.closed.world.WorldMapActor;
-import com.hgames.gdx.closed.world.WorldMapActor.MapActorStyle;
+import com.hgames.gdx.closed.world.WorldMapActor.WorldMapActorStyle;
 import com.hgames.gdx.closed.world.WorldTile;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
@@ -130,7 +130,7 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 			final int mapHeightInCells = mapPixelsHeight / MAP_CELL_SIZE;
 			assert (mapHeightInCells * MAP_CELL_SIZE) == mapPixelsHeight;
 			final int cellSize = getCellSize();
-			final MapActorStyle sty = new MapActorStyle(cellSize, mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
+			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
 					MAP_CELL_SIZE);
 			assert wsave != null;
 			final Coord start = wsave == null ? getAllowedPathStart() : Coord.get(wsave.posx, wsave.posy);

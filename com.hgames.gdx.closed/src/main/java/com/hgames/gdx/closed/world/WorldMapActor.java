@@ -23,12 +23,12 @@ import squidpony.squidmath.Coord;
  */
 public final class WorldMapActor extends Actor implements Disposable {
 
-	private final MapActorStyle style;
+	private final WorldMapActorStyle style;
 	private final AbstractTileToTextureRegion<WorldTile> tileToTextureRegion;
 
 	private final WorldMap core;
 
-	public WorldMapActor(MapActorStyle sty, AbstractTileToTextureRegion<WorldTile> tileToTextureRegion, int povx,
+	public WorldMapActor(WorldMapActorStyle sty, AbstractTileToTextureRegion<WorldTile> tileToTextureRegion, int povx,
 			int povy, Set<Coord> allowedPath) {
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
@@ -167,7 +167,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 	/**
 	 * @author smelC
 	 */
-	public static final class MapActorStyle {
+	public static final class WorldMapActorStyle {
 
 		/** The size with which to draw cells (zoom dependent) */
 		public final int drawnCellSize;
@@ -184,7 +184,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 		/** The height of cells in the map .png file (fixed for a given .png file) */
 		public final int mapCellHeightSize;
 
-		public MapActorStyle(int drawnCellSize, int mapWidthInCells, int mapHeightInCells, int mapCellWidthSize,
+		public WorldMapActorStyle(int drawnCellSize, int mapWidthInCells, int mapHeightInCells, int mapCellWidthSize,
 				int mapCellHeightSize) {
 			this.drawnCellSize = drawnCellSize;
 			assert 0 <= mapWidthInCells;
