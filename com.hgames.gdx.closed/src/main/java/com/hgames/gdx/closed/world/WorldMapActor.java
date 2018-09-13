@@ -71,32 +71,20 @@ public final class WorldMapActor extends Actor implements Disposable {
 
 		final int leftx = computeLeftXOrBotY(povx, horizontalCellsDrawn, true);
 		final int boty = computeLeftXOrBotY(povy, verticalCellsDrawn, false);
-		System.out.println("leftx: " + leftx + ", boty:" + boty);
 
 		final TextureRegion mapRegion = tileToTextureRegion.getTextureRegion(WorldTile.MAP);
-		final int mapImgWidth, mapImgHeight; // Size of the .png file on disk
-		{
-			final Texture mapTexture = mapRegion.getTexture();
-			mapImgWidth = mapTexture.getWidth();
-			mapImgHeight = mapTexture.getHeight();
-		}
-
-		System.out.println("mapImgWidth: " + mapImgWidth);
-		System.out.println("mapImgHeight: " + mapImgHeight);
+		final int mapImgHeight = mapRegion.getTexture().getHeight(); // Size of the .png file on disk
 
 		final int regw = horizontalCellsDrawn * style.mapCellWidthSize;
 		final int regh = verticalCellsDrawn * style.mapCellHeightSize;
 		{
 			final int regx = leftx * style.mapCellWidthSize;
 			final int regy = mapImgHeight - regh;
-			System.out.println("regx:" + regx + " regy:" + regy + " regw:" + regw + " regh:" + regh);
 			mapRegion.setRegion(regx, regy, regw, regh);
 		}
 
 		final float x = getX();
 		final float y = getY();
-
-		System.out.println("x: " + x + ", y:" + y);
 
 		/* Draw map. If width > regw or height > regh it is stretched */
 		batch.draw(mapRegion, x, y, width, height);
@@ -105,38 +93,27 @@ public final class WorldMapActor extends Actor implements Disposable {
 		 * We don't have to handle a scale < 1 coz it is handled by only displaying a
 		 * part of the map.
 		 */
-		final float scalex = width > regw ? width / regw : 1;
-		final float scaley = height / mapImgHeight;
 
-		System.out.println("width: " + width);
-		System.out.println("scalex: " + scalex + " scaley:" + scaley);
-
-		final float drawnCellWidth = style.drawnCellSize * scalex;
-		final float drawnCellHeight = style.drawnCellSize * scaley;
-
-		System.out.println("drawnCellWidth: " + drawnCellWidth);
+		final float drawnCellWidth = width / horizontalCellsDrawn;
+		final float drawnCellHeight = height / verticalCellsDrawn;
 
 		/* Draw POV atop */
 		{
 			final int relx = povx - leftx; // A number of cells
 			final int rely = povy - boty; // A number of cells
-			System.out.println("relx: " + relx + ", rely:" + rely);
 			if (0 <= relx && 0 <= rely) {
 				final TextureRegion playerRegion = tileToTextureRegion.getTextureRegion(getPOVTile());
 				final float povxDrawn = x + (relx * drawnCellWidth);
-				final float povyDrawn = y + (rely * style.drawnCellSize);
-				System.out.println("povxDrawn: " + povxDrawn);
-				System.out.println("povyDrawn: " + povyDrawn);
-				// batch.draw(playerRegion, povxDrawn, povyDrawn, style.drawnCellSize,
-				// style.drawnCellSize);
+				final float povyDrawn = y + (rely * drawnCellHeight);
+				batch.draw(playerRegion, povxDrawn, povyDrawn, style.drawnCellSize, style.drawnCellSize);
 			}
 		}
 
 		if (getDebug()) {
 			if (texture == null)
 				texture = GDXUtils.createTexture(new Color(1, 0, 0, 1));
-			final float xstretch = style.drawnCellSize;
-			final float ystretch = style.drawnCellSize;
+			final float xstretch = drawnCellWidth;
+			final float ystretch = drawnCellHeight;
 			/* Draw grid */
 			for (int i = 0; i < horizontalCellsDrawn; i++) {
 				/* Draw a vertical line */
