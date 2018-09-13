@@ -10,6 +10,7 @@ import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.game.IGame;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
@@ -77,7 +78,9 @@ public final class ResumeSaveQuitPanel extends TextMenu {
 			game.getMenusManager().openHelpTextPanel();
 		} else if ((idx == 2 + helpOffset) && supportsSave) {
 			/* Save, then quit */
-			ipd.save(game.toSave());
+			final Save<?, Color> save = game.toSave();
+			assert save.wsave == null != game.getTitle().useWorldMap();
+			ipd.save(save);
 			game.gameScreen.goBackToStartupMenu();
 			dispose();
 		} else if (idx == (2 + helpOffset + saveOffset)) {

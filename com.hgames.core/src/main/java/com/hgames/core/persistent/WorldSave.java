@@ -29,4 +29,9 @@ public class WorldSave implements Serializable {
 		this.posx = start.x;
 		this.posy = start.y;
 	}
+
+	@Override
+	public String toString() {
+		return "worldx:" + posx + ", worldy:" + posy;
+	}
 }

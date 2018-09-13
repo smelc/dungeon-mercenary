@@ -67,11 +67,14 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 * @param players
 	 *            The players to use. Nullity should be opposite from save.
 	 */
-	public GameScreen(ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
+	public GameScreen(ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save, /* @Nullable */ WorldSave wsave,
 			/* @Nullable */ List<PlayerInput> players) {
 		super(si);
 
-		this.wsave = save == null ? null : save.wsave;
+		assert save == null || !save.isWorldOnly();
+
+		this.wsave = wsave == null ? (save == null ? null : save.wsave) : wsave;
+		assert wsave == null || getTitle().useWorldMap();
 
 		assert (save == null) != (players == null);
 
@@ -118,6 +121,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), headless);
 		GDXGame<I> gset = null;
 		final Save<I, Color> save = game.toSave();
+		/* Restoring a Game, no need to set the world save; it's unused by GDXGame */
 		try {
 			gset = new GDXGame<I>(this, gi, save);
 		} catch (UnbuildableLevel e) {
@@ -153,7 +157,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		if (ipd.canSave()) {
 			/* Let's make a defensive save */
-			ipd.save(game.toSave());
+			final Save<I, Color> save = game.toSave();
+			assert save.wsave == null != getTitle().useWorldMap();
+			ipd.save(save);
 		}
 	}
 

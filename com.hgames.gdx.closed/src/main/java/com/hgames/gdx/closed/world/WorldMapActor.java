@@ -66,22 +66,23 @@ public final class WorldMapActor extends Actor implements Disposable {
 			mapImgHeight = texture.getHeight();
 		}
 
-		System.out.println("mapImgWidth: " + mapImgWidth);
-		System.out.println("mapImgHeight: " + mapImgHeight);
+		// System.out.println("mapImgWidth: " + mapImgWidth);
+		// System.out.println("mapImgHeight: " + mapImgHeight);
 
 		final int regw = horizontalCellsDrawn * style.mapCellWidthSize;
 		final int regh = verticalCellsDrawn * style.mapCellHeightSize;
 		{
 			final int regx = leftx * style.mapCellWidthSize;
 			final int regy = mapImgHeight - regh;
-			System.out.println("regx:" + regx + " regy:" + regy + " regw:" + regw + "regh:" + regh);
+			// System.out.println("regx:" + regx + " regy:" + regy + " regw:" + regw +
+			// "regh:" + regh);
 			mapRegion.setRegion(regx, regy, regw, regh);
 		}
 
 		final float x = getX();
 		final float y = getY();
 
-		System.out.println("x: " + x + ", y:" + y);
+		// System.out.println("x: " + x + ", y:" + y);
 
 		/* Draw map */
 		batch.draw(mapRegion, x, y, width, height);
@@ -93,36 +94,42 @@ public final class WorldMapActor extends Actor implements Disposable {
 		final float scalex = width <= mapImgWidth ? 1 : width / mapImgWidth;
 		final float scaley = height / mapImgHeight;
 
-		System.out.println("width: " + width);
-
-		System.out.println("scalex: " + scalex);
-		System.out.println("scaley: " + scaley);
+		// System.out.println("width: " + width);
+		//
+		// System.out.println("scalex: " + scalex);
+		// System.out.println("scaley: " + scaley);
 
 		final float drawnCellWidth = style.drawnCellSize * scalex;
 		final float drawnCellHeight = style.drawnCellSize * scaley;
 
-		System.out.println("drawnCellWidth: " + drawnCellWidth);
+		// System.out.println("drawnCellWidth: " + drawnCellWidth);
 
 		/* Draw POV atop */
 		{
 			final int relx = povx - leftx; // A number of cells
 			final int rely = povy - boty; // A number of cells
-			System.out.println("relx: " + relx + ", rely:" + rely);
+			// System.out.println("relx: " + relx + ", rely:" + rely);
 			if (0 <= relx && 0 <= rely) {
 				final TextureRegion playerRegion = tileToTextureRegion.getTextureRegion(getPOVTile());
 				final float povxDrawn = x + (relx * style.drawnCellSize);
 				final float povyDrawn = y + (rely * style.drawnCellSize);
-				System.out.println("povxDrawn: " + povxDrawn);
-				System.out.println("povyDrawn: " + povyDrawn);
+				// System.out.println("povxDrawn: " + povxDrawn);
+				// System.out.println("povyDrawn: " + povyDrawn);
 				batch.draw(playerRegion, povxDrawn, povyDrawn, style.drawnCellSize, style.drawnCellSize);
 			}
 		}
 	}
 
-	public void tryMove(Direction dir, boolean dry) {
+	public WorldMap getCore() {
+		return core;
+	}
+
+	/** @return Whether the move was done */
+	public boolean tryMove(Direction dir, boolean dry) {
 		final boolean moved = core.tryMove(dir, dry);
 		if (moved && !dry)
 			Gdx.graphics.requestRendering();
+		return moved;
 	}
 
 	/** @return A number of cells */

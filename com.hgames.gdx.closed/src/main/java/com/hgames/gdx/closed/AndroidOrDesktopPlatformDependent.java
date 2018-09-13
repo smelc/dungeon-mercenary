@@ -251,6 +251,8 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 			return;
 		}
 
+		assert save.wsave == null || getTitle().useWorldMap();
+
 		OutputStream os = null;
 		ObjectOutputStream out = null;
 		try {

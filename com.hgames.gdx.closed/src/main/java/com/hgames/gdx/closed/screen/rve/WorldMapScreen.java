@@ -21,6 +21,7 @@ import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.title.RVETitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.core.world.WorldMap;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.actor.RosaceActor;
@@ -53,12 +54,15 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 	/** Whether to go to the game */
 	protected boolean game = false;
 
+	protected boolean needSave = false;
+
 	protected final IKeysInterpretation keys;
 	protected /* @Nullable */ WorldMapActor worldMap;
 	protected final TilesMapping mapping;
 
+	/** it's either null or {@link Save#isWorldOnly()} doesn't hold */
 	protected final /* @Nullable */ Save<RVETitle.RVELevelIdentifier, Color> save;
-	protected final /* @Nullable */ WorldSave wsave;
+	protected final WorldSave wsave;
 
 	private static final int MAP_CELL_SIZE = 24;
 
@@ -67,9 +71,12 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 		super(si);
 		this.keys = new KeysInterpretation();
 		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
-		this.save = save;
+		this.save = save == null || save.isWorldOnly() ? null : null;
 		/* Take WorldSave from Save if available, otherwise initialize it */
-		this.wsave = wsave == null ? (save == null ? new WorldSave(getAllowedPathStart()) : save.wsave) : wsave;
+		this.wsave = wsave == null
+				? (save == null || save.wsave == null ? new WorldSave(getAllowedPathStart()) : save.wsave)
+				: wsave;
+		assert this.wsave != null;
 	}
 
 	@Override
@@ -125,7 +132,8 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 			final int cellSize = getCellSize();
 			final MapActorStyle sty = new MapActorStyle(cellSize, mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
 					MAP_CELL_SIZE);
-			final Coord start = getAllowedPathStart();
+			assert wsave != null;
+			final Coord start = wsave == null ? getAllowedPathStart() : Coord.get(wsave.posx, wsave.posy);
 			worldMap = new WorldMapActor(sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
 			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
 			final int idealMapHeight = ssm.screenHeight;
@@ -148,12 +156,29 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 
 	@Override
 	protected AbstractScreen<RVELevelIdentifier, Color> getNext0() {
-		if (save != null) {
+		final Save<RVELevelIdentifier, Color> locsave;
+		/* We need to save the update of #wsave */
+		if (save == null) {
+			if (needSave) {
+				/* Create an almost empty save */
+				locsave = new Save<RVELevelIdentifier, Color>();
+				locsave.wsave = wsave;
+			} else
+				locsave = null;
+		} else {
+			assert !save.isWorldOnly();
 			if (save.wsave == null)
 				save.wsave = wsave;
 			else
 				assert save.wsave == wsave;
+			locsave = save;
 		}
+
+		if (needSave && locsave != null) {
+			Global.infoLog(Tags.STORAGE, "World map needs saving");
+			getIPlatformDependent().save(locsave);
+		}
+
 		if (back)
 			return new StartupScreen<RVELevelIdentifier>(toScreenInput());
 		if (game) {
@@ -161,7 +186,7 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 			final List<PlayerInput> pinput = save == null
 					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))
 					: null;
-			return new GameScreen<RVELevelIdentifier>(toScreenInput(), save, pinput);
+			return new GameScreen<RVELevelIdentifier>(toScreenInput(), save, wsave, pinput);
 		}
 
 		/* If going to the GameScreen, don't forget to give the wsave */
@@ -175,8 +200,19 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 	}
 
 	protected void handleDirection(Direction dir) {
-		if (worldMap != null)
-			worldMap.tryMove(dir, false);
+		if (worldMap != null) {
+			final boolean done = worldMap.tryMove(dir, false);
+			if (done) {
+				if (wsave == null)
+					assert false;
+				else {
+					final WorldMap core = worldMap.getCore();
+					wsave.posx = core.getPovX();
+					wsave.posy = core.getPovY();
+					needSave |= true;
+				}
+			}
+		}
 	}
 
 	private List<InputProcessor> buildInputProcessors() {

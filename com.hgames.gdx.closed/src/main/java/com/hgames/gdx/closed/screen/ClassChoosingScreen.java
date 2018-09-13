@@ -364,7 +364,8 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 			return new StartupScreen<I>(toScreenInput());
 		else {
 			final PlayerInput playerInput = new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen);
-			return new GameScreen<I>(toScreenInput(), /* no save */ null,
+			assert !getTitle().useWorldMap();
+			return new GameScreen<I>(toScreenInput(), /* no save */ null, /* no world save */ null,
 					Lists.newSingletonArrayList(playerInput));
 		}
 	}

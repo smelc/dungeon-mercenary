@@ -96,8 +96,10 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 					@SuppressWarnings("unchecked")
 					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;
 					return inext;
-				} else
-					return new GameScreen<I>(si, save, null);
+				} else {
+					assert save.wsave == null;
+					return new GameScreen<I>(si, save, /* no world save */ null, null);
+				}
 			}
 		}
 	}

@@ -971,6 +971,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
+	public Save<I, Color> toSave() {
+		final Save<I, Color> result = super.toSave();
+		result.wsave = gameScreen.wsave;
+		return result;
+	}
+
+	@Override
 	public TryMoveResult tryMove(final IAnimate e, Direction d, MoveOption option, boolean dry) {
 		final boolean player = e.isPlayer();
 

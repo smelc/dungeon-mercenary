@@ -18,7 +18,6 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 
 	/** Must be first in the stream */
-	@SuppressWarnings("unused")
 	private final String version;
 	public final Serializable stableRNG;
 	/** The level generator, or null if not included in saves */
@@ -29,7 +28,7 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 	public final int score;
 	public final Map<I, List<Movable>> toAddToNewDepth;
 
-	/** This one is managed externally */
+	/** This one is managed externally (set witly by {@code GDXGame#toSave}) */
 	public /* @Nullable */ WorldSave wsave;
 
 	private static final long serialVersionUID = 65829460290901130L;
@@ -46,6 +45,24 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 		this.score = score;
 		this.toAddToNewDepth = toAddToNewDepth;
 		this.wsave = null;
+	}
+
+	public Save() {
+		this.version = null;
+		this.lg = null;
+		this.stableRNG = null;
+		this.scheduler = null;
+		this.pstates = null;
+		this.depthToLevel = null;
+		this.score = 0;
+		this.toAddToNewDepth = null;
+		this.wsave = null;
+	}
+
+	public boolean isWorldOnly() {
+		return this.version == null && this.lg == null && this.stableRNG == null && this.scheduler == null
+				&& this.pstates == null && this.depthToLevel == null && this.score == 0 && this.toAddToNewDepth == null
+				&& this.wsave != null;
 	}
 
 }
