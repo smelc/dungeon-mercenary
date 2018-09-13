@@ -666,7 +666,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		final Action fadeout = Actions.delay(3, Actions.sequence(alpha, Actions.run(new Runnable() {
 			@Override
 			public void run() {
-				if (MenusManager.this.panel == tp)
+				if (panel != null && panel.getDelegate() == tp)
 					/* It's still me */
 					MenusManager.this.clearPanel(true);
 				else if (tp instanceof Disposable) {
