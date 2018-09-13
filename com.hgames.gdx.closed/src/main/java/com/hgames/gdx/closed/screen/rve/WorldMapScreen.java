@@ -134,7 +134,7 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 					MAP_CELL_SIZE);
 			assert wsave != null;
 			final Coord start = wsave == null ? getAllowedPathStart() : Coord.get(wsave.posx, wsave.posy);
-			worldMap = new WorldMapActor(sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
+			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
 			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
 			final int idealMapHeight = ssm.screenHeight;
 			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
