@@ -14,6 +14,7 @@ import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.rogueversusevil.RVELevelGenerator;
@@ -54,18 +55,28 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 
 	protected final GDXGame<I> game;
 
+	public final /* @Nullable */ WorldSave wsave;
+
 	/**
+	 * Constructor used when there's a save or not (from {@link StartupScreen} and
+	 * {@link ClassChoosingScreen}) but there's no game yet, it must be created.
+	 * 
 	 * @param si
 	 * @param save
 	 *            The save to use if any.
+	 * @param players
+	 *            The players to use. Nullity should be opposite from save.
 	 */
-	public GameScreen(HTitle<I> title, ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
+	public GameScreen(ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save,
 			/* @Nullable */ List<PlayerInput> players) {
 		super(si);
+
+		this.wsave = save == null ? null : save.wsave;
 
 		assert (save == null) != (players == null);
 
 		final IPlatformDependent<?> ipd = getIPlatformDependent();
+		final HTitle<I> title = getTitle();
 		final IRNG rng = save == null ? ipd.newRNG(ipd.getCommandLineSeed()) : ipd.recreateRNG(save.stableRNG);
 		final ITextMapsInAssetsLoader textMapInAssetsLoader = getAssetManager();
 		final LevelGenerator<I, Color> lg;
@@ -88,8 +99,17 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		game.go(!ipd.isBackendAsciiOrPixels(), save != null, save == null, true);
 	}
 
-	public GameScreen(ScreenInput<I, Color> si, GDXGame<I> game) {
+	/**
+	 * Construtor called from the {@link OptionsScreen} when a game is running
+	 * already.
+	 * 
+	 * @param si
+	 * @param game
+	 */
+	public GameScreen(ScreenInput<I, Color> si, GDXGame<I> game, /* @Nullable */ WorldSave wsave) {
 		super(si, game.getMessages(), game.getGlobal());
+		this.wsave = wsave;
+		assert getTitle().useWorldMap() || wsave != null : "There should a " + WorldSave.class;
 		final boolean headless = getHeadless();
 		final HTitle<I> title = game.getTitle();
 		final IPlatformDependent<I> ipd = getIPlatformDependent();
@@ -170,7 +190,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return new EndGameScreen<I>(toScreenInput(), game, next == AfterGameScreenKind.LOSS,
 					wol == null ? -1 : wol.getScore());
 		case OPTIONS:
-			return new OptionsScreen<I>(toScreenInput(), game);
+			return new OptionsScreen<I>(toScreenInput(), game, wsave);
 		case STARTUP:
 			return new StartupScreen<I>(toScreenInput());
 		}

@@ -243,6 +243,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return borderer;
 	}
 
+	/** @return The preferred cell size (in pixels) */
 	protected int getCellSize() {
 		return sizeManager.cellWidth;
 	}

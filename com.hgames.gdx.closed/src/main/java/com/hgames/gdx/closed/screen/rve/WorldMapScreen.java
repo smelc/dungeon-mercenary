@@ -1,17 +1,24 @@
 package com.hgames.gdx.closed.screen.rve;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.math.MathUtils;
+import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.KeysInterpretation;
+import com.hgames.core.persistent.Save;
+import com.hgames.core.persistent.WorldSave;
+import com.hgames.core.player.PlayerInput;
 import com.hgames.core.title.RVETitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.Disposables;
@@ -24,11 +31,13 @@ import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.screen.AbstractScreen;
+import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.screen.StartupScreen;
-import com.hgames.gdx.closed.world.WorldTile;
 import com.hgames.gdx.closed.world.WorldMapActor;
 import com.hgames.gdx.closed.world.WorldMapActor.MapActorStyle;
+import com.hgames.gdx.closed.world.WorldTile;
 import com.hgames.lib.collection.set.Sets;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -37,17 +46,30 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, Color> {
+public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, Color> {
 
+	/** Whether to go back */
 	protected boolean back = false;
+	/** Whether to go to the game */
+	protected boolean game = false;
+
 	protected final IKeysInterpretation keys;
 	protected /* @Nullable */ WorldMapActor worldMap;
+	protected final TilesMapping mapping;
+
+	protected final /* @Nullable */ Save<RVETitle.RVELevelIdentifier, Color> save;
+	protected final /* @Nullable */ WorldSave wsave;
 
 	private static final int MAP_CELL_SIZE = 24;
 
-	public WorldMapScreen(ScreenInput<RVELevelIdentifier, Color> si) {
+	public WorldMapScreen(ScreenInput<RVELevelIdentifier, Color> si,
+			/* @Nullable */ Save<RVETitle.RVELevelIdentifier, Color> save, /* @Nullable */ WorldSave wsave) {
 		super(si);
 		this.keys = new KeysInterpretation();
+		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
+		this.save = save;
+		/* Take WorldSave from Save if available, otherwise initialize it */
+		this.wsave = wsave == null ? (save == null ? new WorldSave(getAllowedPathStart()) : save.wsave) : wsave;
 	}
 
 	@Override
@@ -72,7 +94,7 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 		final HAssetManager assets = getAssetManager();
 
 		final float rosaceWidth = ssm.screenWidth / 6;
-		final float mapWidth = ssm.screenWidth - rosaceWidth;
+		final float idealMapWidth = ssm.screenWidth - rosaceWidth;
 
 		{
 			/* The rosace */
@@ -85,7 +107,6 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 
 		{
 			/* The map */
-			final TilesMapping mapping = assets.getTilesMapping("map/rve_map.json");
 			final AbstractTileToTextureRegion<WorldTile> tileToTextureRegion = new AbstractTileToTextureRegion<WorldTile>(
 					assets, mapping, WorldTile.class) {
 				@Override
@@ -101,12 +122,18 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 			assert (mapWidthInCells * MAP_CELL_SIZE) == mapPixelsWidth;
 			final int mapHeightInCells = mapPixelsHeight / MAP_CELL_SIZE;
 			assert (mapHeightInCells * MAP_CELL_SIZE) == mapPixelsHeight;
-			final MapActorStyle sty = new MapActorStyle(getCellSize(), mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
+			final int cellSize = getCellSize();
+			final MapActorStyle sty = new MapActorStyle(cellSize, mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
 					MAP_CELL_SIZE);
 			final Coord start = getAllowedPathStart();
 			worldMap = new WorldMapActor(sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
-			worldMap.setSize(mapWidth, ssm.screenHeight);
-			worldMap.setPosition(rosaceWidth, 0);
+			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
+			final int idealMapHeight = ssm.screenHeight;
+			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
+			final float xOffset = (idealMapWidth - mapWidth) / 2;
+			final float yOffset = (idealMapHeight - mapHeight) / 2;
+			worldMap.setSize(mapWidth, mapHeight);
+			worldMap.setPosition(rosaceWidth + xOffset, yOffset);
 
 			stage.addActor(worldMap);
 
@@ -121,14 +148,30 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 
 	@Override
 	protected AbstractScreen<RVELevelIdentifier, Color> getNext0() {
+		if (save != null) {
+			if (save.wsave == null)
+				save.wsave = wsave;
+			else
+				assert save.wsave == wsave;
+		}
 		if (back)
 			return new StartupScreen<RVELevelIdentifier>(toScreenInput());
-		return null;
+		if (game) {
+			assert !getTitle().useClasses();
+			final List<PlayerInput> pinput = save == null
+					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))
+					: null;
+			return new GameScreen<RVELevelIdentifier>(toScreenInput(), save, pinput);
+		}
+
+		/* If going to the GameScreen, don't forget to give the wsave */
+		Global.errLog(Tags.SCREEN, getClass().getSimpleName() + " doesn't know to which screen to go. Staying here.");
+		return getNextAfterResize();
 	}
 
 	@Override
 	protected AbstractScreen<RVELevelIdentifier, Color> getNextAfterResize() {
-		return new WorldMapScreen(toScreenInput());
+		return new WorldMapScreen(toScreenInput(), save, wsave);
 	}
 
 	protected void handleDirection(Direction dir) {
@@ -143,7 +186,7 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 			@Override
 			public boolean keyDown(int keycode) {
 				/* To receive keyUp */
-				return isBackKeycode(keycode);
+				return isBackKeycode(keycode) || keycode == Keys.ENTER;
 			}
 
 			@Override
@@ -152,9 +195,19 @@ public class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, 
 					back |= true;
 					dispose();
 					return true;
+				} else if (keycode == Keys.ENTER) {
+					game |= true;
+					dispose();
+					return true;
 				}
 				return false;
 			};
+
+			@Override
+			public boolean keyTyped(char character) {
+				final Boolean offset = keys.isOffset(character);
+				return offset != null && internalResize(offset.booleanValue());
+			}
 		});
 		result.add(buildDirectionsInputProcessor());
 		return result;

@@ -251,6 +251,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 	}
 
+	public boolean canTranslateCoords() {
+		return getMapBackend().getLayersDrawer().canTranslateCoords();
+	}
+
 	public abstract void fade(T c, MustRunnable changeLevel, boolean fadeOut);
 
 	public abstract void fadeChangeLevel(MustRunnable changeLevel);
@@ -302,10 +306,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	@Override
 	public SizeManager getSizeManager() {
 		return sizeManager;
-	}
-
-	public boolean canTranslateCoords() {
-		return getMapBackend().getLayersDrawer().canTranslateCoords();
 	}
 
 	/** @return null if there's no binding */
@@ -706,6 +706,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	protected abstract void buildInfoPanel();
 
+	protected abstract void buildInventoryPanel();
+
 	/**
 	 * @param depth
 	 *            For which depth the data is
@@ -719,8 +721,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		final int height = dungeon.getHeight();
 		return new Level.LevelInput<I, T>(getTitle(), global, ab, colorCenter, width, height, instructions);
 	}
-
-	protected abstract void buildInventoryPanel();
 
 	protected abstract IEvent buildPlayerTurnEvent(IAnimate player);
 
@@ -1028,41 +1028,21 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final AchievementsAndHighScoresCenter ac;
 		/** The size of cells */
 		public final int desiredMapCellSize;
-		public final IMessages msgs;
+		/** The identifier of the first level */
+		public final I first;
 		public final Global global;
 		public final boolean headless;
 		public final HColorCenter<T> icf;
 		public final LevelGenerator<I, T> lg;
+		public final IMessages msgs;
 		/** Null when loading a saved game or resuming a game (second constructor) */
 		public /* @Nullable */ final List<PlayerInput> players;
 		/** The total size of the screen, in pixels */
 		public final Coord screenSize;
-		public final Direction statusPanelDirection;
 
-		/** The identifier of the first level */
-		public final I first;
 		public final IRNG stable;
+		public final Direction statusPanelDirection;
 		public final HTitle<I> title;
-
-		public GameInput(HTitle<I> title, IMessages msgs, IRNG stable, Global global, Coord screenSize,
-				int desiredMapCellSize, Direction statusPanelDirection, ArrayBuilder<T> ab, HColorCenter<T> icf,
-				LevelGenerator<I, T> lg, I first, AchievementsAndHighScoresCenter ac,
-				/* @Nullable */ List<PlayerInput> players, boolean headless) {
-			this.title = title;
-			this.msgs = msgs;
-			this.stable = stable;
-			this.global = global;
-			this.screenSize = screenSize;
-			this.desiredMapCellSize = desiredMapCellSize;
-			this.statusPanelDirection = statusPanelDirection;
-			this.ab = ab;
-			this.icf = icf;
-			this.lg = lg;
-			this.first = first;
-			this.ac = ac;
-			this.players = players;
-			this.headless = headless;
-		}
 
 		public GameInput(Game<I, T> game, IMessages msgs, Coord screenSize, int desiredMapCellSize,
 				Direction statusPanelDirection,
@@ -1085,6 +1065,26 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			this.first = first;
 			this.ac = ac;
 			this.players = null;
+			this.headless = headless;
+		}
+
+		public GameInput(HTitle<I> title, IMessages msgs, IRNG stable, Global global, Coord screenSize,
+				int desiredMapCellSize, Direction statusPanelDirection, ArrayBuilder<T> ab, HColorCenter<T> icf,
+				LevelGenerator<I, T> lg, I first, AchievementsAndHighScoresCenter ac,
+				/* @Nullable */ List<PlayerInput> players, boolean headless) {
+			this.title = title;
+			this.msgs = msgs;
+			this.stable = stable;
+			this.global = global;
+			this.screenSize = screenSize;
+			this.desiredMapCellSize = desiredMapCellSize;
+			this.statusPanelDirection = statusPanelDirection;
+			this.ab = ab;
+			this.icf = icf;
+			this.lg = lg;
+			this.first = first;
+			this.ac = ac;
+			this.players = players;
 			this.headless = headless;
 		}
 

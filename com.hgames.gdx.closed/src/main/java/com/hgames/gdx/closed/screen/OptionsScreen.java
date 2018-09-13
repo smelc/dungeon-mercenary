@@ -15,6 +15,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.core.persistent.WorldSave;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.PlatformDependent;
@@ -34,12 +35,24 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 	 * The running game, if opened from a game (as opposed to from the startup menu)
 	 */
 	protected final /* @Nullable */ GDXGame<I> game;
+	/** non-null if supported by a game and opened from a running game */
+	protected final /* @Nullable */ WorldSave wsave;
 
 	protected boolean recreate = false;
 
-	public OptionsScreen(ScreenInput<I, Color> si, GDXGame<I> game) {
+	/**
+	 * @param si
+	 * @param game
+	 *            Non-null when opened from a game. Null when opened from the
+	 *            startup screen.
+	 * @param wsave
+	 */
+	public OptionsScreen(ScreenInput<I, Color> si, /* @Nullable */ GDXGame<I> game, /* @Nullable */ WorldSave wsave) {
 		super(si);
 		this.game = game;
+		this.wsave = wsave;
+		assert game == null || (!getTitle().useWorldMap() || wsave != null) : WorldSave.class.getSimpleName()
+				+ " should be provided";
 	}
 
 	@Override
@@ -90,12 +103,12 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			return new StartupScreen<I>(toScreenInput());
 		else
 			/* Apply modifications to Game */
-			return new GameScreen<I>(toScreenInput(), game);
+			return new GameScreen<I>(toScreenInput(), game, wsave);
 	}
 
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
-		return new OptionsScreen<I>(toScreenInput(), game);
+		return new OptionsScreen<I>(toScreenInput(), game, wsave);
 	}
 
 	private void addFontChoice(final IPlatformHandler platform, final HProperties props, final BitmapFont font,

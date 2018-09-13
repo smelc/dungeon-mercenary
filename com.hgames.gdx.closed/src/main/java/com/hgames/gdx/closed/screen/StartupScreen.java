@@ -65,7 +65,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		if (error)
 			return new StartupScreen<I>(si);
 		else if (options)
-			return new OptionsScreen<I>(si, null);
+			return new OptionsScreen<I>(si, null, null);
 		else if (achievements)
 			return new AchievementsLoadingScreen<I>(si);
 		else if (highScores)
@@ -80,18 +80,25 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 				else if (title.useWorldMap()) {
 					@SuppressWarnings("unchecked")
 					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen(
-							(ScreenInput<RVELevelIdentifier, Color>) si);
+							(ScreenInput<RVELevelIdentifier, Color>) si, null, null);
 					@SuppressWarnings("unchecked")
 					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;
 					return inext;
-					// final PlayerInput playerInput = new
-					// PlayerInput(com.hgames.core.player.Class.getDefaultClass());
-					// return new GameScreen<I>(getTitle(), toScreenInput(), /* no save */ null,
-					// Lists.newSingletonArrayList(playerInput));
 				} else
 					throw new IllegalStateException("Game should either use classes or world map");
-			} else
-				return new GameScreen<I>(title, si, save, null);
+			} else {
+				if (title.useWorldMap()) {
+					@SuppressWarnings("unchecked")
+					final Save<RVELevelIdentifier, Color> isave = (Save<RVELevelIdentifier, Color>) save;
+					@SuppressWarnings("unchecked")
+					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen(
+							(ScreenInput<RVELevelIdentifier, Color>) si, isave, save.wsave);
+					@SuppressWarnings("unchecked")
+					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;
+					return inext;
+				} else
+					return new GameScreen<I>(si, save, null);
+			}
 		}
 	}
 

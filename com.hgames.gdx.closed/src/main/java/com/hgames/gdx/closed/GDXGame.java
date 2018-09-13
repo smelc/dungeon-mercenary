@@ -140,15 +140,15 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	protected double perlinCounter = 0d;
 
 	protected Stage stage = buildStage();
+	private boolean disposed = false;
 	private final GameInputProcessor<I> gameInputProcessor;
 	/** Don't access me directly, use {@link #getGamePool()} instead */
 	private GamePool<I, Color> gamePool;
 	private final InputService inputService;
+
 	private KeysInterpretation keysInterpretation;
 
 	private Texture texture = null;
-
-	private boolean disposed = false;
 
 	public GDXGame(GameScreen<I> gameScreen, GameInput<I, Color> gi, /* @Nullable */Save<I, Color> save)
 			throws UnbuildableLevel {

@@ -29,19 +29,23 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 	public final int score;
 	public final Map<I, List<Movable>> toAddToNewDepth;
 
+	/** This one is managed externally */
+	public /* @Nullable */ WorldSave wsave;
+
 	private static final long serialVersionUID = 65829460290901130L;
 
 	public Save(String version, LevelGenerator<I, T> lg, Serializable stableRNG, Scheduler scheduler,
 			Map<IAnimate, PlayerState> pstates, Map<I, Level<I, T>> depthToLevel, int score,
 			Map<I, List<Movable>> toAddToNewDepth) {
 		this.version = version;
-		this.lg = lg.isSaved() ? lg : null;
+		this.lg = lg != null && lg.isSaved() ? lg : null;
 		this.stableRNG = stableRNG;
 		this.scheduler = scheduler;
 		this.pstates = pstates;
 		this.depthToLevel = depthToLevel;
 		this.score = score;
 		this.toAddToNewDepth = toAddToNewDepth;
+		this.wsave = null;
 	}
 
 }

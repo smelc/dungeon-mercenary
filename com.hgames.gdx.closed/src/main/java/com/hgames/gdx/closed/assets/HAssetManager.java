@@ -210,7 +210,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	public TileToTextureRegion getTileToTextureRegion(HTitle<?> title) {
 		if (tile2TextureRegion == null) {
 			final String filename = title.getOryxTheme().getTilesMappingFile();
-			final TilesMapping mapping = getTilesMapping(filename);
+			final TilesMapping mapping = getTilesMapping(filename, true);
 			if (mapping == null) {
 				Global.errLog(Tags.ASSETS, title.getOryxTheme().getTilesMappingFile()
 						+ " cannot be obtained. Cannot get textures for tiles.");
@@ -221,21 +221,31 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		return tile2TextureRegion;
 	}
 
-	public /* @Nullable */ TilesMapping getTilesMapping(String filename) {
-		if (tilesMapping == null) {
+	/**
+	 * @param filename
+	 * @param cacheMapping
+	 * @return Whether to cache the mappings in {@code this}. Valid for a single
+	 *         {@code filename}.
+	 */
+	public /* @Nullable */ TilesMapping getTilesMapping(String filename, boolean cacheMapping) {
+		if (tilesMapping == null || !cacheMapping) {
 			Global.infoLog(Tags.ASSETS, "About to load " + filename);
 			final FileHandle handler = Gdx.files.internal(filename);
 			final Json json = new Json();
 			json.setElementType(TilesMapping.class, "tiles", TilesMapping.Bucket.class);
-			tilesMapping = json.fromJson(TilesMapping.class, handler);
-			if (tilesMapping == null)
+			final TilesMapping result = json.fromJson(TilesMapping.class, handler);
+			if (result == null)
 				Global.errLog(Tags.ASSETS, "Could not load " + filename);
 			else {
 				/* Do this one asap */
-				tilesMapping.setFilename(filename);
-				Global.infoLog(Tags.ASSETS, "Loaded " + tilesMapping.size() + " mappings from " + filename);
-				assert validFilenames(tilesMapping);
+				result.setFilename(filename);
+				Global.infoLog(Tags.ASSETS, "Loaded " + result.size() + " mappings from " + filename);
+				assert validFilenames(result);
 			}
+			if (cacheMapping)
+				tilesMapping = result;
+			else
+				return result;
 		}
 		return tilesMapping;
 	}
