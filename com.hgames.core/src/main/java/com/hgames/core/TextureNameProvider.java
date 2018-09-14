@@ -13,6 +13,10 @@ public class TextureNameProvider {
 		return leftOrRight ? "chevron_left_disabled.png" : "chevron_right_disabled.png";
 	}
 
+	public String getPixmap() {
+		return "pixmap.png";
+	}
+
 	public String getScroll(ScrollBarKind k) {
 		switch (k) {
 		case HORIZONTAL:

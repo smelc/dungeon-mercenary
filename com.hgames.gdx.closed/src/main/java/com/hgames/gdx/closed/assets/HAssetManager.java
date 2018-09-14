@@ -197,6 +197,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case BRACKET_RIGHT_DISABLED:
 		case HSCROLL:
 		case HSCROLLKNOB:
+		case PIXMAP:
 		case VSCROLL:
 		case VSCROLLKNOB:
 			final String name = textureKindToAssetName(tk);
@@ -283,6 +284,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case PANELBG:
 			throw new IllegalStateException(
 					"Texture " + tk + " is generated dynamically, you shouldn't query its filename");
+		case PIXMAP:
+			return tnp.getPixmap();
 		}
 		throw Utils.newUnmatchedISE(tk);
 	}
@@ -310,7 +313,17 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 * @author smelC
 	 */
 	public static enum TextureKind {
-		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, HSCROLL, HSCROLLKNOB, PANELBG, VSCROLL, VSCROLLKNOB,
+		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, HSCROLL, HSCROLLKNOB, @Deprecated /*
+																														 * Use
+																														 * Pixmap
+																														 * instead
+																														 * and
+																														 * color
+																														 * on
+																														 * the
+																														 * fly
+																														 */
+		PANELBG, PIXMAP, VSCROLL, VSCROLLKNOB
 	}
 
 }

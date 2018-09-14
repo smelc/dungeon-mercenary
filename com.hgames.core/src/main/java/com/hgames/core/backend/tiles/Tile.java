@@ -120,6 +120,8 @@ public enum Tile {
 	MONSTER_UNICORN,
 	/** A vampire */
 	MONSTER_VAMPIRE,
+	/** A texture used for coloring */
+	PIXMAP,
 	/** Potions */
 	POTION_TELEPATHY, POTION_MANY_COLORS, POTION_HEALTH, POTION_FURY, POTION_LIFE, POTION_STONE_HEART, POTION_NEGATION, POTION_POISON_IMMUNITY,
 	/** A single sword on a rack */

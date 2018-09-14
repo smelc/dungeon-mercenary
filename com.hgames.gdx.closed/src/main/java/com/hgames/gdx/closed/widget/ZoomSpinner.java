@@ -16,28 +16,24 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Disposable;
-import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 
 /**
  * @author smelC
  */
-public class ZoomSpinner extends Table implements Disposable {
+public class ZoomSpinner extends Table {
 
 	protected final BitmapFont font;
 
 	/** The enclosing screen */
 	protected final AbstractScreen<?, ? extends Color> screen;
-	protected final Texture texture;
 
 	public ZoomSpinner(AbstractScreen<?, ? extends Color> screen, int cellSize) {
 		this.screen = screen;
-		this.texture = GDXUtils.createTexture(null);
 
 		final HPanelBuilder hpb = screen.getPanelBuilder();
 		this.font = hpb.getFontSafely(false, cellSize);
@@ -58,19 +54,6 @@ public class ZoomSpinner extends Table implements Disposable {
 		add(stripes);
 		row();
 		processButtonCell(add(minus));
-	}
-
-	@Override
-	public void dispose() {
-		Disposables.safeDispose(texture);
-		final SnapshotArray<Actor> children = getChildren();
-		for (int i = 0; i < children.size; i++) {
-			final Actor actor = children.get(i);
-			if (actor instanceof Stripes) {
-				final Stripes stripes = (Stripes) actor;
-				Disposables.safeDispose(stripes);
-			}
-		}
 	}
 
 	protected Label createButton(boolean plusOrMinus) {
@@ -97,21 +80,15 @@ public class ZoomSpinner extends Table implements Disposable {
 		};
 	}
 
-	private class Stripes extends Actor implements Disposable {
+	private class Stripes extends Actor {
 
-		@SuppressWarnings("hiding")
-		private final Texture texture;
+		private final Texture pixmap;
 		private final Color black;
 
 		public Stripes(float width, float height) {
 			setSize(width, height);
-			this.texture = createTexture(null);
+			this.pixmap = screen.getAssetManager().getTexture(TextureKind.PIXMAP);
 			this.black = new Color(0, 0, 0, 1);
-		}
-
-		@Override
-		public void dispose() {
-			Disposables.safeDispose(texture);
 		}
 
 		@Override
@@ -120,7 +97,7 @@ public class ZoomSpinner extends Table implements Disposable {
 
 			// Draws over the borderer's border which may slightly transparent
 			// on the sides, to avoid lookalike glitches
-			GDXUtils.drawActorRectangle(batch, texture, black, this);
+			GDXUtils.drawActorRectangle(batch, pixmap, black, this);
 
 			final float width = getWidth();
 			final float height = getHeight();
@@ -131,13 +108,13 @@ public class ZoomSpinner extends Table implements Disposable {
 			for (int i = 0; i < nbStripes; i++) {
 				setColor(batch, i % 2 == 0);
 				final float drawny = starty + (i * stripeHeight);
-				GDXUtils.drawRectangle(batch, texture, null, x, drawny, width, stripeHeight);
+				GDXUtils.drawRectangle(batch, pixmap, null, x, drawny, width, stripeHeight);
 			}
 			// Draw lines
 			final HColorCenter<? extends Color> hcc = screen.getColorCenter();
 			batch.setColor(hcc.getButtonsMargin());
-			batch.draw(texture, x, getY(), width, 1);
-			batch.draw(texture, x, getY() + height, width, 1);
+			batch.draw(pixmap, x, getY(), width, 1);
+			batch.draw(pixmap, x, getY() + height, width, 1);
 
 			// Restore
 			batch.setColor(save);
