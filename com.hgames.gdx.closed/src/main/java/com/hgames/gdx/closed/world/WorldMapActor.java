@@ -105,7 +105,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 				final TextureRegion playerRegion = tileToTextureRegion.getTextureRegion(getPOVTile());
 				final float povxDrawn = x + (relx * drawnCellWidth);
 				final float povyDrawn = y + (rely * drawnCellHeight);
-				batch.draw(playerRegion, povxDrawn, povyDrawn, style.drawnCellSize, style.drawnCellSize);
+				batch.draw(playerRegion, povxDrawn, povyDrawn, drawnCellWidth, drawnCellHeight);
 			}
 		}
 
@@ -130,10 +130,8 @@ public final class WorldMapActor extends Actor implements Disposable {
 			for (int i = 0; i < horizontalCellsDrawn; i++) {
 				for (int j = 0; j < verticalCellsDrawn; j++) {
 					final float textx = x + (i * xstretch) + (xstretch / 2);
-					final float texty = y + (j * xstretch) + (ystretch / 2);
-					final int cellx = leftx + i;
-					final int celly = boty + j;
-					final String text = String.valueOf(cellx) + "," + String.valueOf(celly);
+					final float texty = y + (j * ystretch) + (ystretch / 2);
+					final String text = String.valueOf(leftx + i) + "," + String.valueOf(boty + j);
 					font.draw(batch, text, textx, texty, text.length(), Align.center, false);
 				}
 			}
