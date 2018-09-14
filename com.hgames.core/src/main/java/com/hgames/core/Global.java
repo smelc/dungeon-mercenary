@@ -50,7 +50,7 @@ public class Global {
 	 * This field configures the instance of the game. Can be overridden by the
 	 * command line when {@link #DEBUG} holds (give "--game foo")
 	 */
-	private static final String TITLE_ACRONYM = "oma"; // "dm"
+	private static final String TITLE_ACRONYM = "rve"; // "dm"
 
 	public static final String VERSION = "18-04-30";
 

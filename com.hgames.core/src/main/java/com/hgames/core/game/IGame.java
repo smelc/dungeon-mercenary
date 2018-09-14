@@ -123,9 +123,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 
 	public boolean hasInventoryPanel();
 
-	@Deprecated
-	public void highlight(Coord[] path, T color);
-
 	public boolean isBackendAsciiOrPixels();
 
 	public boolean isBeingScheduled(Level<I, ?> level);

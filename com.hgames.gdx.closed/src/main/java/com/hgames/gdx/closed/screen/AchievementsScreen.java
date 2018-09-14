@@ -14,9 +14,8 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.title.HTitle;
-import com.hgames.gdx.Disposables;
-import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.IColorCenter;
@@ -32,18 +31,11 @@ public final class AchievementsScreen<I extends ILevelIdentifier> extends Abstra
 
 	protected final EnumSet<Achievement> achieveds;
 	protected final IMarkup<Color> markup = new GDXMarkup();
-	protected /* @Nullable */ Texture line;
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
 		super(si);
 		this.achieveds = achieveds;
 		this.giveKeyboardFocusToScroller = true;
-	}
-
-	@Override
-	public void dispose() {
-		super.dispose();
-		Disposables.safeDispose(line);
 	}
 
 	@Override
@@ -122,17 +114,14 @@ public final class AchievementsScreen<I extends ILevelIdentifier> extends Abstra
 	}
 
 	private void addLine(Table all, Color color, float width, float padTop) {
-		if (line == null)
-			line = GDXUtils.createTexture(null);
-		final Actor topLine = new UniformActor(width, 1, line);
+		final Texture texture = getAssetManager().getTexture(TextureKind.PIXMAP);
+		final Actor topLine = new UniformActor(width, 1, texture);
 		topLine.setColor(color);
 		topLine.setWidth(width);
 		all.add(topLine).align(Align.left).padTop(padTop);
 		all.row();
 	}
 
-	// FIXME CH Introduce getTitleColor method in AbstractScreen and call this
-	// method
 	static Color toColor(IColorCenter<? extends Color> colorCenter, AchievementDifficulty diff) {
 		switch (diff) {
 		case BRONZE:

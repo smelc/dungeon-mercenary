@@ -38,7 +38,9 @@ import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.assets.TileToTextureRegion;
+import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.color.Vector2AndColor;
 import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.lib.Exceptions;
@@ -51,11 +53,11 @@ import squidpony.squidmath.Coord;
  * @author smelC
  * 
  * @see PixelsLayersDrawer
+ * @see AsciiMapBackend
  */
 public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	private Group actor;
-	private /* @Nullable */ Texture highlight;
 	private /* @Nullable */ List<Vector2AndColor> highlights;
 	private final PixelsLayersDrawer<Color> ldrawer;
 
@@ -91,8 +93,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public void dispose() {
 		ldrawer.dispose();
-		if (highlight != null)
-			Disposables.safeDispose(highlight);
 		if (highlights != null) {
 			highlights.clear();
 			highlights = null;
@@ -159,11 +159,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public int height() {
 		return ldrawer == null ? -1 : ldrawer.height();
-	}
-
-	@Override
-	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
-		// TODO Auto-generated method stub
 	}
 
 	@Override
@@ -410,7 +405,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		final int sz = highlights.size();
 		if (0 == sz)
 			return;
-		ensureHighlight();
 		final SizeManager szm = game.getSizeManager();
 		for (int i = 0; i < sz; i++) {
 			final Vector2AndColor vec2c = highlights.get(i);
@@ -422,9 +416,10 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final Color color = vec2c.getColor();
 				final float asave = color.a;
 				color.a = asave / 2;
-				GDXUtils.drawRectangle(batch, highlight, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
+				final Texture texture = game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
+				GDXUtils.drawRectangle(batch, texture, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
 				color.a = asave;
-				GDXUtils.drawRectangleFrame(batch, highlight, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
+				GDXUtils.drawRectangleFrame(batch, texture, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
 			}
 		}
 	}
@@ -477,11 +472,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		}
 
 		drawHighlights(batch);
-	}
-
-	private void ensureHighlight() {
-		if (highlight == null)
-			highlight = GDXUtils.createTexture(null);
 	}
 
 	private /* @Nullable */ IPixelsTheme getPixelsTheme() {

@@ -47,8 +47,6 @@ public interface IMapBackend<T> {
 	 */
 	public int height();
 
-	public void highlight(MapPanelKind pkind, int x, int y, T cl);
-
 	public boolean isActing();
 
 	public boolean isASCII();

@@ -17,14 +17,13 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
-import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.input.ArrowsInputListener;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.HPanel;
@@ -41,8 +40,9 @@ import squidpony.squidgrid.gui.gdx.UIUtil;
  * 
  * @author smelC
  */
-public abstract class TextMenu extends Table implements Disposable, HPanel {
+public abstract class TextMenu extends Table implements HPanel {
 
+	protected final HAssetManager assets;
 	protected final MenuShortcutsHelper shortcutsHelper;
 	protected final int numberOfButtons;
 
@@ -64,6 +64,7 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	 */
 	public TextMenu(HAssetManager ham, TextMenuStyle sty, List<? extends IColoredString<Color>> buttons,
 			MenuShortcutsHelper shelper) {
+		this.assets = ham;
 		this.numberOfButtons = buttons.size();
 		this.shortcutsHelper = shelper;
 		this.tight = sty.tight;
@@ -231,21 +232,21 @@ public abstract class TextMenu extends Table implements Disposable, HPanel {
 	}
 
 	@Override
-	public /* @Nullable */ Runnable getAtClosing() {
-		return atClosing;
+	public void dispose() {
+		/* Nothing done */
 	}
 
 	@Override
-	public void dispose() {
-		Disposables.safeDispose(texture);
+	public /* @Nullable */ Runnable getAtClosing() {
+		return atClosing;
 	}
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
 		if (backgroundColor != null) {
 			if (texture == null)
-				texture = GDXUtils.createTexture(backgroundColor);
-			batch.draw(texture, getX(), getY(), getWidth(), getHeight());
+				texture = assets.getTexture(TextureKind.PIXMAP);
+			GDXUtils.drawRectangle(batch, texture, backgroundColor, getX(), getY(), getWidth(), getHeight());
 		}
 
 		super.draw(batch, parentAlpha);

@@ -45,6 +45,7 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
@@ -74,7 +75,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	/** The width of this panel, in pixel */
 	protected final int pixelsWidth;
 
-	protected final Texture texture;
+	protected final Texture pixmap;
 
 	private IColoredString<Color> buf;
 
@@ -126,7 +127,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 		setSize(pixelsWidth, pixelsHeight);
 
 		this.equippedColor = null;
-		this.texture = GDXUtils.createTexture(null);
+		this.pixmap = game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<AbstractInventoryPanel.ToDraw>>(cellsWidth);
@@ -211,7 +212,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 	@Override
 	public void dispose() {
-		Disposables.safeDispose(texture);
+		/* Nothing to do */
 	}
 
 	@Override
@@ -1083,8 +1084,8 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 			final float height = initialHeight + extraHeight;
 			final float xNow = Math.max(1, x - (extraWidth / 2));
 			final float yNow = Math.max(1, y - (extraHeight / 2));
-			GDXUtils.drawRectangleFrame(batch, texture, baseColor, xNow, yNow, width, height);
-			GDXUtils.drawRectangleFrame(batch, texture, whiterColor, xNow - 1, yNow - 1, width + 2, height + 2);
+			GDXUtils.drawRectangleFrame(batch, pixmap, baseColor, xNow, yNow, width, height);
+			GDXUtils.drawRectangleFrame(batch, pixmap, whiterColor, xNow - 1, yNow - 1, width + 2, height + 2);
 		}
 
 		@Override

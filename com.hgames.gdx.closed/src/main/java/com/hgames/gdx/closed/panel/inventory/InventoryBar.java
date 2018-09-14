@@ -36,6 +36,7 @@ import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.UI;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
@@ -48,7 +49,9 @@ import com.hgames.rhogue.Tags;
  */
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
-	protected final Texture borders;
+	/* For some unknown reason I could not get it to work with TextureKind.PIXMAP */
+	@Deprecated
+	protected final Texture pixmap;
 
 	protected boolean needScrollPane;
 	/** Whether to turn the dual highlight ON */
@@ -80,7 +83,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (game.isBackendAsciiOrPixels())
 			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the ascii backend");
 
-		this.borders = GDXUtils.createTexture(null);
+		this.pixmap = GDXUtils.createTexture(null);
 		this.tileMachine = game.getPool().obtainSTM(); /* Freed in dispose() */
 		this.topLevelActor = this; /* the default */
 
@@ -161,7 +164,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void dispose() {
-		borders.dispose();
+		pixmap.dispose();
 		game.getPool().freeSTM(tileMachine);
 	}
 
@@ -363,12 +366,12 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			if (inside) {
 				// grey
 				batch.setColor(0.5f, 0.5f, 0.5f, 0.5f);
-				GDXUtils.drawRectangle(batch, borders, null, x, y, width, height);
+				GDXUtils.drawRectangle(batch, pixmap, null, x, y, width, height);
 			}
 			if (border) {
 				// white
 				batch.setColor(1, 1, 1, 1);
-				GDXUtils.drawRectangleFrame(batch, borders, null, x, y, width, height);
+				GDXUtils.drawRectangleFrame(batch, pixmap, null, x, y, width, height);
 			}
 		}
 
@@ -529,8 +532,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					 * Either an element that is not highlighted or the element to highlight was
 					 * shown already and all next ones should be downlighted.
 					 */
-					GDXUtils.drawRectangle(batch, borders, game.getColorCenter().get(150, 150, 150, 150), getX(),
-							getY(), getSlotWidth(), getSlotHeight());
+					GDXUtils.drawRectangle(batch, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP),
+							game.getColorCenter().get(150, 150, 150, 150), getX(), getY(), getSlotWidth(),
+							getSlotHeight());
 				}
 			}
 		}

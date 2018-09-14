@@ -330,20 +330,6 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 */
 	public abstract void handleWinOrLose(IWinOrLose winOrLoose);
 
-	/**
-	 * @param path
-	 * @param color
-	 *            The color with which to highlight or {@code null} to generate a
-	 *            random transparent color.
-	 */
-	@Override
-	public void highlight(final Coord[] path, T color) {
-		final T cl = color == null ? colorCenter.get(stable.nextInt(256), stable.nextInt(256), stable.nextInt(256), 150)
-				: color;
-		for (Coord c : path)
-			this.mapBackend.highlight(IMapBackend.MapPanelKind.FOW, c.x, c.y, cl);
-	}
-
 	@Override
 	public boolean isBeingScheduled(Level<I, ?> level) {
 		return toSchedule.contains(level);

@@ -67,10 +67,10 @@ import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent;
-import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
@@ -148,8 +148,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	private KeysInterpretation keysInterpretation;
 
-	private Texture texture = null;
-
 	public GDXGame(GameScreen<I> gameScreen, GameInput<I, Color> gi, /* @Nullable */Save<I, Color> save)
 			throws UnbuildableLevel {
 		super(gi, save);
@@ -179,9 +177,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (disposed)
 			/* Disposed already (should not happen) */
 			return;
-
-		if (texture != null)
-			Disposables.safeDispose(texture);
 
 		if (statusPanel != null)
 			statusPanel.dispose();
@@ -1209,28 +1204,26 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	private void drawMargins(Batch batch, boolean drawMarginsWithinStage) {
-		final Color c = Global.DEBUG ? colorCenter.getStageMarginColor() : colorCenter.getBlack();
-		if (texture == null)
-			texture = GDXUtils.createTexture(null);
+		final Color color = Global.DEBUG ? colorCenter.getStageMarginColor() : colorCenter.getBlack();
+		final Texture texture = gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
 		if (0 < sizeManager.botMargin)
-			GDXUtils.drawRectangle(batch, texture, c, 0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
+			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
 		if (drawMarginsWithinStage)
 			drawMarginsWithinStage(batch);
 		if (0 < sizeManager.topMargin)
-			GDXUtils.drawRectangle(batch, texture, c, 0,
+			GDXUtils.drawRectangle(batch, texture, color, 0,
 					sizeManager.getInfoPanelBottomLeft().y
 							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellPixelsHeight),
 					sizeManager.screenPixelsWidth, sizeManager.topMargin);
 		if (0 < sizeManager.leftMargin)
-			GDXUtils.drawRectangle(batch, texture, c, 0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
+			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
 		if (0 < sizeManager.rightMargin)
-			GDXUtils.drawRectangle(batch, texture, c, sizeManager.leftMargin + sizeManager.pixelsWidth, 0,
+			GDXUtils.drawRectangle(batch, texture, color, sizeManager.leftMargin + sizeManager.pixelsWidth, 0,
 					sizeManager.rightMargin, sizeManager.screenPixelsHeight);
 	}
 
 	private void drawMarginsWithinStage(Batch batch) {
-		if (texture == null)
-			texture = GDXUtils.createTexture(null);
+		final Texture texture = gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
 		final Color color = colorCenter.getStageMarginColor();
 		if (0 < sizeManager.statusPanelMapMarginHeight)
 			GDXUtils.drawRectangle(

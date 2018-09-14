@@ -22,6 +22,7 @@ import com.hgames.core.level.draw.ascii.AsciiLayersDrawer;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.pixels.AbstractMapBackend;
+import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
@@ -32,6 +33,7 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @see PixelsMapBackend
  */
 public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 
@@ -89,15 +91,6 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public int height() {
 		return bg == null ? -1 : bg.gridHeight();
-	}
-
-	@Override
-	public void highlight(MapPanelKind pkind, int x, int y, Color cl) {
-		final SquidPanel panel = getPanel(pkind);
-		if (panel == null)
-			Global.errLog(Tags.RENDER, "Cannot honor put request on " + pkind);
-		else
-			panel.put(x, y, cl);
 	}
 
 	@Override

@@ -16,6 +16,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.world.WorldMap;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 
@@ -111,19 +112,20 @@ public final class WorldMapActor extends Actor implements Disposable {
 
 		if (getDebug()) {
 			if (texture == null)
-				texture = GDXUtils.createTexture(new Color(1, 0, 0, 1));
+				texture = screen.getAssetManager().getTexture(TextureKind.PIXMAP);
+			final Color color = screen.getColorCenter().get(255, 0, 0);
 			final float xstretch = drawnCellWidth;
 			final float ystretch = drawnCellHeight;
 			/* Draw grid */
 			for (int i = 0; i < horizontalCellsDrawn; i++) {
 				/* Draw a vertical line */
 				final float linex = x + (i * xstretch);
-				batch.draw(texture, linex, y, 1, height);
+				GDXUtils.drawRectangle(batch, texture, color, linex, y, 1, height);
 			}
 			for (int i = 0; i < verticalCellsDrawn; i++) {
 				/* Draw an horizontal line */
 				final float liney = y + (i * ystretch);
-				batch.draw(texture, x, liney, width, 1);
+				GDXUtils.drawRectangle(batch, texture, color, x, liney, width, 1);
 			}
 			/* Draw coordinates */
 			final BitmapFont font = screen.getPanelBuilder().getFontSafely(false, style.drawnCellSize / 4);

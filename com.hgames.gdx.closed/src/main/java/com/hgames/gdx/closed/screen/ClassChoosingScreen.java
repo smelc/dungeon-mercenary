@@ -31,11 +31,10 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
-import com.hgames.gdx.Disposables;
-import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
@@ -73,8 +72,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	private final Color grey;
 
 	private final IClassesDescriptions classesDescs;
-
-	private Texture line;
 
 	public ClassChoosingScreen(AbstractScreen.ScreenInput<I, Color> si) {
 		super(si);
@@ -199,14 +196,13 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		final Table result = new Table();
 		result.defaults().align(Align.left);
 		result.setWidth(width);
-		if (line == null)
-			line = GDXUtils.createTexture(null);
-		actors.topLine = new UniformActor(width, 1, line);
+		final Texture texture = getAssetManager().getTexture(TextureKind.PIXMAP);
+		actors.topLine = new UniformActor(width, 1, texture);
 		result.add(actors.topLine);
 		result.row();
 		result.add(buildClassActor0(clazz, width, actors));
 		result.row();
-		actors.botLine = new UniformActor(width, 1, line);
+		actors.botLine = new UniformActor(width, 1, texture);
 		result.add(actors.botLine);
 		return result;
 	}
@@ -350,12 +346,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		}
 
 		return TextPanel.createNonGameWrappingPanel(markup, font, text);
-	}
-
-	@Override
-	public void dispose() {
-		super.dispose();
-		Disposables.safeDispose(line);
 	}
 
 	@Override
