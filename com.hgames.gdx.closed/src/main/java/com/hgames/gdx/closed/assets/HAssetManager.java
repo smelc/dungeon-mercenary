@@ -21,6 +21,7 @@ import com.hgames.core.Global;
 import com.hgames.core.TextureNameProvider;
 import com.hgames.core.TextureNameProvider.ScrollBarKind;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
@@ -28,7 +29,6 @@ import com.hgames.core.title.HTitle;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
-import com.hgames.gdx.closed.backend.pixels.TileToTextureRegion;
 import com.hgames.gdx.closed.messages.brief.BriefMessages;
 import com.hgames.rhogue.Tags;
 
@@ -50,7 +50,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	// rectangle).
 	private /* @Nullable */ Texture panelbg;
 
-	private /* @Nullable */ TileToTextureRegion tile2TextureRegion;
+	private /* @Nullable */ TileToTextureRegion<Tile> tile2TextureRegion;
 	private /* @Nullable */ TilesMapping tilesMapping;
 
 	public static final int NPD_HEIGHT = 32; // 16; // 64
@@ -207,7 +207,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	public TileToTextureRegion getTileToTextureRegion(HTitle<?> title) {
+	public TileToTextureRegion<Tile> getTileToTextureRegion(HTitle<?> title) {
 		if (tile2TextureRegion == null) {
 			final String filename = title.getOryxTheme().getTilesMappingFile();
 			final TilesMapping mapping = getTilesMapping(filename, true);
@@ -216,7 +216,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 						+ " cannot be obtained. Cannot get textures for tiles.");
 				return null;
 			}
-			tile2TextureRegion = new TileToTextureRegion(this, mapping);
+			tile2TextureRegion = new TileToTextureRegion<Tile>(this, mapping, Tile.class);
 		}
 		return tile2TextureRegion;
 	}

@@ -11,7 +11,6 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.math.MathUtils;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
@@ -26,8 +25,8 @@ import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.actor.RosaceActor;
 import com.hgames.gdx.closed.actor.RosaceActor.RosaceActorStyle;
-import com.hgames.gdx.closed.assets.AbstractTileToTextureRegion;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.gdx.closed.input.GameInputProcessor;
@@ -114,13 +113,8 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 
 		{
 			/* The map */
-			final AbstractTileToTextureRegion<WorldTile> tileToTextureRegion = new AbstractTileToTextureRegion<WorldTile>(
-					assets, mapping, WorldTile.class) {
-				@Override
-				protected Texture generateTexture(WorldTile tile) {
-					return null;
-				}
-			};
+			final TileToTextureRegion<WorldTile> tileToTextureRegion = new TileToTextureRegion<WorldTile>(assets,
+					mapping, WorldTile.class);
 			final Bucket bucket = tileToTextureRegion.getBucket(WorldTile.MAP);
 			assert bucket != null;
 			final int mapPixelsWidth = bucket == null ? 0 : bucket.w;
@@ -130,8 +124,8 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 			final int mapHeightInCells = mapPixelsHeight / MAP_CELL_SIZE;
 			assert (mapHeightInCells * MAP_CELL_SIZE) == mapPixelsHeight;
 			final int cellSize = getCellSize();
-			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells, MAP_CELL_SIZE,
-					MAP_CELL_SIZE);
+			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells,
+					MAP_CELL_SIZE, MAP_CELL_SIZE);
 			assert wsave != null;
 			final Coord start = wsave == null ? getAllowedPathStart() : Coord.get(wsave.posx, wsave.posy);
 			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());

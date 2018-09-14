@@ -16,7 +16,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.world.WorldMap;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
-import com.hgames.gdx.closed.assets.AbstractTileToTextureRegion;
+import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 
 import squidpony.squidgrid.Direction;
@@ -31,14 +31,14 @@ public final class WorldMapActor extends Actor implements Disposable {
 
 	private final AbstractScreen<?, Color> screen;
 	private final WorldMapActorStyle style;
-	private final AbstractTileToTextureRegion<WorldTile> tileToTextureRegion;
+	private final TileToTextureRegion<WorldTile> tileToTextureRegion;
 
 	private final WorldMap core;
 
 	private /* @Nullable */ Texture texture;
 
 	public WorldMapActor(AbstractScreen<?, Color> screen, WorldMapActorStyle sty,
-			AbstractTileToTextureRegion<WorldTile> tileToTextureRegion, int povx, int povy, Set<Coord> allowedPath) {
+			TileToTextureRegion<WorldTile> tileToTextureRegion, int povx, int povy, Set<Coord> allowedPath) {
 		this.screen = screen;
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;

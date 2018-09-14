@@ -20,7 +20,7 @@ import com.hgames.rhogue.Tags;
  * @param <T>
  *            The enumeration of tiles
  */
-public abstract class AbstractTileToTextureRegion<T extends Enum<T>> implements Disposable {
+public class TileToTextureRegion<T extends Enum<T>> implements Disposable {
 
 	private final AssetManager assetManager;
 	private final TilesMapping mapping;
@@ -35,7 +35,7 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> implements 
 	 */
 	private final EnumMap<T, TextureRegion> tile2UnmanagedRegion;
 
-	public AbstractTileToTextureRegion(AssetManager assetManager, TilesMapping mapping, Class<T> clazz) {
+	public TileToTextureRegion(AssetManager assetManager, TilesMapping mapping, Class<T> clazz) {
 		this.assetManager = assetManager;
 		this.mapping = mapping;
 		this.tile2ManagedRegion = new EnumMap<T, TextureRegion>(clazz);
@@ -66,24 +66,10 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> implements 
 			/* Generated and loaded already */
 			return region;
 
-		/* Region must be obtained */
-
-		/* Is is generated? */
-		{
-			final Texture texture = generateTexture(tile);
-			if (texture != null) {
-				/* Yes it is generated */
-				region = new TextureRegion(texture);
-				if (region != null) {
-					/* Tile is generated */
-					/* Fill cache */
-					tile2UnmanagedRegion.put(tile, region);
-					return region;
-				}
-			}
-		}
-
-		/* Not generated: Load it from disk */
+		/*
+		 * Region must be loaded from disk. Note that we don't generate textures
+		 * programmatically anymore, it causes textures swaps.
+		 */
 		final Bucket bucket = getBucket(tile);
 		if (bucket == null) {
 			Global.errLog(Tags.ASSETS, getMappingKey(tile)
@@ -110,8 +96,6 @@ public abstract class AbstractTileToTextureRegion<T extends Enum<T>> implements 
 		tile2ManagedRegion.put(tile, region);
 		return region;
 	}
-
-	protected abstract Texture generateTexture(T tile);
 
 	private String getMappingKey(T tile) {
 		return tile.name().toLowerCase(Locale.ROOT);

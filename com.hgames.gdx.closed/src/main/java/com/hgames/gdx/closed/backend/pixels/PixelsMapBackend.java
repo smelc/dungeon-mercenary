@@ -38,6 +38,7 @@ import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.color.Vector2AndColor;
 import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.lib.Exceptions;
@@ -59,7 +60,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private final PixelsLayersDrawer<Color> ldrawer;
 
 	private Group mapGroup;
-	private final TileToTextureRegion tile2TextureRegion;
+	private final TileToTextureRegion<Tile> tile2TextureRegion;
 
 	public static final float DEFAULT_ALPHA = -1f;
 
