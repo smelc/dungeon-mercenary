@@ -1,9 +1,18 @@
 package com.hgames.core.world;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.lib.collection.array.ArrayBuilder;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.fov.IFOVCell;
+import com.hgames.rhogue.fov.ShadowCastingObjectFOV;
+import com.hgames.rhogue.grid.Positioned;
+import com.hgames.rhogue.lighting.ILightSource;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -11,34 +20,74 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class WorldMap {
+public final class WorldMap {
 
 	private final Set<Coord> allowedPath;
 
-	/** The player's point of view (in cells) */
-	private int povx;
-	/** The player's point of view (in cells) */
-	private int povy;
+	private final WorldMapCell[][] cells;
 
-	public WorldMap(Set<Coord> allowedPath, int povx, int povy) {
+	private final ShadowCastingObjectFOV<WorldMapLightSource, WorldMapCell> fov;
+
+	/** The player's point of view (in cells) */
+	private final WorldMapLightSource pov;
+	/** For {@link #fov} */
+	private final List<WorldMapLightSource> povs;
+
+	private static final int VIEW_DISTANCE = 4;
+
+	/**
+	 * @param allowedPath
+	 *            Where the point of view is allowed to go
+	 * @param width
+	 *            The map's width
+	 * @param height
+	 *            The map's height
+	 * @param povx
+	 * @param povy
+	 */
+	public WorldMap(Set<Coord> allowedPath, int width, int height, int povx, int povy) {
 		if (allowedPath.contains(Coord.get(povx, povy))) {
-			this.povx = povx;
-			this.povy = povy;
+			this.pov = new WorldMapLightSource(povx, povy);
 		} else {
 			Global.errLog(Tags.GAME,
 					"Initial position (" + povx + "," + povy + ") should be in the allowed path (" + allowedPath + ")");
 			if (allowedPath.isEmpty()) {
 				Global.errLog(Tags.GAME, "Allowed path is empty, defaulting pov to (0,0)");
-				this.povx = 0;
-				this.povy = 0;
+				this.pov = new WorldMapLightSource(0, 0);
 			} else {
 				final Coord fst = allowedPath.iterator().next();
-				this.povx = fst.x;
-				this.povy = fst.y;
+				this.pov = new WorldMapLightSource(fst.x, fst.y);
 			}
 			assert false;
 		}
+		this.povs = Collections.singletonList(pov);
 		this.allowedPath = allowedPath;
+		this.cells = new WorldMapCell[width][height]; // not shallow
+		/* Instances of WorldMapCell are built lazily */
+		this.fov = new ShadowCastingObjectFOV<WorldMap.WorldMapLightSource, WorldMap.WorldMapCell>(createArrayBuilder(),
+				null, cells) {
+			@Override
+			protected WorldMapCell buildCell() {
+				return new WorldMapCell();
+			}
+		};
+		fov.computeFOV(povs); // Initialize it
+	}
+
+	public double getLight(int x, int y) {
+		return fov.isValid(x, y) ? cells[x][y].light : 0;
+	}
+
+	public final int getPovX() {
+		return pov.getX();
+	}
+
+	public final int getPovY() {
+		return pov.getY();
+	}
+
+	public boolean isKnown(int x, int y) {
+		return fov.isValid(x, y) && cells[x][y] != null && cells[x][y].known;
 	}
 
 	/** @return Whether the move is valid */
@@ -48,24 +97,112 @@ public class WorldMap {
 		final Coord dest = now.translate(dir.deltaX, deltay);
 		if (allowedPath.contains(dest)) {
 			if (!dry) {
-				povx += dir.deltaX;
-				povy += deltay;
+				pov.povx += dir.deltaX;
+				pov.povy += deltay;
+				fov.computeFOV(povs);
 			}
 			return true;
 		} else
 			return false;
 	}
 
-	public int getPovX() {
-		return povx;
+	private final Coord getPov() {
+		return Coord.get(pov.getX(), pov.getY());
 	}
 
-	public int getPovY() {
-		return povy;
+	private static ArrayBuilder<WorldMapCell> createArrayBuilder() {
+		return new ArrayBuilder<WorldMapCell>() {
+			@Override
+			public WorldMapCell[] build(int length) {
+				return new WorldMapCell[length];
+			}
+
+			@Override
+			public WorldMapCell[][] build(int w, int h, boolean shallow) {
+				return shallow ? new WorldMapCell[w][] : new WorldMapCell[w][h];
+			}
+
+		};
 	}
 
-	private Coord getPov() {
-		return Coord.get(povx, povy);
+	private static final class WorldMapCell implements IFOVCell<WorldMapLightSource> {
+
+		private boolean known = false;
+		private double light = 0;
+
+		@Override
+		public void clear() {
+			light = 0;
+		}
+
+		@Override
+		public double getLighting() {
+			return light;
+		}
+
+		@Override
+		public boolean unionLight(WorldMapLightSource source, double v) {
+			if (0 < v)
+				this.known = true;
+			if (light < v) {
+				/* Take strongest source */
+				this.light = v;
+				return true;
+			} else
+				return false;
+		}
+
+	}
+
+	private static final class WorldMapLightSource implements ILightSource, Positioned {
+
+		protected int povx;
+		protected int povy;
+
+		protected WorldMapLightSource(int x, int y) {
+			this.povx = x;
+			this.povy = y;
+		}
+
+		@Override
+		public boolean ensureCoord(int x, int y) {
+			setX(x);
+			setY(y);
+			return true;
+		}
+
+		@Override
+		public IColor getLightColor() {
+			return Colors.WHITE;
+		}
+
+		@Override
+		public int getLightIntensity() {
+			return VIEW_DISTANCE;
+		}
+
+		@Override
+		public int getX() {
+			return povx;
+		}
+
+		@Override
+		public int getY() {
+			return povy;
+		}
+
+		@Override
+		public boolean setX(int x) {
+			this.povx = x;
+			return true;
+		}
+
+		@Override
+		public boolean setY(int y) {
+			this.povy = y;
+			return true;
+		}
+
 	}
 
 }

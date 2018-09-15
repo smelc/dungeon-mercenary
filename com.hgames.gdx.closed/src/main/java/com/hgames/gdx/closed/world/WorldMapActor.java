@@ -43,7 +43,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 		this.screen = screen;
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
-		this.core = new WorldMap(allowedPath, povx, povy);
+		this.core = new WorldMap(allowedPath, sty.mapWidthInCells, sty.mapHeightInCells, povx, povy);
 		setDebug(true);
 	}
 
@@ -97,6 +97,8 @@ public final class WorldMapActor extends Actor implements Disposable {
 
 		final float drawnCellWidth = width / horizontalCellsDrawn;
 		final float drawnCellHeight = height / verticalCellsDrawn;
+
+		drawUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn, verticalCellsDrawn);
 
 		/* Draw POV atop */
 		{
@@ -152,8 +154,36 @@ public final class WorldMapActor extends Actor implements Disposable {
 		return moved;
 	}
 
+	/**
+	 * Draw black the part of the map that is unknown
+	 * 
+	 * @param batch
+	 * @param leftx
+	 * @param boty
+	 * @param drawnCellWidth
+	 * @param drawnCellHeight
+	 * @param verticalCellsDrawn
+	 * @param horizontalCellsDrawn
+	 */
+	protected void drawUnknown(Batch batch, int leftx, int boty, float drawnCellWidth, float drawnCellHeight,
+			int horizontalCellsDrawn, int verticalCellsDrawn) {
+		final TextureRegion black = tileToTextureRegion.getTextureRegion(WorldTile.BLACK);
+		final float x = getX();
+		final float y = getY();
+		for (int i = 0; i < horizontalCellsDrawn; i++) {
+			for (int j = 0; j < verticalCellsDrawn; j++) {
+				final boolean known = core.isKnown(i, j);
+				if (!known) {
+					final float drawnx = x + i * drawnCellWidth;
+					final float drawny = y + j * drawnCellHeight;
+					batch.draw(black, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+				}
+			}
+		}
+	}
+
 	/** @return A number of cells */
-	protected int computeLeftXOrBotY(int playerX, int visibleCells, boolean xOrY) {
+	private int computeLeftXOrBotY(int playerX, int visibleCells, boolean xOrY) {
 		final int w = visibleCells;
 
 		final int r;
@@ -180,7 +210,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 		}
 	}
 
-	protected WorldTile getPOVTile() {
+	private WorldTile getPOVTile() {
 		return WorldTile.MONSTER_SWORDMAN_BLUE;
 	}
 
