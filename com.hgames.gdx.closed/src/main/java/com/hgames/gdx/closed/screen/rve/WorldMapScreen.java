@@ -89,6 +89,8 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 
 	@Override
 	public void render(float delta) {
+		clearScreen();
+
 		if (stage != null) {
 			stage.act(delta);
 			stage.draw();
