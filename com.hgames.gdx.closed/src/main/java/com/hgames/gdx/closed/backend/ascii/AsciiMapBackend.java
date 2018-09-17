@@ -33,6 +33,7 @@ import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
+ * @see AsciiLayersDrawer
  * @see PixelsMapBackend
  */
 public final class AsciiMapBackend extends AbstractMapBackend<Color> {

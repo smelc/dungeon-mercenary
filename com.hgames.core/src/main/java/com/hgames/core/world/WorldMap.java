@@ -65,17 +65,22 @@ public final class WorldMap {
 		this.cells = new WorldMapCell[width][height]; // not shallow
 		/* Instances of WorldMapCell are built lazily */
 		this.fov = new ShadowCastingObjectFOV<WorldMap.WorldMapLightSource, WorldMap.WorldMapCell>(createArrayBuilder(),
-				null, cells) {
+				cells) {
 			@Override
 			protected WorldMapCell buildCell() {
 				return new WorldMapCell();
+			}
+
+			@Override
+			protected double getResistance(int x, int y) {
+				return 0.1;
 			}
 		};
 		fov.computeFOV(povs); // Initialize it
 	}
 
 	public double getLight(int x, int y) {
-		return fov.isValid(x, y) ? cells[x][y].light : 0;
+		return fov.isValid(x, y) ? (cells[x][y] == null ? 0 : cells[x][y].light) : 0;
 	}
 
 	public final int getPovX() {

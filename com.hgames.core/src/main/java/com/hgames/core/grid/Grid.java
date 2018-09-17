@@ -74,7 +74,8 @@ public final class Grid<T> extends SkeletalGrid {
 	 * {@link #computeLightResistance(IGridConfiguration, IMapCell, int)}.
 	 * 
 	 * <p>
-	 * Blockers have 1.0, transparency is 0.0.
+	 * Blockers have 1.0, transparency is 0.0. CH: I wonder how other values are
+	 * used (partial opacity) - are they ?
 	 * </p>
 	 */
 	protected transient double[][] lightResistanceMap;

@@ -24,13 +24,17 @@ import squidpony.squidmath.Coord;
 public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 
 	private final ArrayBuilder<T> colorAB;
+	protected final double[][] resistanceMap;
+
 	/* Lazily allocated */
 	protected /* @Nullable */ T[][] colorLighting;
 
 	private /* @Nullable */ HColorCenter<T> hcc;
 
 	public FOV(ArrayBuilder<T> ab, double[][] resistanceMap) {
-		super(FOVCellsArrayBuilder.INSTANCE, resistanceMap);
+		super(FOVCellsArrayBuilder.INSTANCE, resistanceMap.length,
+				resistanceMap.length == 0 ? 0 : resistanceMap[0].length);
+		this.resistanceMap = resistanceMap;
 		this.colorAB = ab;
 		this.colorLighting = null;
 	}
@@ -75,6 +79,11 @@ public class FOV<T> extends ShadowCastingObjectFOV<HLightSource, FOVCell> {
 	@Override
 	protected FOVCell buildCell() {
 		return new FOVCell();
+	}
+
+	@Override
+	protected double getResistance(int x, int y) {
+		return resistanceMap[x][y];
 	}
 
 	/* This is the point of this whole class */

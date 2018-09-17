@@ -44,7 +44,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
 		this.core = new WorldMap(allowedPath, sty.mapWidthInCells, sty.mapHeightInCells, povx, povy);
-		setDebug(true);
+		setDebug(false);
 	}
 
 	@Override
@@ -98,7 +98,8 @@ public final class WorldMapActor extends Actor implements Disposable {
 		final float drawnCellWidth = width / horizontalCellsDrawn;
 		final float drawnCellHeight = height / verticalCellsDrawn;
 
-		drawUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn, verticalCellsDrawn);
+		drawUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn, verticalCellsDrawn, povx,
+				povy);
 
 		/* Draw POV atop */
 		{
@@ -166,16 +167,26 @@ public final class WorldMapActor extends Actor implements Disposable {
 	 * @param horizontalCellsDrawn
 	 */
 	protected void drawUnknown(Batch batch, int leftx, int boty, float drawnCellWidth, float drawnCellHeight,
-			int horizontalCellsDrawn, int verticalCellsDrawn) {
+			int horizontalCellsDrawn, int verticalCellsDrawn, int povx, int povy) {
 		final TextureRegion black = tileToTextureRegion.getTextureRegion(WorldTile.BLACK);
 		final float x = getX();
 		final float y = getY();
 		for (int i = 0; i < horizontalCellsDrawn; i++) {
 			for (int j = 0; j < verticalCellsDrawn; j++) {
 				final boolean known = core.isKnown(i, j);
-				if (!known) {
-					final float drawnx = x + i * drawnCellWidth;
-					final float drawny = y + j * drawnCellHeight;
+				final float drawnx = x + i * drawnCellWidth;
+				final float drawny = y + j * drawnCellHeight;
+				if (known) {
+					/* Apply fog of war? */
+					// final double light = core.getLight(j, j);
+					/* The fow doesn't work well because I bet distances are too small, hence: */
+					final double light = distance(povx, povy, i, j);
+					final WorldTile tile = getFowTile(light / 30d);
+					if (tile != null) {
+						final TextureRegion region = tileToTextureRegion.getTextureRegion(tile);
+						batch.draw(region, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+					}
+				} else {
 					batch.draw(black, drawnx, drawny, drawnCellWidth, drawnCellHeight);
 				}
 			}
@@ -212,6 +223,35 @@ public final class WorldMapActor extends Actor implements Disposable {
 
 	private WorldTile getPOVTile() {
 		return WorldTile.MONSTER_SWORDMAN_BLUE;
+	}
+
+	private double distance(int x, int y, int x2, int y2) {
+		return Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
+	}
+
+	private static /* @Nullable */ WorldTile getFowTile(double light) {
+		if (light <= 0.1)
+			return null;
+		else if (light <= 0.2)
+			return WorldTile.FOW1;
+		else if (light <= 0.3)
+			return WorldTile.FOW2;
+		else if (light <= 0.4)
+			return WorldTile.FOW3;
+		else if (light <= 0.5)
+			return WorldTile.FOW4;
+		else if (light <= 0.6)
+			return WorldTile.FOW5;
+		else if (light <= 0.7)
+			return WorldTile.FOW6;
+		else if (light <= 0.8)
+			return WorldTile.FOW7;
+		else if (light <= 0.9)
+			return WorldTile.FOW8;
+		else if (light < 1.0)
+			return WorldTile.FOW9;
+		else
+			return WorldTile.BLACK;
 	}
 
 	/**
