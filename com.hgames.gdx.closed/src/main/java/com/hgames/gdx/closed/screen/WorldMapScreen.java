@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed.screen.rve;
+package com.hgames.gdx.closed.screen;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,8 +18,6 @@ import com.hgames.core.KeysInterpretation;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.player.PlayerInput;
-import com.hgames.core.title.RVETitle;
-import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.world.WorldMap;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
@@ -30,14 +28,12 @@ import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.gdx.closed.input.GameInputProcessor;
-import com.hgames.gdx.closed.screen.AbstractScreen;
-import com.hgames.gdx.closed.screen.GameScreen;
-import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.closed.world.WorldMapActor;
 import com.hgames.gdx.closed.world.WorldMapActor.WorldMapActorStyle;
 import com.hgames.gdx.closed.world.WorldTile;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -46,7 +42,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdentifier, Color> {
+public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
 	/** Whether to go back */
 	protected boolean back = false;
@@ -61,13 +57,13 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 	protected final TilesMapping mapping;
 
 	/** it's either null or {@link Save#isWorldOnly()} doesn't hold */
-	protected final /* @Nullable */ Save<RVETitle.RVELevelIdentifier, Color> save;
+	protected final /* @Nullable */ Save<I, Color> save;
 	protected final WorldSave wsave;
 
 	private static final int MAP_CELL_SIZE = 24;
 
-	public WorldMapScreen(ScreenInput<RVELevelIdentifier, Color> si,
-			/* @Nullable */ Save<RVETitle.RVELevelIdentifier, Color> save, /* @Nullable */ WorldSave wsave) {
+	public WorldMapScreen(ScreenInput<I, Color> si, /* @Nullable */ Save<I, Color> save,
+			/* @Nullable */ WorldSave wsave) {
 		super(si);
 		this.keys = new KeysInterpretation();
 		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
@@ -152,13 +148,13 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 	}
 
 	@Override
-	protected AbstractScreen<RVELevelIdentifier, Color> getNext0() {
-		final Save<RVELevelIdentifier, Color> locsave;
+	protected AbstractScreen<I, Color> getNext0() {
+		final Save<I, Color> locsave;
 		/* We need to save the update of #wsave */
 		if (save == null) {
 			if (needSave) {
 				/* Create an almost empty save */
-				locsave = new Save<RVELevelIdentifier, Color>();
+				locsave = new Save<I, Color>();
 				locsave.wsave = wsave;
 			} else
 				locsave = null;
@@ -177,13 +173,13 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 		}
 
 		if (back)
-			return new StartupScreen<RVELevelIdentifier>(toScreenInput());
+			return new StartupScreen<I>(toScreenInput());
 		if (game) {
 			assert !getTitle().useClasses();
 			final List<PlayerInput> pinput = save == null
 					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))
 					: null;
-			return new GameScreen<RVELevelIdentifier>(toScreenInput(), save, wsave, pinput);
+			return new GameScreen<I>(toScreenInput(), save, wsave, pinput);
 		}
 
 		/* If going to the GameScreen, don't forget to give the wsave */
@@ -192,8 +188,8 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 	}
 
 	@Override
-	protected AbstractScreen<RVELevelIdentifier, Color> getNextAfterResize() {
-		return new WorldMapScreen(toScreenInput(), save, wsave);
+	protected AbstractScreen<I, Color> getNextAfterResize() {
+		return new WorldMapScreen<I>(toScreenInput(), save, wsave);
 	}
 
 	protected void handleDirection(Direction dir) {
