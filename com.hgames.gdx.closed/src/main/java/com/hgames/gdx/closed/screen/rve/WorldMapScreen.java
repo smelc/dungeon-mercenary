@@ -57,6 +57,7 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 
 	protected final IKeysInterpretation keys;
 	protected /* @Nullable */ WorldMapActor worldMap;
+	protected /* @Nullable */ RosaceActor rosace;
 	protected final TilesMapping mapping;
 
 	/** it's either null or {@link Save#isWorldOnly()} doesn't hold */
@@ -105,7 +106,7 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 		{
 			/* The rosace */
 			final RosaceActorStyle sty = new RosaceActorStyle(false);
-			final RosaceActor rosace = new RosaceActor(assets, sty);
+			rosace = new RosaceActor(assets, sty);
 			rosace.setSize(rosaceWidth, rosaceWidth);
 			rosace.setPosition(0, (ssm.screenHeight - rosace.getHeight()) / 2);
 			stage.addActor(rosace);
@@ -205,6 +206,8 @@ public final class WorldMapScreen extends AbstractScreen<RVETitle.RVELevelIdenti
 					wsave.posy = core.getPovY();
 					needSave |= true;
 				}
+				if (rosace != null)
+					rosace.pressed(dir);
 			}
 		}
 	}

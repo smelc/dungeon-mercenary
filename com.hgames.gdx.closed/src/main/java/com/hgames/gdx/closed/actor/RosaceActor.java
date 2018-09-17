@@ -1,8 +1,13 @@
 package com.hgames.gdx.closed.actor;
 
+import java.util.EnumMap;
+
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.actions.ColorAction;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
@@ -15,6 +20,7 @@ import squidpony.squidgrid.Direction;
 public class RosaceActor extends Actor implements Disposable {
 
 	private final TextureRegion arrow;
+	private /* @Nullable */ EnumMap<Direction, Color> dir2Color;
 	private final RosaceActorStyle style;
 
 	public RosaceActor(HAssetManager assets, RosaceActorStyle style) {
@@ -34,6 +40,25 @@ public class RosaceActor extends Actor implements Disposable {
 			if (style.showDiagonals || !dir.isDiagonal())
 				drawArrow(batch, dir);
 		}
+	}
+
+	public void pressed(Direction direction) {
+		if (dir2Color == null)
+			dir2Color = new EnumMap<Direction, Color>(Direction.class);
+
+		final float duration = 1f;
+		final Color now = Color.WHITE;
+		final Color target = Color.RED;
+		final Color c = new Color();
+		c.set(now); // Record starting color
+		final ColorAction go = Actions.color(/* end color */target, duration * 0.5f);
+		go.setColor(c); // Set color to modify
+		final ColorAction back = Actions.color(/* end color */now, duration * 0.5f);
+		back.setColor(c); // Set color to modify
+
+		dir2Color.put(direction, c);
+
+		addAction(Actions.sequence(go, back));
 	}
 
 	private void drawArrow(Batch batch, Direction dir) {
@@ -84,7 +109,17 @@ public class RosaceActor extends Actor implements Disposable {
 		if (!dir.hasDown())
 			y += (width / 3) * (1 + (dir.hasUp() ? 1 : 0));
 
+		final /* @Nullable */ Color color = dir2Color == null ? null : dir2Color.get(dir);
+		final Color save;
+		if (color == null)
+			save = null;
+		else {
+			save = batch.getColor();
+			batch.setColor(color);
+		}
 		batch.draw(arrow, x, y, originX, originY, drawnWidth, drawnHeight, 1, 1, rotation);
+		if (save != null)
+			batch.setColor(save);
 	}
 
 	/**
