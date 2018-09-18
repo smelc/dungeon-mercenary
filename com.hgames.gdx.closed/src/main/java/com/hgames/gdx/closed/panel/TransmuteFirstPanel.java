@@ -16,8 +16,8 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -95,7 +95,7 @@ public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends Stuff
 
 	@Override
 	protected void back() {
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		/* Close me, reopen parent */
 		mm.closeAnyMenu();
 		mm.openForgeMenu(player, forge);
@@ -124,7 +124,7 @@ public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends Stuff
 			return;
 
 		final RunicKind toTransmute = transmutable.get(j);
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 
 		final TransmuteSecondPanel<I> tsp = TransmuteSecondPanel.create(game, player, forge, toTransmute);

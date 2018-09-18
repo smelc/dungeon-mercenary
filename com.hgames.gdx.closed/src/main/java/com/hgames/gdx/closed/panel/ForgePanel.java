@@ -20,8 +20,8 @@ import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -109,7 +109,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			final StuffPanel<I> sp = new StuffPanel<I>(game, text, shelper) {
 				@Override
 				protected void back() {
-					final MenusManager<I> mm = game.getMenusManager();
+					final GameMenusManager<I> mm = game.getMenusManager();
 					/* Close me, reopen parent */
 					mm.closeAnyMenu();
 					mm.openForgeMenu(player, forge);
@@ -141,13 +141,13 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 					if (melt != null && game.hasInventoryPanel())
 						game.getInventoryPanel().addRunicPopupAnimation(melt);
 
-					final MenusManager<I> mm = game.getMenusManager();
+					final GameMenusManager<I> mm = game.getMenusManager();
 					mm.closeAnyMenu();
 					mm.openForgeMenu(player, forge);
 				}
 			};
 
-			final MenusManager<I> mm = game.getMenusManager();
+			final GameMenusManager<I> mm = game.getMenusManager();
 			/* Close me */
 			mm.closeForgeMenu();
 			/*
@@ -177,7 +177,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		} else {
 			final StuffPanel<I> sp = TransmuteFirstPanel.create(game, player, forge, transmutableRunics);
 
-			final MenusManager<I> mm = game.getMenusManager();
+			final GameMenusManager<I> mm = game.getMenusManager();
 			/* Close me */
 			mm.closeForgeMenu();
 			/*

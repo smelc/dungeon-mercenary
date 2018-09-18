@@ -21,8 +21,8 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.StuffPanel;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel;
@@ -182,11 +182,11 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 						@Override
 						public void run() {
 							/* Reopen item action dialog */
-							final MenusManager<?> mm = game.getMenusManager();
+							final GameMenusManager<?> mm = game.getMenusManager();
 							mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
 						}
 					};
-					final MenusManager<I> menus = game.getMenusManager();
+					final GameMenusManager<I> menus = game.getMenusManager();
 					panel.setWidth(Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth()));
 					panel.setHeight(panel.getPrefHeight());
 					menus.openPanelAtMapWhat(panel, true, Direction.NONE);
@@ -234,7 +234,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 
 	@Override
 	protected final void back() {
-		final MenusManager<I> mm = game.getMenusManager();
+		final GameMenusManager<I> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		if (reopenInventoryAtCancel)
 			mm.openToggableMenu(ToggableMenu.INVENTORY, player);

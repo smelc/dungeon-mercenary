@@ -11,6 +11,7 @@ import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.KeysInterpretation;
@@ -27,12 +28,15 @@ import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.gdx.closed.input.GameInputProcessor;
+import com.hgames.gdx.closed.menus.MenusManager;
 import com.hgames.gdx.closed.world.WorldMapActor;
 import com.hgames.gdx.closed.world.WorldMapActor.WorldMapActorStyle;
 import com.hgames.gdx.closed.world.WorldTile;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
@@ -134,7 +138,8 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells,
 					MAP_CELL_SIZE, MAP_CELL_SIZE);
 			assert wsave != null;
-			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, wsave);
+			final WorldMapUIService service = new WorldMapUIService();
+			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, wsave, service);
 			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
 			final int idealMapHeight = ssm.screenHeight;
 			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
@@ -278,6 +283,21 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 					return false;
 			}
 		};
+	}
+
+	private final /* non-static */ class WorldMapUIService extends MenusManager
+			implements com.hgames.core.world.WorldMapUIService {
+
+		@Override
+		public void openYesNoPanel(IColoredString<? extends IColor> text, Runnable atYes, Runnable atNo) {
+
+		}
+
+		@Override
+		protected Stage getStage() {
+			return WorldMapScreen.this.stage;
+		}
+
 	}
 
 }

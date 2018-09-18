@@ -15,8 +15,8 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -30,7 +30,7 @@ import squidpony.panel.IColoredString;
  * @author smelC
  * 
  * @see AddRunicPanel
- * @see MenusManager
+ * @see GameMenusManager
  */
 public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extends AbstractAddRunicPanel<I> {
 
@@ -150,7 +150,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 
 	@Override
 	protected void back() {
-		final MenusManager<I> mm = game.getMenusManager();
+		final GameMenusManager<I> mm = game.getMenusManager();
 		/* Close me */
 		mm.closeSecondRunicsMenu();
 		/* Go back to previous menu. */

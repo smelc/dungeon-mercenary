@@ -38,7 +38,7 @@ import com.hgames.core.player.PlayerState;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.item.SpellCastingSolver;
 import com.hgames.gdx.closed.widget.YesNoPanel;
@@ -191,7 +191,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		if (tryContinueOrCancelCommand(character))
 			return true;
 
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		final boolean someCapturingMenu = mm.isSomeCapturingMenuOpen();
 
 		final Direction d = ki.getDirection(character);
@@ -412,7 +412,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 	}
 
 	private boolean toggleMenu(ToggableMenu tp, char character, boolean lost, boolean openOnlyWhenNotLost) {
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		final boolean someMenu = mm.isSomeMenuOpen();
 		if (Arrays.contains(ki.getShortcuts(tp.toAction()), character) && (!someMenu || mm.isToggableMenuOpen(tp))) {
 			if (mm.isToggableMenuOpen(tp)) {

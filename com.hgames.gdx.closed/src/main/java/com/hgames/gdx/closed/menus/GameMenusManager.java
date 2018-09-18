@@ -1,4 +1,4 @@
-package com.hgames.gdx.closed;
+package com.hgames.gdx.closed.menus;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
@@ -43,6 +42,9 @@ import com.hgames.core.messages.IHelp;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
+import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
@@ -92,24 +94,17 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManager, AchievementsRecordingHandler {
+public class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
+		implements IGameMenusManager, AchievementsRecordingHandler {
 
 	public Boolean rootPanelIsTemporaryInventory;
-
-	/** The menu being displayed now, if any. */
-	PanelWrapper<?> panel = null;
 
 	protected final GDXGame<I> game;
 
 	private /* @Nullable */ Actor hint;
 
-	MenusManager(GDXGame<I> game) {
+	public GameMenusManager(GDXGame<I> game) {
 		this.game = game;
-	}
-
-	public void act() {
-		if (panel == null)
-			return;
 	}
 
 	@Override
@@ -162,7 +157,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	 * @return A table bordering {@code actor}
 	 */
 	public Table createBorderer(Actor actor, PanelKind panelKind) {
-		final Table borderer = UI.createBorderer(game.gameScreen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
+		final Table borderer = UI.createBorderer(game.gameScreen.getAssetManager(), actor,
+				panelKind.getNinePatchFlavor());
 		// final int offset = HAssetManager.NPD_OFFSET;
 		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
 		final float diff = borderSize * 2;
@@ -246,8 +242,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openDiveIntoDepthsQuestion(IAnimate animate, Direction jumpingDir) {
 		clearPanel(true);
-		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getInGamePanelWidth(),
-				animate, jumpingDir);
+		final TextAndChoicesPanel yesOrNo = new DiveIntoTheDepthsQuestionPanel(game, getInGamePanelWidth(), animate,
+				jumpingDir);
 		openPanelAtMapWhat0(yesOrNo, true, Direction.NONE);
 	}
 
@@ -348,8 +344,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 	@Override
 	public void openOKPanel(List<IColoredString<IColor>> text) {
 		clearPanel(true);
-		final TextAndChoicesPanel ok = new OKPanel(game, getInGamePanelWidth(),
-				game.getColorCenter().translate(text));
+		final TextAndChoicesPanel ok = new OKPanel(game, getInGamePanelWidth(), game.getColorCenter().translate(text));
 		openPanelAtMapWhat0(ok, true, Direction.NONE);
 	}
 
@@ -480,7 +475,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		clearPanel(true);
 
 		final TextPanel ctp = new DescriptionPanel(game, text);
-		final PanelWrapper<?> layout = showFadingPanel(ctp, getPanelYPosition().opposite());
+		final MenusManager.PanelWrapper<?> layout = showFadingPanel(ctp, getPanelYPosition().opposite());
 		final Table borderer = layout.getBorderer();
 		if (borderer == null)
 			assert false;
@@ -497,45 +492,35 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			openToggableMenu(tp, game.getPlayerService().getPlayerWhoseTurnItIs());
 	}
 
-	boolean clearPanel(boolean force) {
-		if (panel == null)
-			/* Nothing to do */
-			return false;
-		if (!force && !panel.isInputCapturing()) {
-			/*
-			 * The only way for these panels to disappears is that they dispose themselves,
-			 * or are replaced. Hence:
-			 */
-			return false;
+	@Override
+	public boolean clearPanel(boolean force) {
+		final boolean done = super.clearPanel(force);
+
+		if (done) {
+			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null",
+					false);
+			game.stage.setKeyboardFocus(null);
+			game.stage.setScrollFocus(null);
 		}
-
-		Global.infoLog(Tags.MENUS, "Closing " + panel);
-		clearPanelWrapper(panel);
-
-		Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null",
-				false);
-		game.stage.setKeyboardFocus(null);
-		game.stage.setScrollFocus(null);
-
-		final HPanel delegate = panel.getDelegate();
-		panel = null;
-
-		final Runnable runnable = delegate.getAtClosing();
-		if (runnable != null)
-			runnable.run();
 
 		return true;
 	}
 
+	@Override
+	protected Stage getStage() {
+		return game.stage;
+	}
+
 	protected void layoutFullScreenTextMenu(TextMenu actor, boolean takeFocus) {
-		final PanelWrapper.Impl<?> pw = new PanelWrapper.Impl<TextMenu>(actor, actor, null, null);
+		final MenusManager.PanelWrapper.Impl<?> pw = new MenusManager.PanelWrapper.Impl<TextMenu>(actor, actor, null,
+				null);
 		panel = pw;
 		pw.addActorToStage(game.stage, takeFocus);
 		actor.setPosition(0, 0);
 		game.requestRendering();
 	}
 
-	protected <T extends Actor & HPanel> PanelWrapper<T> openPanelAtMapWhat0(T bp, boolean takeFocus,
+	protected <T extends Actor & HPanel> MenusManager.PanelWrapper<T> openPanelAtMapWhat0(T bp, boolean takeFocus,
 			Direction layout_) {
 		assert layout_ != null;
 		final Direction layout = layout_ == null ? Direction.NONE : layout_;
@@ -568,7 +553,8 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		}
 
 		final Actor stageActor = scroller == null ? (borderer == null ? bp : borderer) : scroller;
-		final PanelWrapper.Impl<T> pw = new PanelWrapper.Impl<T>(bp, stageActor, borderer, scroller);
+		final MenusManager.PanelWrapper.Impl<T> pw = new MenusManager.PanelWrapper.Impl<T>(bp, stageActor, borderer,
+				scroller);
 
 		/* Register stuff to the Stage */
 
@@ -591,10 +577,10 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			scrollMe.addEndAction(Actions.run(new Runnable() {
 				@Override
 				public void run() {
-					Actor hinter = MenusManager.this.hint;
+					Actor hinter = GameMenusManager.this.hint;
 					if (hinter == scrollMe)
 						/* Remove myself */
-						MenusManager.this.hint = null;
+						GameMenusManager.this.hint = null;
 					/* else I've been chainted */
 					final Stage stage = game.stage;
 					if (stage != null)
@@ -657,7 +643,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		a.setPosition(xpos, ypos);
 	}
 
-	protected PanelWrapper<TextPanel> showFadingPanel(final TextPanel tp, Direction layout) {
+	protected MenusManager.PanelWrapper<TextPanel> showFadingPanel(final TextPanel tp, Direction layout) {
 		final AlphaAction alpha = new AlphaAction();
 		/* Code copied from Actions */
 		alpha.setAlpha(0); // fully transparent at the end
@@ -668,7 +654,7 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 			public void run() {
 				if (panel != null && panel.getDelegate() == tp)
 					/* It's still me */
-					MenusManager.this.clearPanel(true);
+					GameMenusManager.this.clearPanel(true);
 				else if (tp instanceof Disposable) {
 					/*
 					 * I've been replaced in MenusManager, but I should be disposed nevertheless
@@ -681,16 +667,9 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 		})));
 		assert layout != null;
 
-		final PanelWrapper<TextPanel> result = openPanelAtMapWhat0(tp, false, layout);
+		final MenusManager.PanelWrapper<TextPanel> result = openPanelAtMapWhat0(tp, false, layout);
 		result.getStageActor().addAction(fadeout);
 		return result;
-	}
-
-	private void clearPanelWrapper(PanelWrapper<?> hpanel) {
-		final Actor a = hpanel.getStageActor();
-		final Array<Actor> actors = game.stage.getActors();
-		actors.removeValue(a, true);
-		hpanel.dispose();
 	}
 
 	private ItemPanel<I, ? extends Item, ?> createItemPanel(IAnimate player, Item item,
@@ -806,103 +785,6 @@ public class MenusManager<I extends ILevelIdentifier> implements IGameMenusManag
 					- (borderSize + szm.cellPixelsHeight + panelHeight);
 		}
 		throw Utils.newUnmatchedISE(panelLayoutDir);
-	}
-
-	/**
-	 * @author smelC
-	 *
-	 */
-	static interface PanelWrapper<T extends Actor & HPanel> {
-
-		public void act(HColorCenter<Color> hcc);
-
-		public void dispose();
-
-		public /* @Nullable */ Table getBorderer();
-
-		public T getDelegate();
-
-		public PanelKind getPanelKind();
-
-		public /* @Nullable */ ScrollPane getScroller();
-
-		/** @return The actor added to the stage */
-		public Actor getStageActor();
-
-		public boolean isInputCapturing();
-
-		/**
-		 * @author smelC
-		 */
-		static class Impl<T extends Actor & HPanel> implements PanelWrapper<T> {
-
-			protected final Table borderer;
-			protected final T delegate;
-			protected final ScrollPane scroller;
-			protected final Actor stageActor;
-
-			protected Impl(T delegate, Actor stageActor, Table borderer, ScrollPane scroller) {
-				assert delegate != null && stageActor != null;
-				this.delegate = delegate;
-				this.stageActor = stageActor;
-				this.borderer = borderer;
-				this.scroller = scroller;
-			}
-
-			@Override
-			public void act(HColorCenter<Color> hcc) {
-				// Do something here if an instance of HPanel needs it
-			}
-
-			@Override
-			public void dispose() {
-				delegate.dispose();
-			}
-
-			@Override
-			public Table getBorderer() {
-				return borderer;
-			}
-
-			@Override
-			public T getDelegate() {
-				return delegate;
-			}
-
-			@Override
-			public PanelKind getPanelKind() {
-				return delegate.getPanelKind();
-			}
-
-			@Override
-			public ScrollPane getScroller() {
-				return scroller;
-			}
-
-			@Override
-			public Actor getStageActor() {
-				return stageActor;
-			}
-
-			@Override
-			public boolean isInputCapturing() {
-				return delegate.isInputCapturing();
-			}
-
-			protected void addActorToStage(Stage stage, boolean takeFocus) {
-				// Global.infoLog(Tags.LAYOUT, "Adding actor: " + stageActor);
-				stage.addActor(stageActor);
-
-				if (takeFocus) {
-					// Global.logIfDebug(Tags.INPUT, "Giving stage keyboard/scroll focus to " +
-					// stageActor, false);
-					stage.setKeyboardFocus(stageActor);
-					stage.setScrollFocus(stageActor);
-				}
-			}
-
-		}
-
 	}
 
 }

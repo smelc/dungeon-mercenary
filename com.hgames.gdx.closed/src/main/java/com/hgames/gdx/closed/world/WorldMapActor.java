@@ -15,6 +15,7 @@ import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.world.RVEWorldMap;
 import com.hgames.core.world.WorldMap;
+import com.hgames.core.world.WorldMapUIService;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
@@ -40,11 +41,11 @@ public final class WorldMapActor extends Actor implements Disposable {
 	private /* @Nullable */ Texture texture;
 
 	public WorldMapActor(AbstractScreen<?, Color> screen, WorldMapActorStyle sty,
-			TileToTextureRegion<WorldTile> tileToTextureRegion, WorldSave wsave) {
+			TileToTextureRegion<WorldTile> tileToTextureRegion, WorldSave wsave, WorldMapUIService ui) {
 		this.screen = screen;
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
-		this.core = buildCore(screen.getTitle(), sty.mapWidthInCells, sty.mapHeightInCells, wsave);
+		this.core = buildCore(screen.getTitle(), sty.mapWidthInCells, sty.mapHeightInCells, wsave, ui);
 		setDebug(false);
 	}
 
@@ -230,13 +231,14 @@ public final class WorldMapActor extends Actor implements Disposable {
 		return Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
 	}
 
-	private static WorldMap buildCore(HTitle<?> title, int mapWidthInCells, int mapHeightInCells, WorldSave wsave) {
+	private static WorldMap buildCore(HTitle<?> title, int mapWidthInCells, int mapHeightInCells, WorldSave wsave,
+			WorldMapUIService ui) {
 		switch (title.getKind()) {
 		case DM:
 			assert false;
 			return null;
 		case RVE:
-			return new RVEWorldMap(title, mapWidthInCells, mapHeightInCells, wsave);
+			return new RVEWorldMap(title, mapWidthInCells, mapHeightInCells, wsave, ui);
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

@@ -25,8 +25,8 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.InGameMenu;
 import com.hgames.gdx.closed.panel.StuffPanel;
@@ -186,7 +186,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 						final int j = i - 1;
 						if (0 <= j && j < keysl.size()) {
 							/* A weapon got selected */
-							final MenusManager<?> mm = game.getMenusManager();
+							final GameMenusManager<?> mm = game.getMenusManager();
 							mm.closeAnyMenu();
 							final T iwr = keysl.get(j);
 							assert iwr != null;
@@ -208,7 +208,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 
 				};
 
-				final MenusManager<?> mm = game.getMenusManager();
+				final GameMenusManager<?> mm = game.getMenusManager();
 				mm.closeAnyMenu();
 				mm.openPanelAtMapWhat(cbp, true, Direction.UP_RIGHT);
 
@@ -282,7 +282,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				}
 			};
 
-			final MenusManager<?> mm = game.getMenusManager();
+			final GameMenusManager<?> mm = game.getMenusManager();
 			mm.closeAnyMenu();
 			mm.openPanelAtMapWhat(cpb, true, Direction.UP_RIGHT);
 		}

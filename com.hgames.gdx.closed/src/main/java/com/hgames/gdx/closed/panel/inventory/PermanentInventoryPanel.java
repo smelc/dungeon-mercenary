@@ -44,9 +44,9 @@ import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.input.GameInputProcessor;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
@@ -161,7 +161,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 				if (showTitle) {
 					if (itemIndex == 0) {
 						/* The title has been selected: toggle the inventory */
-						final MenusManager<?> mm = PermanentInventoryPanel.this.game.getMenusManager();
+						final GameMenusManager<?> mm = PermanentInventoryPanel.this.game.getMenusManager();
 						mm.toggleMenu(ToggableMenu.INVENTORY);
 						return;
 					}

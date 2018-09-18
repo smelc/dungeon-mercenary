@@ -18,8 +18,8 @@ import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -118,7 +118,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 				pip.addRunicPopupAnimation(popup);
 			}
 
-			final MenusManager<I> mm = game.getMenusManager();
+			final GameMenusManager<I> mm = game.getMenusManager();
 			mm.closeAnyMenu();
 		} else {
 			Global.errLog(Tags.MENUS, "Unexpected index in " + getClass().getSimpleName() + ": " + index);
@@ -127,7 +127,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 
 	@Override
 	protected void back() {
-		final MenusManager<I> mm = game.getMenusManager();
+		final GameMenusManager<I> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		openPrevious(false);
 	}
@@ -151,7 +151,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 	}
 
 	private void openPrevious(boolean leftOrRight) {
-		final MenusManager<I> mm = game.getMenusManager();
+		final GameMenusManager<I> mm = game.getMenusManager();
 		mm.openPanelAtMapWhat(
 				TransmuteFirstPanel.create(game, player, forge, ForgePanel.getTransmutableRunics(player)), true,
 				leftOrRight ? Direction.UP_LEFT : Direction.UP_RIGHT);

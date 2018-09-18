@@ -5,7 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.SerifFontUser;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.color.IColor;
 
@@ -26,7 +26,7 @@ public class DescriptionPanel extends TextPanel {
 	}
 
 	public static void open(GDXGame<?> game, TextPanel dp) {
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		mm.openTextPanel(dp, true);
 	}
@@ -34,7 +34,7 @@ public class DescriptionPanel extends TextPanel {
 	public static void openWarning(GDXGame<?> game, TextPanel dp) {
 		// (MENU-LOSS)
 		// dp.borderColor = game.getColorCenter().getPanelWarningBorderColor();
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		mm.closeAnyMenu();
 		mm.openTextPanel(dp, true);
 	}

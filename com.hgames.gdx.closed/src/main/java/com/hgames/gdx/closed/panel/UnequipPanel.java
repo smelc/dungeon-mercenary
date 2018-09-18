@@ -16,8 +16,8 @@ import com.hgames.core.item.ring.Ring;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.IMessages.Hands;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.items.InventoryPanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -132,7 +132,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 
 	@Override
 	protected void back() {
-		final MenusManager<I> mm = game.getMenusManager();
+		final GameMenusManager<I> mm = game.getMenusManager();
 		/* Close me */
 		mm.closeUnequipMenu();
 		/* Open previous menu */

@@ -77,6 +77,7 @@ import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.input.MapInputListener;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.messages.AbstractMessageService;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
@@ -135,11 +136,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
 	protected /* @Nullable */AbstractInventoryPanel inventoryPanel;
-	protected final MenusManager<I> menus;
+	protected final GameMenusManager<I> menus;
 	protected final AbstractMessageService messageService;
 	protected double perlinCounter = 0d;
 
-	protected Stage stage = buildStage();
+	public Stage stage = buildStage();
 	private boolean disposed = false;
 	private final GameInputProcessor<I> gameInputProcessor;
 	/** Don't access me directly, use {@link #getGamePool()} instead */
@@ -161,7 +162,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen), new GestureDetector(gl),
 				gameInputProcessor);
 
-		this.menus = new MenusManager<I>(this);
+		this.menus = new GameMenusManager<I>(this);
 		this.messageService = AbstractMessageService.create(this);
 	}
 
@@ -381,7 +382,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public MenusManager<I> getMenusManager() {
+	public GameMenusManager<I> getMenusManager() {
 		return menus;
 	}
 
@@ -757,7 +758,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// stage.setDebugAll(true);
 		stage.draw();
 
-		if (menus.panel == null || menus.panel.getPanelKind().shouldDrawGameInnerMargins()) {
+		if (!menus.isDisplayingPanel() || menus.getDisplayedPanel().getPanelKind().shouldDrawGameInnerMargins()) {
 			batch.begin();
 			/* Doesn't work if called within drawMargins */
 			drawMarginsWithinStage(batch);
@@ -1258,7 +1259,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		inventoryPanel = null;
 
 		/* It got disposed by 'stage.dispose()' */
-		menus.panel = null;
+		menus.clearPanel(true);
 		stage.setKeyboardFocus(null);
 
 		/* Change size */

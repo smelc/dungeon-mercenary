@@ -3,8 +3,8 @@ package com.hgames.gdx.closed.panel;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.Utils;
 import com.hgames.gdx.closed.InfoPanel;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.items.CastPanel;
 import com.hgames.gdx.closed.panel.items.DropPanel;
 import com.hgames.gdx.closed.panel.items.QuaffPanel;
@@ -24,7 +24,7 @@ public interface HPanel {
 	public Actor getKeyboardFocus();
 
 	/**
-	 * This method solely matters for {@link MenusManager}.
+	 * This method solely matters for {@link GameMenusManager}.
 	 */
 	public PanelKind getPanelKind();
 

@@ -16,8 +16,8 @@ import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -171,7 +171,7 @@ public final class InventoryPanel<I extends ILevelIdentifier> extends ItemsInInv
 	}
 
 	protected void selectedButton(Item item, boolean closeMe) {
-		final MenusManager<?> mm = game.getMenusManager();
+		final GameMenusManager<?> mm = game.getMenusManager();
 		if (closeMe)
 			mm.closeToggableMenu(ToggableMenu.INVENTORY);
 

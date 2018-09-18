@@ -21,7 +21,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.MenusManager;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
@@ -201,7 +201,7 @@ public class MapInputListener extends InputListener {
 			return true;
 		} else {
 			// Executing this block is OK when dead
-			final MenusManager<?> mm = game.getMenusManager();
+			final GameMenusManager<?> mm = game.getMenusManager();
 			final Coord displayed = mm.getExploredCoordinate();
 			if (displayed != null && (displayed.x != x || displayed.y != y)) {
 				if (mm.isSomeMenuOpen()) {

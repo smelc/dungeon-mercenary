@@ -16,10 +16,12 @@ import squidpony.squidmath.Coord;
  */
 public final class RVEWorldMap extends WorldMap {
 
+	private final WorldMapUIService ui;
 	private final RVEWorldSave save;
 
-	public RVEWorldMap(HTitle<?> title, int width, int height, WorldSave wsave) {
+	public RVEWorldMap(HTitle<?> title, int width, int height, WorldSave wsave, WorldMapUIService ui) {
 		super(title, width, height, wsave);
+		this.ui = ui;
 		assert title.getKind() == TitleKind.RVE;
 		if (wsave.gameSpecific == null) {
 			this.save = new RVEWorldSave();
@@ -31,13 +33,31 @@ public final class RVEWorldMap extends WorldMap {
 
 	@Override
 	public boolean tryMove(Direction dir, boolean dry) {
-		final boolean result = super.tryMove(dir, dry);
-		if (result)
-			System.out.println("Can go to " + getPov().translate(dir));
+		final boolean result = super.tryMove(dir, /* always dry test first */ true);
+		if (result) {
+			/* dry: because if !dry the move has been done already (superclass) */
+			final Coord dest = translate(getPov(), dir);
+			final RVEDungeonKind dungeon = toDungeon(dest);
+			if (dungeon != null && !save.isVanquished(dungeon)) {
+				/* Open confirmation dialog */
+			} else {
+				if (!dry)
+					/* Caller requested !dry, honoring it */
+					super.tryMove(dir, false);
+			}
+		} /* else no point trying not dry */
 		return result;
 	}
 
-	protected Coord toCoord(RVEDungeonKind dungeon) {
+	protected static /* @Nullable */ RVEDungeonKind toDungeon(Coord coord) {
+		for (RVEDungeonKind kind : RVEDungeonKind.values()) {
+			if (coord.equals(toCoord(kind)))
+				return kind;
+		}
+		return null;
+	}
+
+	protected static Coord toCoord(RVEDungeonKind dungeon) {
 		switch (dungeon) {
 		case EVIL:
 		case GNOLLS:
