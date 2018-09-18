@@ -459,6 +459,32 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 
 	}
 
+	public static enum RVEDungeonKind {
+		EVIL, GNOLLS, GOBLINS, KOBOLDS, ORCS, OGRES, TROLLS, UNDEAD_HARD;
+
+		public RVELevelIdentifier toStartingLevel() {
+			switch (this) {
+			case EVIL:
+				return RVELevelIdentifier.EVIL1;
+			case GNOLLS:
+				return RVELevelIdentifier.GNOLLS1;
+			case GOBLINS:
+				return RVELevelIdentifier.GOBLINS1;
+			case KOBOLDS:
+				return RVELevelIdentifier.KOBOLDS1;
+			case OGRES:
+				return RVELevelIdentifier.OGRES1;
+			case ORCS:
+				return RVELevelIdentifier.ORCS1;
+			case TROLLS:
+				return RVELevelIdentifier.TROLLS1;
+			case UNDEAD_HARD:
+				return RVELevelIdentifier.UNDEAD_HARD_1;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+	}
+
 	public static enum OneManArmyLevelKind {
 		// Do not rename me, names are used in i18n
 		KOBOLDS, GNOLLS, GOBLINS, ORCS, UNDEAD_EASY, OGRES, TROLLS, UNDEAD_HARD, EVIL

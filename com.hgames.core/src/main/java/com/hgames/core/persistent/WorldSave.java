@@ -2,8 +2,6 @@ package com.hgames.core.persistent;
 
 import java.io.Serializable;
 
-import squidpony.squidmath.Coord;
-
 /**
  * Data related to the world that is saved
  * 
@@ -23,15 +21,22 @@ public class WorldSave implements Serializable {
 	 */
 	public int posy;
 
+	/** Data that is game specific */
+	public Object gameSpecific;
+
 	private static final long serialVersionUID = 2782748920315727329L;
 
-	public WorldSave(Coord start) {
-		this.posx = start.x;
-		this.posy = start.y;
+	public WorldSave() {
+		this.posx = -1; /* invalid */
+		this.posy = -1; /* invalid */
+	}
+
+	public boolean isPovInitialized() {
+		return 0 <= this.posx && 0 <= this.posy;
 	}
 
 	@Override
 	public String toString() {
-		return "worldx:" + posx + ", worldy:" + posy;
+		return "worldx:" + posx + ", worldy:" + posy + ", gameSpecific:" + gameSpecific;
 	}
 }

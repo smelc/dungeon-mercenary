@@ -1,7 +1,5 @@
 package com.hgames.gdx.closed.world;
 
-import java.util.Set;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -13,15 +11,18 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Utils;
+import com.hgames.core.persistent.WorldSave;
+import com.hgames.core.title.HTitle;
+import com.hgames.core.world.RVEWorldMap;
 import com.hgames.core.world.WorldMap;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.screen.AbstractScreen;
+import com.hgames.lib.Exceptions;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -39,11 +40,11 @@ public final class WorldMapActor extends Actor implements Disposable {
 	private /* @Nullable */ Texture texture;
 
 	public WorldMapActor(AbstractScreen<?, Color> screen, WorldMapActorStyle sty,
-			TileToTextureRegion<WorldTile> tileToTextureRegion, int povx, int povy, Set<Coord> allowedPath) {
+			TileToTextureRegion<WorldTile> tileToTextureRegion, WorldSave wsave) {
 		this.screen = screen;
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
-		this.core = new WorldMap(allowedPath, sty.mapWidthInCells, sty.mapHeightInCells, povx, povy);
+		this.core = buildCore(screen.getTitle(), sty.mapWidthInCells, sty.mapHeightInCells, wsave);
 		setDebug(false);
 	}
 
@@ -227,6 +228,17 @@ public final class WorldMapActor extends Actor implements Disposable {
 
 	private double distance(int x, int y, int x2, int y2) {
 		return Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
+	}
+
+	private static WorldMap buildCore(HTitle<?> title, int mapWidthInCells, int mapHeightInCells, WorldSave wsave) {
+		switch (title.getKind()) {
+		case DM:
+			assert false;
+			return null;
+		case RVE:
+			return new RVEWorldMap(title, mapWidthInCells, mapHeightInCells, wsave);
+		}
+		throw Exceptions.newUnmatchedISE(title.getKind());
 	}
 
 	private static /* @Nullable */ WorldTile getFowTile(double light) {

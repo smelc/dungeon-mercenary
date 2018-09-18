@@ -5,7 +5,11 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.persistent.WorldSave;
+import com.hgames.core.title.HTitle;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.array.ArrayBuilder;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -20,7 +24,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class WorldMap {
+public class WorldMap {
 
 	private final Set<Coord> allowedPath;
 
@@ -42,10 +46,18 @@ public final class WorldMap {
 	 *            The map's width
 	 * @param height
 	 *            The map's height
-	 * @param povx
-	 * @param povy
+	 * @param wsave
 	 */
-	public WorldMap(Set<Coord> allowedPath, int width, int height, int povx, int povy) {
+	public WorldMap(HTitle<?> title, int width, int height, WorldSave wsave) {
+		this.allowedPath = buildAllowedPath(title);
+		if (!wsave.isPovInitialized()) {
+			final Coord start = getPathStart(title);
+			wsave.posx = start.x;
+			wsave.posy = start.y;
+		}
+		assert wsave.isPovInitialized();
+		final int povx = wsave.posx;
+		final int povy = wsave.posy;
 		if (allowedPath.contains(Coord.get(povx, povy))) {
 			this.pov = new WorldMapLightSource(povx, povy);
 		} else {
@@ -61,7 +73,6 @@ public final class WorldMap {
 			assert false;
 		}
 		this.povs = Collections.singletonList(pov);
-		this.allowedPath = allowedPath;
 		this.cells = new WorldMapCell[width][height]; // not shallow
 		/* Instances of WorldMapCell are built lazily */
 		this.fov = new ShadowCastingObjectFOV<WorldMap.WorldMapLightSource, WorldMap.WorldMapCell>(createArrayBuilder(),
@@ -98,12 +109,11 @@ public final class WorldMap {
 	/** @return Whether the move is valid */
 	public boolean tryMove(Direction dir, boolean dry) {
 		final Coord now = getPov();
-		final int deltay = -dir.deltaY; /* World map is bottom up (contrary to SquidLib) */
-		final Coord dest = now.translate(dir.deltaX, deltay);
+		final Coord dest = translate(now, dir);
 		if (allowedPath.contains(dest)) {
 			if (!dry) {
-				pov.povx += dir.deltaX;
-				pov.povy += deltay;
+				pov.povx = dest.x;
+				pov.povy = dest.y;
 				fov.computeFOV(povs);
 			}
 			return true;
@@ -111,8 +121,53 @@ public final class WorldMap {
 			return false;
 	}
 
-	private final Coord getPov() {
+	protected final Coord getPov() {
 		return Coord.get(pov.getX(), pov.getY());
+	}
+
+	protected static Set<Coord> buildAllowedPath(HTitle<?> title) {
+		switch (title.getKind()) {
+		case DM:
+			assert false;
+			return Collections.emptySet();
+		case RVE:
+			final Set<Coord> result = Sets.newHashSet();
+			Coord now = getPathStart(title);
+			result.add(now);
+			/* World map is bottom up (contrary to SquidLib) */
+			now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+			result.add(now);
+			now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+			result.add(now);
+			now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+			result.add(now);
+			/* At a crossroad */
+			/* Left path */
+			result.add(now.translate(Direction.LEFT));
+			/* Right path */
+			now = now.translate(Direction.RIGHT);
+			result.add(now);
+			now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+			result.add(now); // The first castle
+			return result;
+		}
+		throw Exceptions.newUnmatchedISE(title.getKind());
+	}
+
+	protected static Coord getPathStart(HTitle<?> title) {
+		switch (title.getKind()) {
+		case DM:
+			assert false;
+			return null;
+		case RVE:
+			return Coord.get(11, 0);
+		}
+		throw Exceptions.newUnmatchedISE(title.getKind());
+	}
+
+	protected static Coord translate(Coord coord, Direction dir) {
+		final int deltay = -dir.deltaY; /* World map is bottom up (contrary to SquidLib) */
+		return coord.translate(dir.deltaX, deltay);
 	}
 
 	private static ArrayBuilder<WorldMapCell> createArrayBuilder() {

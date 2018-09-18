@@ -3,7 +3,6 @@ package com.hgames.gdx.closed.screen;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
@@ -31,13 +30,11 @@ import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.world.WorldMapActor;
 import com.hgames.gdx.closed.world.WorldMapActor.WorldMapActorStyle;
 import com.hgames.gdx.closed.world.WorldTile;
-import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
-import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -69,10 +66,21 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
 		this.save = save == null || save.isWorldOnly() ? null : null;
 		/* Take WorldSave from Save if available, otherwise initialize it */
-		this.wsave = wsave == null
-				? (save == null || save.wsave == null ? new WorldSave(getAllowedPathStart()) : save.wsave)
-				: wsave;
+		final boolean alloc;
+		if (wsave == null) {
+			if (save == null || save.wsave == null) {
+				this.wsave = new WorldSave();
+				alloc = true;
+			} else {
+				this.wsave = save.wsave;
+				alloc = false;
+			}
+		} else {
+			this.wsave = wsave;
+			alloc = false;
+		}
 		assert this.wsave != null;
+		this.needSave = alloc; /* Because WorldMap will have filled wsave with initial data */
 	}
 
 	@Override
@@ -126,8 +134,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells,
 					MAP_CELL_SIZE, MAP_CELL_SIZE);
 			assert wsave != null;
-			final Coord start = wsave == null ? getAllowedPathStart() : Coord.get(wsave.posx, wsave.posy);
-			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, start.x, start.y, buildAllowedPath());
+			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, wsave);
 			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
 			final int idealMapHeight = ssm.screenHeight;
 			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
@@ -271,32 +278,6 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 					return false;
 			}
 		};
-	}
-
-	private static Set<Coord> buildAllowedPath() {
-		final Set<Coord> result = Sets.newHashSet();
-		Coord now = getAllowedPathStart();
-		result.add(now);
-		/* World map is bottom up (contrary to SquidLib) */
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now);
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now);
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now);
-		/* At a crossroad */
-		/* Left path */
-		result.add(now.translate(Direction.LEFT));
-		/* Right path */
-		now = now.translate(Direction.RIGHT);
-		result.add(now);
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now); // The first castle
-		return result;
-	}
-
-	private static Coord getAllowedPathStart() {
-		return Coord.get(11, 0);
 	}
 
 }
