@@ -1,13 +1,18 @@
 package com.hgames.core.world;
 
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 
 /**
  * @author smelC
  */
-public interface WorldMapUIService {
+public interface WorldMapUIService<I extends ILevelIdentifier> {
+
+	public void closeAnyPanel();
+
+	public void enterDungeon(I levelID);
 
 	public void openYesNoPanel(IColoredString<? extends IColor> text, Runnable atYes, Runnable atNo);
 

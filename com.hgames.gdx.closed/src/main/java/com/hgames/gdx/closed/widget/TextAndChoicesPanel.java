@@ -49,7 +49,7 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 	 */
 	public TextAndChoicesPanel(HAssetManager ham, TextAndChoicesStyle sty, List<? extends IColoredString<Color>> text,
 			List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
-		setDebug(false);
+		setDebug(true);
 		assert !shelper.isVertical();
 		this.panelKind = PanelKind.INGAME;
 
@@ -138,7 +138,7 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 		public final float width;
 		// height is not specified, it automatically computed
 
-		TextAndChoicesStyle(BitmapFont font, float width) {
+		public TextAndChoicesStyle(BitmapFont font, float width) {
 			this.font = font;
 			this.width = width;
 		}

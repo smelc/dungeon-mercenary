@@ -45,7 +45,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 		this.screen = screen;
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
-		this.core = buildCore(screen.getTitle(), sty.mapWidthInCells, sty.mapHeightInCells, wsave, ui);
+		this.core = buildCore(screen, sty.mapWidthInCells, sty.mapHeightInCells, wsave, ui);
 		setDebug(false);
 	}
 
@@ -231,14 +231,15 @@ public final class WorldMapActor extends Actor implements Disposable {
 		return Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
 	}
 
-	private static WorldMap buildCore(HTitle<?> title, int mapWidthInCells, int mapHeightInCells, WorldSave wsave,
-			WorldMapUIService ui) {
+	private static WorldMap buildCore(AbstractScreen<?, Color> screen, int mapWidthInCells, int mapHeightInCells,
+			WorldSave wsave, WorldMapUIService ui) {
+		final HTitle<?> title = screen.getTitle();
 		switch (title.getKind()) {
 		case DM:
 			assert false;
 			return null;
 		case RVE:
-			return new RVEWorldMap(title, mapWidthInCells, mapHeightInCells, wsave, ui);
+			return new RVEWorldMap(title, screen.getMessages(), mapWidthInCells, mapHeightInCells, wsave, ui);
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

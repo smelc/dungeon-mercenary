@@ -1139,6 +1139,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return briefs.emptyInventory();
 	}
 
+	@Override
+	public String enterTheDungeonQuestion() {
+		return briefs.enterTheDungeonQuestion();
+	}
+
 	public String en_presentArmorKind(Armor.ArmorKind akind) {
 		switch (akind) {
 		case CHAIN_MAIL:

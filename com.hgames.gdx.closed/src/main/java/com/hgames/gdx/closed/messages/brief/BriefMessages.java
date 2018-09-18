@@ -575,6 +575,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String enterTheDungeonQuestion() {
+		return bundle.get("enter_the_dungeon_question");
+	}
+
+	@Override
 	public String escapedTheDungeon() {
 		return bundle.get("escaped_the_dungeon");
 	}

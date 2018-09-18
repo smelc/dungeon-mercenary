@@ -10,11 +10,16 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.KeysInterpretation;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.player.PlayerInput;
@@ -29,6 +34,10 @@ import com.hgames.gdx.closed.assets.TilesMapping;
 import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.menus.MenusManager;
+import com.hgames.gdx.closed.panel.HPanel;
+import com.hgames.gdx.closed.widget.TextAndChoicesPanel;
+import com.hgames.gdx.closed.widget.TextAndChoicesPanel.TextAndChoicesStyle;
+import com.hgames.gdx.closed.widget.YesNoPanel;
 import com.hgames.gdx.closed.world.WorldMapActor;
 import com.hgames.gdx.closed.world.WorldMapActor.WorldMapActorStyle;
 import com.hgames.gdx.closed.world.WorldTile;
@@ -47,8 +56,8 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 
 	/** Whether to go back */
 	protected boolean back = false;
-	/** Whether to go to the game */
-	protected boolean game = false;
+	/** The dungeon to enter (setting to non-null will cause disposing) */
+	protected /* @Nullable */ I dungeon;
 
 	protected boolean needSave = false;
 
@@ -186,7 +195,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 
 		if (back)
 			return new StartupScreen<I>(toScreenInput());
-		if (game) {
+		if (dungeon != null) {
 			assert !getTitle().useClasses();
 			final List<PlayerInput> pinput = save == null
 					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))
@@ -238,10 +247,6 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 					back |= true;
 					dispose();
 					return true;
-				} else if (keycode == Keys.ENTER) {
-					game |= true;
-					dispose();
-					return true;
 				}
 				return false;
 			};
@@ -253,6 +258,8 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			}
 		});
 		result.add(buildDirectionsInputProcessor());
+		assert stage != null;
+		result.add(stage);
 		return result;
 	}
 
@@ -286,16 +293,105 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	}
 
 	private final /* non-static */ class WorldMapUIService extends MenusManager
-			implements com.hgames.core.world.WorldMapUIService {
+			implements com.hgames.core.world.WorldMapUIService<I> {
+
+		protected WorldMapUIService() {
+			super(WorldMapScreen.this);
+		}
 
 		@Override
-		public void openYesNoPanel(IColoredString<? extends IColor> text, Runnable atYes, Runnable atNo) {
+		public void closeAnyPanel() {
+			clearPanel(false);
+		}
 
+		@Override
+		public void enterDungeon(I levelID) {
+			WorldMapScreen.this.dungeon = levelID;
+			closeAnyPanel();
+			WorldMapScreen.this.dispose();
+		}
+
+		@Override
+		public void openYesNoPanel(IColoredString<? extends IColor> itext, final Runnable atYes, final Runnable atNo) {
+			clearPanel(false);
+
+			final TextAndChoicesStyle sty = new TextAndChoicesStyle(getTextFont(), getPanelPreferredWidth());
+
+			final HColorCenter<Color> hcc = WorldMapScreen.this.getColorCenter();
+			final IColoredString<Color> text = hcc.translate(itext);
+
+			final TextAndChoicesPanel tp = new YesNoPanel(getAssetManager(), hcc, msgs, sty,
+					Collections.singletonList(text)) {
+				@Override
+				protected void back() {
+					clearPanel(false);
+				}
+
+				@Override
+				protected void yes() {
+					atYes.run();
+				}
+
+				@Override
+				protected void no() {
+					atNo.run();
+				}
+			};
+
+			openPanel(tp, true);
+		}
+
+		@Override
+		protected float getBordererPadding() {
+			return 0; // getScreenSizeManager().cellWidth;
+		}
+
+		@Override
+		protected HColorCenter<? extends Color> getColorCenter() {
+			return WorldMapScreen.this.getColorCenter();
+		}
+
+		@Override
+		protected IMessages getMessages() {
+			return WorldMapScreen.this.msgs;
+		}
+
+		@Override
+		protected float getPanelMaxSize(boolean widthOrHeight) {
+			if (worldMap == null)
+				return 0;
+			return ((widthOrHeight ? worldMap.getWidth() : worldMap.getHeight()) / 4) * 3;
+		}
+
+		@Override
+		protected BitmapFont getScrollMeFont() {
+			return getTextFont();
 		}
 
 		@Override
 		protected Stage getStage() {
 			return WorldMapScreen.this.stage;
+		}
+
+		@Override
+		protected void setPosition(Actor a, Direction layout_) {
+			if (worldMap == null)
+				return;
+			final Direction layout = Direction.NONE;
+			if (layout_ != layout)
+				Global.errLog(Tags.LAYOUT, "Only direction " + layout + " is supported, but received " + layout_);
+			final float xcenter = worldMap.getX(Align.center);
+			final float ycenter = worldMap.getY(Align.center);
+			a.setPosition(xcenter, ycenter, Align.center);
+		}
+
+		private float getPanelPreferredWidth() {
+			return getPanelMaxSize(true) * MenusManager.MENU_WIDTH_RATIO;
+		}
+
+		private <T extends Actor & HPanel> void openPanel(T actor, boolean takeFocus) {
+			clearPanel(false);
+			openPanelAtMapWhat0(actor, takeFocus, Direction.NONE);
 		}
 
 	}

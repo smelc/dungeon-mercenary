@@ -1,24 +1,48 @@
 package com.hgames.gdx.closed.menus;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.messages.IMessages;
+import com.hgames.gdx.closed.UI;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
+import com.hgames.gdx.closed.screen.AbstractScreen;
+import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.rhogue.Tags;
+
+import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
  * @author smelC
  */
 public abstract class MenusManager {
 
+	/** The ratio used to size a menu */
+	public static final float MENU_WIDTH_RATIO = 2f / 3f;
+
+	/** The enclosing screen */
+	protected final AbstractScreen<?, ?> screen;
+
 	/** The menu being displayed now, if any. */
-	protected MenusManager.PanelWrapper<?> panel = null;
+	protected PanelWrapper<?> panel = null;
+
+	/** The panel showing a hint (such as the scroll me label) */
+	private /* @Nullable */ Actor hint;
+
+	protected MenusManager(AbstractScreen<?, ?> screen) {
+		this.screen = screen;
+	}
 
 	public void act() {
 		/* Nothing done at the moment */
@@ -50,6 +74,30 @@ public abstract class MenusManager {
 		return true;
 	}
 
+	/**
+	 * @param actor
+	 * @param panelKind
+	 *            {@code actor}'s identifier
+	 * @return A table bordering {@code actor}
+	 */
+	public Table createBorderer(Actor actor, PanelKind panelKind) {
+		final Table borderer = UI.createBorderer(screen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
+		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
+		final float diff = borderSize * 2;
+		// For some reason, I need extra padding. Note that it is necessary for all
+		// fonts
+		borderer.setWidth(actor.getWidth() + diff + getBordererPadding());
+		borderer.setHeight(actor.getHeight() + diff);
+		return borderer;
+	}
+
+	/**
+	 * @return Whether a menu could be acting now.
+	 */
+	public boolean isActing() {
+		return hint != null;
+	}
+
 	public boolean isDisplayingPanel() {
 		return panel != null;
 	}
@@ -59,9 +107,99 @@ public abstract class MenusManager {
 		return panel;
 	}
 
+	protected abstract float getBordererPadding();
+
+	protected abstract HColorCenter<? extends Color> getColorCenter();
+
+	protected abstract IMessages getMessages();
+
+	protected abstract float getPanelMaxSize(boolean widthOrHeight);
+
+	/** @return The font to use for "scroll me" fading actors */
+	protected abstract BitmapFont getScrollMeFont();
+
 	protected abstract Stage getStage();
 
-	private void clearPanelWrapper(MenusManager.PanelWrapper<?> hpanel) {
+	protected <T extends Actor & HPanel> /* @Nullable */ PanelWrapper<T> openPanelAtMapWhat0(T bp, boolean takeFocus,
+			Direction layout_) {
+		final Stage stage = getStage();
+		if (stage == null)
+			/* Cannot do */
+			return null;
+
+		final ScreenSizeManager szm = screen.getScreenSizeManager();
+
+		assert layout_ != null;
+		final Direction layout = layout_ == null ? Direction.NONE : layout_;
+
+		/* Install border. */
+		final Table borderer = bp.needsBorder() ? createBorderer(bp, bp.getPanelKind()) : null;
+
+		/* Install scrollpane. It is the parent of the borderer (if any) */
+		final ScrollPane scroller;
+		{
+			final Actor son = borderer == null ? bp : borderer;
+			final float maxWidth = Math.max(0, getPanelMaxSize(true));
+			final float maxHeight = Math.max(0, getPanelMaxSize(false));
+			final float sonw = son.getWidth();
+			final float sonh = son.getHeight();
+			final boolean tooWide = maxWidth < sonw;
+			final boolean tooHigh = maxHeight < sonh;
+			if (tooWide || tooHigh) {
+				/* Need to install a ScrollPane */
+				scroller = new ScrollPane(son);
+				scroller.setSize(tooWide ? maxWidth : sonw, tooHigh ? maxHeight : sonh);
+				UI.installScrollPaneStyle(screen.getAssetManager(), scroller, szm.cellWidth, szm.cellHeight);
+				// (MENU-LOSS) Install vim handlers
+			} else
+				scroller = null;
+		}
+
+		final Actor stageActor = scroller == null ? (borderer == null ? bp : borderer) : scroller;
+		final MenusManager.PanelWrapper.Impl<T> pw = new MenusManager.PanelWrapper.Impl<T>(bp, stageActor, borderer,
+				scroller);
+
+		/* Register stuff to the Stage */
+
+		panel = pw;
+		stage.addActor(stageActor);
+		if (takeFocus) {
+			stage.setKeyboardFocus(bp.getKeyboardFocus());
+			if (scroller != null)
+				stage.setScrollFocus(scroller);
+		}
+
+		setPosition(stageActor, layout);
+
+		if (scroller != null) {
+			/* Show a hint that the panel is scrollable */
+			final FadeOutLabel scrollMe = FadeOutLabel.createScrollMeLabel(stageActor, getScrollMeFont(),
+					getColorCenter(), getMessages());
+			hint = scrollMe;
+			stage.addActor(hint);
+			scrollMe.addEndAction(Actions.run(new Runnable() {
+				@Override
+				public void run() {
+					Actor hinter = MenusManager.this.hint;
+					if (hinter == scrollMe)
+						/* Remove myself */
+						MenusManager.this.hint = null;
+					/* else I've been chainted */
+					if (stage != null)
+						stage.getActors().removeValue(scrollMe, true);
+				}
+			}));
+		}
+
+		if (Gdx.graphics != null)
+			Gdx.graphics.requestRendering();
+
+		return pw;
+	}
+
+	protected abstract void setPosition(Actor a, Direction layout);
+
+	private void clearPanelWrapper(PanelWrapper<?> hpanel) {
 		final Actor a = hpanel.getStageActor();
 		final Stage stage = getStage();
 		if (stage == null)

@@ -29,7 +29,7 @@ public abstract class YesNoPanel extends TextAndChoicesPanel {
 
 	public YesNoPanel(HAssetManager ham, HColorCenter<Color> hcc, IMessages msgs, TextAndChoicesStyle sty,
 			List<? extends IColoredString<Color>> text) {
-		super(ham, sty, buildButtons(msgs), text, buildShorcutsHelper(hcc));
+		super(ham, sty, text, buildButtons(msgs), buildShorcutsHelper(hcc));
 	}
 
 	@Override
@@ -64,7 +64,7 @@ public abstract class YesNoPanel extends TextAndChoicesPanel {
 
 	private static MenuShortcutsHelper buildShorcutsHelper(HColorCenter<Color> hcc) {
 		final MenuShortcutsHelper result = new MenuShortcutsHelper(hcc, /* horizontal buttons */ false);
-		result.setFocusedIndex(YES_INDEX, 2);
+		result.setFocusedIndex(2, YES_INDEX);
 		return result;
 	}
 

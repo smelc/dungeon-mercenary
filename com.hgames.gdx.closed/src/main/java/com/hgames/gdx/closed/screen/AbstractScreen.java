@@ -101,6 +101,10 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return ipd;
 	}
 
+	public final IMessages getMessages() {
+		return msgs;
+	}
+
 	@Override
 	public final/* @Nullable */AbstractScreen<I, T> getNext() {
 		if (!disposed)

@@ -10,7 +10,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
-import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
@@ -39,14 +38,13 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IHelp;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.HPanelBuilder;
-import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.GDXGame.UIElement;
-import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
@@ -76,7 +74,6 @@ import com.hgames.gdx.closed.panel.items.ThrowPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
-import com.hgames.gdx.closed.widget.FadeOutLabel;
 import com.hgames.gdx.closed.widget.OKPanel;
 import com.hgames.gdx.closed.widget.TextAndChoicesPanel;
 import com.hgames.gdx.closed.widget.TextMenu;
@@ -94,16 +91,15 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
+public final class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
 		implements IGameMenusManager, AchievementsRecordingHandler {
 
 	public Boolean rootPanelIsTemporaryInventory;
 
 	protected final GDXGame<I> game;
 
-	private /* @Nullable */ Actor hint;
-
 	public GameMenusManager(GDXGame<I> game) {
+		super(game.gameScreen);
 		this.game = game;
 	}
 
@@ -151,26 +147,6 @@ public class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
 	}
 
 	/**
-	 * @param actor
-	 * @param panelKind
-	 *            {@code actor}'s identifier
-	 * @return A table bordering {@code actor}
-	 */
-	public Table createBorderer(Actor actor, PanelKind panelKind) {
-		final Table borderer = UI.createBorderer(game.gameScreen.getAssetManager(), actor,
-				panelKind.getNinePatchFlavor());
-		// final int offset = HAssetManager.NPD_OFFSET;
-		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
-		final float diff = borderSize * 2;
-		// For some reason, I need extra padding, hence using szm.cellPixelsWidth
-		// Note that the padding is necessary for all fonts
-		final SizeManager szm = game.getSizeManager();
-		borderer.setWidth(actor.getWidth() + diff + szm.cellPixelsWidth);
-		borderer.setHeight(actor.getHeight() + diff);
-		return borderer;
-	}
-
-	/**
 	 * @return The coord shown by the actual explore panel, if any.
 	 */
 	public /* @Nullable */ Coord getExploredCoordinate() {
@@ -184,14 +160,7 @@ public class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
 
 	public float getInGamePanelWidth() {
 		final float full = game.getSizeManager().mapMaximumVisibleHorizontalPixels;
-		return (full / 3) * 2;
-	}
-
-	/**
-	 * @return Whether a menu could be acting now.
-	 */
-	public boolean isActing() {
-		return hint != null;
+		return full * MENU_WIDTH_RATIO;
 	}
 
 	public boolean isHelpMenuOpen() {
@@ -507,6 +476,39 @@ public class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
 	}
 
 	@Override
+	protected float getBordererPadding() {
+		// For some reason, I need extra padding, hence using szm.cellPixelsWidth
+		// Note that the padding is necessary for all fonts
+		return game.getSizeManager().cellPixelsWidth;
+	}
+
+	@Override
+	protected HColorCenter<? extends Color> getColorCenter() {
+		return game.getColorCenter();
+	}
+
+	@Override
+	protected IMessages getMessages() {
+		return game.getMessages();
+	}
+
+	@Override
+	protected float getPanelMaxSize(boolean widthOrHeight) {
+		final SizeManager szm = game.getSizeManager();
+		if (widthOrHeight) {
+			final HTitle<?> title = screen.getTitle();
+			return Math.max(0, (szm.mapMaximumVisibleVerticalCells - 2 - (title.showsInventoryBar() ? 1 : 0))
+					* szm.cellPixelsHeight);
+		} else
+			return Math.max(0, (szm.mapMaximumVisibleHorizontalCells - 2) * szm.cellPixelsWidth);
+	}
+
+	@Override
+	protected BitmapFont getScrollMeFont() {
+		return game.getSerifFont(SerifFontUser.IN_GAME_MENU);
+	}
+
+	@Override
 	protected Stage getStage() {
 		return game.stage;
 	}
@@ -520,80 +522,7 @@ public class GameMenusManager<I extends ILevelIdentifier> extends MenusManager
 		game.requestRendering();
 	}
 
-	protected <T extends Actor & HPanel> MenusManager.PanelWrapper<T> openPanelAtMapWhat0(T bp, boolean takeFocus,
-			Direction layout_) {
-		assert layout_ != null;
-		final Direction layout = layout_ == null ? Direction.NONE : layout_;
-		final SizeManager szm = game.getSizeManager();
-
-		/* Install border. */
-		final Table borderer = bp.needsBorder() ? createBorderer(bp, bp.getPanelKind()) : null;
-
-		/* Install scrollpane. It is the parent of the borderer (if any) */
-		final ScrollPane scroller;
-		{
-			final Actor son = borderer == null ? bp : borderer;
-			final HTitle<?> title = game.getTitle();
-			final float maxHeight = Math.max(0,
-					(szm.mapMaximumVisibleVerticalCells - 2 - (title.showsInventoryBar() ? 1 : 0))
-							* szm.cellPixelsHeight);
-			final float maxWidth = Math.max(0, (szm.mapMaximumVisibleHorizontalCells - 2) * szm.cellPixelsWidth);
-			final float sonw = son.getWidth();
-			final float sonh = son.getHeight();
-			final boolean tooWide = maxWidth < sonw;
-			final boolean tooHigh = maxHeight < sonh;
-			if (tooWide || tooHigh) {
-				/* Need to install a ScrollPane */
-				scroller = new ScrollPane(son);
-				scroller.setSize(tooWide ? maxWidth : sonw, tooHigh ? maxHeight : sonh);
-				UI.installScrollPaneStyle(game, scroller);
-				// (MENU-LOSS) Install vim handlers
-			} else
-				scroller = null;
-		}
-
-		final Actor stageActor = scroller == null ? (borderer == null ? bp : borderer) : scroller;
-		final MenusManager.PanelWrapper.Impl<T> pw = new MenusManager.PanelWrapper.Impl<T>(bp, stageActor, borderer,
-				scroller);
-
-		/* Register stuff to the Stage */
-
-		panel = pw;
-		game.stage.addActor(stageActor);
-		if (takeFocus) {
-			game.stage.setKeyboardFocus(bp.getKeyboardFocus());
-			if (scroller != null)
-				game.stage.setScrollFocus(scroller);
-		}
-
-		setPosition(stageActor, layout);
-
-		if (scroller != null) {
-			/* Show a hint that the panel is scrollable */
-			final FadeOutLabel scrollMe = FadeOutLabel.createScrollMeLabel(stageActor,
-					game.getSerifFont(SerifFontUser.IN_GAME_MENU), game.getColorCenter(), game.getMessages());
-			hint = scrollMe;
-			game.stage.addActor(hint);
-			scrollMe.addEndAction(Actions.run(new Runnable() {
-				@Override
-				public void run() {
-					Actor hinter = GameMenusManager.this.hint;
-					if (hinter == scrollMe)
-						/* Remove myself */
-						GameMenusManager.this.hint = null;
-					/* else I've been chainted */
-					final Stage stage = game.stage;
-					if (stage != null)
-						stage.getActors().removeValue(scrollMe, true);
-				}
-			}));
-		}
-
-		game.requestRendering();
-
-		return pw;
-	}
-
+	@Override
 	protected void setPosition(Actor a, Direction layout) {
 		final float xpos = getTextPanelX(layout, a.getWidth(), 0);
 		assert 0 <= xpos;

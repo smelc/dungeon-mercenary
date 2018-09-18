@@ -351,6 +351,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String emptyInventory();
 
+	public String enterTheDungeonQuestion();
+
 	public String escapedTheDungeon();
 
 	public String evasion(boolean capitalize);
