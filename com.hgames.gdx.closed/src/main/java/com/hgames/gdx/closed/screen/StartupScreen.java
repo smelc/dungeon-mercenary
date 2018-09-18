@@ -78,7 +78,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 					return new ClassChoosingScreen<I>(si);
 				else if (title.useWorldMap()) {
 					@SuppressWarnings("unchecked")
-					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen(
+					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen<RVELevelIdentifier>(
 							(ScreenInput<RVELevelIdentifier, Color>) si, null, null);
 					@SuppressWarnings("unchecked")
 					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;
@@ -90,7 +90,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 					@SuppressWarnings("unchecked")
 					final Save<RVELevelIdentifier, Color> isave = (Save<RVELevelIdentifier, Color>) save;
 					@SuppressWarnings("unchecked")
-					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen(
+					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen<RVELevelIdentifier>(
 							(ScreenInput<RVELevelIdentifier, Color>) si, isave, save.wsave);
 					@SuppressWarnings("unchecked")
 					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;

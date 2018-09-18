@@ -13,6 +13,7 @@ import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Utils;
 import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.world.RVEWorldMap;
 import com.hgames.core.world.WorldMap;
 import com.hgames.core.world.WorldMapUIService;
@@ -22,6 +23,7 @@ import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 
@@ -30,18 +32,18 @@ import squidpony.squidgrid.Direction;
  * 
  * @see WorldMap the core code
  */
-public final class WorldMapActor extends Actor implements Disposable {
+public final class WorldMapActor<I extends ILevelIdentifier> extends Actor implements Disposable {
 
-	private final AbstractScreen<?, Color> screen;
+	private final AbstractScreen<I, Color> screen;
 	private final WorldMapActorStyle style;
 	private final TileToTextureRegion<WorldTile> tileToTextureRegion;
 
-	private final WorldMap core;
+	private final WorldMap<I> core;
 
 	private /* @Nullable */ Texture texture;
 
-	public WorldMapActor(AbstractScreen<?, Color> screen, WorldMapActorStyle sty,
-			TileToTextureRegion<WorldTile> tileToTextureRegion, WorldSave wsave, WorldMapUIService ui) {
+	public WorldMapActor(AbstractScreen<I, Color> screen, WorldMapActorStyle sty,
+			TileToTextureRegion<WorldTile> tileToTextureRegion, WorldSave wsave, WorldMapUIService<I> ui) {
 		this.screen = screen;
 		this.style = sty;
 		this.tileToTextureRegion = tileToTextureRegion;
@@ -145,7 +147,7 @@ public final class WorldMapActor extends Actor implements Disposable {
 		}
 	}
 
-	public WorldMap getCore() {
+	public WorldMap<I> getCore() {
 		return core;
 	}
 
@@ -231,15 +233,23 @@ public final class WorldMapActor extends Actor implements Disposable {
 		return Math.sqrt((x2 - x) * (x2 - x) + (y2 - y) * (y2 - y));
 	}
 
-	private static WorldMap buildCore(AbstractScreen<?, Color> screen, int mapWidthInCells, int mapHeightInCells,
-			WorldSave wsave, WorldMapUIService ui) {
+	private static <I extends ILevelIdentifier> WorldMap<I> buildCore(AbstractScreen<I, Color> screen,
+			int mapWidthInCells, int mapHeightInCells, WorldSave wsave, WorldMapUIService<I> ui) {
 		final HTitle<?> title = screen.getTitle();
 		switch (title.getKind()) {
 		case DM:
 			assert false;
 			return null;
 		case RVE:
-			return new RVEWorldMap(title, screen.getMessages(), mapWidthInCells, mapHeightInCells, wsave, ui);
+			@SuppressWarnings("unchecked")
+			final HTitle<RVELevelIdentifier> rve = (HTitle<RVELevelIdentifier>) title;
+			@SuppressWarnings("unchecked")
+			final WorldMapUIService<RVELevelIdentifier> rveUI = (WorldMapUIService<RVELevelIdentifier>) ui;
+			final WorldMap<RVELevelIdentifier> rveMap = new RVEWorldMap(rve, screen.getMessages(), mapWidthInCells,
+					mapHeightInCells, wsave, rveUI);
+			@SuppressWarnings("unchecked")
+			final WorldMap<I> result = (WorldMap<I>) rveMap;
+			return result;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

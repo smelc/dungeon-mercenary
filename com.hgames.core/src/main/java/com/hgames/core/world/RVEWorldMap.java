@@ -1,5 +1,7 @@
 package com.hgames.core.world;
 
+import java.util.Set;
+
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.RVEWorldSave;
 import com.hgames.core.persistent.WorldSave;
@@ -8,6 +10,7 @@ import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.title.TitleKind;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -17,13 +20,13 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public final class RVEWorldMap extends WorldMap {
+public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 
 	private final IMessages msgs;
 	private final RVEWorldSave save;
 	private final WorldMapUIService<RVELevelIdentifier> ui;
 
-	public RVEWorldMap(HTitle<?> title, IMessages msgs, int width, int height, WorldSave wsave,
+	public RVEWorldMap(HTitle<RVELevelIdentifier> title, IMessages msgs, int width, int height, WorldSave wsave,
 			WorldMapUIService<RVELevelIdentifier> ui) {
 		super(title, width, height, wsave);
 		this.msgs = msgs;
@@ -56,6 +59,34 @@ public final class RVEWorldMap extends WorldMap {
 			}
 		} /* else no point trying not dry */
 		return result;
+	}
+
+	@Override
+	protected Set<Coord> buildAllowedPath() {
+		final Set<Coord> result = Sets.newHashSet();
+		Coord now = getPathStart();
+		result.add(now);
+		/* World map is bottom up (contrary to SquidLib) */
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+		result.add(now);
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+		result.add(now);
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+		result.add(now);
+		/* At a crossroad */
+		/* Left path */
+		result.add(now.translate(Direction.LEFT));
+		/* Right path */
+		now = now.translate(Direction.RIGHT);
+		result.add(now);
+		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
+		result.add(now); // The first castle
+		return result;
+	}
+
+	@Override
+	protected Coord getPathStart() {
+		return Coord.get(11, 0);
 	}
 
 	private Runnable atNo() {

@@ -62,7 +62,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	protected boolean needSave = false;
 
 	protected final IKeysInterpretation keys;
-	protected /* @Nullable */ WorldMapActor worldMap;
+	protected /* @Nullable */ WorldMapActor<I> worldMap;
 	protected /* @Nullable */ RosaceActor rosace;
 	protected final TilesMapping mapping;
 
@@ -148,7 +148,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 					MAP_CELL_SIZE, MAP_CELL_SIZE);
 			assert wsave != null;
 			final WorldMapUIService service = new WorldMapUIService();
-			worldMap = new WorldMapActor(this, sty, tileToTextureRegion, wsave, service);
+			worldMap = new WorldMapActor<I>(this, sty, tileToTextureRegion, wsave, service);
 			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
 			final int idealMapHeight = ssm.screenHeight;
 			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
@@ -220,7 +220,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 				if (wsave == null)
 					assert false;
 				else {
-					final WorldMap core = worldMap.getCore();
+					final WorldMap<?> core = worldMap.getCore();
 					wsave.posx = core.getPovX();
 					wsave.posy = core.getPovY();
 					needSave |= true;
