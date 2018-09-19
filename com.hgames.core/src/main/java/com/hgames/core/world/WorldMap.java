@@ -49,9 +49,9 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 	 *            The map's height
 	 * @param wsave
 	 */
-	public WorldMap(HTitle<I> title, int width, int height, WorldSave wsave) {
+	public WorldMap(HTitle<I> title, int width, int height, WorldSave wsave, Set<Coord> allowedPath) {
 		this.title = title;
-		this.allowedPath = buildAllowedPath();
+		this.allowedPath = allowedPath;
 		if (!wsave.isPovInitialized()) {
 			final Coord start = getPathStart();
 			wsave.posx = start.x;
@@ -96,6 +96,15 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 		return fov.isValid(x, y) ? (cells[x][y] == null ? 0 : cells[x][y].light) : 0;
 	}
 
+	/**
+	 * @param x
+	 *            An absolute number of cells
+	 * @param y
+	 *            An absolute number of cells
+	 * @return A tile or null
+	 */
+	public abstract /* @Nullable */ WorldTile getAdditionalFG(int x, int y);
+
 	public final int getPovX() {
 		return pov.getX();
 	}
@@ -111,7 +120,7 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 	/** @return Whether the move is valid */
 	public boolean tryMove(Direction dir, boolean dry) {
 		final Coord now = getPov();
-		final Coord dest = translate(now, dir);
+		final Coord dest = bottomUpTranslate(now, dir);
 		if (allowedPath.contains(dest)) {
 			if (!dry) {
 				pov.povx = dest.x;
@@ -127,11 +136,9 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 		return Coord.get(pov.getX(), pov.getY());
 	}
 
-	protected abstract Set<Coord> buildAllowedPath();
-
 	protected abstract Coord getPathStart();
 
-	protected static Coord translate(Coord coord, Direction dir) {
+	public static Coord bottomUpTranslate(Coord coord, Direction dir) {
 		final int deltay = -dir.deltaY; /* World map is bottom up (contrary to SquidLib) */
 		return coord.translate(dir.deltaX, deltay);
 	}

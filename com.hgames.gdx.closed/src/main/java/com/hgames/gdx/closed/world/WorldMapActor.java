@@ -17,6 +17,7 @@ import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.world.RVEWorldMap;
 import com.hgames.core.world.WorldMap;
 import com.hgames.core.world.WorldMapUIService;
+import com.hgames.core.world.WorldTile;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
@@ -102,7 +103,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		final float drawnCellWidth = width / horizontalCellsDrawn;
 		final float drawnCellHeight = height / verticalCellsDrawn;
 
-		drawUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn, verticalCellsDrawn, povx,
+		drawCustomFGAndUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn, verticalCellsDrawn, povx,
 				povy);
 
 		/* Draw POV atop */
@@ -160,7 +161,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 	}
 
 	/**
-	 * Draw black the part of the map that is unknown
+	 * Draw custom FG and blackify unknown areas and do fog of war.
 	 * 
 	 * @param batch
 	 * @param leftx
@@ -170,17 +171,25 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 	 * @param verticalCellsDrawn
 	 * @param horizontalCellsDrawn
 	 */
-	protected void drawUnknown(Batch batch, int leftx, int boty, float drawnCellWidth, float drawnCellHeight,
+	protected void drawCustomFGAndUnknown(Batch batch, int leftx, int boty, float drawnCellWidth, float drawnCellHeight,
 			int horizontalCellsDrawn, int verticalCellsDrawn, int povx, int povy) {
 		final TextureRegion black = tileToTextureRegion.getTextureRegion(WorldTile.BLACK);
 		final float x = getX();
 		final float y = getY();
 		for (int i = 0; i < horizontalCellsDrawn; i++) {
 			for (int j = 0; j < verticalCellsDrawn; j++) {
-				final boolean known = core.isKnown(i, j);
+				final int absx = leftx + i;
+				final int absy = boty + j;
+				final boolean known = core.isKnown(absx, absy);
 				final float drawnx = x + i * drawnCellWidth;
 				final float drawny = y + j * drawnCellHeight;
 				if (known) {
+					/* Is there a custom FG ? */
+					final WorldTile fg = core.getAdditionalFG(absx, absy);
+					if (fg != null) {
+						final TextureRegion region = tileToTextureRegion.getTextureRegion(fg);
+						batch.draw(region, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+					}
 					/* Apply fog of war? */
 					// final double light = core.getLight(j, j);
 					/* The fow doesn't work well because I bet distances are too small, hence: */
@@ -245,7 +254,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 			final HTitle<RVELevelIdentifier> rve = (HTitle<RVELevelIdentifier>) title;
 			@SuppressWarnings("unchecked")
 			final WorldMapUIService<RVELevelIdentifier> rveUI = (WorldMapUIService<RVELevelIdentifier>) ui;
-			final WorldMap<RVELevelIdentifier> rveMap = new RVEWorldMap(rve, screen.getMessages(), mapWidthInCells,
+			final WorldMap<RVELevelIdentifier> rveMap = RVEWorldMap.create(rve, screen.getMessages(), mapWidthInCells,
 					mapHeightInCells, wsave, rveUI);
 			@SuppressWarnings("unchecked")
 			final WorldMap<I> result = (WorldMap<I>) rveMap;

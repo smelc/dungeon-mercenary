@@ -1,5 +1,7 @@
 package com.hgames.core.world;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.messages.IMessages;
@@ -22,22 +24,27 @@ import squidpony.squidmath.Coord;
  */
 public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 
+	/** An acceleration structure */
+	private final Map<Coord, RVEDungeonKind> coord2Dungeon;
 	private final IMessages msgs;
 	private final RVEWorldSave save;
 	private final WorldMapUIService<RVELevelIdentifier> ui;
 
-	public RVEWorldMap(HTitle<RVELevelIdentifier> title, IMessages msgs, int width, int height, WorldSave wsave,
-			WorldMapUIService<RVELevelIdentifier> ui) {
-		super(title, width, height, wsave);
+	private RVEWorldMap(HTitle<RVELevelIdentifier> title, IMessages msgs, int width, int height, WorldSave wsave,
+			RVEWorldSave rvesave, Set<Coord> allowedPath, WorldMapUIService<RVELevelIdentifier> ui,
+			Map<Coord, RVEDungeonKind> coord2Dungeon) {
+		super(title, width, height, wsave, allowedPath);
+		assert title.getKind() == TitleKind.RVE;
 		this.msgs = msgs;
 		this.ui = ui;
-		assert title.getKind() == TitleKind.RVE;
-		if (wsave.gameSpecific == null) {
-			this.save = new RVEWorldSave();
-			wsave.gameSpecific = this.save;
-		} else
-			this.save = (RVEWorldSave) wsave.gameSpecific;
-		assert this.save != null;
+		this.coord2Dungeon = coord2Dungeon;
+		this.save = rvesave;
+	}
+
+	@Override
+	public WorldTile getAdditionalFG(int x, int y) {
+		final RVEDungeonKind dkind = coord2Dungeon.get(Coord.get(x, y));
+		return dkind == null ? null : toTile(dkind, save.isVanquished(dkind));
 	}
 
 	@Override
@@ -45,8 +52,8 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 		final boolean result = super.tryMove(dir, /* always dry test first */ true);
 		if (result) {
 			/* dry: because if !dry the move has been done already (superclass) */
-			final Coord dest = translate(getPov(), dir);
-			final RVEDungeonKind dungeon = toDungeon(dest);
+			final Coord dest = bottomUpTranslate(getPov(), dir);
+			final RVEDungeonKind dungeon = coord2Dungeon.get(dest);
 			if (dungeon != null && !save.isVanquished(dungeon)) {
 				/* Open confirmation dialog */
 				final IColoredString<? extends IColor> text = IColoredString.Impl
@@ -62,31 +69,8 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 	}
 
 	@Override
-	protected Set<Coord> buildAllowedPath() {
-		final Set<Coord> result = Sets.newHashSet();
-		Coord now = getPathStart();
-		result.add(now);
-		/* World map is bottom up (contrary to SquidLib) */
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now);
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now);
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now);
-		/* At a crossroad */
-		/* Left path */
-		result.add(now.translate(Direction.LEFT));
-		/* Right path */
-		now = now.translate(Direction.RIGHT);
-		result.add(now);
-		now = now.translate(Direction.UP.deltaX, -Direction.UP.deltaY);
-		result.add(now); // The first castle
-		return result;
-	}
-
-	@Override
 	protected Coord getPathStart() {
-		return Coord.get(11, 0);
+		return staticGetPathStart();
 	}
 
 	private Runnable atNo() {
@@ -107,6 +91,25 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 		};
 	}
 
+	public static RVEWorldMap create(HTitle<RVELevelIdentifier> title, IMessages msgs, int width, int height,
+			WorldSave wsave, WorldMapUIService<RVELevelIdentifier> ui) {
+		final Map<Coord, RVEDungeonKind> coord2Dungeon = new HashMap<Coord, RVEDungeonKind>();
+		for (RVEDungeonKind dk : RVEDungeonKind.values()) {
+			final Coord coord = toCoord(dk);
+			if (coord != null)
+				coord2Dungeon.put(coord, dk);
+		}
+		final RVEWorldSave rvesave;
+		assert title.getKind() == TitleKind.RVE;
+		if (wsave.gameSpecific == null) {
+			rvesave = new RVEWorldSave();
+			wsave.gameSpecific = rvesave;
+		} else
+			rvesave = (RVEWorldSave) wsave.gameSpecific;
+		return new RVEWorldMap(title, msgs, width, height, wsave, rvesave, buildAllowedPath(coord2Dungeon, rvesave), ui,
+				coord2Dungeon);
+	}
+
 	/**
 	 * @param dungeon
 	 * @return the coordinate of {@code dungeon} or null if not yet placed (should
@@ -123,18 +126,76 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 		case OGRES:
 		case ORCS:
 		case TROLLS:
+			return null;
 		case UNDEAD_EASY:
+			return Coord.get(9, 8);
 		case UNDEAD_HARD:
 			return null;
 		}
 		throw Exceptions.newUnmatchedISE(dungeon);
 	}
 
-	protected static /* @Nullable */ RVEDungeonKind toDungeon(Coord coord) {
-		for (RVEDungeonKind kind : RVEDungeonKind.values()) {
-			if (coord.equals(toCoord(kind)))
-				return kind;
+	private static Set<Coord> buildAllowedPath(Map<Coord, RVEDungeonKind> coord2Dungeon, RVEWorldSave rvesave) {
+		final Set<Coord> result = Sets.newHashSet();
+		Coord now = staticGetPathStart();
+		result.add(now);
+		/* World map is bottom up (contrary to SquidLib) */
+		now = bottomUpTranslate(now, Direction.UP);
+		result.add(now);
+		now = bottomUpTranslate(now, Direction.UP);
+		result.add(now);
+		now = bottomUpTranslate(now, Direction.UP);
+		result.add(now);
+		/* At a crossroad */
+		/* Left path */
+		result.add(now.translate(Direction.LEFT));
+		/* Right path */
+		now = now.translate(Direction.RIGHT);
+		result.add(now);
+		now = bottomUpTranslate(now, Direction.UP);
+		result.add(now); // The first castle: kobolds
+		assert coord2Dungeon.get(now).equals(RVEDungeonKind.KOBOLDS);
+		if (rvesave.isVanquished(RVEDungeonKind.KOBOLDS)) {
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			now = now.translate(Direction.LEFT);
+			result.add(now);
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			now = now.translate(Direction.LEFT);
+			result.add(now);
+			now = now.translate(Direction.LEFT);
+			result.add(now); // UNDEAD_EASY castle
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			assert coord2Dungeon.get(now).equals(RVEDungeonKind.UNDEAD_EASY);
 		}
-		return null;
+		return result;
+	}
+
+	private static Coord staticGetPathStart() {
+		return Coord.get(11, 0);
+	}
+
+	private static /* @Nullable */ WorldTile toTile(RVEDungeonKind dungeon, boolean vanquished) {
+		switch (dungeon) {
+		case EVIL:
+		case GNOLLS:
+		case GOBLINS:
+			return null;
+		case KOBOLDS:
+			return vanquished ? WorldTile.DUNGEON_KOBOLDS_VANQUISHED : WorldTile.DUNGEON_KOBOLDS;
+		case OGRES:
+		case ORCS:
+		case TROLLS:
+			return null;
+		case UNDEAD_EASY:
+			return vanquished ? WorldTile.DUNGEON_UNDEAD_EASY_VANQUISHED : WorldTile.DUNGEON_UNDEAD_EASY;
+		case UNDEAD_HARD:
+			return null;
+		}
+		throw Exceptions.newUnmatchedISE(dungeon);
 	}
 }
