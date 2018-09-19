@@ -12,7 +12,7 @@ import com.hgames.rhogue.Tags;
 public enum Tile {
 	/** Altar */
 	ALTAR,
-	/** Starting arch in DM */
+	/** Starting arch */
 	ARCH,
 	/** Armors */
 	ARMOR_CHAIN_MAIL, ARMOR_BANDED_MAIL, ARMOR_LEATHER, ARMOR_PLATE, ARMOR_HAUBERK, ARMOR_STUDDED_LEATHER,
@@ -38,12 +38,10 @@ public enum Tile {
 	CHEST_CLOSED, CHEST_EMPTY, CHEST_FILLED,
 	/** Doors */
 	DOOR_OPENABLE,
-	/** Ending stair in DM */
+	/** Ending stair */
 	ESCAPE,
 	/** Eyed circle (use for missing monsters) */
 	EYED_CIRCLE,
-	/** Fences */
-	FENCE_CLOSED, FENCE_OPEN,
 	/** Fireballs */
 	FIREBALL_1,
 	/** Fires */

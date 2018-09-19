@@ -80,8 +80,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 			/* Title */
 			final BitmapFont titleFont = getTitleFont();
 			final Label title = new Label(msgs.youWinOrLose(!lossOrWin), new LabelStyle(titleFont, getTitleColor()));
-			master.add(title).align(Align.center).padBottom(titleFont.getLineHeight())
-					.colspan(colspan);
+			master.add(title).align(Align.center).padBottom(titleFont.getLineHeight()).colspan(colspan);
 			master.row();
 		}
 
@@ -92,46 +91,17 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 			/* Sentence */
 			final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 
-			if (lossOrWin) {
-				final HTitle<I> title = getTitle();
-				switch (title.getKind()) {
-				case DM:
-					if (player != null) {
-						int level = -1;
-						final Level<?, ?> current = player.getLevel();
-						if (current != null) {
-							final IntegerLevelIdentifier levelID = (IntegerLevelIdentifier) current.getIdentifier();
-							final Tier tier = ((DMTitle) title).getTier(levelID);
-							switch (tier) {
-							case FIRST:
-								level = -1;
-								break;
-							case SECOND:
-								level = 0;
-								break;
-							case THIRD:
-								/* Baby you got it going on */
-								level = 1;
-								break;
-							}
-						}
-						final String desc = msgs.getLoseText(level);
-						if (desc != null)
-							text.append(desc);
-					}
-					break;
-				case RVE:
-					/* Nothing done */
-					break;
-				}
-			} else {
-				text.append(msgs.getWinText());
+			final HTitle<I> title = getTitle();
+			switch (title.getKind()) {
+			case DM:
+				addDMText(title, player, text);
+				break;
+			case RVE:
+				break;
 			}
-			if (!text.isEmpty())
-				text.append(" ");
-			text.append(msgs.yourFinalScoreIs(score));
 
 			if (kills != null && !kills.isEmpty()) {
+				/* Kill list introduction */
 				text.append(" ");
 				text.append(msgs.heresYourKillList(kills.size() != 1));
 			}
@@ -143,6 +113,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 		}
 
 		if (kills != null && !kills.isEmpty()) {
+			/* Kill list list */
 			for (MKind mkind : MKind.values()) {
 				final int nbKills = kills.count(mkind);
 				if (0 < nbKills)
@@ -154,6 +125,11 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 	}
 
 	@Override
+	protected String getBottomButtonText() {
+		return msgs.Continue_();
+	}
+
+	@Override
 	protected AbstractScreen<I, Color> getNext0() {
 		return new StartupScreen<I>(toScreenInput());
 	}
@@ -161,6 +137,41 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new EndGameScreen<I>(toScreenInput(), game, lossOrWin, score);
+	}
+
+	private void addDMText(HTitle<I> title, IAnimate player, IColoredString<Color> text) {
+		if (lossOrWin) {
+			if (player != null) {
+				int level = -1;
+				final Level<?, ?> current = player.getLevel();
+				if (current != null) {
+					final IntegerLevelIdentifier levelID = (IntegerLevelIdentifier) current.getIdentifier();
+					final Tier tier = ((DMTitle) title).getTier(levelID);
+					switch (tier) {
+					case FIRST:
+						level = -1;
+						break;
+					case SECOND:
+						level = 0;
+						break;
+					case THIRD:
+						/* Baby you got it going on */
+						level = 1;
+						break;
+					}
+				}
+				final String desc = msgs.getLoseText(level);
+				if (desc != null)
+					text.append(desc);
+			}
+			/* /A loss */
+		} else {
+			/* A win */
+			text.append(msgs.getWinText());
+		}
+		if (!text.isEmpty())
+			text.append(" ");
+		text.append(msgs.yourFinalScoreIs(score));
 	}
 
 	private void addKillLine(Table master, MKind mkind, int nbKills, BitmapFont textFont) {

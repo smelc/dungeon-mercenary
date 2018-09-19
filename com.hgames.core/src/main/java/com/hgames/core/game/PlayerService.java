@@ -63,6 +63,17 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 		this.playersStates.putAll(save);
 	}
 
+	@Override
+	public IAnimate getFirstPlayer(boolean liveOnly) {
+		final int bound = players.size();
+		for (int i = 0; i < bound; i++) {
+			final IAnimate player = players.get(i);
+			if (!liveOnly || !player.isDead())
+				return player;
+		}
+		return null;
+	}
+
 	/**
 	 * This method is called at every gdx call to render(). It should be fast.
 	 * 

@@ -9,16 +9,20 @@ import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.game.Game.GameInput;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
+import com.hgames.core.persistent.RVEWorldSave;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.rogueversusevil.RVELevelGenerator;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
@@ -193,8 +197,20 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		switch (next) {
 		case LOSS:
 		case WIN:
-			return new EndGameScreen<I>(toScreenInput(), game, next == AfterGameScreenKind.LOSS,
-					wol == null ? -1 : wol.getScore());
+			final boolean loss = next == AfterGameScreenKind.LOSS;
+			if (!loss) {
+				final HTitle<I> title = getTitle();
+				switch (title.getKind()) {
+				case DM:
+					/* Nothing done */
+					break;
+				case RVE:
+					/* Record that dungeon has been vanquished */
+					recordRVEWin(title);
+					break;
+				}
+			}
+			return new EndGameScreen<I>(toScreenInput(), game, loss, wol == null ? -1 : wol.getScore());
 		case OPTIONS:
 			return new OptionsScreen<I>(toScreenInput(), game, wsave);
 		case STARTUP:
@@ -267,6 +283,35 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	private void prepareGame(final GDXGame<I> g) {
 		final IPlatformDependent<?> ipd = getIPlatformDependent();
 		ipd.getAchievementsAndHighScoresCenter().setHandler(g.getMenusManager());
+	}
+
+	private void recordRVEWin(HTitle<?> title) {
+		final IAnimate player = game.getPlayerService().getFirstPlayer(true);
+		if (player == null) {
+			assert false;
+			return;
+		}
+		final Level<?, ?> level = player.getLevel();
+		if (level == null)
+			return;
+		final ILevelIdentifier levelID = level.getIdentifier();
+		final RVELevelIdentifier rveID = (RVELevelIdentifier) levelID;
+		if (wsave == null) {
+			Global.errLog(Tags.STORAGE, "world save should not be null for " + title);
+			return;
+		}
+		final RVEWorldSave rvews = (RVEWorldSave) wsave.gameSpecific;
+		if (rvews == null) {
+			assert false;
+			return;
+		}
+		final RVEDungeonKind dk = rveID.toDungeonKind();
+		rvews.addVanquished(dk);
+		final IPlatformDependent<I> ipd = getIPlatformDependent();
+		if (ipd.canSave()) {
+			Global.infoLog(Tags.STORAGE, "Storing that " + dk + " has been vanquished");
+			ipd.save(game.toSave());
+		}
 	}
 
 	private void setInputProcessor() {

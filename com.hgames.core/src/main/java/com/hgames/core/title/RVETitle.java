@@ -457,10 +457,52 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		public RVEDungeonKind toDungeonKind() {
+			switch (this) {
+			case EVIL1:
+			case EVIL2:
+			case EVIL3:
+			case EVIL4:
+				return RVEDungeonKind.EVIL;
+			case GNOLLS1:
+			case GNOLLS2:
+				return RVEDungeonKind.GNOLLS;
+			case GOBLINS1:
+			case GOBLINS2:
+			case GOBLINS3:
+			case GOBLINS4:
+				return RVEDungeonKind.GOBLINS;
+			case KOBOLDS1:
+				return RVEDungeonKind.KOBOLDS;
+			case OGRES1:
+				return RVEDungeonKind.OGRES;
+			case ORCS1:
+			case ORCS2:
+				return RVEDungeonKind.ORCS;
+			case TROLLS1:
+			case TROLLS2:
+			case TROLLS3:
+				return RVEDungeonKind.TROLLS;
+			case UNDEAD_EASY_1:
+			case UNDEAD_EASY_2:
+				return RVEDungeonKind.UNDEAD_EASY;
+			case UNDEAD_HARD_1:
+			case UNDEAD_HARD_2:
+			case UNDEAD_HARD_3:
+			case UNDEAD_HARD_4:
+			case UNDEAD_HARD_5:
+			case UNDEAD_HARD_6:
+			case UNDEAD_HARD_7:
+			case UNDEAD_HARD_8:
+				return RVEDungeonKind.UNDEAD_HARD;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
 	}
 
 	public static enum RVEDungeonKind {
-		EVIL, GNOLLS, GOBLINS, KOBOLDS, ORCS, OGRES, TROLLS, UNDEAD_HARD;
+		EVIL, GNOLLS, GOBLINS, KOBOLDS, ORCS, OGRES, TROLLS, UNDEAD_EASY, UNDEAD_HARD;
 
 		public RVELevelIdentifier toStartingLevel() {
 			switch (this) {
@@ -478,6 +520,8 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 				return RVELevelIdentifier.ORCS1;
 			case TROLLS:
 				return RVELevelIdentifier.TROLLS1;
+			case UNDEAD_EASY:
+				return RVELevelIdentifier.UNDEAD_EASY_1;
 			case UNDEAD_HARD:
 				return RVELevelIdentifier.UNDEAD_HARD_1;
 			}

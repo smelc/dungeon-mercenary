@@ -171,11 +171,6 @@ class PixelsTheme implements IPixelsTheme {
 			return Tile.WALL_GREY_TAINTED_BORDER_SOUTH_NORTHWEST_EAST;
 		case WALL_TAINTED_BORDER_SOUTH_WEST:
 			return Tile.WALL_GREY_TAINTED_BORDER_SOUTH_WEST;
-		/* Theme independent but remapped */
-		case ARCH:
-			return Tile.FENCE_CLOSED;
-		case ESCAPE:
-			return Tile.FENCE_OPEN;
 		default:
 			/* Default clause, yep I take the risk. */
 			/* Theme independent:identiy. */

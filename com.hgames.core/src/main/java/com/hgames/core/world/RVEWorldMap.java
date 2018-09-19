@@ -123,6 +123,7 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 		case OGRES:
 		case ORCS:
 		case TROLLS:
+		case UNDEAD_EASY:
 		case UNDEAD_HARD:
 			return null;
 		}

@@ -60,6 +60,7 @@ import com.hgames.core.scheduling.PoisonousAreaEvent;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.ui.OryxTheme;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.Union;
@@ -1494,8 +1495,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 							sk = ((IntegerLevelIdentifier) getIdentifier()).isFirst() ? StairKind.ARCH : StairKind.UP;
 							break;
 						case RVE:
-							/* Never show ARCH or ESCAPE */
-							sk = StairKind.UP;
+							final RVELevelIdentifier rve = (RVELevelIdentifier) getIdentifier();
+							sk = rve.getLessDifficult().equals(rve) ? StairKind.ARCH : StairKind.UP;
 							break;
 						}
 					} else if (rms == DungeonSymbol.STAIR_DOWN) {
@@ -1507,8 +1508,8 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 							last = linear.isLast(getIdentifier());
 							break;
 						case RVE:
-							/* Never show ARCH or ESCAPE */
-							last = false;
+							final RVELevelIdentifier rve = (RVELevelIdentifier) getIdentifier();
+							last = rve.getMoreDifficult().equals(rve);
 							break;
 						}
 						sk = last ? StairKind.ESCAPE : StairKind.DOWN;

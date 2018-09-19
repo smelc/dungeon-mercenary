@@ -997,7 +997,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		public final void setWallNeighborsBits(short bits) {
-			assert isAutoTiled();
+			assert isAutoTiled() || getWallKind() == WallKind.STAIR;
 			this.wallNeighborsBits = bits;
 		}
 
@@ -1108,10 +1108,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				case BOOKSHELF:
 				case CHEST:
 				case FORGE:
-				case STAIR:
 				case STATUE:
 					return false;
 				case ITEM_ON_RACK:
+				case STAIR:
 				case TEXT_NOTE:
 				case TORCH:
 				case VANILLA:
