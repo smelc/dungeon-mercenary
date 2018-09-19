@@ -183,8 +183,29 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		return UI.getDrawable(getAssetManager(), -1, -1, TextureKind.PANELBG);
 	}
 
+	/**
+	 * If you override this method, you may want to override
+	 * {@link #isBackButtonKeycode(int)} too.
+	 * 
+	 * @return The text for the bottom button, by default {@code Back}
+	 */
 	protected String getBottomButtonText() {
 		return msgs.back(true);
+	}
+
+	/**
+	 * If you override this method, you may want to override
+	 * {@link #getBottomButtonText()} too.
+	 * 
+	 * @param keycode
+	 * @return Whether this keycode triggers the {@code back} button
+	 */
+	protected boolean isBackButtonKeycode(int keycode) {
+		if (AbstractScreen.isBackKeycode(keycode))
+			return true;
+		if (giveKeyboardFocusToScroller && (keycode == Keys.ENTER || keycode == Keys.SPACE))
+			return true;
+		return false;
 	}
 
 	private EventListener buildBackClickListener() {
@@ -207,7 +228,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		return new InputProcessor() {
 			@Override
 			public boolean keyDown(int keycode) {
-				return isBackKeycode(keycode);
+				return isBackButtonKeycode(keycode);
 			}
 
 			@Override
@@ -217,7 +238,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 
 			@Override
 			public boolean keyUp(int keycode) {
-				if (isBackKeycode(keycode)) {
+				if (isBackButtonKeycode(keycode)) {
 					handleBack();
 					return true;
 				} else
@@ -247,14 +268,6 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			@Override
 			public boolean touchUp(int screenX, int screenY, int pointer, int button) {
 				return stage != null && stage.touchUp(screenX, screenY, pointer, button);
-			}
-
-			private boolean isBackKeycode(int keycode) {
-				if (AbstractScreen.isBackKeycode(keycode))
-					return true;
-				if (giveKeyboardFocusToScroller && (keycode == Keys.ENTER || keycode == Keys.SPACE))
-					return true;
-				return false;
 			}
 		};
 	}

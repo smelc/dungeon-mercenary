@@ -198,17 +198,27 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		case LOSS:
 		case WIN:
 			final boolean loss = next == AfterGameScreenKind.LOSS;
-			if (!loss) {
-				final HTitle<I> title = getTitle();
-				switch (title.getKind()) {
-				case DM:
-					/* Nothing done */
-					break;
-				case RVE:
+			final HTitle<I> title = getTitle();
+			switch (title.getKind()) {
+			case DM:
+				/* Nothing done */
+				break;
+			case RVE:
+				if (loss) {
+					/* Erase level, so that EndGameScreen will go back to world map */
+					final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+					final int nbp = players.size();
+					for (int i = 0; i < nbp; i++)
+						players.get(i).setLevel(null);
+				} else {
 					/* Record that dungeon has been vanquished */
 					recordRVEWin(title);
-					break;
+					/*
+					 * We leave the levels in the players, so that EndGameScreen can find if the
+					 * whole game has been won, or solely a dungeon.
+					 */
 				}
+				break;
 			}
 			return new EndGameScreen<I>(toScreenInput(), game, loss, wol == null ? -1 : wol.getScore());
 		case OPTIONS:

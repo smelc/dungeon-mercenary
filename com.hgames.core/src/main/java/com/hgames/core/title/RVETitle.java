@@ -527,6 +527,23 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 			}
 			throw Exceptions.newUnmatchedISE(this);
 		}
+
+		public boolean isLastDungeon() {
+			switch (this) {
+			case EVIL:
+				return true;
+			case GNOLLS:
+			case GOBLINS:
+			case KOBOLDS:
+			case OGRES:
+			case ORCS:
+			case TROLLS:
+			case UNDEAD_EASY:
+			case UNDEAD_HARD:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 	}
 
 	public static enum OneManArmyLevelKind {

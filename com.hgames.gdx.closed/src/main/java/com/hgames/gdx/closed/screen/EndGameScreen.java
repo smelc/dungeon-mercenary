@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.screen;
 
 import java.util.List;
 
+import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -14,10 +15,13 @@ import com.hgames.core.game.PlayerService;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.persistent.Save;
 import com.hgames.core.player.PlayerState;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.DMTitle.Tier;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -28,6 +32,9 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
+ * The end game screen in Dungeon Mercenary and Rogue Versus Evil. In addition,
+ * in Rogue Versus Evil it is also the inbetween-dungeons screen.
+ * 
  * @author smelC
  */
 /*
@@ -36,11 +43,11 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  */
 public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
-	private final Game<I, ?> game;
+	private final Game<I, Color> game;
 	private final boolean lossOrWin;
 	private final int score;
 
-	public EndGameScreen(ScreenInput<I, Color> si, Game<I, ?> game, boolean lossOrWin, int score) {
+	public EndGameScreen(ScreenInput<I, Color> si, Game<I, Color> game, boolean lossOrWin, int score) {
 		super(si);
 		this.game = game;
 		this.lossOrWin = lossOrWin;
@@ -131,12 +138,44 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 
 	@Override
 	protected AbstractScreen<I, Color> getNext0() {
-		return new StartupScreen<I>(toScreenInput());
+		final HTitle<I> title = getTitle();
+		switch (title.getKind()) {
+		case DM:
+			return new StartupScreen<I>(toScreenInput());
+		case RVE:
+			final PlayerService pservice = game.getPlayerService();
+			if (lossOrWin) {
+				assert nbLevels(pservice.getPlayers(false)) == 0;
+			} else {
+				/* A win. Is it the whole game ? */
+				final IAnimate player = pservice.getFirstPlayer(false);
+				final Level<?, ?> level = player.getLevel();
+				if (level == null)
+					assert false;
+				else {
+					final RVELevelIdentifier rveID = (RVELevelIdentifier) level.getIdentifier();
+					if (rveID.toDungeonKind().isLastDungeon())
+						/* Won the entire game. FIXME FIXME I should do something special. */
+						return new StartupScreen<I>(toScreenInput());
+				}
+			}
+			/* Not won the whole game, going back to world map */
+			final Save<I, Color> save = game.toSave();
+			assert save.wsave != null;
+			return new WorldMapScreen<I>(toScreenInput(), save, save.wsave);
+		}
+		throw Exceptions.newUnmatchedISE(title.getKind());
 	}
 
 	@Override
 	protected AbstractScreen<I, Color> getNextAfterResize() {
 		return new EndGameScreen<I>(toScreenInput(), game, lossOrWin, score);
+	}
+
+	@Override
+	protected boolean isBackButtonKeycode(int keycode) {
+		/* Because getBottomButtonText is overridden */
+		return Keys.ENTER == keycode || Keys.SPACE == keycode;
 	}
 
 	private void addDMText(HTitle<I> title, IAnimate player, IColoredString<Color> text) {
@@ -183,6 +222,17 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 		master.add(desc).align(Align.left);
 
 		master.row();
+	}
+
+	/** @return The number of players that have a level setj */
+	private int nbLevels(List<IAnimate> players) {
+		final int nbp = players.size();
+		int result = 0;
+		for (int i = 0; i < nbp; i++) {
+			if (players.get(i).hasLevel())
+				result++;
+		}
+		return result;
 	}
 
 }

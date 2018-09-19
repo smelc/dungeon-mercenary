@@ -8,6 +8,7 @@ import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.IPlatformDependent;
@@ -73,10 +74,11 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 			return new CreditsScreen<I>(si);
 		else {
 			final HTitle<I> title = getTitle();
+			final boolean useWorldMap = title.useWorldMap();
 			if (save == null) {
 				if (title.useClasses())
 					return new ClassChoosingScreen<I>(si);
-				else if (title.useWorldMap()) {
+				else if (useWorldMap) {
 					@SuppressWarnings("unchecked")
 					final AbstractScreen<RVELevelIdentifier, Color> next = new WorldMapScreen<RVELevelIdentifier>(
 							(ScreenInput<RVELevelIdentifier, Color>) si, null, null);
@@ -86,7 +88,8 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 				} else
 					throw new IllegalStateException("Game should either use classes or world map");
 			} else {
-				if (title.useWorldMap()) {
+				if (useWorldMap && save.nbPlayersWithALevelSet() == 0) {
+					/* Go to world map */
 					@SuppressWarnings("unchecked")
 					final Save<RVELevelIdentifier, Color> isave = (Save<RVELevelIdentifier, Color>) save;
 					@SuppressWarnings("unchecked")
@@ -96,8 +99,14 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 					final AbstractScreen<I, Color> inext = (AbstractScreen<I, Color>) next;
 					return inext;
 				} else {
-					assert save.wsave == null;
-					return new GameScreen<I>(si, save, /* no world save */ null, null);
+					/* Go to dungeon */
+					final WorldSave wsave = save.wsave;
+					/*
+					 * If title uses world map; world save must have been created already. Not
+					 * creating it here.
+					 */
+					assert wsave == null != useWorldMap;
+					return new GameScreen<I>(si, save, wsave, null);
 				}
 			}
 		}

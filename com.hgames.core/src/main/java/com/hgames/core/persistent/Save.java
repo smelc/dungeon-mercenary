@@ -65,4 +65,16 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 				&& this.wsave != null;
 	}
 
+	/** @return The number of players with a level set */
+	public int nbPlayersWithALevelSet() {
+		int result = 0;
+		if (pstates != null) {
+			for (IAnimate player : pstates.keySet()) {
+				if (player.hasLevel())
+					result++;
+			}
+		}
+		return result;
+	}
+
 }
