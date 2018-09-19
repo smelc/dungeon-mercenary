@@ -6,6 +6,7 @@ import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.title.TitleKind;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.IRNG;
 
 /**
@@ -23,9 +24,21 @@ public final class RVEMapGenerator extends SkeletalMapGenerator<RVELevelIdentifi
 	public DungeonGenerator getDungeonGenerator(IRNG stable, RVELevelIdentifier depth) {
 		assert title.getKind() == TitleKind.RVE;
 		final DungeonGenerator dg = buildDungeonGenerator(stable, depth);
-		// FIXME OMA Configure complexity
+		// FIXME RVE Configure complexity
 		configureDungeonGenerator(stable, depth, dg);
 		return dg;
+	}
+
+	@Override
+	protected DungeonGenerator buildDungeonGenerator(IRNG stable, RVELevelIdentifier depth) {
+		final DungeonGenerator dgen = super.buildDungeonGenerator(stable, depth);
+		if (depth.getLessDifficult() == depth)
+			/* Stair up is a starting stair, constraint for looking good tilewise */
+			dgen.setStairValidDirection(Direction.UP, true);
+		if (depth.getMoreDifficult() == depth)
+			/* Stair down is an ending stair, constraint for looking good tilewise */
+			dgen.setStairValidDirection(Direction.UP, true);
+		return dgen;
 	}
 
 	@Override
