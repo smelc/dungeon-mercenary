@@ -118,19 +118,21 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 	protected static /* @Nullable */ Coord toCoord(RVEDungeonKind dungeon) {
 		switch (dungeon) {
 		case EVIL:
-		case GNOLLS:
+			return Coord.get(14, 16);
 		case GOBLINS:
-			return null;
+			return Coord.get(13, 7);
 		case KOBOLDS:
-			return Coord.get(12, 4);
-		case OGRES:
+			return Coord.get(12, 5);
+		case OGRES_N_TROLLS:
+			return Coord.get(12, 14);
 		case ORCS:
-		case TROLLS:
-			return null;
+			return Coord.get(13, 10);
+		case RATS:
+			return Coord.get(11, 3);
 		case UNDEAD_EASY:
 			return Coord.get(9, 8);
 		case UNDEAD_HARD:
-			return null;
+			return Coord.get(9, 14);
 		}
 		throw Exceptions.newUnmatchedISE(dungeon);
 	}
@@ -146,24 +148,31 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 		result.add(now);
 		now = bottomUpTranslate(now, Direction.UP);
 		result.add(now);
-		/* At a crossroad */
+		/* At a crossroad. First castle: rats */
+		assert coord2Dungeon.get(now).equals(RVEDungeonKind.RATS);
+		if (!rvesave.isVanquished(RVEDungeonKind.RATS))
+			return result;
 		/* Left path */
 		result.add(now.translate(Direction.LEFT));
 		/* Right path */
 		now = now.translate(Direction.RIGHT);
 		result.add(now);
 		now = bottomUpTranslate(now, Direction.UP);
-		result.add(now); // The first castle: kobolds
+		result.add(now);
+		now = bottomUpTranslate(now, Direction.UP);
+		result.add(now); // The second castle: kobolds
 		assert coord2Dungeon.get(now).equals(RVEDungeonKind.KOBOLDS);
 		if (rvesave.isVanquished(RVEDungeonKind.KOBOLDS)) {
-			now = bottomUpTranslate(now, Direction.UP);
-			result.add(now);
+			// Towards the church on the left
 			now = now.translate(Direction.LEFT);
 			result.add(now);
 			now = bottomUpTranslate(now, Direction.UP);
 			result.add(now);
 			now = bottomUpTranslate(now, Direction.UP);
 			result.add(now);
+			/* At the crossroad between church and goblins castle */
+			final Coord crossroad = now;
+			/* To the left of the crossroad */
 			now = now.translate(Direction.LEFT);
 			result.add(now);
 			now = now.translate(Direction.LEFT);
@@ -171,6 +180,23 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 			now = bottomUpTranslate(now, Direction.UP);
 			result.add(now);
 			assert coord2Dungeon.get(now).equals(RVEDungeonKind.UNDEAD_EASY);
+			/* To the right of the crossroad */
+			now = crossroad.translate(Direction.RIGHT);
+			result.add(now);
+			now = now.translate(Direction.RIGHT);
+			result.add(now);
+			assert coord2Dungeon.get(now).equals(RVEDungeonKind.GOBLINS);
+		}
+		if (rvesave.isVanquished(RVEDungeonKind.GOBLINS)) {
+			/* Upwards to the orcs */
+			now = toCoord(RVEDungeonKind.GOBLINS);
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			now = bottomUpTranslate(now, Direction.UP);
+			result.add(now);
+			assert coord2Dungeon.get(now).equals(RVEDungeonKind.ORCS);
 		}
 		return result;
 	}
@@ -182,19 +208,21 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 	private static /* @Nullable */ WorldTile toTile(RVEDungeonKind dungeon, boolean vanquished) {
 		switch (dungeon) {
 		case EVIL:
-		case GNOLLS:
+			return vanquished ? WorldTile.DUNGEON_EVIL_VANQUISHED : WorldTile.DUNGEON_EVIL;
 		case GOBLINS:
-			return null;
+			return vanquished ? WorldTile.DUNGEON_GOBLINS_VANQUISHED : WorldTile.DUNGEON_GOBLINS;
 		case KOBOLDS:
 			return vanquished ? WorldTile.DUNGEON_KOBOLDS_VANQUISHED : WorldTile.DUNGEON_KOBOLDS;
-		case OGRES:
+		case OGRES_N_TROLLS:
+			return vanquished ? WorldTile.DUNGEON_OGRES_N_TROLLS_VANQUISHED : WorldTile.DUNGEON_OGRES_N_TROLLS;
 		case ORCS:
-		case TROLLS:
-			return null;
+			return vanquished ? WorldTile.DUNGEON_ORCS_VANQUISHED : WorldTile.DUNGEON_ORCS;
+		case RATS:
+			return vanquished ? WorldTile.DUNGEON_RATS_VANQUISHED : WorldTile.DUNGEON_RATS;
 		case UNDEAD_EASY:
 			return vanquished ? WorldTile.DUNGEON_UNDEAD_EASY_VANQUISHED : WorldTile.DUNGEON_UNDEAD_EASY;
 		case UNDEAD_HARD:
-			return null;
+			return vanquished ? WorldTile.DUNGEON_UNDEAD_HARD_VANQUISHED : WorldTile.DUNGEON_UNDEAD_HARD;
 		}
 		throw Exceptions.newUnmatchedISE(dungeon);
 	}

@@ -39,32 +39,30 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			boolean exotic) {
 		switch (depth) {
 		case KOBOLDS1:
+		case KOBOLDS2:
+		case KOBOLDS3:
 		case EVIL1:
 		case EVIL2:
 		case EVIL3:
 		case EVIL4:
-		case GNOLLS1:
-		case GNOLLS2:
 		case GOBLINS1:
 		case GOBLINS2:
-		case GOBLINS3:
-		case GOBLINS4:
-		case OGRES1:
+		case OGRES_N_TROLLS1:
+		case OGRES_N_TROLLS2:
+		case OGRES_N_TROLLS3:
 		case ORCS1:
 		case ORCS2:
-		case TROLLS1:
-		case TROLLS2:
-		case TROLLS3:
-		case UNDEAD_EASY_1:
-		case UNDEAD_EASY_2:
-		case UNDEAD_HARD_1:
-		case UNDEAD_HARD_2:
-		case UNDEAD_HARD_3:
-		case UNDEAD_HARD_4:
-		case UNDEAD_HARD_5:
-		case UNDEAD_HARD_6:
-		case UNDEAD_HARD_7:
-		case UNDEAD_HARD_8:
+		case RATS1:
+		case UNDEAD_EASY1:
+		case UNDEAD_EASY2:
+		case UNDEAD_HARD1:
+		case UNDEAD_HARD2:
+		case UNDEAD_HARD3:
+		case UNDEAD_HARD4:
+		case UNDEAD_HARD5:
+		case UNDEAD_HARD6:
+		case UNDEAD_HARD7:
+		case UNDEAD_HARD8:
 			final EnumMultiset<MKind> idents = EnumMultiset.noneOf(MKind.class);
 			idents.multiAdd(MKind.RAT, 12);
 			idents.add(MKind.SKELETON);

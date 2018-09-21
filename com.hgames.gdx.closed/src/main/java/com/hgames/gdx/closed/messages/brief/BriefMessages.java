@@ -543,7 +543,7 @@ public final class BriefMessages implements IMessages {
 			return null;
 		case RVE:
 			final RVELevelIdentifier levelID = (RVELevelIdentifier) depth;
-			final String result = bundle.get("welcome_to_oma_level_" + levelID.name());
+			final String result = bundle.get("welcome_to_rve_level_" + levelID.name());
 			return result.startsWith("???") ? /* missing */ null : result;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());

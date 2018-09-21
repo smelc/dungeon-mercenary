@@ -193,7 +193,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 					/* Apply fog of war? */
 					// final double light = core.getLight(j, j);
 					/* The fow doesn't work well because I bet distances are too small, hence: */
-					final double light = distance(povx, povy, i, j);
+					final double light = distance(povx, povy, absx, absy);
 					final WorldTile tile = getFowTile(light / 30d);
 					if (tile != null) {
 						final TextureRegion region = tileToTextureRegion.getTextureRegion(tile);
