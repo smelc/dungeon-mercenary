@@ -92,6 +92,10 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 		fov.computeFOV(povs); // Initialize it
 	}
 
+	public Set<Coord> getAllowedPath() {
+		return allowedPath;
+	}
+
 	public double getLight(int x, int y) {
 		return fov.isValid(x, y) ? (cells[x][y] == null ? 0 : cells[x][y].light) : 0;
 	}

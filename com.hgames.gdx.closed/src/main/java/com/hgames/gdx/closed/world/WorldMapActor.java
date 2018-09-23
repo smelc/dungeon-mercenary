@@ -27,6 +27,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidmath.Coord;
 
 /**
  * @author smelC
@@ -72,6 +73,9 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		final int horizontalCellsDrawn = Math.min(maxHorizontalCellsDrawn, style.mapWidthInCells);
 		final int verticalCellsDrawn = Math.min(maxVerticalCellsDrawn, style.mapHeightInCells);
 
+		final float drawnCellWidth = width / horizontalCellsDrawn;
+		final float drawnCellHeight = height / verticalCellsDrawn;
+
 		final int povx = core.getPovX();
 		final int povy = core.getPovY();
 
@@ -85,7 +89,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		final int regh = verticalCellsDrawn * style.mapCellHeightSize;
 		{
 			final int regx = leftx * style.mapCellWidthSize;
-			final int regy = mapImgHeight - regh;
+			final int regy = (mapImgHeight - regh) - (boty * style.mapCellHeightSize);
 			mapRegion.setRegion(regx, regy, regw, regh);
 		}
 
@@ -100,11 +104,8 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		 * part of the map.
 		 */
 
-		final float drawnCellWidth = width / horizontalCellsDrawn;
-		final float drawnCellHeight = height / verticalCellsDrawn;
-
-		drawCustomFGAndUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn, verticalCellsDrawn, povx,
-				povy);
+		drawCustomFGAndUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn,
+				verticalCellsDrawn, povx, povy);
 
 		/* Draw POV atop */
 		{
@@ -145,6 +146,20 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 					font.draw(batch, text, textx, texty, text.length(), Align.center, false);
 				}
 			}
+			final Color orange = screen.getColorCenter().get(255, 106, 0);
+			for (Coord allowed : core.getAllowedPath()) {
+				if (allowed.x < leftx || (leftx + horizontalCellsDrawn) < allowed.x)
+					/* Now in viewport */
+					continue;
+				if (allowed.y < boty || (boty + verticalCellsDrawn) < allowed.y)
+					/* Now in viewport */
+					continue;
+				final int relx = allowed.x - leftx;
+				final int rely = allowed.y - boty;
+				final float drawnx = x + (relx * drawnCellWidth);
+				final float drawny = y + (rely * drawnCellHeight);
+				GDXUtils.drawRectangleFrame(batch, texture, orange, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+			}
 		}
 	}
 
@@ -181,8 +196,8 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 				final int absx = leftx + i;
 				final int absy = boty + j;
 				final boolean known = core.isKnown(absx, absy);
-				final float drawnx = x + i * drawnCellWidth;
-				final float drawny = y + j * drawnCellHeight;
+				final float drawnx = x + (i * drawnCellWidth);
+				final float drawny = y + (j * drawnCellHeight);
 				if (known) {
 					/* Is there a custom FG ? */
 					final WorldTile fg = core.getAdditionalFG(absx, absy);

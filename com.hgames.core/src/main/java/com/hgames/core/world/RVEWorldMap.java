@@ -142,67 +142,87 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 		Coord now = staticGetPathStart();
 		result.add(now);
 		/* World map is bottom up (contrary to SquidLib) */
-		now = bottomUpTranslate(now, Direction.UP);
-		result.add(now);
-		now = bottomUpTranslate(now, Direction.UP);
-		result.add(now);
-		now = bottomUpTranslate(now, Direction.UP);
-		result.add(now);
+		now = translateAndAdd(now, Direction.UP, result);
+		now = translateAndAdd(now, Direction.UP, result);
+		now = translateAndAdd(now, Direction.UP, result);
 		/* At a crossroad. First castle: rats */
 		assert coord2Dungeon.get(now).equals(RVEDungeonKind.RATS);
 		if (!rvesave.isVanquished(RVEDungeonKind.RATS))
 			return result;
 		/* Left path */
-		result.add(now.translate(Direction.LEFT));
+		now = translateAndAdd(now, Direction.LEFT, result);
 		/* Right path */
-		now = now.translate(Direction.RIGHT);
-		result.add(now);
-		now = bottomUpTranslate(now, Direction.UP);
-		result.add(now);
-		now = bottomUpTranslate(now, Direction.UP);
-		result.add(now); // The second castle: kobolds
+		now = translateAndAdd(toCoord(RVEDungeonKind.RATS), Direction.RIGHT, result);
+		now = translateAndAdd(now, Direction.UP, result);
+		now = translateAndAdd(now, Direction.UP, result);
 		assert coord2Dungeon.get(now).equals(RVEDungeonKind.KOBOLDS);
 		if (rvesave.isVanquished(RVEDungeonKind.KOBOLDS)) {
-			// Towards the church on the left
-			now = now.translate(Direction.LEFT);
-			result.add(now);
-			now = bottomUpTranslate(now, Direction.UP);
-			result.add(now);
-			now = bottomUpTranslate(now, Direction.UP);
-			result.add(now);
+			// To the left
+			now = translateAndAdd(now, Direction.LEFT, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
 			/* At the crossroad between church and goblins castle */
 			final Coord crossroad = now;
 			/* To the left of the crossroad */
-			now = now.translate(Direction.LEFT);
-			result.add(now);
-			now = now.translate(Direction.LEFT);
-			result.add(now); // UNDEAD_EASY castle
-			now = bottomUpTranslate(now, Direction.UP);
+			now = translateAndAdd(now, Direction.LEFT, result);
+			now = translateAndAdd(now, Direction.LEFT, result);
+			now = translateAndAdd(now, Direction.UP, result);
 			result.add(now);
 			assert coord2Dungeon.get(now).equals(RVEDungeonKind.UNDEAD_EASY);
 			/* To the right of the crossroad */
-			now = crossroad.translate(Direction.RIGHT);
-			result.add(now);
-			now = now.translate(Direction.RIGHT);
-			result.add(now);
+			now = translateAndAdd(crossroad, Direction.RIGHT, result);
+			now = translateAndAdd(now, Direction.RIGHT, result);
 			assert coord2Dungeon.get(now).equals(RVEDungeonKind.GOBLINS);
+			// To the right
+			now = toCoord(RVEDungeonKind.KOBOLDS);
+			now = translateAndAdd(now, Direction.RIGHT, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
 		}
 		if (rvesave.isVanquished(RVEDungeonKind.GOBLINS)) {
 			/* Upwards to the orcs */
 			now = toCoord(RVEDungeonKind.GOBLINS);
-			now = bottomUpTranslate(now, Direction.UP);
-			result.add(now);
-			now = bottomUpTranslate(now, Direction.UP);
-			result.add(now);
-			now = bottomUpTranslate(now, Direction.UP);
-			result.add(now);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
 			assert coord2Dungeon.get(now).equals(RVEDungeonKind.ORCS);
+		}
+		if (rvesave.isVanquished(RVEDungeonKind.ORCS)) {
+			/* Upwards to the ogres'n'trolls */
+			now = toCoord(RVEDungeonKind.ORCS);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.LEFT, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			assert coord2Dungeon.get(now).equals(RVEDungeonKind.OGRES_N_TROLLS);
+		}
+		if (rvesave.isVanquished(RVEDungeonKind.OGRES_N_TROLLS)) {
+			/* Left to the undeads hard */
+			now = toCoord(RVEDungeonKind.OGRES_N_TROLLS);
+			now = translateAndAdd(now, Direction.LEFT, result);
+			now = translateAndAdd(now, Direction.LEFT, result);
+			now = translateAndAdd(now, Direction.LEFT, result);
+			assert coord2Dungeon.get(now).equals(RVEDungeonKind.UNDEAD_HARD);
+			/* Right to the evil's castle */
+			now = toCoord(RVEDungeonKind.OGRES_N_TROLLS);
+			now = translateAndAdd(now, Direction.RIGHT, result);
+			now = translateAndAdd(now, Direction.RIGHT, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			now = translateAndAdd(now, Direction.UP, result);
+			assert coord2Dungeon.get(now).equals(RVEDungeonKind.EVIL);
 		}
 		return result;
 	}
 
 	private static Coord staticGetPathStart() {
 		return Coord.get(11, 0);
+	}
+
+	private static Coord translateAndAdd(Coord c, Direction dir, Set<Coord> acc) {
+		final Coord result = bottomUpTranslate(c, dir);
+		acc.add(result);
+		return result;
 	}
 
 	private static /* @Nullable */ WorldTile toTile(RVEDungeonKind dungeon, boolean vanquished) {
