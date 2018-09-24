@@ -68,13 +68,15 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		final float height = getHeight();
 
 		final int maxHorizontalCellsDrawn = MathUtils.floor(width / style.drawnCellSize);
+		assert maxHorizontalCellsDrawn * style.drawnCellSize == width; // Coz the widget should be sized to a multiple
 		final int maxVerticalCellsDrawn = MathUtils.floor(height / style.drawnCellSize);
+		assert maxVerticalCellsDrawn * style.drawnCellSize == height; // Coz the widget should be sized to a multiple
 
 		final int horizontalCellsDrawn = Math.min(maxHorizontalCellsDrawn, style.mapWidthInCells);
 		final int verticalCellsDrawn = Math.min(maxVerticalCellsDrawn, style.mapHeightInCells);
 
-		final float drawnCellWidth = width / horizontalCellsDrawn;
-		final float drawnCellHeight = height / verticalCellsDrawn;
+		final int drawnCellWidth = MathUtils.floor(width / horizontalCellsDrawn);
+		final int drawnCellHeight = MathUtils.floor(height / verticalCellsDrawn);
 
 		final int povx = core.getPovX();
 		final int povy = core.getPovY();
@@ -96,16 +98,15 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		final float x = getX();
 		final float y = getY();
 
-		/* Draw map. If width > regw or height > regh it is stretched */
-		batch.draw(mapRegion, x, y, width, height);
-
-		/*
-		 * We don't have to handle a scale < 1 coz it is handled by only displaying a
-		 * part of the map.
-		 */
-
-		drawCustomFGAndUnknown(batch, leftx, boty, drawnCellWidth, drawnCellHeight, horizontalCellsDrawn,
-				verticalCellsDrawn, povx, povy);
+		for (int i = 0; i < horizontalCellsDrawn; i++) {
+			for (int j = 0; j < verticalCellsDrawn; j++) {
+				final int absx = i + leftx;
+				final int absy = j + boty;
+				final float drawnx = x + (i * drawnCellWidth);
+				final float drawny = y + (j * drawnCellHeight);
+				drawCell(batch, povx, povy, mapRegion, absx, absy, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+			}
+		}
 
 		/* Draw POV atop */
 		{
@@ -246,6 +247,37 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 			else
 				/* We're good to go */
 				return r;
+		}
+	}
+
+	private void drawCell(Batch batch, int povx, int povy, TextureRegion mapRegion, int absx, int absy, float drawnx,
+			float drawny, int drawnCellWidth, int drawnCellHeight) {
+		final boolean known = core.isKnown(absx, absy);
+		if (!known)
+			/* Don't draw anything */
+			return;
+	
+		final int mapImgHeight = mapRegion.getTexture().getHeight(); // Size of the .png file on disk
+		final int regx = absx * style.mapCellWidthSize;
+		final int regy = mapImgHeight - ((absy + 1) * style.mapCellHeightSize);
+		mapRegion.setRegion(regx, regy, style.mapCellWidthSize, style.mapCellHeightSize);
+		batch.draw(mapRegion, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+	
+		/* Is there a custom FG ? */
+		final WorldTile fg = core.getAdditionalFG(absx, absy);
+		if (fg != null) {
+			final TextureRegion region = tileToTextureRegion.getTextureRegion(fg);
+			batch.draw(region, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+		}
+	
+		/* Apply fog of war? */
+		// final double light = core.getLight(j, j);
+		/* The fow doesn't work well because I bet distances are too small, hence: */
+		final double light = distance(povx, povy, absx, absy);
+		final WorldTile tile = getFowTile(light / 30d);
+		if (tile != null) {
+			final TextureRegion region = tileToTextureRegion.getTextureRegion(tile);
+			batch.draw(region, drawnx, drawny, drawnCellWidth, drawnCellHeight);
 		}
 	}
 

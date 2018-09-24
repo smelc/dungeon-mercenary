@@ -42,13 +42,18 @@ public class RosaceActor extends Actor implements Disposable {
 		}
 	}
 
-	public void pressed(Direction direction) {
+	/**
+	 * @param direction
+	 * @param honored
+	 *            Whether the direction could be honored
+	 */
+	public void pressed(Direction direction, boolean honored) {
 		if (dir2Color == null)
 			dir2Color = new EnumMap<Direction, Color>(Direction.class);
 
 		final float duration = 1f;
 		final Color now = Color.WHITE;
-		final Color target = Color.RED;
+		final Color target = honored ? Color.GREEN : Color.RED;
 		final Color c = new Color();
 		c.set(now); // Record starting color
 		final ColorAction go = Actions.color(/* end color */target, duration * 0.5f);

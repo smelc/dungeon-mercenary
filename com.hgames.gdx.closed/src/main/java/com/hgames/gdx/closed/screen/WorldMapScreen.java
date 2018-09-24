@@ -150,8 +150,10 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			final WorldMapUIService service = new WorldMapUIService();
 			worldMap = new WorldMapActor<I>(this, sty, tileToTextureRegion, wsave, service);
 			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
+			assert mapWidth % cellSize == 0;
 			final int idealMapHeight = ssm.screenHeight;
 			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
+			assert mapHeight % cellSize == 0;
 			final float xOffset = (idealMapWidth - mapWidth) / 2;
 			final float yOffset = (idealMapHeight - mapHeight) / 2;
 			worldMap.setSize(mapWidth, mapHeight);
@@ -226,7 +228,10 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 					needSave |= true;
 				}
 				if (rosace != null)
-					rosace.pressed(dir);
+					rosace.pressed(dir, true);
+			} else {
+				if (rosace != null)
+					rosace.pressed(dir, false);
 			}
 		}
 	}
