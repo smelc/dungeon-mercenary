@@ -64,6 +64,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	protected final IKeysInterpretation keys;
 	protected /* @Nullable */ WorldMapActor<I> worldMap;
 	protected /* @Nullable */ RosaceActor rosace;
+	protected /* @Nullable */ MenusManager menus;
 	protected final TilesMapping mapping;
 
 	/** it's either null or {@link Save#isWorldOnly()} doesn't hold */
@@ -148,14 +149,21 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 					MAP_CELL_SIZE, MAP_CELL_SIZE);
 			assert wsave != null;
 			final WorldMapUIService service = new WorldMapUIService();
+			menus = service;
 			worldMap = new WorldMapActor<I>(this, sty, tileToTextureRegion, wsave, service);
-			final int mapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
-			assert mapWidth % cellSize == 0;
+			final int rectMapWidth = MathUtils.floor(idealMapWidth / cellSize) * cellSize;
+			assert rectMapWidth % cellSize == 0;
 			final int idealMapHeight = ssm.screenHeight;
-			final int mapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
-			assert mapHeight % cellSize == 0;
-			final float xOffset = (idealMapWidth - mapWidth) / 2;
-			final float yOffset = (idealMapHeight - mapHeight) / 2;
+			final int rectMapHeight = MathUtils.floor(idealMapHeight / cellSize) * cellSize;
+			assert rectMapHeight % cellSize == 0;
+			float xOffset = (idealMapWidth - rectMapWidth) / 2;
+			float yOffset = (idealMapHeight - rectMapHeight) / 2;
+			final int mapWidth = Math.min(rectMapWidth, rectMapHeight);
+			assert mapWidth <= rectMapWidth;
+			xOffset += (rectMapWidth - mapWidth) / 2;
+			final int mapHeight = Math.min(rectMapWidth, rectMapHeight);
+			assert mapHeight <= rectMapHeight;
+			yOffset += (rectMapHeight - mapHeight) / 2;
 			worldMap.setSize(mapWidth, mapHeight);
 			worldMap.setPosition(rosaceWidth + xOffset, yOffset);
 
@@ -272,11 +280,13 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		return new InputAdapter() {
 			@Override
 			public boolean keyDown(int keycode) {
-				return GameInputProcessor.getArrowDirection(keycode) != null;
+				return shouldHandle() && GameInputProcessor.getArrowDirection(keycode) != null;
 			}
 
 			@Override
 			public boolean keyUp(int keycode) {
+				if (!shouldHandle())
+					return false;
 				final Direction dir = GameInputProcessor.getArrowDirection(keycode);
 				if (dir != null) {
 					handleDirection(dir);
@@ -287,12 +297,22 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 
 			@Override
 			public boolean keyTyped(char character) {
+				if (!shouldHandle())
+					return false;
 				final Direction dir = keys.getDirection(character);
 				if (dir != null) {
 					handleDirection(dir);
 					return true;
 				} else
 					return false;
+			}
+
+			private boolean shouldHandle() {
+				/*
+				 * A menu is being shown, we don't want to intercept its shortcut (for example
+				 * 'n' which is both a vim shortcut and a shortcut in English YesNoPanel).
+				 */
+				return menus == null || !menus.isDisplayingPanel();
 			}
 		};
 	}
