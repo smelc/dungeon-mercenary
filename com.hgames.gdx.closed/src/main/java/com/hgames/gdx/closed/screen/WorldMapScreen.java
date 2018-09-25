@@ -264,8 +264,12 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			@Override
 			public boolean keyUp(int keycode) {
 				if (isBackKeycode(keycode)) {
-					back |= true;
-					dispose();
+					if (menus != null && menus.isDisplayingPanel()) {
+						menus.clearPanel(false);
+					} else {
+						back |= true;
+						dispose();
+					}
 					return true;
 				}
 				return false;
@@ -399,7 +403,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		protected float getPanelMaxSize(boolean widthOrHeight) {
 			if (worldMap == null)
 				return 0;
-			return ((widthOrHeight ? worldMap.getWidth() : worldMap.getHeight()) / 4) * 3;
+			return widthOrHeight ? worldMap.getWidth() : worldMap.getHeight(); // / 4) * 3;
 		}
 
 		@Override
@@ -425,7 +429,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		}
 
 		private float getPanelPreferredWidth() {
-			return getPanelMaxSize(true) * MenusManager.MENU_WIDTH_RATIO;
+			return getPanelMaxSize(true) * (7f / 8f); // * MenusManager.MENU_WIDTH_RATIO;
 		}
 
 		private <T extends Actor & HPanel> void openPanel(T actor, boolean takeFocus) {

@@ -49,13 +49,13 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 	 */
 	public TextAndChoicesPanel(HAssetManager ham, TextAndChoicesStyle sty, List<? extends IColoredString<Color>> text,
 			List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
-		setDebug(true);
 		assert !shelper.isVertical();
 		this.panelKind = PanelKind.INGAME;
 
 		/* The text */
 		final boolean wrap = true;
 		final TextPanel textPanel = new TextPanel(sty.font, text, panelKind, wrap);
+		textPanel.setWidth(sty.width);
 		add(textPanel).align(Align.left).prefWidth(sty.width);
 
 		/* The menu */

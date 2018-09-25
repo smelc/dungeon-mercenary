@@ -39,7 +39,6 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.closed.GDXGame;
@@ -495,12 +494,7 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	@Override
 	protected float getPanelMaxSize(boolean widthOrHeight) {
 		final SizeManager szm = game.getSizeManager();
-		if (widthOrHeight) {
-			final HTitle<?> title = screen.getTitle();
-			return Math.max(0, (szm.mapMaximumVisibleVerticalCells - 2 - (title.showsInventoryBar() ? 1 : 0))
-					* szm.cellPixelsHeight);
-		} else
-			return Math.max(0, (szm.mapMaximumVisibleHorizontalCells - 2) * szm.cellPixelsWidth);
+		return widthOrHeight ? szm.mapMaximumVisibleHorizontalPixels : szm.mapMaximumVisibleVerticalPixels;
 	}
 
 	@Override
