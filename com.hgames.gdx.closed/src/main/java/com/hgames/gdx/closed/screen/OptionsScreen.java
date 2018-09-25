@@ -92,7 +92,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		switch (getIPlatformDependent().getPlatform()) {
 		case ANDROID:
-		case DESKTOP_IOS:
+		case APPLE_PHONE:
 		case HTML:
 			// Fullscreen doesn't make sense
 			break;

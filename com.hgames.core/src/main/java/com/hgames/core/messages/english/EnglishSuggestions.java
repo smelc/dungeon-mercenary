@@ -89,12 +89,12 @@ public class EnglishSuggestions implements ISuggestions {
 		result.append(enDir + ". For that, you should ", null);
 		switch (platform) {
 		case ANDROID:
+		case APPLE_PHONE:
 			result.append("press the '", null);
 			result.append("Dash", t);
 			result.append(" button on the screen's left, and then do a move to the " + enDir + ".", null);
 			break;
 		case DESKTOP:
-		case DESKTOP_IOS:
 		case HTML:
 			result.append("press ", null);
 			result.append("shift", t);

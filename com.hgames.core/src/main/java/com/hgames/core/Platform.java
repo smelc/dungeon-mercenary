@@ -6,16 +6,15 @@ package com.hgames.core;
  * @author smelC
  */
 public enum Platform {
-	// FIXME RENAME DESKTOP_IOS into APPLE_PHONE
-	ANDROID, DESKTOP, DESKTOP_IOS, HTML;
+	ANDROID, DESKTOP, APPLE_PHONE, HTML;
 
 	public boolean isKeyboardAvailable() {
 		switch (this) {
 		case ANDROID:
+		case APPLE_PHONE:
 			return false;
 		case DESKTOP:
 		case HTML:
-		case DESKTOP_IOS:
 			return true;
 		}
 		throw Utils.newUnmatchedISE(this);

@@ -186,9 +186,9 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		case HTML:
 			Gdx.app.exit();
 			break;
-		case DESKTOP_IOS:
-			// When iOS is added, don't call app.exit (see Gdx.app.exit()
-			// about that)
+		case APPLE_PHONE:
+			// Nothing done (see Gdx.app.exit() about that)
+			break;
 		}
 	}
 
@@ -313,7 +313,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 			return false;
 		case ANDROID:
 		case DESKTOP:
-		case DESKTOP_IOS:
+		case APPLE_PHONE:
 			break;
 		}
 
@@ -331,6 +331,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		if (gamejoltAPI == null || !title.hasGameJoltAchievements()) {
 			switch (getPlatform()) {
 			case ANDROID:
+			case APPLE_PHONE:
 				Global.log(Tags.ACHIEVEMENTS,
 						"I'm running on Android, hence achievements/highscores will live as long as the session",
 						false);
@@ -347,7 +348,6 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 					return new KongregateAchievementsAndHighScoresCenter(title, kapi);
 				}
 			case DESKTOP:
-			case DESKTOP_IOS:
 				/* Use the local files */
 				Global.log(Tags.ACHIEVEMENTS,
 						"I'm running on non-GameJolt desktop||GameJolt-unsupported game, hence reading/writing achievements from/on disk",
