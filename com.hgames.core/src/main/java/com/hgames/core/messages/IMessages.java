@@ -397,6 +397,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String forgettingAllHisWoundsTheFooEntersARagingFury(IAnimate animate, boolean drinkOrSpill);
 
+	public String Fullscreen();
+
 	public IClassesDescriptions getClassesDescriptions();
 
 	/** @return The color of the last message */
@@ -510,6 +512,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public <T> IColoredString<T> noEligibleRunicToTransmuteAtForge(HColorCenter<T> hcc, Forge forge);
 
 	public String ok();
+
+	public String ONOrOFF(boolean onOrOff);
 
 	/** @return The text for the "Options" button */
 	public String Options();

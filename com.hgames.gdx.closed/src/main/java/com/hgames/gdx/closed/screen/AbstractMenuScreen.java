@@ -11,8 +11,6 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.hgames.core.Global;
-import com.hgames.core.IKeysInterpretation;
-import com.hgames.core.KeysInterpretation;
 import com.hgames.core.Utils;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
@@ -37,8 +35,6 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
  */
 public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Color> {
 
-	protected final IKeysInterpretation keysInterpretation;
-
 	/**
 	 * Reset to {@code null} if you want to change the menu's content without
 	 * changing the Screen
@@ -47,7 +43,6 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 	protected AbstractMenuScreen(ScreenInput<I, Color> si) {
 		super(si);
-		this.keysInterpretation = new KeysInterpretation();
 	}
 
 	@Override
@@ -154,7 +149,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 			@Override
 			public boolean keyTyped(InputEvent event, char character) {
-				final Boolean offset = keysInterpretation.isOffset(character);
+				final Boolean offset = keys.isOffset(character);
 				return offset != null && internalResize(offset.booleanValue());
 			}
 

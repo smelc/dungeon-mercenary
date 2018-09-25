@@ -6,6 +6,7 @@ package com.hgames.core;
  * @author smelC
  */
 public enum Platform {
+	// FIXME RENAME DESKTOP_IOS into APPLE_PHONE
 	ANDROID, DESKTOP, DESKTOP_IOS, HTML;
 
 	public boolean isKeyboardAvailable() {

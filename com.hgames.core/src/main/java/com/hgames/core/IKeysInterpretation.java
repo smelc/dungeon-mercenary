@@ -15,6 +15,10 @@ public interface IKeysInterpretation {
 
 	public /* @Nullable */ Action getAction(char c);
 
+	public String getFullScreenString();
+
+	public boolean isFullScreen(int keycode);
+
 	public boolean isBackSpace(char c);
 
 	public boolean isEscape(char c);

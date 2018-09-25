@@ -1,6 +1,5 @@
 package com.hgames.gdx.closed;
 
-import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 
@@ -19,7 +18,7 @@ public class AnywhereInputProcessor extends InputAdapter {
 
 	@Override
 	public boolean keyDown(int keycode) {
-		if (keycode == Input.Keys.F11) {
+		if (screen.getKeys().isFullScreen(keycode)) {
 			screen.toggleFullScreen();
 			return true;
 		} else

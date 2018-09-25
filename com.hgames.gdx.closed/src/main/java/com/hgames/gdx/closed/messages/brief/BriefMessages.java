@@ -632,8 +632,12 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String Fullscreen() {
+		return bundle.get("Fullscreen");
+	}
+
+	@Override
 	public IClassesDescriptions getClassesDescriptions() {
-		// TODO
 		return null;
 	}
 
@@ -921,6 +925,11 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String ok() {
 		return bundle.get("OK");
+	}
+
+	@Override
+	public String ONOrOFF(boolean onOrOff) {
+		return bundle.get(onOrOff ? "ON" : "OFF");
 	}
 
 	@Override

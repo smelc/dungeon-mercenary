@@ -18,8 +18,6 @@ import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
-import com.hgames.core.IKeysInterpretation;
-import com.hgames.core.KeysInterpretation;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
@@ -63,7 +61,6 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 
 	protected boolean needSave = false;
 
-	protected final IKeysInterpretation keys;
 	protected /* @Nullable */ WorldMapActor<I> worldMap;
 	protected /* @Nullable */ RosaceActor rosace;
 	protected /* @Nullable */ MenusManager menus;
@@ -78,7 +75,6 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	public WorldMapScreen(ScreenInput<I, Color> si, /* @Nullable */ Save<I, Color> save,
 			/* @Nullable */ WorldSave wsave) {
 		super(si);
-		this.keys = new KeysInterpretation();
 		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
 		this.save = save == null || save.isWorldOnly() ? null : null;
 		/* Take WorldSave from Save if available, otherwise initialize it */

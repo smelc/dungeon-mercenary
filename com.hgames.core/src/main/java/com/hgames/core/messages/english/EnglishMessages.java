@@ -1394,6 +1394,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String Fullscreen() {
+		return briefs.Fullscreen();
+	}
+
+	@Override
 	public IClassesDescriptions getClassesDescriptions() {
 		return classesDescs;
 	}
@@ -1689,6 +1694,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String ok() {
 		return briefs.ok();
+	}
+
+	@Override
+	public String ONOrOFF(boolean onOrOff) {
+		return briefs.ONOrOFF(onOrOff);
 	}
 
 	@Override

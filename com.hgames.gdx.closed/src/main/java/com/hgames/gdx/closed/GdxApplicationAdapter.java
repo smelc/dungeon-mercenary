@@ -7,6 +7,8 @@ import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.utils.I18NBundle;
 import com.hgames.core.Global;
+import com.hgames.core.IKeysInterpretation;
+import com.hgames.core.KeysInterpretation;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.HProperties;
@@ -203,8 +205,9 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final int w = Gdx.graphics.getWidth();
 			final int h = Gdx.graphics.getHeight();
 			screenSize = Coord.get(w, h);
+			final IKeysInterpretation keys = new KeysInterpretation();
 			@SuppressWarnings({ "rawtypes", "unchecked" })
-			final ScreenInput si = new ScreenInput(ipb, ipd, assetManager, screenSize, colorCenter,
+			final ScreenInput si = new ScreenInput(ipb, ipd, keys, assetManager, screenSize, colorCenter,
 					ipb);
 			@SuppressWarnings({ "rawtypes", "unchecked" })
 			final StartupScreen startupScreen = new StartupScreen(si);

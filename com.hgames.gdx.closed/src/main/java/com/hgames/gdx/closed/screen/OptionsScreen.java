@@ -90,6 +90,17 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		addStatusPanelPositionChoice(platform, props, font, master, colorFocused, titleRightPad);
 
+		switch (getIPlatformDependent().getPlatform()) {
+		case ANDROID:
+		case DESKTOP_IOS:
+		case HTML:
+			// Fullscreen doesn't make sense
+			break;
+		case DESKTOP:
+			addFullscreenChoice(props, font, master, colorFocused, titleRightPad);
+			break;
+		}
+
 		return master;
 	}
 
@@ -180,6 +191,42 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 				final HProperties cur = platform.getProperties();
 				cur.setBooleanProperty(key, value);
 				platform.writePreferences(cur);
+			}
+		};
+		master.add(brackets);
+		master.row();
+	}
+
+	private void addFullscreenChoice(HProperties props, BitmapFont font, Table master, Color colorFocused,
+			float titleRightPad) {
+		/* Add title */
+		addOptionTitleLabel(master, font, msgs.Fullscreen() + " (" + keys.getFullScreenString() + ")", titleRightPad);
+
+		/* Add chooser */
+		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
+		final int leftIdx = 0; // ON
+		final int rightIdx = 1; // OFF
+		choices.add(msgs.ONOrOFF(true));
+		choices.add(msgs.ONOrOFF(false));
+		final int defaultChoice = PlatformDependent.getPreferFullscreen(props) ? leftIdx : rightIdx;
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
+				colorFocused) {
+			@Override
+			protected void handleSelection(int idx) {
+				final boolean value;
+				if (idx == leftIdx)
+					value = true;
+				else if (idx == rightIdx)
+					value = false;
+				else {
+					Global.errLog(Tags.MENUS, "Unrecognized preferred font index: " + idx);
+					return;
+				}
+				/* These calls write the property */
+				if (value)
+					OptionsScreen.this.switchToFullScreen();
+				else
+					OptionsScreen.this.switchToWindowedMode();
 			}
 		};
 		master.add(brackets);

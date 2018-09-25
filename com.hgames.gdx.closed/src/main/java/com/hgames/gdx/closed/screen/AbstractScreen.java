@@ -47,6 +47,7 @@ import squidpony.squidmath.Coord;
 public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color> extends AbstractSquidScreen<T> {
 
 	protected final Global global;
+	protected final IKeysInterpretation keys;
 
 	protected IMessages msgs;
 	private final HAssetManager assetManager;
@@ -57,6 +58,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	public AbstractScreen(ScreenInput<I, T> si) {
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
+		this.keys = si.keys;
 		this.assetManager = si.assetManager;
 		this.hcc = si.colorCenter;
 		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
@@ -67,6 +69,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	public AbstractScreen(ScreenInput<I, T> si, IMessages msgs, Global global) {
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
+		this.keys = si.keys;
 		this.assetManager = si.assetManager;
 		this.hcc = si.colorCenter;
 		this.msgs = msgs;
@@ -99,6 +102,10 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 	public final IPlatformDependent<I> getIPlatformDependent() {
 		return ipd;
+	}
+
+	public final IKeysInterpretation getKeys() {
+		return keys;
 	}
 
 	public final IMessages getMessages() {
@@ -208,7 +215,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	public final ScreenInput<I, T> toScreenInput() {
-		return new ScreenInput<I, T>(ipb, ipd, assetManager, sizeManager.toScreenSize(), hcc, ipb);
+		return new ScreenInput<I, T>(ipb, ipd, keys, assetManager, sizeManager.toScreenSize(), hcc, ipb);
 	}
 
 	/**
@@ -282,7 +289,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return ham.getSerifFont((szm.cellWidth * 3) / 2, false);
 	}
 
-	private void switchToFullScreen() {
+	protected void switchToFullScreen() {
 		final IPlatformDependent<?> ipd_ = getIPlatformDependent();
 		final HProperties prefs = ipd_.getProperties();
 		/* Save size of windowed mode */
@@ -297,7 +304,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 				+ dm.height + " to fullscreen");
 	}
 
-	private void switchToWindowedMode() {
+	protected void switchToWindowedMode() {
 		final IPlatformDependent<?> ipd_ = getIPlatformDependent();
 		final HProperties prefs = ipd_.getProperties();
 		final DisplayMode dm = Gdx.graphics.getDisplayMode();
@@ -336,13 +343,16 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 		public final IPanelBuilder hpb;
 		public final IPlatformDependent<I> ipd;
-
-		private final int mapCellSize;
 		public final Coord screenSize;
 
-		public ScreenInput(IPanelBuilder ipb, IPlatformDependent<I> ipd, HAssetManager assetManager, Coord screenSize,
+		private final IKeysInterpretation keys;
+		private final int mapCellSize;
+
+		public ScreenInput(IPanelBuilder ipb, IPlatformDependent<I> ipd, IKeysInterpretation keys,
+				HAssetManager assetManager, Coord screenSize,
 				HColorCenter<T> colorCenter, IPanelBuilder hpb) {
 			this.ipd = ipd;
+			this.keys = keys;
 			this.assetManager = assetManager;
 			this.screenSize = screenSize;
 			this.mapCellSize = getCellSize(ipb, ipd, screenSize.x, screenSize.y);

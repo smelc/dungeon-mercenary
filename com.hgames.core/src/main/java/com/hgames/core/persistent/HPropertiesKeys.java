@@ -34,7 +34,7 @@ public class HPropertiesKeys {
 	public static final String LIFE_OR_HEALTH_SUGGESTION = "LIFE_OR_HEALTH_SUGGESTION";
 	/**
 	 * Whether the user prefers fullscreen. Makes sense only on desktop. It is a
-	 * boolean property.
+	 * Boolean property.
 	 */
 	public static final String PREFER_FULLSCREEN = "PREFER_FULLSCREEN";
 
