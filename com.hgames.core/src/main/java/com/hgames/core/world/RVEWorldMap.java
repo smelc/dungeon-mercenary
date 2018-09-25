@@ -28,15 +28,13 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 	private final Map<Coord, RVEDungeonKind> coord2Dungeon;
 	private final IMessages msgs;
 	private final RVEWorldSave save;
-	private final WorldMapUIService<RVELevelIdentifier> ui;
 
 	private RVEWorldMap(HTitle<RVELevelIdentifier> title, IMessages msgs, int width, int height, WorldSave wsave,
 			RVEWorldSave rvesave, Set<Coord> allowedPath, WorldMapUIService<RVELevelIdentifier> ui,
 			Map<Coord, RVEDungeonKind> coord2Dungeon) {
-		super(title, width, height, wsave, allowedPath);
+		super(title, width, height, wsave, allowedPath, ui);
 		assert title.getKind() == TitleKind.RVE;
 		this.msgs = msgs;
-		this.ui = ui;
 		this.coord2Dungeon = coord2Dungeon;
 		this.save = rvesave;
 	}

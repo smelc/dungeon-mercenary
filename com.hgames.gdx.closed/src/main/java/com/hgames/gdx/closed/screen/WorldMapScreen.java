@@ -65,6 +65,8 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	protected /* @Nullable */ RosaceActor rosace;
 	protected /* @Nullable */ MenusManager menus;
 	protected final TilesMapping mapping;
+	protected int mapWidthInCells;
+	protected int mapHeightInCells;
 
 	/** it's either null or {@link Save#isWorldOnly()} doesn't hold */
 	protected final /* @Nullable */ Save<I, Color> save;
@@ -141,9 +143,9 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			assert bucket != null;
 			final int mapPixelsWidth = bucket == null ? 0 : bucket.w;
 			final int mapPixelsHeight = bucket == null ? 0 : bucket.h;
-			final int mapWidthInCells = mapPixelsWidth / MAP_CELL_SIZE;
+			mapWidthInCells = mapPixelsWidth / MAP_CELL_SIZE;
 			assert (mapWidthInCells * MAP_CELL_SIZE) == mapPixelsWidth;
-			final int mapHeightInCells = mapPixelsHeight / MAP_CELL_SIZE;
+			mapHeightInCells = mapPixelsHeight / MAP_CELL_SIZE;
 			assert (mapHeightInCells * MAP_CELL_SIZE) == mapPixelsHeight;
 			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells,
 					MAP_CELL_SIZE, MAP_CELL_SIZE);
@@ -206,7 +208,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		}
 
 		if (needSave && locsave != null) {
-			Global.infoLog(Tags.STORAGE, "World map needs saving");
+			Global.infoLog(Tags.STORAGE, "Saving world map");
 			getIPlatformDependent().save(locsave);
 		}
 
@@ -352,6 +354,16 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			WorldMapScreen.this.dungeon = levelID;
 			closeAnyPanel();
 			WorldMapScreen.this.dispose();
+		}
+
+		@Override
+		public void knownCellsExtension(int x, int y) {
+			if (mapWidthInCells == 0 || mapHeightInCells == 0) {
+				assert false;
+				return;
+			}
+			wsave.setKnown(x, y, mapWidthInCells, mapHeightInCells);
+			needSave |= true;
 		}
 
 		@Override

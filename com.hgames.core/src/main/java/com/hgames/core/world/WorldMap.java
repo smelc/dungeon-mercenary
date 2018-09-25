@@ -26,6 +26,7 @@ import squidpony.squidmath.Coord;
 public abstract class WorldMap<I extends ILevelIdentifier> {
 
 	protected final HTitle<I> title;
+	protected final WorldSave wsave;
 
 	private final Set<Coord> allowedPath;
 
@@ -38,6 +39,8 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 	/** For {@link #fov} */
 	private final List<WorldMapLightSource> povs;
 
+	protected final WorldMapUIService<I> ui;
+
 	private static final int VIEW_DISTANCE = 4;
 
 	/**
@@ -49,9 +52,12 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 	 *            The map's height
 	 * @param wsave
 	 */
-	public WorldMap(HTitle<I> title, int width, int height, WorldSave wsave, Set<Coord> allowedPath) {
+	public WorldMap(HTitle<I> title, int width, int height, WorldSave wsave, Set<Coord> allowedPath,
+			WorldMapUIService<I> ui) {
 		this.title = title;
+		this.wsave = wsave;
 		this.allowedPath = allowedPath;
+		this.ui = ui;
 		if (!wsave.isPovInitialized()) {
 			final Coord start = getPathStart();
 			wsave.posx = start.x;
@@ -88,6 +94,14 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 			protected double getResistance(int x, int y) {
 				return 0.1;
 			}
+
+			@Override
+			protected boolean unionLight(WorldMapLightSource source, WorldMapCell cell, double v, int x, int y) {
+				final boolean known = cell.known;
+				if (!known && 0.0 < v)
+					WorldMap.this.ui.knownCellsExtension(x, y);
+				return super.unionLight(source, cell, v, x, y);
+			}
 		};
 		fov.computeFOV(povs); // Initialize it
 	}
@@ -96,6 +110,7 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 		return allowedPath;
 	}
 
+	@Deprecated
 	public double getLight(int x, int y) {
 		return fov.isValid(x, y) ? (cells[x][y] == null ? 0 : cells[x][y].light) : 0;
 	}
@@ -118,7 +133,8 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 	}
 
 	public boolean isKnown(int x, int y) {
-		return fov.isValid(x, y) && cells[x][y] != null && cells[x][y].known;
+		// lhs: known in a session before, rhs: known now
+		return wsave.isKnown(x, y) || (fov.isValid(x, y) && cells[x][y] != null && cells[x][y].known);
 	}
 
 	/** @return Whether the move is valid */

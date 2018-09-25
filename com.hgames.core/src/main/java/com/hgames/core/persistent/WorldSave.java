@@ -2,6 +2,9 @@ package com.hgames.core.persistent;
 
 import java.io.Serializable;
 
+import com.hgames.core.Global;
+import com.hgames.rhogue.Tags;
+
 /**
  * Data related to the world that is saved
  * 
@@ -24,11 +27,44 @@ public class WorldSave implements Serializable {
 	/** Data that is game specific */
 	public Object gameSpecific;
 
+	/** Cells of the world map that have been seen */
+	private /* @ NUllable */ boolean[][] known;
+
 	private static final long serialVersionUID = 2782748920315727329L;
 
 	public WorldSave() {
 		this.posx = -1; /* invalid */
 		this.posy = -1; /* invalid */
+	}
+
+	public boolean setKnown(int x, int y, int width, int height) {
+		if (width <= x) {
+			Global.errLog(Tags.GAME, "OOB x access in world map initialization: " + x);
+			return false;
+		}
+		if (height <= y) {
+			Global.errLog(Tags.GAME, "OOB y access in world map initialization: " + y);
+			return false;
+		}
+		if (known == null)
+			known = new boolean[width][height];
+		known[x][y] = true;
+		return true;
+	}
+
+	public boolean isKnown(int x, int y) {
+		if (known == null)
+			return false;
+		if (known.length <= x) {
+			Global.errLog(Tags.GAME, "OOB x access in world map: " + x);
+			return false;
+		}
+		final boolean[] ys = known[x];
+		if (ys.length <= y) {
+			Global.errLog(Tags.GAME, "OOB y access in world map: " + y);
+			return false;
+		}
+		return ys[y];
 	}
 
 	public boolean isPovInitialized() {

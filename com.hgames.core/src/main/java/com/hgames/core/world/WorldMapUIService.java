@@ -14,6 +14,9 @@ public interface WorldMapUIService<I extends ILevelIdentifier> {
 
 	public void enterDungeon(I levelID);
 
+	/** Callback done when cell (x, y) is set to known */
+	public void knownCellsExtension(int x, int y);
+
 	public void openYesNoPanel(IColoredString<? extends IColor> text, Runnable atYes, Runnable atNo);
 
 }
