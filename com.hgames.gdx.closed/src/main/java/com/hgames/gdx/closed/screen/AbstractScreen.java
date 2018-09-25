@@ -211,12 +211,16 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return new ScreenInput<I, T>(ipb, ipd, assetManager, sizeManager.toScreenSize(), hcc, ipb);
 	}
 
-	protected Actor buildZSpinner(boolean plugInputProcessor) {
+	/**
+	 * @param csize
+	 *            The cell size to use or anything negative to find it automatically
+	 */
+	protected Actor buildZSpinner(boolean plugInputProcessor, int csize) {
 		/*
 		 * Valid call, because called after buildMenu hence preferred cell size has been
 		 * saved
 		 */
-		final int cellSize = getCellSize();
+		final int cellSize = 0 <= csize ? csize : getCellSize();
 		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
 		final float x = sizeManager.screenWidth - (cellSize * 2) - NPD_BORDER_SIZE;
 		final float y = sizeManager.cellHeight;
@@ -244,7 +248,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			});
 		}
 
-		return borderer;
+		return result;
 	}
 
 	/** @return The preferred cell size (in pixels) */

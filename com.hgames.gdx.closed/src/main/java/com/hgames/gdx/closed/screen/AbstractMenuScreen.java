@@ -72,7 +72,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		menu = buildMenu();
 		menu.setPosition(sizeManager.screenWidth / 3, 0);
 		stage.addActor(menu);
-		stage.addActor(buildZSpinner(false));
+		stage.addActor(buildZSpinner(false, -1));
 
 		menu.addListener(buildMenuInputListener());
 

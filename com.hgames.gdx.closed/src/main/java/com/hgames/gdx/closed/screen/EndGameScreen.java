@@ -58,7 +58,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 	protected void afterStageCreation() {
 		super.afterStageCreation();
 		assert stage != null;
-		final Actor zspinner = buildZSpinner(true);
+		final Actor zspinner = buildZSpinner(true, -1);
 		stage.addActor(zspinner);
 		if (stage.getScrollFocus() == null)
 			stage.setScrollFocus(zspinner);

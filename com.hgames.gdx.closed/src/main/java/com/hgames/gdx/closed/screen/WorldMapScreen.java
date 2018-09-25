@@ -13,6 +13,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
@@ -120,17 +122,20 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final HAssetManager assets = getAssetManager();
 
-		final float rosaceWidth = ssm.screenWidth / 6;
-		final float idealMapWidth = ssm.screenWidth - rosaceWidth;
+		final float leftWidth = ssm.screenWidth / 6;
 
 		{
 			/* The rosace */
 			final RosaceActorStyle sty = new RosaceActorStyle(false);
 			rosace = new RosaceActor(assets, sty);
-			rosace.setSize(rosaceWidth, rosaceWidth);
+			rosace.setSize(leftWidth, leftWidth);
 			rosace.setPosition(0, (ssm.screenHeight - rosace.getHeight()) / 2);
 			stage.addActor(rosace);
 		}
+
+		final int cellSize = getCellSize();
+		final Actor spinner = buildZSpinner(true, (cellSize / 3) * 2);
+		final float idealMapWidth = ssm.screenWidth - leftWidth;
 
 		{
 			/* The map */
@@ -144,7 +149,6 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			assert (mapWidthInCells * MAP_CELL_SIZE) == mapPixelsWidth;
 			final int mapHeightInCells = mapPixelsHeight / MAP_CELL_SIZE;
 			assert (mapHeightInCells * MAP_CELL_SIZE) == mapPixelsHeight;
-			final int cellSize = getCellSize();
 			final WorldMapActorStyle sty = new WorldMapActorStyle(cellSize, mapWidthInCells, mapHeightInCells,
 					MAP_CELL_SIZE, MAP_CELL_SIZE);
 			assert wsave != null;
@@ -165,11 +169,18 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			assert mapHeight <= rectMapHeight;
 			yOffset += (rectMapHeight - mapHeight) / 2;
 			worldMap.setSize(mapWidth, mapHeight);
-			worldMap.setPosition(rosaceWidth + xOffset, yOffset);
+			worldMap.setPosition(leftWidth + xOffset, yOffset);
 
 			stage.addActor(worldMap);
 
 			Gdx.graphics.requestRendering();
+		}
+
+		{
+			/* Spinner */
+			spinner.setPosition((leftWidth - spinner.getWidth()) / 2, 0);
+			stage.addActor(spinner);
+			stage.setScrollFocus(spinner);
 		}
 
 		/* Input */
@@ -273,6 +284,13 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		result.add(buildDirectionsInputProcessor());
 		assert stage != null;
 		result.add(stage);
+		assert worldMap != null;
+		worldMap.addListener(new InputListener() {
+			@Override
+			public boolean scrolled(InputEvent event, float x, float y, int amount) {
+				return internalResize(amount < 0);
+			}
+		});
 		return result;
 	}
 
