@@ -49,12 +49,12 @@ import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.ChooseBoostRunicDestinationPanel;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
-import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
 import com.hgames.gdx.closed.panel.ForgePanel;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.ResumeSaveQuitPanel;
 import com.hgames.gdx.closed.panel.UnequipPanel;
+import com.hgames.gdx.closed.panel.descriptions.IExplorePanel;
 import com.hgames.gdx.closed.panel.item.ArmorItemPanel;
 import com.hgames.gdx.closed.panel.item.BombItemPanel;
 import com.hgames.gdx.closed.panel.item.IRunicItemPanel;
@@ -146,15 +146,20 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	}
 
 	/**
-	 * @return The coord shown by the actual explore panel, if any.
+	 * @return The coord shown by the actual explore panel, if any and if this panel
+	 *         should be closed when the current coordinate doesn't match anymore.
 	 */
-	public /* @Nullable */ Coord getExploredCoordinate() {
+	public /* @Nullable */ Coord getAutoCloseExploredCoordinate() {
 		if (panel == null)
 			return null;
-		if (!(panel instanceof ExplorePanel))
+		IExplorePanel xpanel = null;
+		if (panel instanceof IExplorePanel)
+			xpanel = (IExplorePanel) panel;
+		else if (panel.getDelegate() instanceof IExplorePanel)
+			xpanel = (IExplorePanel) panel.getDelegate();
+		if (xpanel == null)
 			return null;
-		final ExplorePanel ep = (ExplorePanel) panel;
-		return ep.getWhere();
+		return xpanel.closeUponExploreCoordChange() ? xpanel.getExplored() : null;
 	}
 
 	public float getInGamePanelWidth() {

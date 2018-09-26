@@ -317,6 +317,11 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 		return false;
 	}
 
+	@Override
+	public boolean useSpecialAttacks() {
+		return true;
+	}
+
 	public enum Tier {
 		FIRST, SECOND, THIRD
 	}

@@ -1,0 +1,51 @@
+package com.hgames.gdx.closed.panel.descriptions;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
+
+import squidpony.IColorCenter;
+
+/**
+ * Static helpers for classes in this package
+ * 
+ * @author smelC
+ */
+public class Descriptions {
+
+	static final float LABEL_RIGHT_PAD = 10;
+
+	static Color getPropertyColor(IColorCenter<Color> cc) {
+		return cc.get(150, 150, 150);
+	}
+
+	/**
+	 * @param sty
+	 * @param image
+	 * @param text
+	 * @return A table containing like this: {@code image text} or solely image if {@code text} is null
+	 */
+	static Actor newImageAndText(DescriptionPanelStyle sty, Actor image, /*@Nullable*/ Actor text) {
+		if (text == null)
+			return image;
+		final Table result = new Table();
+		final float lineHeight = sty.titleFont.getLineHeight();
+		image.setSize(lineHeight, lineHeight);
+		result.add(image).align(Align.left).padRight(sty.textFont.getSpaceWidth());
+		result.add(text).align(Align.left);
+		return result;
+	}
+
+	static Label newStringLabel(DescriptionPanelStyle sty, String string) {
+		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
+		return new Label(string, lsty);
+	}
+
+	static String parenthesize(String s) {
+		return "(" + s + ")";
+	}
+
+}

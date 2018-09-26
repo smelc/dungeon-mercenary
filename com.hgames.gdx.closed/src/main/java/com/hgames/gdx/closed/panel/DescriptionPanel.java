@@ -6,10 +6,12 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.SerifFontUser;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.menus.GameMenusManager;
+import com.hgames.gdx.closed.panel.descriptions.HPanelTable;
 import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.Direction;
 
 /**
  * @author smelC
@@ -23,6 +25,13 @@ public class DescriptionPanel extends TextPanel {
 
 	public DescriptionPanel(List<? extends IColoredString<? extends IColor>> desc, GDXGame<?> game) {
 		this(game, game.getColorCenter().translate(desc));
+	}
+
+	public static void open(GDXGame<?> game, HPanelTable panel) {
+		final GameMenusManager<?> menus = game.getMenusManager();
+		panel.setWidth(Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth()));
+		panel.setHeight(panel.getPrefHeight());
+		menus.openPanelAtMapWhat(panel, true, Direction.NONE);
 	}
 
 	public static void open(GDXGame<?> game, TextPanel dp) {

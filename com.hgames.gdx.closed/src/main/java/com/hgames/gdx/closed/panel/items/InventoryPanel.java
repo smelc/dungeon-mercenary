@@ -214,9 +214,8 @@ public final class InventoryPanel<I extends ILevelIdentifier> extends ItemsInInv
 			back();
 			return;
 		default:
-			final Item item = items.get(i);
+			final Item item = items.get(jdx);
 			Global.infoLog(Tags.MENUS, "Selected " + item);
-
 			selectedButton(item, true);
 			return;
 		}

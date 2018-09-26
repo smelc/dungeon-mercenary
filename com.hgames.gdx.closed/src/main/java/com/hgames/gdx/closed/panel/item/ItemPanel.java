@@ -177,19 +177,16 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				if (item instanceof ItemWithRunics) {
 					final ItemWithRunics iwr = (ItemWithRunics) item;
 					final ItemDescriptionPanel<ItemWithRunics> panel = new ItemDescriptionPanel<ItemWithRunics>(game,
-							iwr);
-					panel.atClosing = new Runnable() {
+							iwr, null);
+					panel.setAtClosing(new Runnable() {
 						@Override
 						public void run() {
 							/* Reopen item action dialog */
 							final GameMenusManager<?> mm = game.getMenusManager();
 							mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
 						}
-					};
-					final GameMenusManager<I> menus = game.getMenusManager();
-					panel.setWidth(Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth()));
-					panel.setHeight(panel.getPrefHeight());
-					menus.openPanelAtMapWhat(panel, true, Direction.NONE);
+					});
+					DescriptionPanel.open(game, panel);
 				} else
 					Global.errLog(Tags.DESCS, "Description for " + item + " still TODO");
 			} else if (i == numberOfButtons - 1) {

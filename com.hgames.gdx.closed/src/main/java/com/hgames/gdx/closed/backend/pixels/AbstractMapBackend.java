@@ -83,11 +83,6 @@ public abstract class AbstractMapBackend<T> implements FullMapBackend<T> {
 					game.putMapsForPlayersOnScreen();
 				}
 				super.end();
-				if (actor instanceof StandaloneTileActor) {
-					final StandaloneTileActor sta = (StandaloneTileActor) actor;
-					/* (STM-createActor-free) */
-					game.getPool().freeSTM(sta.getTileMachine());
-				}
 				/* So that the actor disappears */
 				Gdx.graphics.requestRendering();
 			}

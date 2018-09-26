@@ -26,6 +26,7 @@ import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
@@ -83,9 +84,16 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public Actor createStandaloneActor(/* @Nullable */ BitmapFont font, Item item) {
-		/* (STM-createActor-free) */
-		final StandaloneTileMachine tileMachine = game.getPool().obtainSTM();
+		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
 		tileMachine.pushItem(item);
+		final Actor acteur = new StandaloneTileActor(this, tileMachine);
+		return acteur;
+	}
+
+	@Override
+	public Actor createStandaloneActor(BitmapFont font, IAnimate animate) {
+		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
+		tileMachine.pushAnimate(animate);
 		final Actor acteur = new StandaloneTileActor(this, tileMachine);
 		return acteur;
 	}

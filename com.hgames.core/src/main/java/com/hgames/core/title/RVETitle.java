@@ -102,6 +102,11 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 		return true;
 	}
 
+	@Override
+	public boolean useSpecialAttacks() {
+		return false;
+	}
+
 	/**
 	 * Level identifiers
 	 * 

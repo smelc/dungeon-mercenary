@@ -70,7 +70,8 @@ public final class UnequipNeedPanel extends com.hgames.gdx.closed.widget.YesNoPa
 		if (toEquipInCaseOfYes != null) {
 			final InventoryEquipResult ier = inventory.equip(toEquipInCaseOfYes, false);
 			if (ier.equipped)
-				ms.write(msgs.youEquip(animate, toEquipInCaseOfYes, ier.toHands()));
+				ms.write(
+						msgs.youEquip(animate, toEquipInCaseOfYes, ier.toHands(), game.getTitle().useSpecialAttacks()));
 			else
 				assert false;
 		}

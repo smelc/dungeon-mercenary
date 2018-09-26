@@ -133,8 +133,9 @@ public abstract class WorldMap<I extends ILevelIdentifier> {
 	}
 
 	public boolean isKnown(int x, int y) {
-		// lhs: known in a session before, rhs: known now
-		return wsave.isKnown(x, y) || (fov.isValid(x, y) && cells[x][y] != null && cells[x][y].known);
+		// No need to inspect #fov because it updates wsave on the fly, and
+		// wsave in addition contain cells that were known in the previous session
+		return wsave.isKnown(x, y);
 	}
 
 	/** @return Whether the move is valid */

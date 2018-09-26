@@ -1,0 +1,171 @@
+package com.hgames.gdx.closed.panel.descriptions;
+
+import static com.hgames.core.attack.BinaryAttackSolver.getEvasion;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.LABEL_RIGHT_PAD;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newImageAndText;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.parenthesize;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.messages.IMessages;
+import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.backend.FullMapBackend;
+
+import squidpony.squidmath.Coord;
+
+/**
+ * @author smelC
+ */
+public class AnimateDescriptionPanel extends HPanelTable implements IExplorePanel {
+
+	private final Coord explored;
+	private final GDXGame<?> game;
+	private /* @Nullable */ final IAnimate other;
+	private final IAnimate player;
+
+	public AnimateDescriptionPanel(GDXGame<?> game, IAnimate player, /* @Nullable */ IAnimate other, Coord explored) {
+		this.game = game;
+		this.player = player;
+		assert player.isPlayer();
+		this.other = other;
+		this.explored = explored;
+		assert other == null | !other.isPlayer();
+
+		final DescriptionPanelStyle sty = DescriptionPanelStyle.create(game);
+		final FullMapBackend<Color> backend = game.getMapBackend();
+
+		final Table root = this;
+
+		final boolean ranged;
+		if (other == null)
+			ranged = false;
+		else {
+			boolean ranged_ = false;
+			final IInventory inventory = other.getInventory();
+			final Weapon fstw = inventory.getFirstWieldedWeapon();
+			ranged_ |= fstw != null && fstw.getWeaponKind().isRangedWeapon();
+			final Weapon sndw = inventory.getSecondWieldedWeapon();
+			ranged_ |= sndw != null && sndw.getWeaponKind().isRangedWeapon();
+			ranged = ranged_;
+		}
+
+		final IMessages msgs = game.getMessages();
+		root.add();
+		final String you = msgs.You();
+		if (other != null) {
+			final Actor image = backend.createStandaloneActor(sty.textFont, other);
+			final String monsterText = parenthesize(msgs.presentMonsterKind(other.getMonsterKind()));
+			root.add(newImageAndText(sty, image, newStringLabel(sty, monsterText)))
+					.padRight(Descriptions.LABEL_RIGHT_PAD);
+		}
+		root.add(newImageAndText(sty, backend.createStandaloneActor(sty.textFont, player),
+				newStringLabel(sty, parenthesize(you))));
+		root.row();
+
+		final List<Integer> buf = new ArrayList<Integer>();
+		addEvasions(root, sty, ranged, buf);
+
+		root.add(newStringLabel(sty, ranged ? msgs.AttackRanged() : msgs.attack(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
+		if (other != null)
+			root.add(newStringLabel(sty, String.valueOf(other.getAttack())));
+		root.add(newStringLabel(sty, String.valueOf(player.getAttack())));
+		root.row();
+	}
+
+	@Override
+	public boolean closeUponExploreCoordChange() {
+		return true;
+	}
+
+	@Override
+	public void dispose() {
+		/* Nothing done */
+	}
+
+	@Override
+	public Coord getExplored() {
+		return explored;
+	}
+
+	@Override
+	public Actor getKeyboardFocus() {
+		return this;
+	}
+
+	@Override
+	public PanelKind getPanelKind() {
+		return PanelKind.INGAME;
+	}
+
+	@Override
+	public boolean isInputCapturing() {
+		return true;
+	}
+
+	@Override
+	public boolean needsBorder() {
+		return true;
+	}
+
+	private void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, List<Integer> buf) {
+		if (other != null)
+			addEvasion(root, sty, ranged, other, buf);
+		addEvasion(root, sty, ranged, player, buf);
+	}
+
+	private void addEvasions(Table root, DescriptionPanelStyle sty, boolean ranged, List<Integer> buf) {
+		final IMessages msgs = game.getMessages();
+		if (ranged) {
+			root.add(newStringLabel(sty, msgs.EvasionRanged())).padRight(LABEL_RIGHT_PAD).align(Align.left);
+			addEvasion(root, sty, true, buf);
+			addEvasion(root, sty, true, buf);
+			root.row();
+		}
+		root.add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
+		addEvasion(root, sty, false, buf);
+		addEvasion(root, sty, false, buf);
+		root.row();
+	}
+
+	private static void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, IAnimate animate,
+			List<Integer> buf) {
+		if (animate == null)
+			return;
+		assert buf.isEmpty();
+		getEvasion(animate, ranged, buf);
+		final int sz = buf.size();
+		switch (sz) {
+		case 0:
+			break;
+		case 1:
+			root.add(newStringLabel(sty, String.valueOf(buf.get(0))));
+			break;
+		default:
+			final StringBuilder builder = new StringBuilder();
+			int sum = 0;
+			for (int i = 0; i < sz; i++) {
+				final Integer mod = buf.get(i);
+				assert mod.intValue() != 0;
+				if (0 < i)
+					builder.append("+");
+				builder.append(mod.toString());
+				sum += mod.intValue();
+			}
+			builder.append("=");
+			builder.append(String.valueOf(sum));
+			root.add(newStringLabel(sty, builder.toString()));
+			break;
+		}
+		buf.clear();
+	}
+
+}

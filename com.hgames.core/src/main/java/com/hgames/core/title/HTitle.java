@@ -65,6 +65,8 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	boolean useClasses();
 
+	boolean useSpecialAttacks();
+
 	boolean useVerticalStatusPanel();
 
 	boolean useWorldMap();

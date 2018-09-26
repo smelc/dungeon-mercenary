@@ -17,7 +17,7 @@ public interface Weapon extends Item, ItemWithRunics {
 
 	/**
 	 * @return The parry value of this weapon. Does not include the vanilla boost.
-	 *         In the new Sil-like system, it it the weapon's evasion. It can be
+	 *         In the new Sil-like system, it is the weapon's evasion. It can be
 	 *         negative.
 	 */
 	public int getParry();

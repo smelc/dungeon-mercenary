@@ -52,7 +52,8 @@ public final class GdxWeaponOrShieldSolver<I extends ILevelIdentifier> extends A
 				final IMessages msgs = game.getMessages();
 				final Hands hands = iep.toHands();
 				assert hands != null;
-				final String msg = forWeapon() ? msgs.youWield((Weapon) item, hands)
+				final String msg = forWeapon()
+						? msgs.youWield((Weapon) item, hands, game.getTitle().useSpecialAttacks())
 						: msgs.youStrapOnYourArm((Shield) item);
 				game.getMessageService().write(msg);
 			} else {

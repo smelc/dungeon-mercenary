@@ -24,7 +24,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
-import com.hgames.gdx.closed.panel.DescriptionSolver.ExplorePanel;
+import com.hgames.gdx.closed.panel.descriptions.HPanelTable;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
@@ -202,7 +202,7 @@ public class MapInputListener extends InputListener {
 		} else {
 			// Executing this block is OK when dead
 			final GameMenusManager<?> mm = game.getMenusManager();
-			final Coord displayed = mm.getExploredCoordinate();
+			final Coord displayed = mm.getAutoCloseExploredCoordinate();
 			if (displayed != null && (displayed.x != x || displayed.y != y)) {
 				if (mm.isSomeMenuOpen()) {
 					// An explored panel is shown already
@@ -232,7 +232,7 @@ public class MapInputListener extends InputListener {
 						: (Global.OMNISCIENT || level.getFovService().visibleByPlayersFOV(x, y));
 			}
 			if (visible) {
-				final ExplorePanel xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);
+				final HPanelTable xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);
 				if (xpanel == null)
 					return false;
 				else {

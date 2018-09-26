@@ -116,21 +116,21 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 	protected static /* @Nullable */ Coord toCoord(RVEDungeonKind dungeon) {
 		switch (dungeon) {
 		case EVIL:
-			return Coord.get(14, 16);
+			return Coord.get(12, 16);
 		case GOBLINS:
-			return Coord.get(13, 7);
+			return Coord.get(11, 7);
 		case KOBOLDS:
-			return Coord.get(12, 5);
+			return Coord.get(10, 5);
 		case OGRES_N_TROLLS:
-			return Coord.get(12, 14);
+			return Coord.get(10, 14);
 		case ORCS:
-			return Coord.get(13, 10);
+			return Coord.get(11, 10);
 		case RATS:
-			return Coord.get(11, 3);
+			return Coord.get(9, 3);
 		case UNDEAD_EASY:
-			return Coord.get(9, 8);
+			return Coord.get(7, 8);
 		case UNDEAD_HARD:
-			return Coord.get(9, 14);
+			return Coord.get(7, 14);
 		}
 		throw Exceptions.newUnmatchedISE(dungeon);
 	}
@@ -214,7 +214,7 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 	}
 
 	private static Coord staticGetPathStart() {
-		return Coord.get(11, 0);
+		return Coord.get(9, 0);
 	}
 
 	private static Coord translateAndAdd(Coord c, Direction dir, Set<Coord> acc) {

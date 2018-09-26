@@ -341,8 +341,13 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String attack() {
-		return bundle.get("attack");
+	public String attack(boolean capitalizeFirst) {
+		return bundle.get(capitalizeFirst ? "Attack" : "attack");
+	}
+
+	@Override
+	public String AttackRanged() {
+		return bundle.get("Attack_ranged");
 	}
 
 	@Override
@@ -587,6 +592,11 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String evasion(boolean capitalize) {
 		return bundle.get(capitalize ? "Evasion" : "evasion");
+	}
+
+	@Override
+	public String EvasionRanged() {
+		return bundle.get("Evasion_ranged");
 	}
 
 	@Override
@@ -1926,9 +1936,10 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String yes() {
-		return bundle.get("Yes");
-	}
+	public String yes() { return bundle.get("Yes"); }
+
+	@Override
+	public String You() { return bundle.get("You"); }
 
 	@Override
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
@@ -2060,7 +2071,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String youEquip(IAnimate doer, Item item, Hands hands) {
+	public String youEquip(IAnimate doer, Item item, Hands hands, boolean tellSpecial) {
 		setWhere(doer);
 		return bundle.format("you_equip", presentSimpleItemKind(item));
 	}
@@ -2233,7 +2244,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String youWield(Weapon item, Hands hands) {
+	public String youWield(Weapon item, Hands hands, boolean tellSpecial) {
 		setMessageStyle(MessageStyle.LONG);
 
 		final WeaponKind wk = item.getWeaponKind();
@@ -2245,7 +2256,7 @@ public final class BriefMessages implements IMessages {
 		case RIGHT:
 			result.append(bundle.format("you_wield_hand_" + hands.name(), wks));
 		}
-		if (wk.hasSpecialAttack())
+		if (tellSpecial && wk.hasSpecialAttack())
 			result.append(". " + bundle.get("special_attack_handy"));
 		return result.toString();
 	}

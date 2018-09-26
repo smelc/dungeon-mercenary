@@ -167,7 +167,9 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String aTextNote(TextNote tn);
 
-	public String attack();
+	public String attack(boolean capitalizeFirst);
+
+	public String AttackRanged();
 
 	public String back(boolean capitalizeFirst);
 
@@ -356,6 +358,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String escapedTheDungeon();
 
 	public String evasion(boolean capitalize);
+
+	public String EvasionRanged();
 
 	/**
 	 * @param item
@@ -1016,6 +1020,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String yes();
 
+	public String You();
+
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 
 	public String youBatterYourOnTheForgeAndExtract(ItemWithRunics iwr, int nbRunics);
@@ -1071,7 +1077,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youEnterWhatSeemsToBeAnOldTreasureVault(/* @Nullable */ char[] tellDescribeShortcut);
 
-	public String youEquip(IAnimate doer, Item item, Hands hands);
+	public String youEquip(IAnimate doer, Item item, Hands hands, boolean tellSpecial);
 
 	/**
 	 * @return The text displayed when a potion of telepathy is drunk.
@@ -1154,7 +1160,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youWait(IAnimate animate);
 
-	public String youWield(Weapon item, Hands hands);
+	public String youWield(Weapon item, Hands hands, boolean tellSpecial);
 
 	public String youWinOrLose(boolean winOrLose);
 

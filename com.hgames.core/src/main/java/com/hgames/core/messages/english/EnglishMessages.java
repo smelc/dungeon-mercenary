@@ -405,8 +405,13 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String attack() {
-		return briefs.attack();
+	public String attack(boolean capitalizeFirst) {
+		return briefs.attack(capitalizeFirst);
+	}
+
+	@Override
+	public String AttackRanged() {
+		return briefs.AttackRanged();
 	}
 
 	@Override
@@ -1211,6 +1216,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String evasion(boolean capitalize) {
 		return briefs.evasion(capitalize);
+	}
+
+	@Override
+	public String EvasionRanged() {
+		return briefs.EvasionRanged();
 	}
 
 	@Override
@@ -3337,6 +3347,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return briefs.yes();
 	}
 
+	public String You() {
+		return briefs.You();
+	}
+
 	@Override
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
 		final IColoredString<T> result = IColoredString.Impl.create();
@@ -3619,7 +3633,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youEquip(IAnimate doer, Item item, Hands hands) {
+	public String youEquip(IAnimate doer, Item item, Hands hands, boolean tellSpecial) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			return youPut((Armor) item);
@@ -3651,7 +3665,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 					"Unexpected state. Seeing a " + item.getItemKind() + " in EnglishMessages::youEquip");
 			return "";
 		case WEAPON:
-			return youWield((Weapon) item, hands);
+			return youWield((Weapon) item, hands, tellSpecial);
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
@@ -3960,8 +3974,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youWield(Weapon item, Hands hands) {
-		return briefs.youWield(item, hands);
+	public String youWield(Weapon item, Hands hands, boolean tellSpecial) {
+		return briefs.youWield(item, hands, tellSpecial);
 	}
 
 	@Override

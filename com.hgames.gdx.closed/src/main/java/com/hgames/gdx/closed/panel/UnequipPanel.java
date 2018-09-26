@@ -196,7 +196,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			if (res.equipped) {
 				final Hands hands = res.toHands();
 				assert hands != null;
-				ms.write(msgs.youEquip(ae, toEquip, res.toHands()));
+				ms.write(msgs.youEquip(ae, toEquip, res.toHands(), game.getTitle().useSpecialAttacks()));
 			}
 			else
 				ms.write(msgs.youCannotEquip(ae, toEquip));

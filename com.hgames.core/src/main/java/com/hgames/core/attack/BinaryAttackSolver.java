@@ -24,6 +24,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.shield.Shield.ShieldKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
@@ -156,7 +157,9 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		final IRNG stable = game.getStableRNG();
 		final IMessages msgs = game.getMessages();
 
-		final /* @Nullable */ ContactSpecialAttackSolver<I, T> special = getSpecialSolver();
+		final /* @Nullable */ ContactSpecialAttackSolver<I, T> special = game.getTitle().useSpecialAttacks()
+				? getSpecialSolver()
+				: null;
 
 		final boolean autoHits;
 		final boolean hits;
@@ -190,7 +193,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
 			final short attack = getAttack(attacker, attacked, weapon, rangedAttack);
-			final short evasion = getEvasion(attacked, rangedAttack);
+			final short evasion = getEvasion(attacked, rangedAttack, null);
 
 			final int attackRoll = stable.nextInt(21);
 			final int attackTotal = attackRoll + attack;
@@ -571,33 +574,57 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		short result = attacker.getAttack();
 		if (!rangedAttack && weapon != null) {
 			final RunicKind weakness = attacked.getRace().getWeakness();
-			if (weakness != null)
-				if (weapon.getRunicOfKind(weakness) != null)
-					/* Each slaying level contributes 2 to attack */
-					result += 2;
+			if (weakness != null) {
+				final IRunic runic = weapon.getRunicOfKind(weakness);
+				if (runic != null) {
+					final int level = runic.getLevel();
+					assert 0 <= level;
+					if (0 < level)
+						/* Each slaying level contributes 2 to attack */
+						result += level * 2;
+				}
+			}
 		}
 		return result;
 	}
 
-	public static short getEvasion(IAnimate animate, boolean againstRangedAttack) {
+	/**
+	 * @param animate
+	 * @param againstRangedAttack
+	 * @param buf
+	 *            Where to record the modifiers. Won't contain any 0.
+	 * @return
+	 */
+	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, /* @Nullable */ List<Integer> buf) {
 		short evasion = animate.getEvasion();
 		final IInventory inventory = animate.getInventory();
-		if (againstRangedAttack) {
-			/* Shield contributes evasion */
-			final ItemWithRunics secondHand = inventory.getSecondHand();
-			if (secondHand != null && secondHand instanceof Shield) {
-				final Shield shield = (Shield) secondHand;
-				evasion += shield.getShieldKind().getRangedEvasion();
-			}
-		} else {
+		/* Shield always contributes evasion, no matter if attack is ranged or not */
+		final ItemWithRunics secondHand = inventory.getSecondHand();
+		if (secondHand != null && secondHand instanceof Shield) {
+			final Shield shield = (Shield) secondHand;
+			final ShieldKind shieldKind = shield.getShieldKind();
+			final int mod = againstRangedAttack ? shieldKind.getRangedEvasion() : shieldKind.getDefense();
+			evasion += mod;
+			if (buf != null && mod != 0)
+				buf.add(Integer.valueOf(mod));
+		}
+		if (!againstRangedAttack) {
 			/* Parry contributes evasion */
 			if (inventory != null) {
 				final Weapon weapon1 = inventory.getFirstWieldedWeapon();
-				if (weapon1 != null)
-					evasion += weapon1.getParry();
+				if (weapon1 != null) {
+					final int mod = weapon1.getParry();
+					evasion += mod;
+					if (buf != null && mod != 0)
+						buf.add(Integer.valueOf(mod));
+				}
 				final Weapon weapon2 = inventory.getSecondWieldedWeapon();
-				if (weapon2 != null)
-					evasion += weapon2.getParry();
+				if (weapon2 != null) {
+					final int mod = weapon2.getParry();
+					evasion += mod;
+					if (buf != null && mod != 0)
+						buf.add(Integer.valueOf(mod));
+				}
 			}
 		}
 		return evasion;

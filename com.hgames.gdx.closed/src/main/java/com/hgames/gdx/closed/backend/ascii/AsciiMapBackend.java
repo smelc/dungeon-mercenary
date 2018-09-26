@@ -14,6 +14,7 @@ import com.hgames.core.backend.AbstractCellHighlighter;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
@@ -72,6 +73,14 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 		final HColorCenter<Color> colorCenter = game.getColorCenter();
 		final LabelStyle sty = new LabelStyle(font, colorCenter.getFGColor(item));
 		final Label label = new Label(String.valueOf(item.toDraw()), sty);
+		return label;
+	}
+
+	@Override
+	public Actor createStandaloneActor(BitmapFont font, IAnimate animate) {
+		final HColorCenter<Color> colorCenter = game.getColorCenter();
+		final LabelStyle sty = new LabelStyle(font, colorCenter.getFGColor(animate));
+		final Label label = new Label(String.valueOf(animate.getMonsterKind().getSymbol()), sty);
 		return label;
 	}
 

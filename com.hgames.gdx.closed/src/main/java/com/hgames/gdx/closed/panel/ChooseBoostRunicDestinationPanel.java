@@ -81,7 +81,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 			vanillaBoostText = msgs.defense();
 			break;
 		case WEAPON:
-			vanillaBoostText = msgs.attack();
+			vanillaBoostText = msgs.attack(false);
 			break;
 		}
 

@@ -611,7 +611,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						}
 						if (element.isPlayer()) {
 							if (iar.equipped())
-								ms.write(msgs.youEquip(element, item, iar.toHands()));
+								ms.write(msgs.youEquip(element, item, iar.toHands(),
+										game.getTitle().useSpecialAttacks()));
 							else {
 								ms.write(msgs.pickUpOnRackOrBookshelf(game.getPlayerService().players.size() == 1,
 										element.getName(), item, bookshelf));
