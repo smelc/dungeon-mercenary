@@ -55,6 +55,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		/** Used as evasion */
+		// FIXME Convert to short
 		public int getDefense() {
 			switch (this) {
 			case MIDDLE_WOOD_SHIELD:
@@ -67,6 +68,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		// FIXME Convert to short
 		public int getRangedEvasion() {
 			return getDefense() + (getDefense() / 2);
 		}
@@ -84,6 +86,7 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
+		// FIXME Convert to short
 		public int getRunicsLikeliness() {
 			switch (this) {
 			case HEAVY_METAL_SHIELD:

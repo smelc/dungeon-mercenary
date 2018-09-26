@@ -20,6 +20,7 @@ public interface Weapon extends Item, ItemWithRunics {
 	 *         In the new Sil-like system, it is the weapon's evasion. It can be
 	 *         negative.
 	 */
+	// FIXME Convert to short
 	public int getParry();
 
 	/**

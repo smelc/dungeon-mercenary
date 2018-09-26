@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.weapon.Weapon;
@@ -71,13 +72,27 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				newStringLabel(sty, parenthesize(you))));
 		root.row();
 
-		final List<Integer> buf = new ArrayList<Integer>();
+		final List<Short> buf = new ArrayList<Short>();
 		addEvasions(root, sty, ranged, buf);
 
-		root.add(newStringLabel(sty, ranged ? msgs.AttackRanged() : msgs.attack(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
-		if (other != null)
-			root.add(newStringLabel(sty, String.valueOf(other.getAttack())));
-		root.add(newStringLabel(sty, String.valueOf(player.getAttack())));
+		final boolean twoWeapons = hasTwoWeapons(player) || hasTwoWeapons(other);
+
+		final String attackLabelBase = ranged ? msgs.AttackRanged() : msgs.attack(true);
+		{
+			String attackLabel = attackLabelBase + (twoWeapons ? " #1" : "");
+			root.add(newStringLabel(sty, attackLabel)).padRight(LABEL_RIGHT_PAD).align(Align.left);
+			if (other != null)
+				addAttack(root, sty, other, ranged, player, true, buf);
+			addAttack(root, sty, player, ranged, other, true, buf);
+		}
+		if (twoWeapons) {
+			root.row();
+			final String attackLabel = attackLabelBase + " #2";
+			root.add(newStringLabel(sty, attackLabel)).padRight(LABEL_RIGHT_PAD).align(Align.left);
+			if (other != null)
+				addAttack(root, sty, other, ranged, player, false, buf);
+			addAttack(root, sty, player, ranged, other, false, buf);
+		}
 		root.row();
 	}
 
@@ -116,44 +131,80 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		return true;
 	}
 
-	private void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, List<Integer> buf) {
+	private void addAttack(Table root, DescriptionPanelStyle sty, IAnimate attacker, boolean ranged,
+			/* @Nullable */ IAnimate defender, boolean fstOrSecondWeapon, List<Short> buf) {
+		assert attacker != null;
+		final /* @Nullable */ Weapon weapon = getWeapon(attacker, fstOrSecondWeapon);
+		if (weapon == null) {
+			/* Empty cell */
+			root.add();
+			return;
+		} else {
+			assert buf.isEmpty();
+			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf);
+			final /* @Nullable */ String sum = getSum(buf);
+			buf.clear();
+			if (sum == null)
+				/* Empty cell */
+				root.add();
+			else
+				root.add(newStringLabel(sty, sum));
+		}
+	}
+
+	private void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, List<Short> buf) {
 		if (other != null)
 			addEvasion(root, sty, ranged, other, buf);
 		addEvasion(root, sty, ranged, player, buf);
 	}
 
-	private void addEvasions(Table root, DescriptionPanelStyle sty, boolean ranged, List<Integer> buf) {
+	private void addEvasions(Table root, DescriptionPanelStyle sty, boolean ranged, List<Short> buf) {
 		final IMessages msgs = game.getMessages();
 		if (ranged) {
 			root.add(newStringLabel(sty, msgs.EvasionRanged())).padRight(LABEL_RIGHT_PAD).align(Align.left);
-			addEvasion(root, sty, true, buf);
 			addEvasion(root, sty, true, buf);
 			root.row();
 		}
 		root.add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
 		addEvasion(root, sty, false, buf);
-		addEvasion(root, sty, false, buf);
 		root.row();
 	}
 
+	private /* @Nullable */ Weapon getWeapon(/* @Nullable */ IAnimate animate, boolean fstOrSecond) {
+		if (animate == null)
+			return null;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null)
+			return null;
+		return fstOrSecond ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
+	}
+
 	private static void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, IAnimate animate,
-			List<Integer> buf) {
+			List<Short> buf) {
 		if (animate == null)
 			return;
 		assert buf.isEmpty();
 		getEvasion(animate, ranged, buf);
+		final /* @Nullable */ String sum = getSum(buf);
+		buf.clear();
+		if (sum == null)
+			root.add();
+		else
+			root.add(newStringLabel(sty, sum));
+	}
+
+	private static /* @Nullable */ String getSum(List<Short> buf) {
 		final int sz = buf.size();
 		switch (sz) {
 		case 0:
-			break;
+			return String.valueOf(0);
 		case 1:
-			root.add(newStringLabel(sty, String.valueOf(buf.get(0))));
-			break;
+			return String.valueOf(buf.get(0));
 		default:
 			final StringBuilder builder = new StringBuilder();
 			int sum = 0;
 			for (int i = 0; i < sz; i++) {
-				final Integer mod = buf.get(i);
+				final Short mod = buf.get(i);
 				assert mod.intValue() != 0;
 				if (0 < i)
 					builder.append("+");
@@ -162,10 +213,17 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			}
 			builder.append("=");
 			builder.append(String.valueOf(sum));
-			root.add(newStringLabel(sty, builder.toString()));
-			break;
+			return builder.toString();
 		}
-		buf.clear();
+	}
+
+	private static boolean hasTwoWeapons(/* @Nullable */ IAnimate animate) {
+		if (animate == null)
+			return false;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null)
+			return false;
+		return inventory.getFirstWieldedWeapon() != null && inventory.getSecondWieldedWeapon() != null;
 	}
 
 }

@@ -32,6 +32,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -192,7 +193,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			hits = true;
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
-			final short attack = getAttack(attacker, attacked, weapon, rangedAttack);
+			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null);
 			final short evasion = getEvasion(attacked, rangedAttack, null);
 
 			final int attackRoll = stable.nextInt(21);
@@ -570,18 +571,34 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		}
 	}
 
-	public static short getAttack(IAnimate attacker, IAnimate attacked, Weapon weapon, boolean rangedAttack) {
+	/**
+	 * @param attacker
+	 * @param attacked
+	 * @param weapon
+	 * @param rangedAttack
+	 * @param buf
+	 * 			Where to record the modifiers
+	 * @return
+	 */
+	public static short getAttack(IAnimate attacker, /*@Nullable*/ IAnimate attacked, Weapon weapon, boolean rangedAttack,
+			List<Short> buf) {
 		short result = attacker.getAttack();
-		if (!rangedAttack && weapon != null) {
+		if (buf != null && 0 != result)
+			buf.add(Short.valueOf(result));
+		if (!rangedAttack && weapon != null && attacked != null) {
 			final RunicKind weakness = attacked.getRace().getWeakness();
 			if (weakness != null) {
 				final IRunic runic = weapon.getRunicOfKind(weakness);
 				if (runic != null) {
 					final int level = runic.getLevel();
 					assert 0 <= level;
-					if (0 < level)
+					if (0 < level) {
 						/* Each slaying level contributes 2 to attack */
-						result += level * 2;
+						final short mod = (short) (level * 2);
+						if (buf != null)
+							buf.add(Short.valueOf(mod));
+						result += mod;
+					}
 				}
 			}
 		}
@@ -595,38 +612,41 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 *            Where to record the modifiers. Won't contain any 0.
 	 * @return
 	 */
-	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, /* @Nullable */ List<Integer> buf) {
+	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, /* @Nullable */ List<Short> buf) {
 		short evasion = animate.getEvasion();
+		if (evasion != 0 && buf != null)
+			buf.add(Short.valueOf(evasion));
 		final IInventory inventory = animate.getInventory();
 		/* Shield always contributes evasion, no matter if attack is ranged or not */
 		final ItemWithRunics secondHand = inventory.getSecondHand();
 		if (secondHand != null && secondHand instanceof Shield) {
 			final Shield shield = (Shield) secondHand;
 			final ShieldKind shieldKind = shield.getShieldKind();
-			final int mod = againstRangedAttack ? shieldKind.getRangedEvasion() : shieldKind.getDefense();
+			final short mod = (short) (againstRangedAttack ? shieldKind.getRangedEvasion() : shieldKind.getDefense());
 			evasion += mod;
 			if (buf != null && mod != 0)
-				buf.add(Integer.valueOf(mod));
+				buf.add(Short.valueOf(mod));
 		}
 		if (!againstRangedAttack) {
 			/* Parry contributes evasion */
 			if (inventory != null) {
 				final Weapon weapon1 = inventory.getFirstWieldedWeapon();
 				if (weapon1 != null) {
-					final int mod = weapon1.getParry();
+					final short mod = (short) weapon1.getParry();
 					evasion += mod;
 					if (buf != null && mod != 0)
-						buf.add(Integer.valueOf(mod));
+						buf.add(Short.valueOf(mod));
 				}
 				final Weapon weapon2 = inventory.getSecondWieldedWeapon();
 				if (weapon2 != null) {
-					final int mod = weapon2.getParry();
+					final short mod = (short) weapon2.getParry();
 					evasion += mod;
 					if (buf != null && mod != 0)
-						buf.add(Integer.valueOf(mod));
+						buf.add(Short.valueOf(mod));
 				}
 			}
 		}
+		assert buf == null || evasion == Lists.sum(buf);
 		return evasion;
 	}
 
