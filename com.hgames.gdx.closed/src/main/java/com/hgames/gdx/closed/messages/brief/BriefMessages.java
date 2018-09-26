@@ -2115,7 +2115,7 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip) {
-		return null;
+		return bundle.get("you_need_to_unequip");
 	}
 
 	@Override

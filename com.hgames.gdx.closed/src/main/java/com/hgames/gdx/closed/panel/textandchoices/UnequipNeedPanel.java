@@ -82,13 +82,14 @@ public final class UnequipNeedPanel extends com.hgames.gdx.closed.widget.YesNoPa
 			/* @Nullable */ ItemWithRunics toEquipInCaseOfYes) {
 		final IMessages msgs = game.getMessages();
 		final ItemPresenter<Color> ip = game.getItemPresenter();
+		final boolean showSymbol = game.getTitle().showItemCharacter();
 
 		final int nbu = toUnequip.size();
 		final List<IColoredString<Color>> result = Lists.newArrayListWithExpectedSize(nbu + 1);
 		result.add(IColoredString.Impl.<Color>create(msgs.youNeedToUnequip(nbu == 1, toEquipInCaseOfYes)));
 		for (int i = 0; i < nbu; i++) {
 			final Item item = toUnequip.get(i);
-			result.add(IColoredString.Impl.<Color>create("  " + ip.present(item, 1, true)));
+			result.add(IColoredString.Impl.<Color>create("  " + ip.present(item, 1, showSymbol)));
 		}
 		result.add(IColoredString.Impl.<Color>create(msgs.isThatOkayWithYou()));
 		return result;
