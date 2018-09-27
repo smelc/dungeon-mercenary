@@ -128,7 +128,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		if (runicLevel == 0)
 			return 0;
 		final IRNG stable = game.getStableRNG();
-		final int proba = IRunic.Util.probability(weakness, runicLevel);
+		final int proba = IRunic.Util.probability(game.getTitle(), weakness, runicLevel);
 		if (proba == 100 || stable.nextInt(101) <= proba) {
 			lastWeaponDamageUsedSlaying = true;
 			return getSlayingDamageIncrease(w, runicLevel);
@@ -395,7 +395,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final IAnimate dealer = attack ? attacker : attacked;
 
-		final int probability = IRunic.Util.probability(RunicKind.QUIETUS, quietusLevel);
+		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.QUIETUS, quietusLevel);
 		final IRNG stable = game.getStableRNG();
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
@@ -466,7 +466,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			return;
 		}
 
-		final int probability = IRunic.Util.probability(RunicKind.VAMPIRISM, vampirismLevel);
+		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.VAMPIRISM, vampirismLevel);
 		final IRNG stable = game.getStableRNG();
 		if (probability < stable.nextInt(101))
 			/* Doesn't trigger */
@@ -524,7 +524,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			final ForceSolver<I, T> fsolver = new ForceSolver<I, T>(game, attacker, item, attacked.toCoord()) {
 				@Override
 				protected int getProbability(int forceLevel_) {
-					return IRunic.Util.probability(RunicKind.FORCE, forceLevel_);
+					return IRunic.Util.probability(game.getTitle(), RunicKind.FORCE, forceLevel_);
 				}
 			};
 			fsolver.solve();

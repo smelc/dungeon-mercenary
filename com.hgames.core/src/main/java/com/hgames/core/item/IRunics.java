@@ -37,6 +37,9 @@ public interface IRunics extends Serializable {
 	 */
 	public IRunics addToKind(RunicKind r, int variation);
 
+	/** @return Whether this contains a non {@link RunicKind#VANILLA} runics whose level is not 0 */
+	public boolean hasBrandedKind();
+
 	/**
 	 * @param r
 	 * @return A variant of {@code this} where the runic with kind
@@ -209,6 +212,17 @@ public interface IRunics extends Serializable {
 			final EnumMap<RunicKind, IRunic> novel = new EnumMap<>(runics);
 			novel.put(r, new IRunic.Impl(base + variation, r));
 			return new Impl(novel);
+		}
+
+		@Override
+		public boolean hasBrandedKind() {
+			if (runics == null) return false;
+
+			for (RunicKind rkind : RunicKind.values()) {
+				if (rkind == RunicKind.VANILLA) continue;
+				if (0 != getLevel(rkind)) return true;
+			}
+			return false;
 		}
 
 		@Override

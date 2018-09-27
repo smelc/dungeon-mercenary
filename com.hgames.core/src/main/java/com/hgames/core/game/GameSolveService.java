@@ -135,7 +135,7 @@ class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver<I, 
 					if (visible)
 						ms.write(msgs.theFooIsCoveredWithPoisonLiquid(walker), color);
 					/* Apply poison */
-					final boolean affected = IAttackSolver.Skeleton.handlePoison(poisonLevel, stable, walker,
+					final boolean affected = IAttackSolver.Skeleton.handlePoison(game, poisonLevel, walker,
 							/* hit proba */ 100);
 					/* Wake it up, being affected or not doesn't matter */
 					wakeUp(walker, PoisonAttacker.INSTANCE);

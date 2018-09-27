@@ -393,7 +393,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText("This monster is ");
 				result.addColoredText("poisonous", RunicKind.POISON.getColor());
 				result.addText(": with ");
-				result.addText(String.valueOf(IRunic.Util.probability(RunicKind.POISON, level)));
+				result.addText(String.valueOf(IRunic.Util.probability(null, RunicKind.POISON, level)));
 				result.addText("% probability, ");
 				final IColoredString<IColor> buf = IColoredString.Impl.create();
 				describePoison(buf, level, true, null);
@@ -1865,8 +1865,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		}
 	}
 
+	@Deprecated
 	void addRunicHitProbability(IColoredString<IColor> buf, RunicKind rk, int level) {
-		buf.appendInt(IRunic.Util.probability(rk, level), Colors.DESCRIPTION_DAMAGE);
+		buf.appendInt(IRunic.Util.probability(null, rk, level), Colors.DESCRIPTION_DAMAGE);
 		buf.append('%', Colors.DESCRIPTION_DAMAGE);
 	}
 

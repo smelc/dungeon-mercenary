@@ -55,7 +55,6 @@ import com.hgames.rhogue.Tags;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.IRNG;
 
 /**
  * How to resolve an attack. Remember that you should not use
@@ -187,7 +186,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 *            Give {@code -1} to use {@code level} to compute the probability.
 		 * @return Whether the effect triggered. It is up to you to display a message.
 		 */
-		public static boolean handlePoison(int level, IRNG stable, IAnimate hit, int probability) {
+		public static boolean handlePoison(IGame<?, ?> game, int level, IAnimate hit, int probability) {
 			if (level <= 0)
 				return false;
 
@@ -195,8 +194,9 @@ public interface IAttackSolver extends ISkeletalSolver {
 				/* Nothing to do */
 				return false;
 
-			final int proba = 0 <= probability ? probability : IRunic.Util.probability(RunicKind.POISON, level);
-			final int roll = proba == 100 ? 100 : stable.nextInt(101);
+			final int proba = 0 <= probability ? probability
+					: IRunic.Util.probability(game.getTitle(), RunicKind.POISON, level);
+			final int roll = proba == 100 ? 100 : game.getStableRNG().nextInt(101);
 			if (roll <= proba) {
 				hit.getAttributes().addTemporaryEffect(EffectKind.POISONED, level);
 				return true;
@@ -520,7 +520,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 				/* Nothing to do */
 				return false;
 
-			final int proba_ = proba < 0 ? IRunic.Util.probability(RunicKind.PARALYSIS, level) : proba;
+			final int proba_ = proba < 0 ? IRunic.Util.probability(game.getTitle(), RunicKind.PARALYSIS, level) : proba;
 			final int roll = proba_ == 100 ? 100 : game.getStableRNG().nextInt(101);
 
 			if (proba_ < roll)
@@ -558,7 +558,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 *            Give {@code -1} to use {@code level} to compute the probability.
 		 */
 		protected final void handlePoison(int poisonLevel, IAnimate hit, int proba) {
-			final boolean affected = handlePoison(poisonLevel, game.getStableRNG(), hit, proba);
+			final boolean affected = handlePoison(game, poisonLevel, hit, proba);
 			if (affected) {
 				if (visibleByPlayersFOV(hit)) {
 					final IMessages msgs = game.getMessages();

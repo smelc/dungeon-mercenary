@@ -8,6 +8,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 
 import squidpony.IColorCenter;
+import squidpony.panel.IMarkup;
 
 /**
  * Static helpers for classes in this package
@@ -42,6 +43,14 @@ public class Descriptions {
 	static Label newStringLabel(DescriptionPanelStyle sty, String string) {
 		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
 		return new Label(string, lsty);
+	}
+
+	static <T> Label newStringLabel(DescriptionPanelStyle sty, IMarkup<T> markup, String string,
+			/* @Nullable */ T color) {
+		if (color == null)
+			return newStringLabel(sty, string);
+		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
+		return new Label(markup.getMarkup(color) + string + markup.closeMarkup(), lsty);
 	}
 
 	static String parenthesize(String s) {

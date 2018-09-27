@@ -8,6 +8,7 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.title.HTitle;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
@@ -288,31 +289,39 @@ public interface IRunic extends Item {
 		}
 
 		/**
+		 * @param title
+		 * 			null for deprecated callers (transitional)
 		 * @param rk
 		 * @param level
 		 *            {@code rk}'s level.
 		 * @return The probability that {@code rk} triggers
 		 */
-		public static int probability(RunicKind rk, int level) {
-			int base = arithmeticProbability(level);
-			switch (rk) {
-			case DRAGON_SLAYING:
-			case FORCE:
-			case LIGHTNING:
-			case ORC_N_GOBS_N_TROLLS_SLAYING:
-			case PARALYSIS:
-			case POISON:
-			case UNDEAD_SLAYING:
-			case VAMPIRISM:
-				return base;
-			case VANILLA:
-				Global.errLog(Tags.COMBAT, "Probability of boost runic should not be requested");
-				return 0;
-			case QUIETUS:
-				/* Dividing by 2, because hey quietus is kickass */
-				return base / 2;
+		public static int probability(HTitle<?> title, RunicKind rk, int level) {
+			switch (title.getKind()) {
+			case DM:
+				int base = arithmeticProbability(level);
+				switch (rk) {
+				case DRAGON_SLAYING:
+				case FORCE:
+				case LIGHTNING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case PARALYSIS:
+				case POISON:
+				case UNDEAD_SLAYING:
+				case VAMPIRISM:
+					return base;
+				case VANILLA:
+					Global.errLog(Tags.COMBAT, "Probability of boost runic should not be requested");
+					return 0;
+				case QUIETUS:
+					/* Dividing by 2, because hey quietus is kickass */
+					return base / 2;
+				}
+				throw Utils.newUnmatchedISE(rk);
+			case RVE:
+				return level <= 0 ? 0 : Math.min(100, (rk == RunicKind.QUIETUS ? 4 : 15) * level);
 			}
-			throw Utils.newUnmatchedISE(rk);
+			throw Utils.newUnmatchedTitle(title);
 		}
 
 		/**

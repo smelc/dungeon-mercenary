@@ -423,6 +423,11 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String bundle_get(String key) {
+		return bundle.get(key);
+	}
+
+	@Override
 	public String cancel() {
 		return bundle.get("Cancel");
 	}
@@ -1355,11 +1360,6 @@ public final class BriefMessages implements IMessages {
 			return bundle.get(weaponOrShield ? "Wield" : "Equip");
 		}
 		throw Utils.newUnmatchedISE(wak);
-	}
-
-	@Override
-	public String protection(boolean capitalize) {
-		return bundle.get(capitalize ? "Protection" : "protection");
 	}
 
 	@Override

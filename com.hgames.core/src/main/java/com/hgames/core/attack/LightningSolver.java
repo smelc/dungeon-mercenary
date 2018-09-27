@@ -146,7 +146,7 @@ public final class LightningSolver<I extends ILevelIdentifier, T> extends Binary
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			return IRunic.Util.probability(RunicKind.LIGHTNING, lightningLevel);
+			return IRunic.Util.probability(game.getTitle(), RunicKind.LIGHTNING, lightningLevel);
 		case DRAGON_BREATH:
 			return 100;
 		}

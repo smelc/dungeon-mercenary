@@ -197,10 +197,16 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	/**
 	 * @param where
-	 *            TODO
 	 * @return Messages telling the user bumped into a wall.
 	 */
 	public String bumpIntoWall(Coord where);
+
+	/** @return The string corresponding to {@code key} right away from the I18N bundle */
+	/*
+	 * This method is there to avoid an infinity of method in this class, in
+	 * EnglishMessages, and in BriefMessages
+	 */
+	public String bundle_get(String key);
 
 	public String cancel();
 
@@ -611,8 +617,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String presentWeaponKind(WeaponKind wkind);
 
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield);
-
-	public String protection(boolean capitalize);
 
 	/**
 	 * @param wounded

@@ -576,6 +576,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String bundle_get(String key) {
+		return briefs.bundle_get(key);
+	}
+
+	@Override
 	public String cancel() {
 		return briefs.cancel();
 	}
@@ -1921,11 +1926,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return weaponOrShield ? "Wield" : "Equip";
 		}
 		throw Utils.newUnmatchedISE(wak);
-	}
-
-	@Override
-	public String protection(boolean capitalize) {
-		return briefs.protection(capitalize);
 	}
 
 	@Override
