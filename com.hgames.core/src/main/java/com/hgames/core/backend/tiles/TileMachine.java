@@ -15,6 +15,7 @@ import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
+import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.armor.Armor;
@@ -126,8 +127,7 @@ public class TileMachine implements ITileMachine {
 			push(getRingTile((Ring) item));
 			return;
 		case RUNIC:
-			/* (MISSING-TILE) */
-			push(Tile.STONE_PRECIOUS_GREY);
+			push(getRunicTile((IRunic) item));
 			return;
 		case SHIELD:
 			push(getShieldTile((Shield) item));
@@ -371,6 +371,32 @@ public class TileMachine implements ITileMachine {
 			return Tile.RING_BRONZE;
 		}
 		throw newUnmatchedISE(ring.getRingKind());
+	}
+
+	private static Tile getRunicTile(IRunic runic) {
+		switch (runic.getRunicKind()) {
+		case DRAGON_SLAYING:
+			return Tile.RUNIC_DRAGON_SLAYING;
+		case FORCE:
+			return Tile.RUNIC_FORCE;
+		case LIGHTNING:
+			return Tile.RUNIC_LIGHTNING;
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+			return Tile.RUNIC_ORC_N_GOBS_N_TROLLS_SLAYING;
+		case PARALYSIS:
+			return Tile.RUNIC_PARALYSIS;
+		case POISON:
+			return Tile.RUNIC_POISON;
+		case QUIETUS:
+			return Tile.RUNIC_QUIETUS;
+		case UNDEAD_SLAYING:
+			return Tile.RUNIC_UNDEAD_SLAYING;
+		case VAMPIRISM:
+			return Tile.RUNIC_VAMPIRISM;
+		case VANILLA:
+			return Tile.RUNIC_VANILLA;
+		}
+		throw newUnmatchedISE(runic.getRunicKind());
 	}
 
 	private static Tile getShieldTile(Shield shield) {

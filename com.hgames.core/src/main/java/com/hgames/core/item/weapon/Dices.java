@@ -104,16 +104,48 @@ public class Dices implements IDamage {
 		return new Dices(0, 6, many);
 	}
 
+	public static Dices manyD6_plus(int many, short plus) {
+		return new Dices(plus, 6, many);
+	}
+
 	public static Dices oneD2() {
 		return new Dices(0, 2, 1);
+	}
+
+	public static Dices oneD3() {
+		return new Dices(0, 3, 1);
 	}
 
 	public static Dices oneD4() {
 		return new Dices(0, 4, 1);
 	}
 
+	public static Dices oneD4_plus(short plus) {
+		return new Dices(plus, 4, 1);
+	}
+
+	public static Dices oneD5() {
+		return new Dices(0, 5, 1);
+	}
+
 	public static Dices oneD6() {
 		return new Dices(0, 6, 1);
+	}
+
+	public static Dices twoD4() {
+		return new Dices(0, 4, 2);
+	}
+
+	public static Dices twoD4_plus(short plus) {
+		return new Dices(plus, 4, 2);
+	}
+
+	public static Dices twoD5() {
+		return new Dices(0, 5, 2);
+	}
+
+	public static Dices twoD6() {
+		return new Dices(0, 6, 2);
 	}
 
 	/** @return An implementation that always return 0 */

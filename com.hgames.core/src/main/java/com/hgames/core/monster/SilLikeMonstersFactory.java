@@ -21,9 +21,11 @@ import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.item.weapon.WeaponImpl;
+import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -45,8 +47,11 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 
 	private static final int GOBLIN_ATTACK = 2;
 	private static final int GOBLIN_EVASION = 3;
-	private static final int ORC_ATTACK = (GOBLIN_ATTACK * 2) + 1;
-	private static final int ORC_EVASION = (GOBLIN_EVASION * 2) + 1;
+	private static final int ORC_ATTACK = (GOBLIN_ATTACK * 2) + 1; // 5
+	private static final int ORC_EVASION = GOBLIN_EVASION * 2; // 6
+
+	private static final int SPIDER_ATTACK = ORC_ATTACK; // 5
+	private static final int SPIDER_EVASION = ORC_EVASION + GOBLIN_EVASION; // 9
 
 	public SilLikeMonstersFactory(Foundry foundry) {
 		this.kind2Armor = new EnumMap<MKind, Armor>(MKind.class);
@@ -96,7 +101,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case CHAOS_DANCER:
 			break;
 		case CHAOS_DOG:
-			attack = 2;
+			attack = GOBLIN_ATTACK;
 			evasion = 5;
 			health = KOBOLD_HEALTH;
 			race = IRace.DOG;
@@ -228,8 +233,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			race = IRace.DUMB_UNDEAD;
 			break;
 		case SPIDER_MOTHER:
-			attack = 12;
-			evasion = 16;
+			attack = SPIDER_ATTACK * 2;
+			evasion = SPIDER_EVASION * 2;
 			health = SPIDER_HEALTH * 4;
 			race = IRace.SPIDER;
 			spellBook = SpellBook.createMotherOfSpidersSpellBook();
@@ -238,8 +243,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case SPIDER_GREEN:
 		case SPIDER_PINK:
 		case SPIDER_WHITE:
-			attack = 3;
-			evasion = 8;
+			attack = SPIDER_ATTACK;
+			evasion = SPIDER_EVASION;
 			health = SPIDER_HEALTH;
 			race = IRace.SPIDER;
 			break;
@@ -312,8 +317,13 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		/* To save allocations */
 		final Dices zero = Dices.zero();
 		final Dices oneD2 = Dices.oneD2();
+		final Dices oneD3 = Dices.oneD3();
 		final Dices oneD4 = Dices.oneD4();
+		final Dices oneD5 = Dices.oneD5();
+		final Dices twoD4 = Dices.twoD4();
+		final Dices twoD5 = Dices.twoD5();
 		final Dices oneD6 = Dices.oneD6();
+		final Dices twoD6 = Dices.twoD6();
 
 		for (MKind mkind : MKind.values()) {
 			Dices armor = null;
@@ -327,7 +337,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case DRAGON_GOLD:
 			case DRAGON_GREEN:
 			case DRAGON_RED:
-				armor = Dices.manyD6(2);
+				armor = Dices.manyD6_plus(2, (short) 2);
 				weapon = createWeapon(Dices.manyD6(6), mkind.toDragonColor().toRunic(), 3);
 				break;
 			case DRAGON_BLUE_BABY:
@@ -336,26 +346,52 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				weapon = createWeapon(oneD6, mkind.toDragonColor().toRunic(), 1);
 				break;
 			case BOUNTY_HUNTRESS:
+				break;
 			case CERBERUS:
+				armor = Dices.manyD4(3);
+				weapon = createWeapon(Dices.manyD6(4));
+				break;
 			case CHAOS_DANCER:
+				break;
 			case CHAOS_DOG:
+				armor = zero;
+				weapon = createWeapon(oneD4);
+				break;
 			case CHAOS_DWARF_HANDGUNNER:
-			case CHAOS_FAIRY:
+				armor = Dices.oneD4_plus((short) 2);
+				weapon = createWeapon(WeaponKind.MUSKET, twoD6);
+				break;
 			case DEATH_MAGE:
+				armor = oneD2;
+				weapon = createWeapon(oneD5, RunicKind.QUIETUS, 2);
+				break;
+			case CHAOS_FAIRY:
 			case FAIRY:
+				armor = zero;
+				weapon = createWeapon(oneD2);
+				break;
 			case GARGOYLE:
+				armor = Dices.twoD4_plus((short) 2);
+				weapon = createWeapon(twoD4);
 				break;
 			case GHOUL:
 				armor = zero;
 				weapon = createWeapon(oneD6, RunicKind.POISON, 2);
 				break;
 			case GOBLIN_ARCHER:
+				armor = zero;
+				weapon = createWeapon(WeaponKind.BOW, oneD4);
+				break;
 			case GOBLIN_ASSASSIN:
+				armor = zero;
+				weapon = createWeapon(twoD5, RunicKind.POISON, 4);
+				break;
 			case GOBLIN_NINJA:
+				armor = zero;
+				weapon = createWeapon(twoD4);
+				break;
 			case GOBLIN_NECROMANCER:
 			case KOBOLD_WIZARD:
-				armor = zero;
-				break;
 			case GOBLIN:
 			case GOBLIN_MECHANIC:
 				armor = zero;
@@ -363,6 +399,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				break;
 			case KOBOLD:
 				armor = zero;
+				weapon = createWeapon(Dices.oneD4_plus((short) 1));
 				break;
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
@@ -372,7 +409,6 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case KNIGHT:
 			case LICH:
 			case MASTER_OF_RATS:
-			case SPIDER_MOTHER:
 			case MUD_GOLEM:
 				break;
 			case OGRE:
@@ -381,42 +417,96 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				armor = oneD4;
 				break;
 			case ORC:
+				armor = oneD2;
+				break;
 			case ORC_CROSSBOWMAN:
+				armor = oneD2;
+				weapon = createWeapon(WeaponKind.CROSSBOW, Dices.twoD4_plus((short) 2));
+				break;
 			case ORC_SHAMAN:
+			case ORC_WARRIOR:
 			case ORC_WITCH:
 				armor = oneD2;
 				break;
 			case PINK_ARCHER:
+				armor = oneD2;
+				break;
+			case SPIDER_EGG:
 			case SPIDER_PINK:
 			case SPIDER_GREEN:
 			case SPIDER_BLACK:
+			case SPIDER_WHITE:
 				armor = oneD4;
+				switch (SpiderKind.of(mkind)) {
+				case BLACK:
+				case WHITE:
+					weapon = createWeapon(Dices.manyD4(3));
+					break;
+				case EGG:
+					weapon = createWeapon(zero);
+					break;
+				case GREEN:
+					weapon = createWeapon(Dices.manyD4(3), RunicKind.POISON, 2);
+					break;
+				case MOTHER:
+					assert false;
+					break;
+				case PINK:
+					weapon = createWeapon(Dices.manyD4(3), RunicKind.PARALYSIS, 2);
+					break;
+				}
+				break;
+			case SPIDER_MOTHER: {
+				final EnumMultiset<RunicKind> rset = EnumMultiset.noneOf(RunicKind.class);
+				rset.multiAdd(RunicKind.POISON, 4);
+				rset.multiAdd(RunicKind.PARALYSIS, 4);
+				armor = oneD6;
+				weapon = createWeapon(Dices.manyD4(4), rset);
+			}
 				break;
 			case POISON_WORM:
+				armor = zero;
+				weapon = createWeapon(oneD3);
+				break;
 			case RAT:
+				armor = zero;
+				weapon = createWeapon(oneD2);
+				break;
 			case SKELETON:
+				armor = zero;
+				weapon = createWeapon(oneD4);
+				break;
 			case WHITE_GHOST:
 				armor = zero;
+				weapon = createWeapon(zero);
 				break;
-			case SPIDER_EGG:
 			case TOTEM_FURY:
 			case TOTEM_HASTE:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:
 			case TOTEM_TOUGHNESS:
+				armor = zero;
+				weapon = createWeapon(zero);
 				break;
 			case MOUNTAIN_TROLL:
 			case TROLL:
 				armor = Dices.manyD4(3);
+				weapon = createWeapon(Dices.manyD6(3));
 				break;
 			case UNICORN:
-			case ORC_WARRIOR:
-			case SPIDER_WHITE:
+				armor = oneD2;
+				break;
 			case YOUNG_VAMPIRE:
+				armor = Dices.manyD4(3);
+				weapon = createWeapon(Dices.manyD6(3), RunicKind.VAMPIRISM, 4);
 				break;
 			}
 			if (armor == null) {
-				Global.errLog(Tags.GAME, "Unmatched monster in " + getClass().getSimpleName() + ": " + mkind);
+				Global.errLog(Tags.GAME, "Unmatched monster armor in " + getClass().getSimpleName() + ": " + mkind);
+				continue;
+			}
+			if (weapon == null) {
+				Global.errLog(Tags.GAME, "Unmatched weapon armor in " + getClass().getSimpleName() + ": " + mkind);
 				continue;
 			}
 			kind2Armor.put(mkind, ArmorImpl.create(ArmorKind.MONSTER_ONLY, armor));
@@ -425,12 +515,22 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 	}
 
 	private static Weapon createWeapon(IDamage damage) {
-		return WeaponImpl.create(WeaponKind.MONSTER_ONLY, damage);
+		return createWeapon(WeaponKind.MONSTER_ONLY, damage);
+	}
+
+	private static Weapon createWeapon(WeaponKind wkind, IDamage damage) {
+		return WeaponImpl.create(wkind, damage);
 	}
 
 	private static Weapon createWeapon(IDamage damage, RunicKind rk, int level) {
 		assert level != 0;
 		final IRunics runics = IRunics.Impl.of(rk, level);
+		return new WeaponImpl(WeaponKind.MONSTER_ONLY, damage, 0, runics, false);
+	}
+
+	private static Weapon createWeapon(IDamage damage, EnumMultiset<RunicKind> rset) {
+		assert !rset.isEmpty();
+		final IRunics runics = IRunics.Impl.of(rset);
 		return new WeaponImpl(WeaponKind.MONSTER_ONLY, damage, 0, runics, false);
 	}
 
