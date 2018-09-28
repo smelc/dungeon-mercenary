@@ -1,11 +1,11 @@
 package com.hgames.gdx.closed.panel.descriptions;
 
-import static com.hgames.gdx.closed.panel.descriptions.Descriptions.LABEL_RIGHT_PAD;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -16,6 +16,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.shield.Shield;
@@ -53,16 +54,17 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		final Actor title = Descriptions.newImageAndText(sty,
 				game.getMapBackend().createStandaloneActor(sty.titleFont, item), titleText);
 
-		defaults().align(Align.left);
-
-		add(title);
-		row();
-		add(new ItemTable<I>(game, markup, sty, item));
-
 		final IRunics runics = item.getRunics();
-		if (runics != null && runics.hasBrandedKind()) {
+		final boolean doRunics = runics != null && runics.hasBrandedKind();
+		final int colspan = 2 + (doRunics ? 1 : 0);
+
+		add(title).colspan(colspan).align(Align.center);
+		row();
+		new ItemTableContributor(game, markup, sty, this, colspan).add(item);
+
+		if (doRunics) {
 			row();
-			add(new RunicsTable<I>(game, markup, sty, item)).padTop(sty.textFont.getLineHeight());
+			new RunicsTableContributor(game, markup, sty, this, colspan).add(item);
 		}
 
 		// setDebug(true);
@@ -112,54 +114,92 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		return result;
 	}
 
-	private static final class ItemTable<I extends ItemWithRunics> extends Table {
+	private static class TableContributor {
 
-		protected ItemTable(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty, I item) {
-			defaults().align(Align.left);
+		protected final Game<?, Color> game;
+		protected final IMarkup<Color> markup;
+		protected final DescriptionPanelStyle sty;
+
+		/** The table to add to */
+		protected final Table table;
+		/** The default padding to use */
+		protected final float padding;
+		protected final int colspan;
+
+		protected TableContributor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Table table,
+				int colspan) {
+			this.game = game;
+			this.markup = markup;
+			this.sty = sty;
+			this.table = table;
+			this.padding = Descriptions.getPadding(sty);
+			this.colspan = colspan;
+		}
+
+		protected Cell<Actor> addLineFirstCell(Actor actor) {
+			return table.add(actor).padRight(padding).align(Align.left);
+		}
+
+		protected Cell<Actor> addLineMiddleCell(Actor actor) {
+			return table.add(actor).padLeft(padding).padRight(padding);
+		}
+
+	}
+
+	private static class ItemTableContributor extends TableContributor {
+
+		protected ItemTableContributor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
+				Table table, int colspan) {
+			super(game, markup, sty, table, colspan);
+		}
+
+		protected void add(ItemWithRunics item) {
 			switch (item.getIWRKind()) {
 			case ARMOR:
-				fillWithArmor(game, markup, sty, (Armor) item); return;
+				addArmor((Armor) item);
+				return;
 			case RING:
 				return;
 			case SHIELD:
-				fillWithShield(game, markup, sty, (Shield) item); return;
+				addShield((Shield) item);
+				return;
 			case SPELL:
 				return;
 			case WEAPON:
-				fillWithWeapon(game, markup, sty, (Weapon) item); return;
+				addWeapon((Weapon) item);
+				return;
 			}
 		}
 
-		private void fillWithArmor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Armor item) {
+		private void addArmor(Armor item) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
 			final IDamage reduction = item.getDamageReduction();
 			{
 				/* Protection */
-				add(Descriptions.newStringLabel(sty, msgs.bundle_get("Protection"))).padRight(Descriptions.LABEL_RIGHT_PAD);
+				addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Protection")));
 				final IColoredString<Color> damageText = textOfDamage(reduction);
 				final int vanillaLevel = item.getVanillaLevel();
 				addLevel(hcc, damageText, vanillaLevel, true);
-				add(newICSLabel(sty, damageText, markup));
+				table.add(newICSLabel(sty, damageText, markup));
 			}
 
 			{
 				/* Evasion */
 				final int evasionMalus = item.getArmorKind().getEvasionMalus();
 				if (0 != evasionMalus) {
-					row();
-					add(Descriptions.newStringLabel(sty, msgs.evasion(true))).padRight(Descriptions.LABEL_RIGHT_PAD);
+					table.row();
+					addLineFirstCell(newStringLabel(sty, msgs.evasion(true)));
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(evasionMalus));
-					add(newICSLabel(sty, text, markup));
+					table.add(newICSLabel(sty, text, markup));
 				}
 			}
 		}
 
-		private void fillWithShield(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
-				Shield item) {
+		private void addShield(Shield item) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
@@ -169,67 +209,64 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				if (meleeReduction != 0) {
 					/* Melee evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.melee(false) + ")");
-					add(newICSLabel(sty, buf, markup)).padRight(Descriptions.LABEL_RIGHT_PAD);
+					addLineFirstCell(newICSLabel(sty, buf, markup));
 					buf.clear();
 					buf.append(String.valueOf(meleeReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					add(newICSLabel(sty, buf, markup));
+					table.add(newICSLabel(sty, buf, markup));
 					buf.clear();
 				}
-				row();
+				table.row();
 				final int rangedReduction = item.getShieldKind().getRangedEvasion();
 				if (rangedReduction != 0) {
 					/* Ranged evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.rangedAttacks() + ")");
-					add(newICSLabel(sty, buf, markup)).padRight(Descriptions.LABEL_RIGHT_PAD);
+					addLineFirstCell(newICSLabel(sty, buf, markup));
 					buf.clear();
 					buf.append(String.valueOf(rangedReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					add(newICSLabel(sty, buf, markup));
+					table.add(newICSLabel(sty, buf, markup));
 					buf.clear();
 				}
 			}
 		}
 
-		private void fillWithWeapon(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
-				Weapon item) {
+		private void addWeapon(Weapon item) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
-
-			final int maxcol = 2;
 
 			final int vanillaLevel = item.getVanillaLevel();
 			{
 				/* Damage */
-				add(Descriptions.newStringLabel(sty, msgs.damage(true))).padRight(Descriptions.LABEL_RIGHT_PAD);
+				addLineFirstCell(newStringLabel(sty, msgs.damage(true)));
 				final IDamage damage = item.getDamage();
 				final IColoredString<Color> text = textOfDamage(damage);
 				addLevel(hcc, text, vanillaLevel, true);
-				add(newICSLabel(sty, text, markup));
+				table.add(newICSLabel(sty, text, markup));
 			}
 
 			{
 				/* Evasion */
 				final int parry = item.getParry();
 				if (0 != parry) {
-					row();
-					add(Descriptions.newStringLabel(sty, msgs.evasion(true))).padRight(Descriptions.LABEL_RIGHT_PAD);
+					table.row();
+					addLineFirstCell(newStringLabel(sty, msgs.evasion(true)));
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(parry));
 					if (0 != vanillaLevel)
 						addLevel(hcc, text, vanillaLevel, true);
-					add(newICSLabel(sty, text, markup));
+					table.add(newICSLabel(sty, text, markup));
 				}
 			}
 
 			{
 				/* Specials */
 				if (item.getWeaponKind().isTwoHanded()) {
-					row();
+					table.row();
 					final Label label = Descriptions.newStringLabel(sty, msgs.twoHanded(true));
 					label.setColor(Descriptions.getPropertyColor(hcc));
-					add(label).colspan(maxcol);
+					table.add(label).colspan(colspan);
 				}
 			}
 		}
@@ -274,27 +311,38 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 	}
 
-	private static final class RunicsTable<I extends ItemWithRunics> extends Table {
+	private static final class RunicsTableContributor extends TableContributor {
 
-		protected RunicsTable(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty, I item) {
+		protected RunicsTableContributor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
+				Table table, int colspan) {
+			super(game, markup, sty, table, colspan);
+		}
+
+		protected void add(Item item) {
 			final IRunics runics = item.getRunics();
-			if (runics == null) { assert false; return; }
+			if (runics == null) {
+				assert false;
+				return;
+			}
 
 			final IMessages msgs = game.getMessages();
-			add(); // Empty cell
-			add(newStringLabel(sty, msgs.bundle_get("Probability"))).padRight(LABEL_RIGHT_PAD);
-			add(newStringLabel(sty, msgs.bundle_get("Effect")));
-			row();
+			table.add(); // Empty cell
+			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Probability")));
+			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Effect")));
+			table.row();
 
 			for (RunicKind rkind : RunicKind.values()) {
-				if (rkind == RunicKind.VANILLA) continue;
+				if (rkind == RunicKind.VANILLA)
+					continue;
 				final IRunic runic = runics.getRunic(rkind);
-				if (runic == null || runic.getLevel() == 0) continue;
-				addRunic(game, markup, sty, runic);
+				if (runic == null || runic.getLevel() == 0)
+					continue;
+				addRunic(table, game, markup, sty, runic);
 			}
 		}
 
-		private void addRunic(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty, IRunic runic) {
+		private static void addRunic(Table table, Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
+				IRunic runic) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
@@ -308,10 +356,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			left.append(" ");
 			left.append(msgs.presentRunicKind(rkind));
 
-			add(newStringLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())));
-			add(newStringLabel(sty, String.valueOf(proba)));
-			add(); // No effect description for the moment
-			row();
+			table.add(newStringLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
+					.padRight(sty.textFont.getSpaceWidth());
+			table.add(newStringLabel(sty, String.valueOf(proba) + '%')).padRight(sty.textFont.getSpaceWidth());
+			table.add(); // No effect description for the moment
+			table.row();
 		}
 	}
 }

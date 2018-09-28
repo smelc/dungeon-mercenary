@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.panel.descriptions;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -18,6 +19,10 @@ import squidpony.panel.IMarkup;
 public class Descriptions {
 
 	static final float LABEL_RIGHT_PAD = 10;
+
+	static float getPadding(DescriptionPanelStyle sty) {
+		return sty.textFont.getSpaceWidth();
+	}
 
 	static Color getPropertyColor(IColorCenter<Color> cc) {
 		return cc.get(150, 150, 150);
@@ -51,6 +56,12 @@ public class Descriptions {
 			return newStringLabel(sty, string);
 		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
 		return new Label(markup.getMarkup(color) + string + markup.closeMarkup(), lsty);
+	}
+
+	@Deprecated
+	static <T extends Actor> Cell<T> padHorizontally(Cell<T> cell, DescriptionPanelStyle sty) {
+		final float padding = getPadding(sty);
+		return cell.padLeft(padding).padRight(padding);
 	}
 
 	static String parenthesize(String s) {
