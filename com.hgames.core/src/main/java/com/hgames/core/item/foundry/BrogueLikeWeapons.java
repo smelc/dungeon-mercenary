@@ -53,7 +53,7 @@ public class BrogueLikeWeapons {
 	public static final Weapon GREAT_AXE = new WeaponImpl(Weapon.WeaponKind.GREAT_AXE,
 			new Dices(11, 5, 1), -2, null, false);
 	/** Damages: 12 + 1D8 = 13-20, parry: 0 */
-	public static final Weapon HAMMER = new WeaponImpl(Weapon.WeaponKind.HAMMER, new Dices(12, 8, 1), 0,
+	public static final Weapon HAMMER = new WeaponImpl(Weapon.WeaponKind.BATTLE_HAMMER, new Dices(12, 8, 1), 0,
 			null, false);
 	/** Damages: 4 + 4D4 = 8-20, parry: -3 */
 	public static final Weapon MUSKET = new WeaponImpl(Weapon.WeaponKind.MUSKET, new Dices(4, 4, 4), -3,
@@ -83,7 +83,7 @@ public class BrogueLikeWeapons {
 			return FALCHION.deepClone();
 		case GREAT_AXE:
 			return GREAT_AXE.deepClone();
-		case HAMMER:
+		case BATTLE_HAMMER:
 			return HAMMER.deepClone();
 		case MUSKET:
 			return MUSKET.deepClone();

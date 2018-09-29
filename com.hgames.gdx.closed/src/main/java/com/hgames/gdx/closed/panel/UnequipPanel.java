@@ -102,7 +102,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 		}
 		}
 
-		text.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
+		text.add(IColoredString.Impl.<Color>create(game.getMessages().bundle_get("Cancel")));
 		final int nbb = text.size();
 
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);

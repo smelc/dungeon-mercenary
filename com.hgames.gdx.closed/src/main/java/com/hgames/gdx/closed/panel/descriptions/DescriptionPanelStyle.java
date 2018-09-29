@@ -14,6 +14,11 @@ class DescriptionPanelStyle {
 		this.textFont = textFont;
 	}
 
+	public void enableMarkup() {
+		textFont.getData().markupEnabled |= true;
+		titleFont.getData().markupEnabled |= true;
+	}
+
 	static DescriptionPanelStyle create(GDXGame<?> game) {
 		final BitmapFont textFont = game.getSerifFont(SerifFontUser.TEXT_PANEL);
 		return new DescriptionPanelStyle(textFont, textFont);

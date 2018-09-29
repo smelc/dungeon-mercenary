@@ -27,6 +27,7 @@ import com.hgames.core.level.LightLevelPlacement.PlacementResult;
 import com.hgames.core.level.Movable;
 import com.hgames.core.level.Movable.MovableKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -151,7 +152,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 		} else
 			hitDirection = Direction.toGoTo(dealerCoord, hcoord);
 
-		final int flyingDistance = getForceFlyingDistance(forceLevel);
+		final int flyingDistance = getForceFlyingDistance(game.getTitle(), forceLevel);
 
 		int effectiveFlyingDistance = 0;
 		Coord cur = hcoord;
@@ -549,7 +550,13 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 	 * @param forceLevel
 	 * @return The distance to which a monster can be pushed back by force.
 	 */
-	public static int getForceFlyingDistance(int forceLevel) {
-		return forceLevel;
+	public static int getForceFlyingDistance(HTitle<?> title, int forceLevel) {
+		switch (title.getKind()) {
+		case DM:
+			return forceLevel;
+		case RVE:
+			return forceLevel * 2;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 }

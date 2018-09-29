@@ -88,6 +88,7 @@ public abstract class MenusManager {
 		// fonts
 		borderer.setWidth(actor.getWidth() + diff + getBordererPadding());
 		borderer.setHeight(actor.getHeight() + diff);
+		System.out.println("Borderer size: " + borderer.getWidth() + "," + borderer.getHeight());
 		return borderer;
 	}
 
@@ -95,7 +96,7 @@ public abstract class MenusManager {
 	 * @return Whether a menu could be acting now.
 	 */
 	public boolean isActing() {
-		return hint != null;
+		return hint != null || (panel != null && panel.getScroller() != null);
 	}
 
 	public boolean isDisplayingPanel() {
@@ -113,6 +114,11 @@ public abstract class MenusManager {
 
 	protected abstract IMessages getMessages();
 
+	/**
+	 * @param widthOrHeight
+	 * @return The maximum size of a widget (border included). Above that a scroller
+	 *         will be introduced.
+	 */
 	protected abstract float getPanelMaxSize(boolean widthOrHeight);
 
 	/** @return The font to use for "scroll me" fading actors */

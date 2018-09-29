@@ -53,7 +53,7 @@ public final class ThrowPanel<I extends ILevelIdentifier> extends ItemsInInvento
 		addBombs(game, player, buttons, items);
 		addPotions(game, player, buttons, items);
 
-		buttons.add(IColoredString.Impl.<Color>create(msgs.cancel()));
+		buttons.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel")));
 
 		final int nbb = buttons.size();
 

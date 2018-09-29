@@ -57,7 +57,7 @@ public abstract class YesNoPanel extends TextAndChoicesPanel {
 		assert result.size() == NO_INDEX;
 		result.add(IColoredString.Impl.<Color>create(msgs.no()));
 		assert result.size() == YES_INDEX;
-		result.add(IColoredString.Impl.<Color>create(msgs.yes()));
+		result.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Yes")));
 
 		return result;
 	}

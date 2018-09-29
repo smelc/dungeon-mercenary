@@ -85,7 +85,7 @@ public final class TransmuteFirstPanel<I extends ILevelIdentifier> extends Stuff
 			}
 		}
 
-		text.addTextOnNewLine(messages.cancel());
+		text.addTextOnNewLine(messages.bundle_get("Cancel"));
 		final int nbb = text.size();
 
 		shelper.setFocusedIndex(nbb, 1);

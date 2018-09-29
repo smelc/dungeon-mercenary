@@ -170,12 +170,12 @@ public class EnglishSpellsDescription {
 				addBoostPrelude(buf, rk, spell, thisOrYour);
 				buf.addColoredText("increase the distance", Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" by which an opponent is pushed back from ");
-				final int distance = ForceSolver.getForceFlyingDistance(effectiveLevel);
+				final int distance = ForceSolver.getForceFlyingDistance(null, effectiveLevel);
 				buf.addColoredText(String.valueOf(distance), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" cell");
 				if (1 < distance)
 					buf.addText("s");
-				final int nextDistance = ForceSolver.getForceFlyingDistance(effectiveLevel + 1);
+				final int nextDistance = ForceSolver.getForceFlyingDistance(null, effectiveLevel + 1);
 				buf.addText(" to ");
 				buf.addColoredText(String.valueOf(nextDistance), Colors.DESCRIPTION_POSITIVE);
 				buf.addText(" cell");
@@ -285,7 +285,7 @@ public class EnglishSpellsDescription {
 		buf.addText(" is one of the most common elementary spells. Elvish mages were well known for mastering it.");
 		buf.addText(" When cast, the target is pushed back by ");
 		final int effectiveLevel = spell.getEffectiveLevel();
-		final int flyingDistance = ForceSolver.getForceFlyingDistance(effectiveLevel);
+		final int flyingDistance = ForceSolver.getForceFlyingDistance(null, effectiveLevel);
 		buf.addColoredText(String.valueOf(flyingDistance), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" cell");
 		if (1 < flyingDistance)
@@ -294,7 +294,7 @@ public class EnglishSpellsDescription {
 		buf.addEmptyLine();
 		assert spell.getSpellKind().damageVaries();
 		buf.addText("Boosting this spell would increase the distance to ");
-		final int nextAmount = ForceSolver.getForceFlyingDistance(effectiveLevel + 1);
+		final int nextAmount = ForceSolver.getForceFlyingDistance(null, effectiveLevel + 1);
 		buf.addColoredText(String.valueOf(nextAmount), Colors.DESCRIPTION_DAMAGE);
 		buf.addText(" cell");
 		if (1 < nextAmount)

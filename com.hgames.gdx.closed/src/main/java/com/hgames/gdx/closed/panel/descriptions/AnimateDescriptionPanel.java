@@ -61,7 +61,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 
 		final IMessages msgs = game.getMessages();
 		root.add();
-		final String you = msgs.You();
+		final String you = msgs.bundle_get("You");
 		if (other != null) {
 			final Actor image = backend.createStandaloneActor(sty.textFont, other);
 			final String monsterText = parenthesize(msgs.presentMonsterKind(other.getMonsterKind()));

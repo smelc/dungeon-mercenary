@@ -132,7 +132,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 			shelper.setFocusedIndex(-1, 1);
 
 		final IMessages messages = game.getMessages();
-		final String cancel = messages.cancel();
+		final String cancel = messages.bundle_get("Cancel");
 		if (cancel.isEmpty()) {
 			assert false;
 		} else {

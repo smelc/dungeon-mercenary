@@ -167,7 +167,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 					unbindable.add(Character.valueOf(iwr.toDraw()));
 				}
 
-				text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
+				text.add(IColoredString.Impl.<IColor>create(msgs.bundle_get("Cancel"), null));
 				final int nbb = text.size();
 
 				final HColorCenter<Color> hcc = game.getColorCenter();
@@ -243,7 +243,7 @@ public class GDXAltarSolver<I extends ILevelIdentifier> extends StuffSolver<I, C
 				text.add(IColoredString.Impl.create(Utils.capitalizeFirst(runicName), candidate.getColor()));
 			}
 
-			text.add(IColoredString.Impl.<IColor>create(msgs.cancel(), null));
+			text.add(IColoredString.Impl.<IColor>create(msgs.bundle_get("Cancel"), null));
 			final int nbb = text.size();
 
 			final HColorCenter<Color> hcc = game.getColorCenter();

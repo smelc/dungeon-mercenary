@@ -91,12 +91,14 @@ public interface Weapon extends Item, ItemWithRunics {
 	public static enum WeaponKind {
 		// Don't rename members, they are used in i18n
 		/** A one handed axe */
-		BATTLE_AXE, BOW, LONG_BOW, CANON, CROSSBOW, DAGGER, FALCHION,
+		BATTLE_AXE,
+		/** Bows */
+		BOW, LONG_BOW,
+		CANON, CROSSBOW, DAGGER, FALCHION,
 		/** A two-handed axe */
 		GREAT_AXE,
 		/** A one-handed hammer */
-		// FIXME Rename me into BATTLE_HAMMER
-		HAMMER,
+		BATTLE_HAMMER,
 		/** The weapon of most monsters */
 		MONSTER_ONLY,
 		/** A ranged black powder weapon */
@@ -117,7 +119,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case DAGGER:
 			case FALCHION:
 			case GREAT_AXE:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MONSTER_ONLY:
 			case MUSKET:
 			case SWORD:
@@ -137,7 +139,7 @@ public interface Weapon extends Item, ItemWithRunics {
 				return ItemCategory.LIGHT;
 			case BATTLE_AXE:
 			case LONG_BOW:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MONSTER_ONLY:
 			case MUSKET:
 				return ItemCategory.MIDDLE;
@@ -161,7 +163,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case BOW:
 			case LONG_BOW:
 			case CROSSBOW:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MUSKET:
 				return 30;
 			case DAGGER:
@@ -190,7 +192,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case GREAT_AXE:
 			case DAGGER:
 			case FALCHION:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MUSKET:
 			case SWORD:
 			case WARHAMMER:
@@ -222,7 +224,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case BATTLE_AXE:
 			case DAGGER:
 			case FALCHION:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MONSTER_ONLY:
 			case SWORD:
 				return false;
@@ -242,7 +244,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case DAGGER:
 			case FALCHION:
 			case GREAT_AXE:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MUSKET:
 			case SWORD:
 			case WARHAMMER:
@@ -268,7 +270,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case DAGGER:
 			case FALCHION:
 			case GREAT_AXE:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MONSTER_ONLY:
 			case SWORD:
 			case WARHAMMER:
@@ -293,7 +295,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case CANON:
 			case CROSSBOW:
 			case GREAT_AXE:
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case MONSTER_ONLY:
 			case MUSKET:
 			case WARHAMMER:

@@ -83,7 +83,7 @@ public class TransmuteSecondPanel<I extends ILevelIdentifier> extends StuffPanel
 			}
 			text.addTextOnNewLine(textAtom);
 		}
-		text.addTextOnNewLine(messages.cancel());
+		text.addTextOnNewLine(messages.bundle_get("Cancel"));
 
 		final int nbb = text.size();
 

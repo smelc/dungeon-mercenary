@@ -131,7 +131,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		final int proba = IRunic.Util.probability(game.getTitle(), weakness, runicLevel);
 		if (proba == 100 || stable.nextInt(101) <= proba) {
 			lastWeaponDamageUsedSlaying = true;
-			return getSlayingDamageIncrease(w, runicLevel);
+			return getSlayingAttackOrDamageIncrease(runicLevel);
 		} else
 			return 0;
 	}
@@ -588,13 +588,13 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		if (!rangedAttack && weapon != null && attacked != null) {
 			final RunicKind weakness = attacked.getRace().getWeakness();
 			if (weakness != null) {
+				assert weakness.isSlaying();
 				final IRunic runic = weapon.getRunicOfKind(weakness);
 				if (runic != null) {
 					final int level = runic.getLevel();
 					assert 0 <= level;
 					if (0 < level) {
-						/* Each slaying level contributes 2 to attack */
-						final short mod = (short) (level * 2);
+						final short mod = (short) getSlayingAttackOrDamageIncrease(level);
 						if (buf != null)
 							buf.add(Short.valueOf(mod));
 						result += mod;
@@ -652,6 +652,16 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 	/**
 	 * @param level
+	 * @return The modifier to attack/additional damage that a runic does for each slaying
+	 *         {@code level} when it is applicable.
+	 */
+	public static int getSlayingAttackOrDamageIncrease(int level) {
+		/* Each slaying level contributes two damage */
+		return 0 < level ? level * 2 : 0;
+	}
+
+	/**
+	 * @param level
 	 * @param damageDealt
 	 *            The damages dealt if this is an attack or -1 if {@code item} is a
 	 *            defense one.
@@ -692,16 +702,5 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			}
 		}
 		return result;
-	}
-
-	/**
-	 * @param w
-	 * @param level
-	 * @return The additional damages that {@code w} does for each slaying
-	 *         {@code level} when it is applicable.
-	 */
-	public static int getSlayingDamageIncrease(Weapon w, int level) {
-		/* Each slaying level counts as a +3 vanilla level */
-		return 0 < level ? level * 3 : 0;
 	}
 }

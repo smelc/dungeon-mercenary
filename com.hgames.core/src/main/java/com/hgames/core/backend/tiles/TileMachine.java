@@ -440,7 +440,7 @@ public class TileMachine implements ITileMachine {
 			return Tile.WEAPON_FALCHION;
 		case GREAT_AXE:
 			return Tile.WEAPON_GREAT_AXE;
-		case HAMMER:
+		case BATTLE_HAMMER:
 			return Tile.WEAPON_HAMMER;
 		case LONG_BOW:
 			return Tile.WEAPON_BOW_FANCIER;

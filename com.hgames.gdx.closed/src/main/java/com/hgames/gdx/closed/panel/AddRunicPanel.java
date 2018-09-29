@@ -69,7 +69,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 				text.add(ip.present(i, 1, true));
 		}
 
-		text.add(IColoredString.Impl.<Color>create(msgs.cancel()));
+		text.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel")));
 
 		assert text.size() == nbb;
 

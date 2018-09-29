@@ -103,7 +103,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 			final ItemPresenter<Color> ip = game.getItemPresenter();
 			for (int i = 0; i < nbm; i++)
 				text.add(ip.present(meltable.get(i), 1, true));
-			text.addTextOnNewLine(messages.cancel());
+			text.addTextOnNewLine(messages.bundle_get("Cancel"));
 			final MenuShortcutsHelper shelper = new MenuShortcutsHelper(game.getColorCenter());
 			shelper.setFocusedIndex(text.size(), 1);
 			final StuffPanel<I> sp = new StuffPanel<I>(game, text, shelper) {
@@ -250,7 +250,7 @@ public final class ForgePanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		text.addColoredTextOnNewLine(meltMessage, 0 < charges ? defaultc : disabled);
 		text.addColoredTextOnNewLine(messages.transmute(), defaultc);
 		text.addColoredTextOnNewLine(messages.description(), defaultc);
-		text.addColoredTextOnNewLine(messages.cancel(), defaultc);
+		text.addColoredTextOnNewLine(messages.bundle_get("Cancel"), defaultc);
 
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
 		if (charges < 1)

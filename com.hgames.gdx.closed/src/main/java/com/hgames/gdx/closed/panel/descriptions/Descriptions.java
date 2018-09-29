@@ -7,6 +7,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 
 import squidpony.IColorCenter;
 import squidpony.panel.IMarkup;
@@ -19,6 +22,12 @@ import squidpony.panel.IMarkup;
 public class Descriptions {
 
 	static final float LABEL_RIGHT_PAD = 10;
+
+	static Actor createSeparator(GDXGame<?> game) {
+		final Actor actor = new UniformActor(1, 1, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
+		actor.setColor(Color.WHITE);
+		return actor;
+	}
 
 	static float getPadding(DescriptionPanelStyle sty) {
 		return sty.textFont.getSpaceWidth();
@@ -40,7 +49,7 @@ public class Descriptions {
 		final Table result = new Table();
 		final float lineHeight = sty.titleFont.getLineHeight();
 		image.setSize(lineHeight, lineHeight);
-		result.add(image).align(Align.left).padRight(sty.textFont.getSpaceWidth());
+		result.add(image).align(Align.left).padRight(getPadding(sty));
 		result.add(text).align(Align.left);
 		return result;
 	}

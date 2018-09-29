@@ -120,7 +120,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		case CROSSBOW:
 		case DAGGER:
 		case FALCHION:
-		case HAMMER:
+		case BATTLE_HAMMER:
 		case MONSTER_ONLY:
 		case MUSKET:
 		case SWORD:

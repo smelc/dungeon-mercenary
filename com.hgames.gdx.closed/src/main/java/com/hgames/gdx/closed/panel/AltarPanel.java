@@ -99,14 +99,14 @@ public final class AltarPanel<I extends ILevelIdentifier> extends StuffPanel<I> 
 		first.append(' ', c);
 		first.append(messages.anAltar(altar.ak), c);
 		text.add(first);
-		text.add(IColoredString.Impl.create(messages.activate(), c));
+		text.add(IColoredString.Impl.create(messages.bundle_get("Activate"), c));
 		/*
 		 * Normally this is useless because this panel cannot be opened when dead, but
 		 * being safe.
 		 */
 		final boolean dead = player.isDead();
 		text.add(IColoredString.Impl.create(messages.description(), dead ? hcc.getDisabledButtonColor() : c));
-		text.add(IColoredString.Impl.create(messages.cancel(), c));
+		text.add(IColoredString.Impl.create(messages.bundle_get("Cancel"), c));
 
 		final int nbb = text.size();
 

@@ -105,7 +105,7 @@ public final class InventoryPanel<I extends ILevelIdentifier> extends ItemsInInv
 
 		{
 			final int idx = buttons.size();
-			buttons.add(IColoredString.Impl.<Color>create(game.getMessages().cancel()));
+			buttons.add(IColoredString.Impl.<Color>create(game.getMessages().bundle_get("Cancel")));
 			shelper.addPredefinedShortcut(Integer.valueOf(idx),
 					Character.valueOf(CommonMenuAction.CANCEL.getShortcut()));
 		}

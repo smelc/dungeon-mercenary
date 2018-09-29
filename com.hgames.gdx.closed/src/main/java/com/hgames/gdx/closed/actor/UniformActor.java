@@ -16,9 +16,6 @@ public class UniformActor extends Actor implements Disposable {
 
 	protected Texture texture;
 
-	protected final float width;
-	protected final float height;
-
 	protected final boolean externallyManaged;
 
 	@Deprecated
@@ -30,14 +27,13 @@ public class UniformActor extends Actor implements Disposable {
 	 * @param width
 	 * @param height
 	 * @param texture
-	 *            The texture to use. If null it'll be disposed by this. If not-null
-	 *            it is the caller's responsibility to dispose it.
+	 *            The texture to use. Should not be null.
 	 */
 	public UniformActor(float width, float height, Texture texture) {
-		this.width = Math.max(0, width);
-		this.height = Math.max(0, height);
 		this.texture = texture;
 		this.externallyManaged = texture != null;
+
+		setSize(width, height);
 	}
 
 	@Override
@@ -48,7 +44,7 @@ public class UniformActor extends Actor implements Disposable {
 		final Color save = batch.getColor();
 		/* Required for tinting to work (ColorAction modifies the Actor's color) */
 		batch.setColor(getColor());
-		batch.draw(texture, getX(), getY(), width, height);
+		batch.draw(texture, getX(), getY(), getWidth(), getHeight());
 		batch.setColor(save);
 	}
 

@@ -28,9 +28,18 @@ public class DescriptionPanel extends TextPanel {
 	}
 
 	public static void open(GDXGame<?> game, HPanelTable panel) {
+		// panel.validate(); Validating here causes the panel to consume the whole
+		// height
 		final GameMenusManager<?> menus = game.getMenusManager();
-		panel.setWidth(Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth()));
-		panel.setHeight(panel.getPrefHeight());
+		final float width = Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth());
+		System.out.println("Setting width: " + width);
+		panel.setWidth(width);
+		final float prefHeight = panel.getPrefHeight();
+		panel.setHeight(prefHeight);
+		System.out.println("Setting height (preferred one): " + prefHeight);
+		panel.validate(); // So that real size is known
+		// before checking the need for a scroller. Required for ItemDescriptionPanel
+		// for example (try a lot of runics: Label wrapping is the cause)
 		menus.openPanelAtMapWhat(panel, true, Direction.NONE);
 	}
 

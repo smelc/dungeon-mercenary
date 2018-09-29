@@ -149,7 +149,11 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	 * @return The coord shown by the actual explore panel, if any and if this panel
 	 *         should be closed when the current coordinate doesn't match anymore.
 	 */
-	public /* @Nullable */ Coord getAutoCloseExploredCoordinate() {
+	/*
+	 * Note that this method cannot be genericized because Class.isAssignableFrom is
+	 * not GWT compatible
+	 */
+	public /* @Nullable */ IExplorePanel getExploredPanel() {
 		if (panel == null)
 			return null;
 		IExplorePanel xpanel = null;
@@ -157,14 +161,14 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 			xpanel = (IExplorePanel) panel;
 		else if (panel.getDelegate() instanceof IExplorePanel)
 			xpanel = (IExplorePanel) panel.getDelegate();
-		if (xpanel == null)
-			return null;
-		return xpanel.closeUponExploreCoordChange() ? xpanel.getExplored() : null;
+		return xpanel;
 	}
 
 	public float getInGamePanelWidth() {
 		final float full = game.getSizeManager().mapMaximumVisibleHorizontalPixels;
-		return full * MENU_WIDTH_RATIO;
+		final float result = full * MENU_WIDTH_RATIO;
+		System.out.println("getInGamePanelWidth: " + result);
+		return result;
 	}
 
 	public boolean isHelpMenuOpen() {
@@ -499,7 +503,10 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	@Override
 	protected float getPanelMaxSize(boolean widthOrHeight) {
 		final SizeManager szm = game.getSizeManager();
-		return widthOrHeight ? szm.mapMaximumVisibleHorizontalPixels : szm.mapMaximumVisibleVerticalPixels;
+		final float result = widthOrHeight ? szm.mapMaximumVisibleHorizontalPixels : szm.mapMaximumVisibleVerticalPixels;
+		System.out.println(("panelMax" + (widthOrHeight ? "Width" : "Height")
+				+ " " + result));
+		return result;
 	}
 
 	@Override

@@ -109,7 +109,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 		} else
 			Global.errLog(Tags.GAME, "Unexpected state in " + ChooseBoostRunicDestinationPanel.class.getSimpleName());
 
-		text.add(IColoredString.Impl.<Color>create(msgs.cancel(), null));
+		text.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel"), null));
 		final int nbb = text.size();
 
 		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);

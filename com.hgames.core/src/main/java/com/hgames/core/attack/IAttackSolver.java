@@ -38,6 +38,7 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
+import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelFovService;
@@ -529,7 +530,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 
 			/* Paralysis triggers! */
 			/* Do the effect */
-			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS, IRunic.Util.getParalysisDuration(level));
+			hit.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS, SpellKind.getDuration(level));
 
 			if (visibleByPlayersFOV(hit)) {
 				/* Let's describe it */

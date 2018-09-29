@@ -189,7 +189,8 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	@Override
 	public int getDuration() {
 		if (spellKind.durationVaries()) {
-			return getEffectiveLevel();
+			/* Add +1 like getEffectiveLevel would do */
+			return SpellKind.getDuration(getDisplayedLevel());
 		} else {
 			assert false;
 			return 0;

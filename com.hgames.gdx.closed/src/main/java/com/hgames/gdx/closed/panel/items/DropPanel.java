@@ -105,7 +105,7 @@ public final class DropPanel<I extends ILevelIdentifier> extends ItemsInInventor
 				shelper.addDoNotBind(i + 1);
 		}
 
-		buttonsText.add(IColoredString.Impl.<Color>create(msgs.cancel()));
+		buttonsText.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel")));
 		final int nbb = buttonsText.size();
 
 		/* So that panel can be toggled */

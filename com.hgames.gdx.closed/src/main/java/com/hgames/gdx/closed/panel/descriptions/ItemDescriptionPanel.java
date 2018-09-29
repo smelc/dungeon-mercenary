@@ -1,5 +1,6 @@
 package com.hgames.gdx.closed.panel.descriptions;
 
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.getPadding;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
 
 import com.badlogic.gdx.graphics.Color;
@@ -11,8 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Colors;
+import com.hgames.core.attack.BinaryAttackSolver;
+import com.hgames.core.attack.LightningSolver;
+import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.color.HColorCenter;
-import com.hgames.core.game.Game;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
@@ -20,10 +23,13 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
@@ -48,6 +54,10 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 	private ItemDescriptionPanel(GDXGame<?> game, DescriptionPanelStyle sty, I item, Coord explored) {
 		this.explored = explored;
 
+		sty.enableMarkup();
+
+		// setWidth(game.getMenusManager().getInGamePanelWidth());
+
 		final IMarkup<Color> markup = new GDXMarkup();
 
 		final Actor titleText = createTitleCell(game, sty.titleFont, markup, item);
@@ -64,10 +74,13 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 		if (doRunics) {
 			row();
+			final float padding = getPadding(sty);
+			this.add().padTop(padding); // Put some space
+			row();
 			new RunicsTableContributor(game, markup, sty, this, colspan).add(item);
 		}
 
-		// setDebug(true);
+		setDebug(true);
 	}
 
 	@Override
@@ -105,7 +118,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		return true;
 	}
 
-	private Actor createTitleCell(Game<?, Color> game, BitmapFont font, IMarkup<Color> markup, I item) {
+	private Actor createTitleCell(GDXGame<?> game, BitmapFont font, IMarkup<Color> markup, I item) {
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final LabelStyle sty = new LabelStyle(font, null);
 		final IColoredString<Color> text = hcc
@@ -116,7 +129,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 	private static class TableContributor {
 
-		protected final Game<?, Color> game;
+		protected final GDXGame<?> game;
 		protected final IMarkup<Color> markup;
 		protected final DescriptionPanelStyle sty;
 
@@ -126,7 +139,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		protected final float padding;
 		protected final int colspan;
 
-		protected TableContributor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Table table,
+		protected TableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Table table,
 				int colspan) {
 			this.game = game;
 			this.markup = markup;
@@ -144,11 +157,16 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			return table.add(actor).padLeft(padding).padRight(padding);
 		}
 
+		protected float getMaxWidth() {
+			final GameMenusManager<?> menus = game.getMenusManager();
+			return menus.getInGamePanelWidth();
+		}
+
 	}
 
 	private static class ItemTableContributor extends TableContributor {
 
-		protected ItemTableContributor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
+		protected ItemTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
 				Table table, int colspan) {
 			super(game, markup, sty, table, colspan);
 		}
@@ -313,7 +331,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 	private static final class RunicsTableContributor extends TableContributor {
 
-		protected RunicsTableContributor(Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
+		protected RunicsTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
 				Table table, int colspan) {
 			super(game, markup, sty, table, colspan);
 		}
@@ -326,10 +344,12 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			}
 
 			final IMessages msgs = game.getMessages();
-			table.add(); // Empty cell
+			addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Runic")));
 			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Probability")));
 			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Effect")));
 			table.row();
+
+			int done = 0;
 
 			for (RunicKind rkind : RunicKind.values()) {
 				if (rkind == RunicKind.VANILLA)
@@ -337,12 +357,18 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				final IRunic runic = runics.getRunic(rkind);
 				if (runic == null || runic.getLevel() == 0)
 					continue;
-				addRunic(table, game, markup, sty, runic);
+				if (0 < done && false) {
+					/* Put some separator */
+					final Actor actor = Descriptions.createSeparator(game);
+					table.add(actor).colspan(colspan).fillX().expandX();
+					table.row();
+				}
+				addRunic(runic);
+				done++;
 			}
 		}
 
-		private static void addRunic(Table table, Game<?, Color> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
-				IRunic runic) {
+		private void addRunic(IRunic runic) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
@@ -359,8 +385,58 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			table.add(newStringLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
 					.padRight(sty.textFont.getSpaceWidth());
 			table.add(newStringLabel(sty, String.valueOf(proba) + '%')).padRight(sty.textFont.getSpaceWidth());
-			table.add(); // No effect description for the moment
+			addRunicEffect(rkind, level);
 			table.row();
+		}
+
+		private void addRunicEffect(RunicKind rkind, int level) {
+			final IMessages msgs = game.getMessages();
+			final String key = "runic_" + rkind.name() + "_effect";
+			final int slaying = BinaryAttackSolver.getSlayingAttackOrDamageIncrease(level);
+
+			String text = null;
+
+			switch (rkind) {
+			case DRAGON_SLAYING:
+			case ORC_N_GOBS_N_TROLLS_SLAYING:
+			case UNDEAD_SLAYING:
+				text = msgs.bundle_format(key, String.valueOf(slaying));
+				break;
+			case FORCE:
+				final HTitle<?> title = game.getTitle();
+				text = msgs.bundle_format(key, Integer.valueOf(ForceSolver.getForceFlyingDistance(title, level)));
+				break;
+			case LIGHTNING:
+				final IDamage ldamage = LightningSolver.getLightningDamage(level);
+				text = msgs.bundle_format(key, Integer.valueOf(ldamage.getMin()), Integer.valueOf(ldamage.getMax()));
+				break;
+			case PARALYSIS:
+				text = msgs.bundle_format(key, Integer.valueOf(SpellKind.getDuration(level)));
+				break;
+			case POISON:
+				final int pduration = SpellKind.getDuration(level);
+				final int pdamage = SpellKind.getPoisonCumulativeDamage(pduration);
+				text = msgs.bundle_format(key, Integer.valueOf(pdamage), Integer.valueOf(pduration));
+				break;
+			case QUIETUS:
+				text = msgs.bundle_get(key);
+				break;
+			case VAMPIRISM:
+				break;
+			case VANILLA:
+				break;
+			}
+
+			if (text != null) {
+				assert !text.isEmpty();
+				final Label label = newStringLabel(sty, text);
+				label.setWrap(true);
+				final float prefWidth = getMaxWidth() / 2;
+				label.setWidth(prefWidth);
+				// final float prefHeight = label.getPrefHeight();
+				// label.setHeight(prefHeight);
+				table.add(label).align(Align.left).prefWidth(prefWidth);
+			}
 		}
 	}
 }

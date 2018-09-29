@@ -103,8 +103,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String achievementsCannotBeLoaded();
 
-	public String activate();
-
 	public String addPlusThreeToRunicOf(boolean a);
 
 	public String aDoor(boolean closed);
@@ -208,7 +206,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String bundle_get(String key);
 
-	public String cancel();
+	/** @return The string corresponding to {@code key} right away from the I18N bundle */
+	/*
+	 * This method is there to avoid an infinity of method in this class, in
+	 * EnglishMessages, and in BriefMessages
+	 */
+	public String bundle_format(String key, Object... args);
 
 	public String cancelCast(SpellKind sk);
 
@@ -1013,18 +1016,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String welcomeBackToDepth(int depth);
 
-	/**
-	 * @return The string put on the right of an armor when it is being worn.
-	 */
+	/** @return The string put on the right of an armor when it is being worn. */
 	public String worn();
 
 	public String xBombsOf(int count, BombKind k);
 
 	public String xpotionsOf(int count, Potion k);
-
-	public String yes();
-
-	public String You();
 
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a);
 

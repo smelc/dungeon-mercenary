@@ -675,6 +675,11 @@ public interface Spell extends Item, ItemWithRunics, DistanceItem, Serializable 
 			throw Utils.newUnmatchedISE(sk);
 		}
 
+		public static int getDuration(int displayedLevel) {
+			/* +1 required, because we tick turns before resolving them */
+			return displayedLevel + 1;
+		}
+
 		/**
 		 * @param effectiveLevel
 		 * @return The maximum of skeletons that can be simultaneously commanded with

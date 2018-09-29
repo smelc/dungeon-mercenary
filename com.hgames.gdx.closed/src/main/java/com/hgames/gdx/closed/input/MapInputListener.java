@@ -25,6 +25,7 @@ import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionPanel;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.descriptions.HPanelTable;
+import com.hgames.gdx.closed.panel.descriptions.IExplorePanel;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IPlayerService;
 
@@ -201,46 +202,43 @@ public class MapInputListener extends InputListener {
 			return true;
 		} else {
 			// Executing this block is OK when dead
-			final GameMenusManager<?> mm = game.getMenusManager();
-			final Coord displayed = mm.getAutoCloseExploredCoordinate();
-			if (displayed != null && (displayed.x != x || displayed.y != y)) {
-				if (mm.isSomeMenuOpen()) {
-					// An explored panel is shown already
-					mm.closeAnyMenu();
-					game.requestRendering();
-				}
-				/* else weird, but harmless */
-			}
-
+			final GameMenusManager<?> menus = game.getMenusManager();
 			final Coord mcCoord = Coord.get(x, y);
 
 			{
-				// Highlight
+				// Highlight in status panel, it's always fine to do this
 				final InRightPartElement rpe = GameExtras.rightPartElementOf(game.getColorCenter(), currentLevel, mc,
 						mcCoord, true);
 				if (rpe != null)
 					gextras.addHighLight(rpe);
 			}
 
-			final Object toDescribe = LevelUtils.getToDescribe(mc);
-			final boolean visible;
-			if (toDescribe == null)
-				visible = false;
-			else {
-				final Level<?, ?> level = player.getLevel();
-				visible = level == null ? false
-						: (Global.OMNISCIENT || level.getFovService().visibleByPlayersFOV(x, y));
+			final /*@Nullable*/ Object toDescribe = LevelUtils.getToDescribe(mc);
+			final IExplorePanel xpanel = menus.getExploredPanel();
+			if (toDescribe == null && xpanel != null && xpanel.closeUponExploreCoordChange()) {
+				/* An explore panel that should be auto closed, because current cell changed. */
+				menus.closeAnyMenu();
+				return true;
 			}
-			if (visible) {
-				final HPanelTable xpanel = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);
-				if (xpanel == null)
-					return false;
-				else {
-					DescriptionPanel.open(game, xpanel);
-					return true;
-				}
+
+			if (toDescribe == null) return false; /* There's no new explore panel to created */
+
+			if (menus.isDisplayingPanel() && (xpanel == null || !xpanel.closeUponExploreCoordChange())) {
+				/* A non-explore panel||non auto closeable explore panel is open. Cannot open a new explore panel. */
+				return false;
 			}
-			return false;
+
+			/* We can open a new explore panel */
+
+			final Level<?, ?> level = player.getLevel();
+			final boolean visible = level != null && (Global.OMNISCIENT || level.getFovService().visibleByPlayersFOV(x, y));
+			if (!visible) return false;
+
+			final HPanelTable novelx = DescriptionSolver.createExplorePanel(game, player, mc, mcCoord, false);
+			if (novelx == null) return false;
+
+			DescriptionPanel.open(game, novelx);
+			return true;
 		}
 	}
 

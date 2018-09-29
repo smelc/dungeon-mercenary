@@ -222,11 +222,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String activate() {
-		return bundle.get("Activate");
-	}
-
-	@Override
 	public String addPlusThreeToRunicOf(boolean a) {
 		return null;
 	}
@@ -428,8 +423,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String cancel() {
-		return bundle.get("Cancel");
+	public String bundle_format(String key, Object... args) {
+		return bundle.format(key, args);
 	}
 
 	@Override
@@ -1338,7 +1333,7 @@ public final class BriefMessages implements IMessages {
 		case DAGGER:
 		case FALCHION:
 		case GREAT_AXE:
-		case HAMMER:
+		case BATTLE_HAMMER:
 		case LONG_BOW:
 		case MONSTER_ONLY:
 		case MUSKET:
@@ -1934,12 +1929,6 @@ public final class BriefMessages implements IMessages {
 		return bundle.format("x_potion_of", String.valueOf(count), presentPotionKind(k).toLowerCase(),
 				bundle.get(count == 1 ? "potion" : "potions"));
 	}
-
-	@Override
-	public String yes() { return bundle.get("Yes"); }
-
-	@Override
-	public String You() { return bundle.get("You"); }
 
 	@Override
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {

@@ -1110,7 +1110,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 					" is the first weapon you learnt to wield. It is a versatile weapon that fits both defensive and offensive mercenaries.",
 					null);
 			break;
-		case HAMMER:
+		case BATTLE_HAMMER:
 			buf.append(
 					" feels well-balanced in your hand. A well-placed smash is very effective against a single opponent.",
 					null);
@@ -1614,17 +1614,16 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		} else
 			Global.errLog(Tags.DESCS, "Unexpected runic in EnglishDescriptions::describeSlaying: " + nonVanilla);
 		if (attackOrDefense) {
-			final Weapon w = (Weapon) item;
 			buf.append(", this weapon gets a ", null);
 			buf.append("+", Colors.DESCRIPTION_DAMAGE);
-			buf.appendInt(Math.round(BinaryAttackSolver.getSlayingDamageIncrease(w, level)), Colors.DESCRIPTION_DAMAGE);
+			buf.appendInt(Math.round(BinaryAttackSolver.getSlayingAttackOrDamageIncrease(level)), Colors.DESCRIPTION_DAMAGE);
 			buf.append(" damage bonus", null);
 			if (boostIntro != null) {
 				buf.append(" (", null);
 				buf.append(boostIntro, null);
 				buf.append(" would increase the bonus to ", null);
 				buf.append("+", Colors.DESCRIPTION_DAMAGE);
-				buf.appendInt(Math.round(BinaryAttackSolver.getSlayingDamageIncrease(w, level + 1)), Colors.DESCRIPTION_DAMAGE);
+				buf.appendInt(Math.round(BinaryAttackSolver.getSlayingAttackOrDamageIncrease(level + 1)), Colors.DESCRIPTION_DAMAGE);
 				buf.append(")", null);
 			}
 		} else {
@@ -1715,7 +1714,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " is ", null);
 		buf.append("pushed back ", Colors.DESCRIPTION_POSITIVE);
 		buf.append(" to at most ", null);
-		final int distance = ForceSolver.getForceFlyingDistance(level);
+		final int distance = ForceSolver.getForceFlyingDistance(null, level);
 		buf.appendInt(distance, Colors.DESCRIPTION_DAMAGE);
 		buf.append(" cell", null);
 		if (1 < distance)
@@ -1724,7 +1723,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append(" (", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the distance to ", null);
-			buf.appendInt(ForceSolver.getForceFlyingDistance(level + 1), Colors.DESCRIPTION_DAMAGE);
+			buf.appendInt(ForceSolver.getForceFlyingDistance(null, level + 1), Colors.DESCRIPTION_DAMAGE);
 			buf.append(" cells)", null);
 		}
 	}
@@ -1738,7 +1737,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		buf.append("the " + (attack ? "adversary" : "attacker") + " gets ", null);
 		buf.append("paralyzed", Colors.DESCRIPTION_POSITIVE);
 		buf.append(" during ", null);
-		final int duration = IRunic.Util.getParalysisDuration(level);
+		final int duration = SpellKind.getDuration(level);
 		buf.appendInt(duration, Colors.DESCRIPTION_DAMAGE);
 		buf.append(" turn", null);
 		if (1 < duration)
@@ -1751,7 +1750,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			buf.append("(", null);
 			buf.append(boostIntro, null);
 			buf.append(" would increase the duration to ", null);
-			buf.appendInt(IRunic.Util.getParalysisDuration(level + 1), Colors.DESCRIPTION_DAMAGE);
+			buf.appendInt(SpellKind.getDuration(level + 1), Colors.DESCRIPTION_DAMAGE);
 			buf.append(" turns)", null);
 		}
 	}

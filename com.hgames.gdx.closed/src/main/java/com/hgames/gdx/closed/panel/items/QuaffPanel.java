@@ -69,7 +69,7 @@ public final class QuaffPanel<I extends ILevelIdentifier> extends ItemsInInvento
 			shelper.addUnbindable(pk.toDraw());
 		}
 
-		buttonsText.add(IColoredString.Impl.<Color>create(msgs.cancel()));
+		buttonsText.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel")));
 
 		/*
 		 * Calls to 'addUnbindable' must be done before 'addButtons', as the latter does

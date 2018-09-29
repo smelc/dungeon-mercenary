@@ -190,11 +190,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String activate() {
-		return briefs.activate();
-	}
-
-	@Override
 	public String addPlusThreeToRunicOf(boolean a) {
 		return "Add +3 to " + (a ? "a " : "") + "runic of";
 	}
@@ -581,8 +576,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String cancel() {
-		return briefs.cancel();
+	public String bundle_format(String key, Object... args) {
+		return briefs.bundle_format(key, args);
 	}
 
 	@Override
@@ -961,7 +956,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 					result.append("cut");
 					break;
 				case CANON:
-				case HAMMER:
+				case BATTLE_HAMMER:
 				case WARHAMMER:
 					result.append("smash");
 					break;
@@ -1901,7 +1896,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "falchion";
 		case GREAT_AXE:
 			return "great axe";
-		case HAMMER:
+		case BATTLE_HAMMER:
 			return "hammer";
 		case MUSKET:
 			return "musket";
@@ -3343,15 +3338,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String yes() {
-		return briefs.yes();
-	}
-
-	public String You() {
-		return briefs.You();
-	}
-
-	@Override
 	public <T> IColoredString<T> youAchieved(HColorCenter<T> hcc, Achievement a) {
 		final IColoredString<T> result = IColoredString.Impl.create();
 		result.append("Congratulations, you just unlocked the '", null);
@@ -3955,7 +3941,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case BATTLE_AXE:
 			case GREAT_AXE:
 				return "You put your " + en_presentItemUsingType(w) + " on you back.";
-			case HAMMER:
+			case BATTLE_HAMMER:
 			case WARHAMMER:
 				return "You strap your " + en_presentItemUsingType(w) + " to your side.";
 			case MONSTER_ONLY:

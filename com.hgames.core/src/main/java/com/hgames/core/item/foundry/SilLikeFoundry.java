@@ -193,7 +193,7 @@ public class SilLikeFoundry implements Foundry {
 			dices = 4;
 			faces = 4;
 			break;
-		case HAMMER:
+		case BATTLE_HAMMER:
 			/* Doesn't exist in Sil, took inspiration from WARHAMMER */
 			base = 0;
 			evasion = -2;
@@ -252,7 +252,7 @@ public class SilLikeFoundry implements Foundry {
 			return -1;
 		case GREAT_AXE:
 			return -4;
-		case HAMMER:
+		case BATTLE_HAMMER:
 			return -2;
 		case LONG_BOW:
 			return -5;

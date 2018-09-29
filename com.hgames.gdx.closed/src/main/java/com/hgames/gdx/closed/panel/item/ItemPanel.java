@@ -99,7 +99,7 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 		result.add(IColoredString.Impl.<Color>create(msgs.description(), null));
 		shelper.addPredefinedShortcut(Integer.valueOf(idx), Character.valueOf(CommonMenuAction.DESCRIBE.getShortcut()));
 		idx++;
-		result.add(IColoredString.Impl.<Color>create(msgs.cancel(), null));
+		result.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel"), null));
 		shelper.addPredefinedShortcut(Integer.valueOf(idx), Character.valueOf(CommonMenuAction.CANCEL.getShortcut()));
 		idx++;
 
