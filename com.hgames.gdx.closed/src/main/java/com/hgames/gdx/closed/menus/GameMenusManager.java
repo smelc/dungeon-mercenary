@@ -167,7 +167,7 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	public float getInGamePanelWidth() {
 		final float full = game.getSizeManager().mapMaximumVisibleHorizontalPixels;
 		final float result = full * MENU_WIDTH_RATIO;
-		System.out.println("getInGamePanelWidth: " + result);
+		// System.out.println("getInGamePanelWidth: " + result);
 		return result;
 	}
 
@@ -504,8 +504,8 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	protected float getPanelMaxSize(boolean widthOrHeight) {
 		final SizeManager szm = game.getSizeManager();
 		final float result = widthOrHeight ? szm.mapMaximumVisibleHorizontalPixels : szm.mapMaximumVisibleVerticalPixels;
-		System.out.println(("panelMax" + (widthOrHeight ? "Width" : "Height")
-				+ " " + result));
+		// System.out.println(("panelMax" + (widthOrHeight ? "Width" : "Height")
+		// + " " + result));
 		return result;
 	}
 

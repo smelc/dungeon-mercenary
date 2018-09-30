@@ -80,7 +80,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			new RunicsTableContributor(game, markup, sty, this, colspan).add(item);
 		}
 
-		setDebug(true);
+		// setDebug(true);
 	}
 
 	@Override
@@ -436,6 +436,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				// final float prefHeight = label.getPrefHeight();
 				// label.setHeight(prefHeight);
 				table.add(label).align(Align.left).prefWidth(prefWidth);
+				// label.validate();
 			}
 		}
 	}

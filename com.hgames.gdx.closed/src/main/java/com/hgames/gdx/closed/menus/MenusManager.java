@@ -88,7 +88,7 @@ public abstract class MenusManager {
 		// fonts
 		borderer.setWidth(actor.getWidth() + diff + getBordererPadding());
 		borderer.setHeight(actor.getHeight() + diff);
-		System.out.println("Borderer size: " + borderer.getWidth() + "," + borderer.getHeight());
+		// System.out.println("Borderer size: " + borderer.getWidth() + "," + borderer.getHeight());
 		return borderer;
 	}
 
