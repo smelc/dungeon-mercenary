@@ -2,6 +2,7 @@ package com.hgames.gdx.closed.panel.descriptions;
 
 import static com.hgames.core.attack.BinaryAttackSolver.getEvasion;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.LABEL_RIGHT_PAD;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.addSeparator;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newImageAndText;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.parenthesize;
@@ -20,7 +21,10 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTableContributor;
 
+import squidpony.panel.IMarkup;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidmath.Coord;
 
 /**
@@ -42,7 +46,11 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		assert other == null | !other.isPlayer();
 
 		final DescriptionPanelStyle sty = DescriptionPanelStyle.create(game);
+		sty.enableMarkup();
 		final FullMapBackend<Color> backend = game.getMapBackend();
+		final boolean orunics = RunicsTableContributor.doRunics(other, true)
+				|| RunicsTableContributor.doRunics(other, false);
+		final int colspan = 2 + (orunics ? 1 : 0);
 
 		final Table root = this;
 
@@ -93,7 +101,24 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				addAttack(root, sty, other, ranged, player, false, buf);
 			addAttack(root, sty, player, ranged, other, false, buf);
 		}
-		root.row();
+
+		if (orunics) {
+			row();
+			addSeparator(game, root, colspan, null);
+			{
+				/* Header */
+				row();
+				final Actor image = backend.createStandaloneActor(sty.textFont, other);
+				final String monsterText = parenthesize(msgs.presentMonsterKind(other.getMonsterKind()));
+				root.add(newImageAndText(sty, image, newStringLabel(sty, monsterText)))
+						.padRight(Descriptions.LABEL_RIGHT_PAD).colspan(colspan);
+			}
+			final IInventory oinventory = other.getInventory();
+			final IMarkup<Color> markup = new GDXMarkup();
+			final RunicsTableContributor rcontrib = new RunicsTableContributor(game, markup, sty, root, colspan);
+			rcontrib.add(oinventory.getFirstWieldedWeapon(), false);
+			rcontrib.add(oinventory.getSecondWieldedWeapon(), false);
+		}
 	}
 
 	@Override

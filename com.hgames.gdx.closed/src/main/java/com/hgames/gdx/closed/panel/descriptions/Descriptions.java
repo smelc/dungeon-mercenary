@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.actor.UniformActor;
@@ -23,9 +24,12 @@ public class Descriptions {
 
 	static final float LABEL_RIGHT_PAD = 10;
 
-	static Actor createSeparator(GDXGame<?> game) {
+	static Actor addSeparator(GDXGame<?> game, Table table, int colspan, Color color) {
 		final Actor actor = new UniformActor(1, 1, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
-		actor.setColor(Color.WHITE);
+		actor.setColor(color == null ? Color.WHITE : color);
+		// fillX().expandX() doesn't work
+		table.add(actor).colspan(colspan).width(Value.percentWidth(1, table));
+		table.row();
 		return actor;
 	}
 

@@ -1,6 +1,5 @@
 package com.hgames.gdx.closed.panel.descriptions;
 
-import static com.hgames.gdx.closed.panel.descriptions.Descriptions.getPadding;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
 
 import com.badlogic.gdx.graphics.Color;
@@ -16,12 +15,14 @@ import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IDamage;
@@ -64,21 +65,15 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		final Actor title = Descriptions.newImageAndText(sty,
 				game.getMapBackend().createStandaloneActor(sty.titleFont, item), titleText);
 
-		final IRunics runics = item.getRunics();
-		final boolean doRunics = runics != null && runics.hasBrandedKind();
+		final boolean doRunics = RunicsTableContributor.doRunics(item);
 		final int colspan = 2 + (doRunics ? 1 : 0);
 
 		add(title).colspan(colspan).align(Align.center);
 		row();
 		new ItemTableContributor(game, markup, sty, this, colspan).add(item);
 
-		if (doRunics) {
-			row();
-			final float padding = getPadding(sty);
-			this.add().padTop(padding); // Put some space
-			row();
-			new RunicsTableContributor(game, markup, sty, this, colspan).add(item);
-		}
+		if (doRunics)
+			new RunicsTableContributor(game, markup, sty, this, colspan).add(item, true);
 
 		// setDebug(true);
 	}
@@ -166,8 +161,8 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 	private static class ItemTableContributor extends TableContributor {
 
-		protected ItemTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
-				Table table, int colspan) {
+		protected ItemTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Table table,
+				int colspan) {
 			super(game, markup, sty, table, colspan);
 		}
 
@@ -329,19 +324,25 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 	}
 
-	private static final class RunicsTableContributor extends TableContributor {
+	static final class RunicsTableContributor extends TableContributor {
 
-		protected RunicsTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty,
-				Table table, int colspan) {
+		RunicsTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Table table,
+				int colspan) {
 			super(game, markup, sty, table, colspan);
 		}
 
-		protected void add(Item item) {
-			final IRunics runics = item.getRunics();
-			if (runics == null) {
-				assert false;
+		void add(/* @Nullable */ Item item, boolean initialSeparator) {
+			final IRunics runics = item == null ? null : item.getRunics();
+			if (runics == null || !runics.hasBrandedKind())
 				return;
+
+			table.row();
+			if (initialSeparator) {
+				Descriptions.addSeparator(game, table, colspan, null);
+			} else {
+				table.add().colspan(colspan).padTop(padding); // Put some space
 			}
+			table.row();
 
 			final IMessages msgs = game.getMessages();
 			addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Runic")));
@@ -351,17 +352,18 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 			int done = 0;
 
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final Color sepColor = hcc.mean(Color.WHITE, hcc.getStageMarginColor());
+
 			for (RunicKind rkind : RunicKind.values()) {
 				if (rkind == RunicKind.VANILLA)
 					continue;
 				final IRunic runic = runics.getRunic(rkind);
 				if (runic == null || runic.getLevel() == 0)
 					continue;
-				if (0 < done && false) {
+				if (0 < done) {
 					/* Put some separator */
-					final Actor actor = Descriptions.createSeparator(game);
-					table.add(actor).colspan(colspan).fillX().expandX();
-					table.row();
+					Descriptions.addSeparator(game, table, colspan, sepColor);
 				}
 				addRunic(runic);
 				done++;
@@ -438,6 +440,20 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				table.add(label).align(Align.left).prefWidth(prefWidth);
 				// label.validate();
 			}
+		}
+
+		static boolean doRunics(IAnimate animate, boolean fstOrSnd) {
+			if (animate == null)
+				return false;
+			final IInventory inventory = animate.getInventory();
+			if (inventory == null)
+				return false;
+			final Weapon weapon = fstOrSnd ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
+			return doRunics(weapon);
+		}
+
+		static boolean doRunics(Item item) {
+			return item != null && item.getRunics() != null && item.getRunics().hasBrandedKind();
 		}
 	}
 }
