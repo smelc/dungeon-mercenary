@@ -210,7 +210,11 @@ public interface IInventory extends Serializable {
 
 	public boolean hasAtLeastOne(RunicKind k);
 
+	public boolean hasFirstWieldedWeapon();
+
 	public boolean hasGlobalSizeBound();
+
+	public boolean hasSecondWieldedWeapon();
 
 	public boolean isEquipped(Item i);
 

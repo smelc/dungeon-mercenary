@@ -223,15 +223,20 @@ public class Animates {
 
 	public static boolean isSlowedDown(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
-		if (attrs == null)
-			return false;
-		if (attrs.hasEffect(EffectKind.TOTEM_SLOWNESS))
-			return true;
+		if (attrs == null) return false;
+		if (attrs.hasEffect(EffectKind.TOTEM_SLOWNESS)) return true;
 		final int level = attrs.getLevel(EffectKind.SLOWNESS);
 		if (1 < level)
 			Global.errLog(Tags.GAME,
 					EffectKind.SLOWNESS + " should not stack, but I'm seeing it " + level + " on " + ae + ".");
 		return 1 <= level;
+	}
+
+	public static boolean layEggs(IAnimate animate) {
+		if (animate == null) return false;
+		final Attributes attrs = animate.getAttributes();
+		if (attrs == null) return false;
+		return attrs.hasSpellBook() && attrs.getSpellBook().hasSpell(SpellKind.LAY_EGG);
 	}
 
 	public static void setSleeping(IAnimate animate) {

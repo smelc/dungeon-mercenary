@@ -486,6 +486,16 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
+	public final boolean hasFirstWieldedWeapon() {
+		return getFirstWieldedWeapon() != null;
+	}
+
+	@Override
+	public final boolean hasSecondWieldedWeapon() {
+		return getSecondWieldedWeapon() != null;
+	} 
+
+	@Override
 	public final boolean isEquipped(Item i) {
 		return firstHand == i || secondHand == i || wornArmor == i || Arrays.contains(wornRings, i, true);
 	}

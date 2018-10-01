@@ -144,7 +144,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			this.colspan = colspan;
 		}
 
-		protected Cell<Actor> addLineFirstCell(Actor actor) {
+		Cell<Actor> addLineFirstCell(Actor actor) {
 			return table.add(actor).padRight(padding).align(Align.left);
 		}
 
@@ -159,11 +159,26 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 	}
 
-	private static class ItemTableContributor extends TableContributor {
+	static class ItemTableContributor extends TableContributor {
 
 		protected ItemTableContributor(GDXGame<?> game, IMarkup<Color> markup, DescriptionPanelStyle sty, Table table,
 				int colspan) {
 			super(game, markup, sty, table, colspan);
+		}
+
+		void addDamage(/*@Nullable*/ Weapon weapon, boolean addDamageLabel) {
+			if (weapon == null) return;
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final IMessages msgs = game.getMessages();
+			final int vanillaLevel = weapon.getVanillaLevel();
+
+			/* Damage */
+			if (addDamageLabel)
+				addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Damage")));
+			final IDamage damage = weapon.getDamage();
+			final IColoredString<Color> text = textOfDamage(damage);
+			addLevel(hcc, text, vanillaLevel, true);
+			table.add(newICSLabel(sty, text, markup));
 		}
 
 		protected void add(ItemWithRunics item) {
@@ -248,15 +263,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
-			final int vanillaLevel = item.getVanillaLevel();
-			{
-				/* Damage */
-				addLineFirstCell(newStringLabel(sty, msgs.damage(true)));
-				final IDamage damage = item.getDamage();
-				final IColoredString<Color> text = textOfDamage(damage);
-				addLevel(hcc, text, vanillaLevel, true);
-				table.add(newICSLabel(sty, text, markup));
-			}
+			addDamage(item, true);
 
 			{
 				/* Evasion */
@@ -267,6 +274,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(parry));
+					final int vanillaLevel = item.getVanillaLevel();
 					if (0 != vanillaLevel)
 						addLevel(hcc, text, vanillaLevel, true);
 					table.add(newICSLabel(sty, text, markup));

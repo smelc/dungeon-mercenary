@@ -458,8 +458,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				break;
 			case SPIDER_MOTHER: {
 				final EnumMultiset<RunicKind> rset = EnumMultiset.noneOf(RunicKind.class);
-				rset.multiAdd(RunicKind.POISON, 4);
-				rset.multiAdd(RunicKind.PARALYSIS, 4);
+				rset.multiAdd(RunicKind.POISON, 3);
+				rset.multiAdd(RunicKind.PARALYSIS, 3);
 				armor = oneD6;
 				weapon = createWeapon(Dices.manyD4(4), rset);
 			}

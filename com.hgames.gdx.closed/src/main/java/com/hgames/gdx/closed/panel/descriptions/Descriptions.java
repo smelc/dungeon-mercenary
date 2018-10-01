@@ -24,13 +24,13 @@ public class Descriptions {
 
 	static final float LABEL_RIGHT_PAD = 10;
 
-	static Actor addSeparator(GDXGame<?> game, Table table, int colspan, Color color) {
+	static Cell<Actor> addSeparator(GDXGame<?> game, Table table, int colspan, Color color) {
 		final Actor actor = new UniformActor(1, 1, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
 		actor.setColor(color == null ? Color.WHITE : color);
 		// fillX().expandX() doesn't work
-		table.add(actor).colspan(colspan).width(Value.percentWidth(1, table));
+		final Cell<Actor> cell = table.add(actor).colspan(colspan).width(Value.percentWidth(1, table));
 		table.row();
-		return actor;
+		return cell;
 	}
 
 	static float getPadding(DescriptionPanelStyle sty) {

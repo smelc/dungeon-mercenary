@@ -12,15 +12,22 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.attack.BinaryAttackSolver;
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellColorClient;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.MKind;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
+import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.ItemTableContributor;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTableContributor;
 
 import squidpony.panel.IMarkup;
@@ -37,6 +44,10 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private /* @Nullable */ final IAnimate other;
 	private final IAnimate player;
 
+	private final short colspan;
+	private final DescriptionPanelStyle sty;
+	private final IMarkup<Color> markup;
+
 	public AnimateDescriptionPanel(GDXGame<?> game, IAnimate player, /* @Nullable */ IAnimate other, Coord explored) {
 		this.game = game;
 		this.player = player;
@@ -45,25 +56,32 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		this.explored = explored;
 		assert other == null | !other.isPlayer();
 
-		final DescriptionPanelStyle sty = DescriptionPanelStyle.create(game);
+		this.sty = DescriptionPanelStyle.create(game);
 		sty.enableMarkup();
 		final FullMapBackend<Color> backend = game.getMapBackend();
+		final HColorCenter<Color> hcc = game.getColorCenter();
 		final boolean orunics = RunicsTableContributor.doRunics(other, true)
 				|| RunicsTableContributor.doRunics(other, false);
-		final int colspan = 2 + (orunics ? 1 : 0);
+		this.colspan = 3;
+		this.markup = new GDXMarkup();
 
+		final float padding = Descriptions.getPadding(sty);
 		final Table root = this;
 
+		final Weapon ofstw; final Weapon osndw;
+
 		final boolean ranged;
-		if (other == null)
+		if (other == null) {
 			ranged = false;
+			ofstw = null; osndw = null;
+		}
 		else {
 			boolean ranged_ = false;
-			final IInventory inventory = other.getInventory();
-			final Weapon fstw = inventory.getFirstWieldedWeapon();
-			ranged_ |= fstw != null && fstw.getWeaponKind().isRangedWeapon();
-			final Weapon sndw = inventory.getSecondWieldedWeapon();
-			ranged_ |= sndw != null && sndw.getWeaponKind().isRangedWeapon();
+			final IInventory oinventory = other.getInventory();
+			ofstw = oinventory.getFirstWieldedWeapon();
+			ranged_ |= ofstw != null && ofstw.getWeaponKind().isRangedWeapon();
+			osndw = oinventory.getSecondWieldedWeapon();
+			ranged_ |= osndw != null && osndw.getWeaponKind().isRangedWeapon();
 			ranged = ranged_;
 		}
 
@@ -81,30 +99,53 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		root.row();
 
 		final List<Short> buf = new ArrayList<Short>();
-		addEvasions(root, sty, ranged, buf);
+		addEvasions(root, ranged, buf);
 
+		final IInventory pinventory = player.getInventory();
 		final boolean twoWeapons = hasTwoWeapons(player) || hasTwoWeapons(other);
+
+		final ItemTableContributor icontributor = new ItemTableContributor(
+				game, markup, sty, root, colspan);
 
 		final String attackLabelBase = ranged ? msgs.AttackRanged() : msgs.attack(true);
 		{
-			String attackLabel = attackLabelBase + (twoWeapons ? " #1" : "");
-			root.add(newStringLabel(sty, attackLabel)).padRight(LABEL_RIGHT_PAD).align(Align.left);
+			final String tail = (twoWeapons ? " #1" : "");
+			String attackLabel = attackLabelBase + tail;
+			addLineFirstCell(root, newStringLabel(sty, attackLabel));
 			if (other != null)
-				addAttack(root, sty, other, ranged, player, true, buf);
-			addAttack(root, sty, player, ranged, other, true, buf);
+				addAttack(root, other, ranged, player, true, buf);
+			addAttack(root, player, ranged, other, true, buf);
+			if (ofstw != null || pinventory.hasFirstWieldedWeapon()) {
+				/* Damage */
+				row();
+				addLineFirstCell(root, newStringLabel(sty, msgs.bundle_get("Damage") + tail));
+				icontributor.addDamage(ofstw, false);
+				icontributor.addDamage(pinventory.getFirstWieldedWeapon(), false);
+			}
 		}
 		if (twoWeapons) {
 			root.row();
 			final String attackLabel = attackLabelBase + " #2";
-			root.add(newStringLabel(sty, attackLabel)).padRight(LABEL_RIGHT_PAD).align(Align.left);
+			addLineFirstCell(root, newStringLabel(sty, attackLabel));
 			if (other != null)
-				addAttack(root, sty, other, ranged, player, false, buf);
-			addAttack(root, sty, player, ranged, other, false, buf);
+				addAttack(root, other, ranged, player, false, buf);
+			addAttack(root, player, ranged, other, false, buf);
+
+			/* Damage */
+			row();
+			addLineFirstCell(root, newStringLabel(sty, msgs.bundle_get("Damage") + " #2"));
+			icontributor.addDamage(osndw, false);
+			icontributor.addDamage(pinventory.getSecondWieldedWeapon(), false);
 		}
 
-		if (orunics) {
+		final boolean animatePurelyByMagic = other != null && other.getMonsterKind().isAnimatedPurelyByMagic();
+		final boolean laysEggs = Animates.layEggs(other);
+		final boolean regenerates = other != null && 0 < other.getMonsterKind().getRegeneration();
+		final boolean more = orunics || animatePurelyByMagic || laysEggs || regenerates;
+
+		if (more) {
 			row();
-			addSeparator(game, root, colspan, null);
+			addSeparator(game, root, colspan, null).padTop(padding * 2);
 			{
 				/* Header */
 				row();
@@ -113,8 +154,22 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				root.add(newImageAndText(sty, image, newStringLabel(sty, monsterText)))
 						.padRight(Descriptions.LABEL_RIGHT_PAD).colspan(colspan);
 			}
+		}
+
+		if (animatePurelyByMagic) {
+			final Color color = hcc.get(MKind.ANIMATED_PURELY_BY_MAGIC_COLOR);
+			final String text = msgs.bundle_get("Animated_purely_by_magic");
+			addSpecial(root, text, color);
+		}
+
+		if (laysEggs) {
+			final Color color = hcc.get(SpellKind.LAY_EGG.getIColor(SpellColorClient.TEXT));
+			final String text = msgs.bundle_get("Lays_eggs");
+			addSpecial(root, text, color);
+		}
+
+		if (orunics) {
 			final IInventory oinventory = other.getInventory();
-			final IMarkup<Color> markup = new GDXMarkup();
 			final RunicsTableContributor rcontrib = new RunicsTableContributor(game, markup, sty, root, colspan);
 			rcontrib.add(oinventory.getFirstWieldedWeapon(), false);
 			rcontrib.add(oinventory.getSecondWieldedWeapon(), false);
@@ -156,14 +211,20 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		return true;
 	}
 
-	private void addAttack(Table root, DescriptionPanelStyle sty, IAnimate attacker, boolean ranged,
-			/* @Nullable */ IAnimate defender, boolean fstOrSecondWeapon, List<Short> buf) {
+	private Cell<Actor> addLineFirstCell(Table table, Actor actor) {
+		final float padding = Descriptions.getPadding(sty);
+		return table.add(actor).padRight(padding).align(Align.left);
+	}
+
+	/** @return Whether there's such a weapon in {@code attacker } */
+	private boolean addAttack(Table root, IAnimate attacker, boolean ranged, /* @Nullable */ IAnimate defender,
+			boolean fstOrSecondWeapon, List<Short> buf) {
 		assert attacker != null;
 		final /* @Nullable */ Weapon weapon = getWeapon(attacker, fstOrSecondWeapon);
 		if (weapon == null) {
 			/* Empty cell */
 			root.add();
-			return;
+			return false;
 		} else {
 			assert buf.isEmpty();
 			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf);
@@ -174,25 +235,31 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				root.add();
 			else
 				root.add(newStringLabel(sty, sum));
+			return true;
 		}
 	}
 
-	private void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, List<Short> buf) {
+	private void addEvasion(Table root, boolean ranged, List<Short> buf) {
 		if (other != null)
-			addEvasion(root, sty, ranged, other, buf);
-		addEvasion(root, sty, ranged, player, buf);
+			addEvasion(root, ranged, other, buf);
+		addEvasion(root, ranged, player, buf);
 	}
 
-	private void addEvasions(Table root, DescriptionPanelStyle sty, boolean ranged, List<Short> buf) {
+	private void addEvasions(Table root, boolean ranged, List<Short> buf) {
 		final IMessages msgs = game.getMessages();
 		if (ranged) {
 			root.add(newStringLabel(sty, msgs.EvasionRanged())).padRight(LABEL_RIGHT_PAD).align(Align.left);
-			addEvasion(root, sty, true, buf);
+			addEvasion(root, true, buf);
 			root.row();
 		}
 		root.add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
-		addEvasion(root, sty, false, buf);
+		addEvasion(root, false, buf);
 		root.row();
+	}
+
+	private void addSpecial(Table root, String text, Color color) {
+		row();
+		root.add(newStringLabel(sty, markup, text, color)).colspan(colspan).align(Align.left);
 	}
 
 	private /* @Nullable */ Weapon getWeapon(/* @Nullable */ IAnimate animate, boolean fstOrSecond) {
@@ -204,8 +271,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		return fstOrSecond ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
 	}
 
-	private static void addEvasion(Table root, DescriptionPanelStyle sty, boolean ranged, IAnimate animate,
-			List<Short> buf) {
+	private void addEvasion(Table root, boolean ranged, IAnimate animate, List<Short> buf) {
 		if (animate == null)
 			return;
 		assert buf.isEmpty();

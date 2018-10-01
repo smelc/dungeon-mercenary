@@ -520,11 +520,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String damage(boolean capitalize) {
-		return bundle.get(capitalize ? "Damage" : "damage");
-	}
-
-	@Override
 	public String dashCoolDownAfterSpecialDaggerAttack() {
 		return bundle.get("dash_again");
 	}

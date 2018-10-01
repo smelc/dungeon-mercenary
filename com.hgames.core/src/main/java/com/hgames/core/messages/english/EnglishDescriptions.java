@@ -16,6 +16,7 @@ import com.hgames.core.attack.SwordSpecialAttackSolver;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
@@ -402,7 +403,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				rareContentBefore |= true;
 			}
 
-			if (attrs != null && attrs.hasSpellBook() && attrs.getSpellBook().hasSpell(SpellKind.LAY_EGG)) {
+			if (Animates.layEggs(animate)) {
 				if (rareContentBefore)
 					result.addText(" ");
 				else if (!result.isEmpty())
