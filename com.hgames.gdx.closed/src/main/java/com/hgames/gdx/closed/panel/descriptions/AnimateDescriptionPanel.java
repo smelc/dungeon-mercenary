@@ -29,7 +29,9 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.ItemTableContributor;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTableContributor;
+import com.hgames.lib.color.Colors;
 
+import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidmath.Coord;
@@ -109,6 +111,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 
 		final String attackLabelBase = ranged ? msgs.AttackRanged() : msgs.attack(true);
 		{
+			/* First attack */
 			final String tail = (twoWeapons ? " #1" : "");
 			String attackLabel = attackLabelBase + tail;
 			addLineFirstCell(root, newStringLabel(sty, attackLabel));
@@ -124,6 +127,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			}
 		}
 		if (twoWeapons) {
+			/* Second attack */
 			root.row();
 			final String attackLabel = attackLabelBase + " #2";
 			addLineFirstCell(root, newStringLabel(sty, attackLabel));
@@ -137,6 +141,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			icontributor.addDamage(osndw, false);
 			icontributor.addDamage(pinventory.getSecondWieldedWeapon(), false);
 		}
+
+		addHealths(root);
 
 		final boolean animatePurelyByMagic = other != null && other.getMonsterKind().isAnimatedPurelyByMagic();
 		final boolean laysEggs = Animates.layEggs(other);
@@ -211,9 +217,11 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		return true;
 	}
 
-	private Cell<Actor> addLineFirstCell(Table table, Actor actor) {
-		final float padding = Descriptions.getPadding(sty);
-		return table.add(actor).padRight(padding).align(Align.left);
+	protected void addHealths(Table root) {
+		row();
+		addLineFirstCell(root, newStringLabel(sty, game.getMessages().bundle_get("Health")));
+		addHealth(root, other);
+		addHealth(root, player);
 	}
 
 	/** @return Whether there's such a weapon in {@code attacker } */
@@ -255,6 +263,31 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		root.add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
 		addEvasion(root, false, buf);
 		root.row();
+	}
+
+	private void addHealth(Table table, /*@Nullable*/ IAnimate animate) {
+		if (animate == null) { table.add(); /* empty cell */ return; }
+		final int health = animate.getHealth();
+		final int full = animate.getFullHealth();
+		final Color color;
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		if ((full / 2) < health)
+			color = hcc.get(Colors.WHITE);
+		else if ((full / 4) < health)
+			/* Orange */
+			color = hcc.get(255, 143, 0);
+		else
+			color = hcc.get(Colors.RED);
+		final IColoredString<Color> text = IColoredString.Impl.create();
+		text.append(String.valueOf(health), color);
+		text.append("/");
+		text.append(String.valueOf(full));
+		table.add(Descriptions.newStringLabel(sty, text.presentWithMarkup(markup)));
+	}
+
+	private Cell<Actor> addLineFirstCell(Table table, Actor actor) {
+		final float padding = Descriptions.getPadding(sty);
+		return table.add(actor).padRight(padding).align(Align.left);
 	}
 
 	private void addSpecial(Table root, String text, Color color) {

@@ -1085,7 +1085,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 			final IMessages msgs = game.getMessages();
 			if (ae.isPlayer())
-				toDisplay.append(msgs.health(), white);
+				toDisplay.append(msgs.bundle_get("health"), white);
 			else
 				toDisplay.append(msgs.presentMonsterKind(ae.getMonsterKind()), white);
 			result |= true;

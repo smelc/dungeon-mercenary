@@ -450,8 +450,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String hand(Hands hands);
 
-	public String health();
-
 	/** @return The text for the "Help" button. */
 	public String Help();
 

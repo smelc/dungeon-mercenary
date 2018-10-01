@@ -1464,11 +1464,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String health() {
-		return briefs.health();
-	}
-
-	@Override
 	public String Help() {
 		return briefs.Help();
 	}

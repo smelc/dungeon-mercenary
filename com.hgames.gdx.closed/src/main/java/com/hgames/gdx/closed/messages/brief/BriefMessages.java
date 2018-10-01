@@ -736,11 +736,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String health() {
-		return bundle.get("health");
-	}
-
-	@Override
 	public String Help() {
 		return bundle.get("Help");
 	}
