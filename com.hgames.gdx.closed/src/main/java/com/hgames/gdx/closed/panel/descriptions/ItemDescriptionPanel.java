@@ -344,19 +344,15 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			if (runics == null || !runics.hasBrandedKind())
 				return;
 
-			table.row();
-			if (initialSeparator) {
-				Descriptions.addSeparator(game, table, colspan, null);
-			} else {
-				table.add().colspan(colspan).padTop(padding); // Put some space
-			}
-			table.row();
+			final Cell<?> separator = initialSeparator ? Descriptions.addSeparator(game, table, colspan, null)
+					: /* empty cell */ table.add().colspan(colspan);
+			separator.padTop(padding); // Put some space
 
+			table.row();
 			final IMessages msgs = game.getMessages();
 			addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Runic")));
 			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Probability")));
 			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Effect")));
-			table.row();
 
 			int done = 0;
 
@@ -392,6 +388,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			left.append(" ");
 			left.append(msgs.presentRunicKind(rkind));
 
+			table.row();
 			table.add(newStringLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
 					.padRight(sty.textFont.getSpaceWidth());
 			table.add(newStringLabel(sty, String.valueOf(proba) + '%')).padRight(sty.textFont.getSpaceWidth());

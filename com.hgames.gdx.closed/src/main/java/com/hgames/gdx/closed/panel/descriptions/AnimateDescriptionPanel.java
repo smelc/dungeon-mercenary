@@ -150,7 +150,6 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final boolean more = orunics || animatePurelyByMagic || laysEggs || regenerates;
 
 		if (more) {
-			row();
 			addSeparator(game, root, colspan, null).padTop(padding * 2);
 			{
 				/* Header */

@@ -28,8 +28,8 @@ public class Descriptions {
 		final Actor actor = new UniformActor(1, 1, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
 		actor.setColor(color == null ? Color.WHITE : color);
 		// fillX().expandX() doesn't work
-		final Cell<Actor> cell = table.add(actor).colspan(colspan).width(Value.percentWidth(1, table));
 		table.row();
+		final Cell<Actor> cell = table.add(actor).colspan(colspan).width(Value.percentWidth(1, table));
 		return cell;
 	}
 
