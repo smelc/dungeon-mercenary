@@ -8,6 +8,7 @@ import com.hgames.core.achievements.Achievement;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.attacker.AttackerKind;
 import com.hgames.core.attack.force.ForceSolver;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
@@ -32,13 +33,13 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.panel.IColoredString;
 import squidpony.squidmath.IRNG;
 
 /**
@@ -119,11 +120,14 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 	protected int getSlayingDamageBonus(/* @Nullable */ Weapon w, IAnimate hit) {
 		lastWeaponDamageUsedSlaying = false;
-		if (w == null) return 0;
+		if (w == null)
+			return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
-		if (weakness == null) return 0;
+		if (weakness == null)
+			return 0;
 		final IRunic r = w.getRunicOfKind(weakness);
-		final int runicLevel = r == null ? 0 : r.getLevel(); if (runicLevel == 0)
+		final int runicLevel = r == null ? 0 : r.getLevel();
+		if (runicLevel == 0)
 			return 0;
 		final IRNG stable = game.getStableRNG();
 		final int proba = IRunic.Util.probability(game.getTitle(), weakness, runicLevel, Trigger.WEAPON);
@@ -200,8 +204,9 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			final int defenseTotal = defenseRoll + evasion;
 			hits = attackTotal > defenseTotal;
 			assert 0 <= defenseTotal - shieldContrib;
-			final boolean lastHitBlockedByShield = attackTotal <= (defenseTotal - shieldContrib);
+			final boolean lastHitBlockedByShield = !hits && (attackTotal > (defenseTotal - shieldContrib));
 			assert !(lastHitBlockedByShield && hits);
+			assert !lastHitBlockedByShield || shieldContrib > 0;
 
 			if (DEBUG.booleanValue()) {
 				System.out.println((attack + "+" + attackRoll) + " > " + (evasion + "+" + defenseRoll) + ": "
@@ -211,7 +216,9 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			}
 			if (lastHitBlockedByShield) {
 				handleArmorOrShieldRunics(weapon, -1, false);
-				addInfo(msgs.block(attacked, attacker));
+				if (isAttackedVisible()) {
+					addInfo(msgs.block(attacked, attacker, attacked.toCoord()));
+				}
 			}
 		}
 		return hits;
@@ -237,7 +244,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				: (armorOrShield ? inventory.getWornArmor() : inventory.getSecondHand());
 		if (blocker == null) {
 			Global.errLog(Tags.GAME,
-					"Unexpected state in " + ContactAttackSolver.class.getSimpleName() + "handleShieldOrArmorRunics");
+					"Unexpected state in " + getClass().getSimpleName() + "::handleShieldOrArmorRunics");
 			return;
 		}
 		final Trigger trigger = armorOrShield ? Trigger.ARMOR : Trigger.SHIELD;
@@ -402,42 +409,42 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final boolean attack = trigger.isAttack();
 		final IAnimate hit = attack ? attacked : attacker;
-		if (hit.isDead() || hit.isImmuneTo(RunicKind.QUIETUS, true))
+		final RunicKind rkind = RunicKind.QUIETUS;
+		if (hit.isDead() || hit.isImmuneTo(rkind, true))
 			/* Nothing to do */
 			return;
 
 		final IAnimate dealer = attack ? attacker : attacked;
 
-		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.QUIETUS, quietusLevel, trigger);
+		final HTitle<I> title = game.getTitle();
+		final int probability = IRunic.Util.probability(title, rkind, quietusLevel, trigger);
 		final IRNG stable = game.getStableRNG();
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
 			if (isAttackedVisible()) {
 				addAnimation(IAnimation.Tint.create(attacker.getLevel(), attacked.toCoord(),
-						RunicKind.QUIETUS.getColor(), /* doesn't matter */ false));
+						rkind.getColor(), /* doesn't matter */ false));
 
 				/* The quietus message will suffice */
 				addDoNotTellKill(hit);
 
 				final IMessages msgs = game.getMessages();
-				final IColor color = IRunic.RunicKind.QUIETUS.getColor();
+				final IColor color = rkind.getColor();
 
-				IColoredString<IColor> msg = null;
-				switch (trigger) {
-				case ARMOR:
-					msg = IColoredString.Impl.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer),
-							color);
-					break;
-				case SHIELD:
-					msg = IColoredString.Impl.create(msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer),
-							color);
-					break;
-				case WEAPON:
-					msg = IColoredString.Impl.create(msgs.disappearsIntoTheVoid(attacked), color);
-					break;
+				if (title.useBriefMessages()) {
+					addPInfo(hit.toCoord(), msgs.presentRunicKind(rkind), color);
+				} else {
+					String msg = null;
+					switch (trigger) {
+					case ARMOR:
+						msg = msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer); break;
+					case SHIELD:
+						msg = msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer); break;
+					case WEAPON:
+						msg = msgs.disappearsIntoTheVoid(attacked); break;
+					}
+					addInfo(msg, color);
 				}
-
-				addInfo(msg);
 			}
 
 			doDamages(dealer, hit, hit.getHealth(), true);
@@ -486,9 +493,15 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			return;
 
 		final IMessages msgs = game.getMessages();
+		final boolean ascii = game.isBackendAsciiOrPixels();
+
 		if (suckedAE.isImmuneTo(RunicKind.VAMPIRISM, true)) {
-			if (attack && visibleByPlayersFOV(suckedAE))
-				addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
+			if (visibleByPlayersFOV(suckedAE)) {
+				if (ascii)
+					addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
+				else
+					addAnimation(new IAnimation.Tint(suckedAE, StandaloneTileMachine.forVampirised(false)));
+			}
 			return;
 		}
 
@@ -497,19 +510,26 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		suckingAE.setHealth(Math.min(fh, h + effectivelySucked));
 
 		final IColor vcolor = RunicKind.VAMPIRISM.getColor();
+
 		if (visibleByPlayersFOV(suckingAE)) {
-			if (attack)
-				addInfo(msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE), vcolor);
-			else
-				addInfo(msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
-			final Level<?, ?> level = suckingAE.getLevel();
-			if (level != null) {
-				final IAnimation anim = IAnimation.Sequence.create(
-						IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false),
-						IAnimation.Tint.create(level, suckingAE.toCoord(), vcolor, false));
-				addAnimation(anim);
-			}
+			if (ascii)
+				addInfo(attack ? msgs.feelHealthierAsFooWeaponSucksUpTheBlahLife(suckingAE, (Weapon) item, suckedAE)
+						: msgs.feelHealthierAsFooDefenseBlocksABlow(suckingAE, item, suckedAE), vcolor);
 		}
+
+		final Level<?, ?> level = suckingAE.getLevel();
+		if (level == null) return;
+
+		final IAnimation go = visibleByPlayersFOV(suckedAE) ?
+				(ascii ? IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false)
+					: new IAnimation.Tint(suckedAE, StandaloneTileMachine.forVampirised(true)))
+				: null;
+		final IAnimation back = visibleByPlayersFOV(suckingAE) ?
+				(ascii ? IAnimation.Tint.create(level, suckingAE.toCoord(), vcolor, false)
+					: new IAnimation.Tint(suckingAE, StandaloneTileMachine.forVampiriser()))
+				: null;
+		/* create returns null if both 'go' and 'back' are null, intended */
+		addAnimation(IAnimation.Sequence.create(go, back));
 	}
 
 	protected void handleLightning(final int lightningLevel, Trigger trigger) {
@@ -526,6 +546,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	/**
 	 * Beware that this method can mute the inventory (=> land in water => rust) of
 	 * a pushed back element.
+	 * 
 	 * @param item
 	 *            The item causing force
 	 * @param trigger
@@ -601,11 +622,11 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 * @param weapon
 	 * @param rangedAttack
 	 * @param buf
-	 * 			Where to record the modifiers
+	 *            Where to record the modifiers
 	 * @return
 	 */
-	public static short getAttack(IAnimate attacker, /*@Nullable*/ IAnimate attacked, Weapon weapon, boolean rangedAttack,
-			List<Short> buf) {
+	public static short getAttack(IAnimate attacker, /* @Nullable */ IAnimate attacked, Weapon weapon,
+			boolean rangedAttack, List<Short> buf) {
 		short result = attacker.getAttack();
 		if (buf != null && 0 != result)
 			buf.add(Short.valueOf(result));
@@ -636,7 +657,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 *            Where to record the modifiers. Won't contain any 0.
 	 * @return
 	 */
-	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, boolean considerShield, /* @Nullable */ List<Short> buf) {
+	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, boolean considerShield,
+			/* @Nullable */ List<Short> buf) {
 		short evasion = animate.getEvasion();
 		if (evasion != 0 && buf != null)
 			buf.add(Short.valueOf(evasion));
@@ -676,8 +698,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 	/**
 	 * @param level
-	 * @return The modifier to attack/additional damage that a runic does for each slaying
-	 *         {@code level} when it is applicable.
+	 * @return The modifier to attack/additional damage that a runic does for each
+	 *         slaying {@code level} when it is applicable.
 	 */
 	public static int getSlayingAttackOrDamageIncrease(int level) {
 		/* Each slaying level contributes two damage */
@@ -687,7 +709,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	/**
 	 * @param level
 	 * @param damageDealt
-	 *            The damages dealt or -1 if unknown (for descriptions) or irrelevant (shield block)
+	 *            The damages dealt or -1 if unknown (for descriptions) or
+	 *            irrelevant (shield block)
 	 * @return The damages sucked by vampirism
 	 */
 	public static int getSuckedDamages(int level, int damageDealt) {

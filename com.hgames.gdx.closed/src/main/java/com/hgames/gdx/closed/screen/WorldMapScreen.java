@@ -341,7 +341,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			implements com.hgames.core.world.WorldMapUIService<I> {
 
 		protected WorldMapUIService() {
-			super(WorldMapScreen.this);
+			super(WorldMapScreen.this, false);
 		}
 
 		@Override

@@ -59,7 +59,7 @@ public class ChooseBoostRunicDestinationPanel<I extends ILevelIdentifier> extend
 
 		int i = 0;
 
-		text.add(IColoredString.Impl.<Color>create(msgs.boostHeader(), null));
+		text.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Boost") + ":"));
 		i++;
 
 		String vanillaBoostText = null;

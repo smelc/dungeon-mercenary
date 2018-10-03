@@ -351,7 +351,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String block(IAnimate blocker, IAnimate attacker) {
+	public String block(IAnimate blocker, IAnimate attacker, Coord w) {
+		setWhere(w);
 		return bundle.get("Blocks");
 	}
 
@@ -368,11 +369,6 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, Weapon w) {
 		return Pushed();
-	}
-
-	@Override
-	public String boostHeader() {
-		return bundle.get("Boost_colon");
 	}
 
 	@Override
@@ -1355,7 +1351,8 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public IColoredString<IColor> putRunicOfOn(RunicKind runic) {
-		return null;
+		final String string = bundle.format("put_foo_runic_on", presentRunicKind(runic));
+		return IColoredString.Impl.<IColor> create(string);
 	}
 
 	@Override

@@ -171,7 +171,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String back(boolean capitalizeFirst);
 
-	public String block(IAnimate blocker, IAnimate attacker);
+	public String block(IAnimate blocker, IAnimate attacker, Coord where);
 
 	/**
 	 * @param i
@@ -182,8 +182,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String blownAwayByForceBeam(IAnimate pushed, IAnimate pusher);
 
 	public String blownAwayByWeapon(IAnimate pushed, IAnimate pusher, Weapon w);
-
-	public String boostHeader();
 
 	public String bumpIntoAltar(Coord where, Altar altar);
 

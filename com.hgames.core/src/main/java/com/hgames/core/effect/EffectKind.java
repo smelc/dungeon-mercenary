@@ -390,11 +390,14 @@ public enum EffectKind {
 			case STATUS_PANEL_BAR_RIGHT:
 				return Colors.HATCHING_LAYING_EGG_RIGHT;
 			case STATUS_PANEL_BAR_TEXT_MONSTER:
+			case STATUS_PANEL_BAR_TEXT_PLAYER:
+				// Case PLAYER can happen when effect of monster is shown
+				// exactly like the players ones (when status panel is vertical)
+				// See StatusPanel::getEffectColor
 				return SpellKind.LAY_EGG.getIColor(SpellColorClient.TEXT);
 			case ORIGINAL:
 				break;
 			case MAP_OVERLAY:
-			case STATUS_PANEL_BAR_TEXT_PLAYER:
 			case TINT:
 				assert false;
 				break;

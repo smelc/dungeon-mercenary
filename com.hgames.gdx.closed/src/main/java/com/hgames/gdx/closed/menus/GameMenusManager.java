@@ -98,7 +98,7 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	protected final GDXGame<I> game;
 
 	public GameMenusManager(GDXGame<I> game) {
-		super(game.gameScreen);
+		super(game.gameScreen, true);
 		this.game = game;
 	}
 
@@ -467,20 +467,6 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 			closeToggableMenu(tp);
 		else
 			openToggableMenu(tp, game.getPlayerService().getPlayerWhoseTurnItIs());
-	}
-
-	@Override
-	public boolean clearPanel(boolean force) {
-		final boolean done = super.clearPanel(force);
-
-		if (done) {
-			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null",
-					false);
-			game.stage.setKeyboardFocus(null);
-			game.stage.setScrollFocus(null);
-		}
-
-		return true;
 	}
 
 	@Override

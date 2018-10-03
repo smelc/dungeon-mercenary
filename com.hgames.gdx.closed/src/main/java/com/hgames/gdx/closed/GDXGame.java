@@ -136,7 +136,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
 	protected /* @Nullable */AbstractInventoryPanel inventoryPanel;
-	protected final GameMenusManager<I> menus;
+	protected GameMenusManager<I> menus;
 	protected final AbstractMessageService messageService;
 	protected double perlinCounter = 0d;
 
@@ -1260,6 +1260,13 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		/* It got disposed by 'stage.dispose()' */
 		menus.clearPanel(true);
+		/*
+		 * This makes sure that the menus manager is clean. Clearing the current panel
+		 * doesn't suffice because some panels reopen another panel upon closing.
+		 * Instead of closing the current panel until there isn't any; we prefer this
+		 * KISS method.
+		 */
+		menus = new GameMenusManager<I>(this);
 		stage.setKeyboardFocus(null);
 
 		/* Change size */

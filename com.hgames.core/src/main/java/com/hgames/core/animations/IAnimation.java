@@ -726,6 +726,14 @@ public interface IAnimation {
 			this(animate.getLevel(), -1, target, tint, tile, filterWalls);
 		}
 
+		public Tint(IAnimate target, StandaloneTileMachine tile) {
+			this(target.getLevel(), -1, target.toCoord(), null, tile, Boolean.FALSE);
+		}
+
+		public Tint(IAnimate target, IColor tint, StandaloneTileMachine tile) {
+			this(target.getLevel(), -1, target.toCoord(), tint, tile, Boolean.FALSE);
+		}
+
 		public Tint(IAnimate target, IColor tint, StandaloneTileMachine tile, Boolean filterWalls) {
 			this(target.getLevel(), -1, target.toCoord(), tint, tile, filterWalls);
 		}

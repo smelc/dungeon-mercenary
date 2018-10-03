@@ -29,4 +29,16 @@ public class StandaloneTileMachine extends TileMachine {
 		result.push(tile);
 		return result;
 	}
+
+	public static StandaloneTileMachine forVampirised(boolean affected) {
+		final StandaloneTileMachine result = new StandaloneTileMachine();
+		result.push(Tile.SKILL_BLOOD);
+		if (!affected)
+			result.push(Tile.SKILL_X_RED);
+		return result;
+	}
+
+	public static StandaloneTileMachine forVampiriser() {
+		return create(Tile.SKILL_BLOOD_RED);
+	}
 }

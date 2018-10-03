@@ -415,7 +415,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String block(IAnimate blocker, IAnimate attacker) {
+	public String block(IAnimate blocker, IAnimate attacker, Coord where) {
 		final StringBuilder result = new StringBuilder();
 		if (blocker.isPlayer())
 			result.append("You block");
@@ -526,11 +526,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		}
 		result.append(".");
 		return result.toString();
-	}
-
-	@Override
-	public String boostHeader() {
-		return briefs.boostHeader();
 	}
 
 	@Override
@@ -1939,14 +1934,14 @@ public final class EnglishMessages extends MessagesSkeleton {
 		 * This, for example, generates: "Put force runic on:" with "force" being
 		 * colored
 		 */
-		result.append("Put ", null); /* Use default color */
+		result.append("Put ");
 		result.append(presentRunicKind(runic), runic.getColor()); /* Use the runic's own color */
 		if (!result.toString().endsWith("slaying"))
 			/*
 			 * To have a shorter sentence for 'dragon slaying'/'orc 'n gobs slaying', etc.
 			 */
-			result.append(" runic", null);
-		result.append(" on:", null); /* Use default color */
+			result.append(" runic");
+		result.append(" on");
 		return result;
 	}
 

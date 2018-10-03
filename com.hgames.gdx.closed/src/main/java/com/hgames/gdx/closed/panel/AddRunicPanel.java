@@ -15,9 +15,11 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.items.InventoryPanel;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -62,7 +64,9 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 		{
 
 			/* Add header */
-			text.add(cc.translate(msgs.putRunicOfOn(toPut.getRunicKind())));
+			final IColoredString<IColor> putRunicOn = msgs.putRunicOfOn(toPut.getRunicKind());
+			putRunicOn.append(":");
+			text.add(cc.translate(putRunicOn));
 			final ItemPresenter<Color> ip = game.getItemPresenter();
 
 			for (Item i : applicable)
@@ -70,13 +74,18 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 				text.add(ip.present(i, 1, showSymbol));
 		}
 
-		text.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel")));
+		final HColorCenter<Color> hcc = game.getColorCenter();
+		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
+
+		{
+			/* Cancel */
+			final int idx = text.size();
+			text.add(IColoredString.Impl.<Color>create(game.getMessages().bundle_get("Cancel")));
+			shelper.addPredefinedShortcut(Integer.valueOf(idx),
+					Character.valueOf(CommonMenuAction.CANCEL.getShortcut()));
+		}
 
 		assert text.size() == nbb;
-
-		final HColorCenter<Color> hcc = game.getColorCenter();
-
-		final MenuShortcutsHelper shelper = new MenuShortcutsHelper(hcc);
 
 		/* Do not bind header */
 		shelper.addDoNotBind(0);

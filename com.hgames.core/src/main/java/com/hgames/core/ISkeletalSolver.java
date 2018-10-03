@@ -23,6 +23,9 @@ public interface ISkeletalSolver {
 
 	public void addInfos(List<? extends IColoredString<IColor>> others);
 
+	/** Add a positioned info */
+	public void addPInfo(Coord where, String info, IColor color);
+
 	public boolean visibleByPlayersFOV(IAnimate a);
 
 	public boolean visibleByPlayersFOV(Level<?, ?> level, Coord c);

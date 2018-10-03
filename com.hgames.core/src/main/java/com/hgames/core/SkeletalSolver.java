@@ -96,6 +96,18 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 			game.getMessageService().write(others);
 	}
 
+	@Override
+	public final void addPInfo(Coord where, String info, IColor color) {
+		if (info == null)
+			return;
+
+		if (asyncMessages) {
+			ensurePInfos();
+			pinfos.add(new PositionedColoredString<IColor>(where, info, color));
+		} else
+			game.getMessageService().write(where, info, color);
+	}
+
 	/** Resets internal state, so that this solver can be reused later on. */
 	protected void clear() {
 		com.hgames.lib.collection.Collections.clear(infos);

@@ -1728,11 +1728,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						affected);
 				pixelTarget = null;
 			} else {
-				final StandaloneTileMachine machine = new StandaloneTileMachine();
-				machine.push(Tile.SKILL_BLOOD);
-				if (!affected)
-					machine.push(Tile.SKILL_X_RED);
-				pixelTarget = new IAnimation.Tint(spellTarget, color, machine, Boolean.FALSE);
+				final StandaloneTileMachine machine = StandaloneTileMachine.forVampirised(affected);
+				pixelTarget = new IAnimation.Tint(spellTarget, color, machine);
 			}
 		} else if (casterVisible) {
 			addInfo(msgs.wavesHisHandsToCastSomething(attacker));
@@ -1741,8 +1738,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			pixelTarget = null;
 		if (!ascii) {
 			final IAnimation pixelCaster = casterVisible
-					? new IAnimation.Tint(attacker, color, StandaloneTileMachine.create(Tile.SKILL_BLOOD_RED),
-							Boolean.FALSE)
+					? new IAnimation.Tint(attacker, color, StandaloneTileMachine.forVampiriser(), Boolean.FALSE)
 					: null;
 			/* create returns null if both arguments are null, intended */
 			addAnimation(IAnimation.Sequence.create(pixelTarget, pixelCaster));

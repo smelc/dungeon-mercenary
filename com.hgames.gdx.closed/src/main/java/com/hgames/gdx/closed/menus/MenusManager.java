@@ -37,11 +37,14 @@ public abstract class MenusManager {
 	/** The menu being displayed now, if any. */
 	protected PanelWrapper<?> panel = null;
 
+	protected final boolean unsetFocusWhenClearing;
+
 	/** The panel showing a hint (such as the scroll me label) */
 	private /* @Nullable */ Actor hint;
 
-	protected MenusManager(AbstractScreen<?, ?> screen) {
+	protected MenusManager(AbstractScreen<?, ?> screen, boolean unsetFocusWhenClearing) {
 		this.screen = screen;
+		this.unsetFocusWhenClearing = unsetFocusWhenClearing;
 	}
 
 	public void act() {
@@ -49,7 +52,7 @@ public abstract class MenusManager {
 	}
 
 	/** @return Whether something was done */
-	public boolean clearPanel(boolean force) {
+	public final boolean clearPanel(boolean force) {
 		if (panel == null)
 			/* Nothing to do */
 			return false;
@@ -67,8 +70,22 @@ public abstract class MenusManager {
 		final HPanel delegate = panel.getDelegate();
 		panel = null;
 
+		if (unsetFocusWhenClearing) {
+			Global.logIfDebug(Tags.INPUT, "[" + getClass().getSimpleName() + "] Setting stage keyboard focus to null",
+					false);
+			final Stage stage = getStage();
+			if (stage != null) {
+				stage.setKeyboardFocus(null);
+				stage.setScrollFocus(null);
+			}
+		}
+
 		final Runnable runnable = delegate.getAtClosing();
 		if (runnable != null)
+			/*
+			 * Some clients use that to set another focus so it should be done after
+			 * clearing.
+			 */
 			runnable.run();
 
 		return true;

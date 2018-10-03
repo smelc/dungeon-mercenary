@@ -57,8 +57,6 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 		sty.enableMarkup();
 
-		// setWidth(game.getMenusManager().getInGamePanelWidth());
-
 		final IMarkup<Color> markup = new GDXMarkup();
 
 		final Actor titleText = createTitleCell(game, sty.titleFont, markup, item);
