@@ -716,8 +716,7 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 		case UP_LEFT:
 		case UP:
 		case UP_RIGHT:
-			return (mbl + (szm.mapMaximumVisibleVerticalCells * szm.cellPixelsHeight))
-					- (borderSize + szm.cellPixelsHeight + panelHeight);
+			return mbl + size - (borderSize + szm.cellPixelsHeight + panelHeight);
 		}
 		throw Utils.newUnmatchedISE(panelLayoutDir);
 	}
