@@ -766,11 +766,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String inventory() {
-		return bundle.get("Inventory");
-	}
-
-	@Override
 	public String inventoryIsFull() {
 		return bundle.get("your_inventory_is_full");
 	}

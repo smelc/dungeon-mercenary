@@ -1522,11 +1522,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String inventory() {
-		return briefs.inventory();
-	}
-
-	@Override
 	public String inventoryIsFull() {
 		return briefs.inventoryIsFull();
 	}

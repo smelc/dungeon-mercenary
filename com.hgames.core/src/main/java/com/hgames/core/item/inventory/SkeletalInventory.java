@@ -660,7 +660,7 @@ public abstract class SkeletalInventory implements IInventory {
 
 		{
 			final IColoredString<IColor> header = IColoredString.Impl.create();
-			header.append(msg.inventory());
+			header.append(msg.bundle_get("Inventory"));
 			header.append(" ");
 			final int capacity = capacity();
 			final int sz = size();

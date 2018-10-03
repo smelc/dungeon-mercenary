@@ -620,7 +620,7 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 
 		if (showTitle && !dry) {
 			/* Display title */
-			final String title = showTitleBinding(game.getMessages().inventory());
+			final String title = showTitleBinding(game.getMessages().bundle_get("Inventory"));
 			UIUtil.drawPossiblyElipsedText(batch, itemFont, title, game.getColorCenter().getWhite(), Align.center,
 					pixelsWidth, getX(), getY() + pixelsHeight);
 		}

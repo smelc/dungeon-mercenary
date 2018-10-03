@@ -461,8 +461,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String hitByDragonBreath(IAnimate hit, IAnimate caster, DragonColor color);
 
-	public String inventory();
-
 	public String inventoryIsFull();
 
 	public boolean isBrief();
