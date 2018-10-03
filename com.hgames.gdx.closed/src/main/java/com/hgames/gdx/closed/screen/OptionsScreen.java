@@ -24,6 +24,7 @@ import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.input.ArrowsInputListener;
 import com.hgames.gdx.closed.widget.BracketsChoices;
+import com.hgames.gdx.closed.widget.BracketsChoices.BracketsChoicesStyle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
@@ -39,9 +40,9 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 	/**
 	 * The actors which may be focused. If a new type of {@link Actor} is added,
-	 * {@link #setFocused} should be extended.
+	 * {@link #isChecked} and {@link #setChecked} should be extended.
 	 */
-	protected final List<TextButton> checkables;
+	protected final List<Actor> checkables;
 	/**
 	 * The running game, if opened from a game (as opposed to from the startup menu)
 	 */
@@ -73,16 +74,17 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final InputListener vertical = new ArrowsInputListener(false) {
 			@Override
 			protected boolean handleDirection(YMoveKind move) {
-				if (checkables.isEmpty()) return false;
+				if (checkables.isEmpty())
+					return false;
 				switch (move) {
 				case PAGE_DOWN: {
 					final int checked = getCheckedButtonIndex();
 					if (checked < 0 || checked == checkables.size() - 1)
 						return false;
 					/* Uncheck existing */
-					checkables.get(checked).setChecked(false);
+					setChecked(checkables.get(checked), false);
 					/* Check novel */
-					checkables.get(checkables.size() - 1).setChecked(true);
+					setChecked(checkables.get(checkables.size() - 1), true);
 					return true;
 				}
 				case PAGE_UP: {
@@ -90,29 +92,27 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 					if (checked <= 0)
 						return false;
 					/* Uncheck existing */
-					checkables.get(checked).setChecked(false);
+					setChecked(checkables.get(checked), false);
 					/* Check novel */
-					checkables.get(0).setChecked(true);
+					setChecked(checkables.get(0), true);
 					return true;
 				}
 				case DOWN: {
 					final int checked = getCheckedButtonIndex();
-					if (checkables.size() - 1 <= checked)
-						return false;
 					/* Uncheck existing */
-					checkables.get(checked).setChecked(false);
-					/* Check novel */
-					checkables.get(checked + 1).setChecked(true);
+					setChecked(checkables.get(checked), false);
+					final int set = (checked == checkables.size() - 1) ? 0 : checked + 1;
+					/* Check novel (possibly cycling) */
+					setChecked(checkables.get(set), true);
 					return true;
 				}
 				case UP: {
 					final int checked = getCheckedButtonIndex();
-					if (checked <= 0)
-						return false;
 					/* Uncheck existing */
-					checkables.get(checked).setChecked(false);
-					/* Check novel */
-					checkables.get(checked - 1).setChecked(true);
+					setChecked(checkables.get(checked), false);
+					/* Check novel (possibly cycling) */
+					final int set = checked == 0 ? checkables.size() - 1 : checked - 1;
+					setChecked(checkables.get(set), true);
 					return true;
 				}
 				}
@@ -122,8 +122,8 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			private int getCheckedButtonIndex() {
 				final int nbc = checkables.size();
 				for (int i = 0; i < nbc; i++) {
-					final TextButton button = checkables.get(i);
-					if (button.isChecked())
+					final Actor actor = checkables.get(i);
+					if (isChecked(actor))
 						return i;
 				}
 				return -1;
@@ -142,11 +142,9 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final HColorCenter<Color> hcc = getColorCenter();
 		final HPanelBuilder hpb = getPanelBuilder();
 
-		final Color colorFocused = hcc.getFocusColor();
-
-		final int cellSize = getCellSize();
 		final BitmapFont titleFont = getTitleFont();
-		final BitmapFont font = hpb.getFontSafely(false, cellSize);
+
+		final BracketsChoicesStyle bsty = getBracketsStyle();
 
 		{
 			/* Title */
@@ -163,9 +161,9 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final float titleRightPad = titleFont.getLineHeight();
 
 		if (hpb.supportsPixelyFont())
-			addFontChoice(platform, props, font, master, colorFocused, titleRightPad);
+			addFontChoice(platform, props, master, bsty, titleRightPad);
 
-		addStatusPanelPositionChoice(platform, props, font, master, colorFocused, titleRightPad);
+		addStatusPanelPositionChoice(platform, props, master, bsty, titleRightPad);
 
 		switch (getIPlatformDependent().getPlatform()) {
 		case ANDROID:
@@ -174,12 +172,12 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			// Fullscreen doesn't make sense
 			break;
 		case DESKTOP:
-			addFullscreenChoice(props, font, master, colorFocused, titleRightPad);
+			addFullscreenChoice(props, master, bsty, titleRightPad);
 			break;
 		}
 
 		if (!checkables.isEmpty())
-			checkables.get(0).setChecked(true);
+			setChecked(checkables.get(0), true);
 
 		return master;
 	}
@@ -202,10 +200,10 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		return new OptionsScreen<I>(toScreenInput(), game, wsave);
 	}
 
-	private void addFontChoice(final IPlatformHandler platform, final HProperties props, final BitmapFont font,
-			final Table master, final Color colorFocused, final float titleRightPad) {
+	private void addFontChoice(final IPlatformHandler platform, final HProperties props, final Table master,
+			BracketsChoicesStyle bsty, final float titleRightPad) {
 		/* Add title */
-		addOptionTitleLabel(master, font, msgs.Font(), true, titleRightPad);
+		addOptionTitleLabel(master, bsty.font, msgs.Font(), titleRightPad);
 
 		/* Add chooser */
 		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
@@ -214,8 +212,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		choices.add(msgs.pixely());
 		choices.add(msgs.classy());
 		final int defaultChoice = PlatformDependent.getPreferredFont(props) ? pixelIdx : classyIdx;
-		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
-				colorFocused) {
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), bsty, choices, defaultChoice) {
 			@Override
 			protected void handleSelection(int idx) {
 				final String key = HPropertiesKeys.PREFFERED_FONT;
@@ -237,14 +234,14 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 				dispose();
 			}
 		};
+		checkables.add(brackets);
 		master.add(brackets);
 		master.row();
 	}
 
-	private void addFullscreenChoice(HProperties props, BitmapFont font, Table master, Color colorFocused,
-			float titleRightPad) {
+	private void addFullscreenChoice(HProperties props, Table master, BracketsChoicesStyle sty, float titleRightPad) {
 		/* Add title */
-		addOptionTitleLabel(master, font, msgs.Fullscreen() + " (" + keys.getFullScreenString() + ")", true,
+		addOptionTitleLabel(master, sty.font, msgs.Fullscreen() + " (" + keys.getFullScreenString() + ")",
 				titleRightPad);
 
 		/* Add chooser */
@@ -254,8 +251,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		choices.add(msgs.ONOrOFF(true));
 		choices.add(msgs.ONOrOFF(false));
 		final int defaultChoice = PlatformDependent.getPreferFullscreen(props) ? leftIdx : rightIdx;
-		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
-				colorFocused) {
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), sty, choices, defaultChoice) {
 			@Override
 			protected void handleSelection(int idx) {
 				final boolean value;
@@ -274,26 +270,24 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 					OptionsScreen.this.switchToWindowedMode();
 			}
 		};
+		checkables.add(brackets);
 		master.add(brackets);
 		master.row();
 	}
 
-	private void addOptionTitleLabel(Table master, BitmapFont font, String msg, boolean canBeChecked,
-			float titleRightPad) {
+	private void addOptionTitleLabel(Table master, BitmapFont font, String msg, float titleRightPad) {
 		final TextButtonStyle sty = new TextButtonStyle();
 		sty.font = font;
-		sty.fontColor = getColorCenter().getWhite();
-		sty.checkedFontColor = getColorCenter().getFocusColor();
+		final HColorCenter<Color> hcc = getColorCenter();
+		sty.fontColor = hcc.getWhite();
 		final TextButton fontTitle = new TextButton(msg, sty);
-		if (canBeChecked)
-			checkables.add(fontTitle);
 		master.add(fontTitle).padRight(titleRightPad);
 	}
 
-	private void addStatusPanelPositionChoice(final IPlatformHandler platform, HProperties props, BitmapFont font,
-			Table master, Color colorFocused, float titleRightPad) {
+	private void addStatusPanelPositionChoice(final IPlatformHandler platform, HProperties props, Table master,
+			BracketsChoicesStyle sty, float titleRightPad) {
 		/* Add title */
-		addOptionTitleLabel(master, font, msgs.StatusPanelPosition(), true, titleRightPad);
+		addOptionTitleLabel(master, sty.font, msgs.StatusPanelPosition(), titleRightPad);
 
 		/* Add chooser */
 		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
@@ -302,8 +296,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		choices.add(msgs.Direction(true));
 		choices.add(msgs.Direction(false));
 		final int defaultChoice = PlatformDependent.getPreferStatusPanelRight(props) ? rightIdx : leftIdx;
-		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), font, choices, defaultChoice,
-				colorFocused) {
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), sty, choices, defaultChoice) {
 			@Override
 			protected void handleSelection(int idx) {
 				final String key = HPropertiesKeys.PREFER_STATUS_PANEL_RIGHT;
@@ -322,8 +315,32 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 				platform.writePreferences(cur);
 			}
 		};
+		checkables.add(brackets);
 		master.add(brackets);
 		master.row();
 	}
 
+	private BracketsChoicesStyle getBracketsStyle() {
+		final HPanelBuilder hpb = getPanelBuilder();
+		final BitmapFont font = hpb.getFontSafely(false, getCellSize());
+		return new BracketsChoicesStyle(font, getColorCenter());
+	}
+
+	private static boolean isChecked(Actor actor) {
+		if (actor instanceof BracketsChoices) {
+			final BracketsChoices brackets = (BracketsChoices) actor;
+			return brackets.isChecked();
+		}
+		Global.errLog(Tags.MENUS, "Cannot find if unknown Actor is checked: " + actor.getClass());
+		return false;
+	}
+
+	private static void setChecked(Actor actor, boolean val) {
+		if (actor instanceof BracketsChoices) {
+			final BracketsChoices brackets = (BracketsChoices) actor;
+			brackets.setChecked(val);
+			return;
+		}
+		Global.errLog(Tags.MENUS, "Cannot set unknown Actor " + (val ? "" : "un") + "checked: " + actor.getClass());
+	}
 }

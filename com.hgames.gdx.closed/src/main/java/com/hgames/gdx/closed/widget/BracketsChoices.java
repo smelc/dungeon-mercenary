@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.input.ArrowsInputListener;
@@ -31,8 +32,7 @@ public abstract class BracketsChoices extends Table {
 	private final Button rightBracket;
 	private final TextButton text;
 
-	public BracketsChoices(HAssetManager ham, BitmapFont font, List<String> choices, int defaultChoice,
-			Color colorFocused) {
+	public BracketsChoices(HAssetManager ham, BracketsChoicesStyle bsty, List<String> choices, int defaultChoice) {
 		this.leftBracket = createBracket(ham, true);
 		this.rightBracket = createBracket(ham, false);
 		this.choices = choices;
@@ -42,8 +42,9 @@ public abstract class BracketsChoices extends Table {
 		assert 0 <= defaultChoice && defaultChoice < nbc;
 		this.currentChoice = defaultChoice;
 		final TextButtonStyle sty = new TextButtonStyle();
-		sty.font = font;
-		sty.checkedFontColor = colorFocused;
+		sty.font = bsty.font;
+		sty.fontColor = bsty.textColor;
+		sty.checkedFontColor = bsty.checkedColor ;
 		this.text = new TextButton(choices.get(defaultChoice), sty);
 
 		add(leftBracket);
@@ -67,7 +68,10 @@ public abstract class BracketsChoices extends Table {
 		updateDisability();
 	}
 
-	@Deprecated
+	public boolean isChecked() {
+		return text.isChecked();
+	}
+
 	public void setChecked(boolean val) {
 		text.setChecked(val);
 	}
@@ -142,6 +146,20 @@ public abstract class BracketsChoices extends Table {
 				.getDrawable(leftOrRight ? TextureKind.BRACKET_LEFT_DISABLED : TextureKind.BRACKET_RIGHT_DISABLED);
 		final Button result = new Button(sty);
 		return result;
+	}
+
+	public static class BracketsChoicesStyle {
+
+		public final BitmapFont font;
+		public final Color textColor;
+		public final Color checkedColor;
+
+		public BracketsChoicesStyle(BitmapFont font, HColorCenter<Color> hcc) {
+			this.font = font;
+			this.textColor = hcc.getWhite();
+			this.checkedColor = hcc.getFocusColor();
+		}
+
 	}
 
 }
