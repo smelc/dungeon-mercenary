@@ -5,7 +5,9 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.attack.IAttackSolver.Trigger;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -93,6 +95,21 @@ public interface ItemWithRunics extends Item {
 
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+		
+		public /*@Nullable*/ Trigger toTrigger() {
+			switch (this) {
+			case ARMOR:
+				return Trigger.ARMOR;
+			case RING:
+			case SPELL:
+				return null;
+			case SHIELD:
+				return Trigger.SHIELD;
+			case WEAPON:
+				return Trigger.WEAPON;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 
 		public static /* @Nullable */ ItemWithRunicKind ofItemKind(ItemKind k) {

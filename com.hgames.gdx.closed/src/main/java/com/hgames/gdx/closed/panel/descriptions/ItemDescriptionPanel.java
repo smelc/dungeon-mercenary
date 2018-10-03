@@ -339,7 +339,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			super(game, markup, sty, table, colspan);
 		}
 
-		void add(/* @Nullable */ Item item, boolean initialSeparator) {
+		void add(/* @Nullable */ ItemWithRunics item, boolean initialSeparator) {
 			final IRunics runics = item == null ? null : item.getRunics();
 			if (runics == null || !runics.hasBrandedKind())
 				return;
@@ -369,18 +369,18 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 					/* Put some separator */
 					Descriptions.addSeparator(game, table, colspan, sepColor);
 				}
-				addRunic(runic);
+				addRunic(item, runic);
 				done++;
 			}
 		}
 
-		private void addRunic(IRunic runic) {
+		private void addRunic(ItemWithRunics item, IRunic runic) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
 			final RunicKind rkind = runic.getRunicKind();
 			final int level = runic.getLevel();
-			final int proba = IRunic.Util.probability(game.getTitle(), rkind, level);
+			final int proba = IRunic.Util.probability(game.getTitle(), rkind, level, item.getIWRKind().toTrigger());
 
 			StringBuilder left = new StringBuilder();
 			left.append(level < 0 ? "-" : "+");
@@ -391,7 +391,14 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			table.row();
 			table.add(newStringLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
 					.padRight(sty.textFont.getSpaceWidth());
-			table.add(newStringLabel(sty, String.valueOf(proba) + '%')).padRight(sty.textFont.getSpaceWidth());
+			final StringBuilder probaString = new StringBuilder();
+			probaString.append(String.valueOf(proba));
+			probaString.append('%');
+			switch (item.getIWRKind()) {
+			case SHIELD: { probaString.append(" ").append(msgs.bundle_get("at_shield_block")); break; }
+			case ARMOR: case RING: case SPELL: case WEAPON: break;
+			}
+			table.add(newStringLabel(sty, probaString.toString())).padRight(sty.textFont.getSpaceWidth());
 			addRunicEffect(rkind, level);
 			table.row();
 		}
@@ -429,22 +436,24 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				text = msgs.bundle_get(key);
 				break;
 			case VAMPIRISM:
+				text = msgs.bundle_format(key, String.valueOf(BinaryAttackSolver.getSuckedDamages(level, -1)));
 				break;
 			case VANILLA:
-				break;
+				assert false;
+				return;
 			}
 
-			if (text != null) {
-				assert !text.isEmpty();
-				final Label label = newStringLabel(sty, text);
-				label.setWrap(true);
-				final float prefWidth = getMaxWidth() / 2;
-				label.setWidth(prefWidth);
-				// final float prefHeight = label.getPrefHeight();
-				// label.setHeight(prefHeight);
-				table.add(label).align(Align.left).prefWidth(prefWidth);
-				// label.validate();
-			}
+			if (text == null) { assert false; return; }
+
+			assert !text.isEmpty();
+			final Label label = newStringLabel(sty, text);
+			label.setWrap(true);
+			final float prefWidth = getMaxWidth() / 2;
+			label.setWidth(prefWidth);
+			// final float prefHeight = label.getPrefHeight();
+			// label.setHeight(prefHeight);
+			table.add(label).align(Align.left).prefWidth(prefWidth);
+			// label.validate();
 		}
 
 		static boolean doRunics(IAnimate animate, boolean fstOrSnd) {

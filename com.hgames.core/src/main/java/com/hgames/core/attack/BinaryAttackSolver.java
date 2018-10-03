@@ -32,6 +32,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
@@ -118,17 +119,14 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 	protected int getSlayingDamageBonus(/* @Nullable */ Weapon w, IAnimate hit) {
 		lastWeaponDamageUsedSlaying = false;
-		if (w == null)
-			return 0;
+		if (w == null) return 0;
 		final RunicKind weakness = hit.getRace().getWeakness();
-		if (weakness == null)
-			return 0;
+		if (weakness == null) return 0;
 		final IRunic r = w.getRunicOfKind(weakness);
-		final int runicLevel = r == null ? 0 : r.getLevel();
-		if (runicLevel == 0)
+		final int runicLevel = r == null ? 0 : r.getLevel(); if (runicLevel == 0)
 			return 0;
 		final IRNG stable = game.getStableRNG();
-		final int proba = IRunic.Util.probability(game.getTitle(), weakness, runicLevel);
+		final int proba = IRunic.Util.probability(game.getTitle(), weakness, runicLevel, Trigger.WEAPON);
 		if (proba == 100 || stable.nextInt(101) <= proba) {
 			lastWeaponDamageUsedSlaying = true;
 			return getSlayingAttackOrDamageIncrease(runicLevel);
@@ -144,10 +142,6 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 * @return Whether the attack hits.
 	 */
 	protected boolean hits(/* @Nullable */ Weapon weapon, boolean first) {
-		if (weapon != null && weapon.getWeaponKind().isRangedWeapon()
-				&& attacker.toCoord().isAdjacent(attacked.toCoord()))
-			return false;
-
 		final Attributes attackedAttrs = attacked.getAttributes();
 		if (!attackedAttrs.discovered) {
 			/* #attacked wasn't discovered: he becomes discovered */
@@ -194,17 +188,31 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
 			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null);
-			final short evasion = getEvasion(attacked, rangedAttack, null);
+			final short evasion = getEvasion(attacked, rangedAttack, true, null);
+			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null);
+			assert noShieldEvasion <= evasion;
+			final short shieldContrib = (short) (evasion - noShieldEvasion);
+			assert 0 <= shieldContrib;
 
 			final int attackRoll = stable.nextInt(21);
 			final int attackTotal = attackRoll + attack;
 			final int defenseRoll = stable.nextInt(21);
 			final int defenseTotal = defenseRoll + evasion;
 			hits = attackTotal > defenseTotal;
+			assert 0 <= defenseTotal - shieldContrib;
+			final boolean lastHitBlockedByShield = attackTotal <= (defenseTotal - shieldContrib);
+			assert !(lastHitBlockedByShield && hits);
 
-			if (DEBUG.booleanValue())
+			if (DEBUG.booleanValue()) {
 				System.out.println((attack + "+" + attackRoll) + " > " + (evasion + "+" + defenseRoll) + ": "
 						+ (hits ? "PASS" : "FAIL"));
+				if (lastHitBlockedByShield)
+					System.out.println("Shield helped");
+			}
+			if (lastHitBlockedByShield) {
+				handleArmorOrShieldRunics(weapon, -1, false);
+				addInfo(msgs.block(attacked, attacker));
+			}
 		}
 		return hits;
 	}
@@ -213,8 +221,12 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 * @param dealer
 	 *            The weapon whose blow is being blocked by {@link #attacked}'s
 	 *            shield or armor.
+	 * @param damageDealt
+	 *            The damage dealt or anything negative if the block is being
+	 *            blocked by a shield.
 	 */
-	protected void handleArmorOrShieldRunics(/* @Nullable */Weapon dealer, boolean armorOrShield) {
+	protected void handleArmorOrShieldRunics(/* @Nullable */Weapon dealer, int damageDealt, boolean armorOrShield) {
+		assert (armorOrShield && 0 <= damageDealt) || (!armorOrShield && damageDealt < 0);
 		final boolean rangedAttack = dealer != null && dealer.getWeaponKind().isRangedWeapon();
 		if (rangedAttack && !attacker.toCoord().isAdjacent(attacked.toCoord()))
 			/* Defensive runics do not apply remotely */
@@ -234,19 +246,19 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			return;
 		for (IRunic runic : runics.getNonVanillaRunics()) {
 			final RunicKind now = runic.getRunicKind();
+			final int level = Item.Util.getLevel(blocker, now);
 			switch (now) {
 			case QUIETUS:
-				handleQuietus(Item.Util.getLevel(blocker, RunicKind.QUIETUS), trigger);
+				handleQuietus(level, trigger);
 				continue;
 			case FORCE:
-				handleForce(Item.Util.getLevel(blocker, RunicKind.FORCE), trigger, blocker);
+				handleForce(level, blocker);
 				continue;
 			case LIGHTNING:
-				handleLightning(Item.Util.getLevel(blocker, RunicKind.LIGHTNING), trigger);
+				handleLightning(level, trigger);
 				continue;
 			case DRAGON_SLAYING:
 			case ORC_N_GOBS_N_TROLLS_SLAYING:
-				// case TROLL_SLAYING:
 			case UNDEAD_SLAYING:
 				final RunicKind weakness = attacker.getRace().getWeakness();
 				if (weakness == now) {
@@ -266,18 +278,19 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				}
 				continue;
 			case PARALYSIS:
-				handleParalysis(Item.Util.getLevel(blocker, RunicKind.PARALYSIS), trigger);
+				handleParalysis(level, trigger);
 				continue;
 			case POISON:
-				handlePoison(Item.Util.getLevel(blocker, RunicKind.POISON), trigger);
+				handlePoison(level, trigger);
 				continue;
 			case VAMPIRISM:
-				handleVampirism(Item.Util.getLevel(blocker, RunicKind.VAMPIRISM), trigger, -1, blocker);
+				handleVampirism(level, trigger, damageDealt, blocker);
 				continue;
 			case VANILLA:
 				Global.errLog(Tags.GAME, getClass().getSimpleName() + ": Vanilla runic should have been filtered out");
 				continue;
 			}
+			throw Exceptions.newUnmatchedISE(now);
 		}
 	}
 
@@ -331,7 +344,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		if (0 < damageToDeal) {
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
 			if (lastDamagesWereReducedByArmor())
-				handleArmorOrShieldRunics(w, true);
+				handleArmorOrShieldRunics(w, damageDealt, true);
 			final boolean kill = attacked.isDead();
 			if (kill && w == null && attacker.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.CHUCK_NORRIS);
@@ -379,7 +392,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		 * Because force is resolved after paralysis, it can send flying a paralyzed
 		 * monster. Kickass!
 		 */
-		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), trigger, w);
+		handleForce(Item.Util.getLevel(w, RunicKind.FORCE), w);
 	}
 
 	protected void handleQuietus(int quietusLevel, Trigger trigger) {
@@ -395,7 +408,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final IAnimate dealer = attack ? attacker : attacked;
 
-		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.QUIETUS, quietusLevel);
+		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.QUIETUS, quietusLevel, trigger);
 		final IRNG stable = game.getStableRNG();
 		if (stable.nextInt(101) <= probability) {
 			/* Quietus triggers! */
@@ -458,7 +471,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		final int missing = fh - h;
 
 		if (missing == 0)
-			/* Sucker is full life, no need to suck anything */
+			/* Sucker is at full life, no need to suck anything */
 			return;
 		else if (missing < 0) {
 			Global.errLog(Tags.COMBAT,
@@ -466,7 +479,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			return;
 		}
 
-		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.VAMPIRISM, vampirismLevel);
+		final int probability = IRunic.Util.probability(game.getTitle(), RunicKind.VAMPIRISM, vampirismLevel, trigger);
 		final IRNG stable = game.getStableRNG();
 		if (probability < stable.nextInt(101))
 			/* Doesn't trigger */
@@ -513,18 +526,29 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	/**
 	 * Beware that this method can mute the inventory (=> land in water => rust) of
 	 * a pushed back element.
-	 * 
-	 * @param trigger
-	 *            {@code item}'s kind
 	 * @param item
 	 *            The item causing force
+	 * @param trigger
+	 *            {@code item}'s kind
 	 */
-	protected void handleForce(int forceLevel, Trigger trigger, ItemWithRunics item) {
+	protected void handleForce(final int forceLevel, ItemWithRunics item) {
 		if (0 < forceLevel) {
 			final ForceSolver<I, T> fsolver = new ForceSolver<I, T>(game, attacker, item, attacked.toCoord()) {
 				@Override
 				protected int getProbability(int forceLevel_) {
-					return IRunic.Util.probability(game.getTitle(), RunicKind.FORCE, forceLevel_);
+					switch (trigger.getIWRKind()) {
+					case ARMOR:
+					case SHIELD:
+					case WEAPON:
+						final Trigger trig = trigger.getIWRKind().toTrigger();
+						assert trig != null;
+						return IRunic.Util.probability(game.getTitle(), RunicKind.FORCE, forceLevel_, trig);
+					case RING:
+						return 0;
+					case SPELL:
+						return 100;
+					}
+					throw Exceptions.newUnmatchedISE(trigger.getIWRKind());
 				}
 			};
 			fsolver.solve();
@@ -540,7 +564,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	}
 
 	protected final void handlePoison(int poisonLevel, Trigger trigger) {
-		super.handlePoison(poisonLevel, trigger.isAttack() ? attacked : attacker, -1);
+		super.handlePoison(poisonLevel, trigger.isAttack() ? attacked : attacker, -1, trigger);
 	}
 
 	protected final void handlePoisonous(Trigger trigger) {
@@ -612,14 +636,14 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 *            Where to record the modifiers. Won't contain any 0.
 	 * @return
 	 */
-	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, /* @Nullable */ List<Short> buf) {
+	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, boolean considerShield, /* @Nullable */ List<Short> buf) {
 		short evasion = animate.getEvasion();
 		if (evasion != 0 && buf != null)
 			buf.add(Short.valueOf(evasion));
 		final IInventory inventory = animate.getInventory();
 		/* Shield always contributes evasion, no matter if attack is ranged or not */
 		final ItemWithRunics secondHand = inventory.getSecondHand();
-		if (secondHand != null && secondHand instanceof Shield) {
+		if (considerShield && secondHand != null && secondHand instanceof Shield) {
 			final Shield shield = (Shield) secondHand;
 			final ShieldKind shieldKind = shield.getShieldKind();
 			final short mod = (short) (againstRangedAttack ? shieldKind.getRangedEvasion() : shieldKind.getDefense());
@@ -663,12 +687,11 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	/**
 	 * @param level
 	 * @param damageDealt
-	 *            The damages dealt if this is an attack or -1 if {@code item} is a
-	 *            defense one.
+	 *            The damages dealt or -1 if unknown (for descriptions) or irrelevant (shield block)
 	 * @return The damages sucked by vampirism
 	 */
 	public static int getSuckedDamages(int level, int damageDealt) {
-		return Math.min(level, damageDealt == -1 ? level : damageDealt);
+		return Math.min(level, damageDealt < 0 ? level : damageDealt);
 	}
 
 	public static int getSpecialLikeliness(IInventory dealer, /* @Nullable */ Weapon w) {

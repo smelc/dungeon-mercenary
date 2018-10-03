@@ -58,6 +58,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(nbb);
 
 		final IMessages msgs = game.getMessages();
+		final boolean showSymbol = game.getTitle().showItemCharacter();
 		{
 
 			/* Add header */
@@ -66,7 +67,7 @@ public class AddRunicPanel<I extends ILevelIdentifier> extends AbstractAddRunicP
 
 			for (Item i : applicable)
 				/* Add eligible item */
-				text.add(ip.present(i, 1, true));
+				text.add(ip.present(i, 1, showSymbol));
 		}
 
 		text.add(IColoredString.Impl.<Color>create(msgs.bundle_get("Cancel")));

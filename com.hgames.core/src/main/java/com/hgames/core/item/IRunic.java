@@ -4,6 +4,7 @@ import java.util.EnumMap;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.attack.IAttackSolver.Trigger;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.item.spell.Spell.SpellKind;
@@ -296,7 +297,32 @@ public interface IRunic extends Item {
 		 *            {@code rk}'s level.
 		 * @return The probability that {@code rk} triggers
 		 */
-		public static int probability(HTitle<?> title, RunicKind rk, int level) {
+		public static int probability(HTitle<?> title, RunicKind rk, int level, Trigger trigger) {
+			switch (trigger) {
+			case SHIELD:
+				switch (rk) {
+				case DRAGON_SLAYING:
+				case FORCE:
+				case LIGHTNING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case PARALYSIS:
+				case POISON:
+				case UNDEAD_SLAYING:
+				case VAMPIRISM:
+				case VANILLA:
+					/* Should match ItemDescription.RunicsTableContributor#addRunic */
+					return 100;
+				case QUIETUS:
+					/* Do not return 100! */
+					/* Recurse */
+					return probability(title, rk, level, Trigger.WEAPON) * 4;
+				}
+				throw Exceptions.newUnmatchedISE(rk);
+			case ARMOR:
+			case WEAPON:
+				break;
+			}
+
 			switch (title.getKind()) {
 			case DM:
 				int base = arithmeticProbability(level);

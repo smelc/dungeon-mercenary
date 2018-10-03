@@ -146,7 +146,7 @@ public final class LightningSolver<I extends ILevelIdentifier, T> extends Binary
 		case ARMOR:
 		case SHIELD:
 		case WEAPON:
-			return IRunic.Util.probability(game.getTitle(), RunicKind.LIGHTNING, lightningLevel);
+			return IRunic.Util.probability(game.getTitle(), RunicKind.LIGHTNING, lightningLevel, trigger.toTrigger());
 		case DRAGON_BREATH:
 			return 100;
 		}
@@ -177,6 +177,20 @@ public final class LightningSolver<I extends ILevelIdentifier, T> extends Binary
 				return true;
 			}
 			throw Utils.newUnmatchedISE(this);
+		}
+
+		Trigger toTrigger() {
+			switch (this) {
+			case ARMOR:
+				return Trigger.ARMOR;
+			case DRAGON_BREATH:
+				return null;
+			case SHIELD:
+				return Trigger.SHIELD;
+			case WEAPON:
+				return Trigger.WEAPON;
+			}
+			throw Exceptions.newUnmatchedISE(this);
 		}
 	}
 

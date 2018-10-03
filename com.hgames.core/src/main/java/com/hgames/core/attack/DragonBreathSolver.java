@@ -38,7 +38,7 @@ public final class DragonBreathSolver<I extends ILevelIdentifier, T> extends Bin
 			final int spellLevel = spell.getEffectiveLevel();
 			switch (color) {
 			case GREEN:
-				final boolean affected = handlePoison(game, spellLevel, attacked, /* hit proba */ 100);
+				final boolean affected = handlePoison(game, spellLevel, attacked, /* hit proba */ 100, null);
 				if (affected) {
 					if (isAttackedVisible())
 						addInfo(game.getMessages().hitByDragonBreath(attacked, attacker, color));

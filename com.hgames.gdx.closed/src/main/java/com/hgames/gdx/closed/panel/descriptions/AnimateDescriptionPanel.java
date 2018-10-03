@@ -307,7 +307,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		if (animate == null)
 			return;
 		assert buf.isEmpty();
-		getEvasion(animate, ranged, buf);
+		getEvasion(animate, ranged, true, buf);
 		final /* @Nullable */ String sum = getSum(buf);
 		buf.clear();
 		if (sum == null)

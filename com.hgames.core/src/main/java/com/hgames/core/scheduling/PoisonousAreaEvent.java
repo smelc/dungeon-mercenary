@@ -198,7 +198,7 @@ public final class PoisonousAreaEvent<I extends ILevelIdentifier, T> extends Att
 
 		switch (pak) {
 		case POISON:
-			handlePoison(effectLevel, walker, /* always hits */ 100);
+			handlePoison(effectLevel, walker, /* always hits */ 100, null);
 			return true;
 		case PARALYSIS:
 			handleParalysis(null, effectLevel, walker, /* always hits */ 100, null);

@@ -185,9 +185,12 @@ public interface IAttackSolver extends ISkeletalSolver {
 		 * @param hit
 		 * @param probability
 		 *            Give {@code -1} to use {@code level} to compute the probability.
+		 * @param trigger
+		 *            The trigger or null if proba negative or 100
 		 * @return Whether the effect triggered. It is up to you to display a message.
 		 */
-		public static boolean handlePoison(IGame<?, ?> game, int level, IAnimate hit, int probability) {
+		public static boolean handlePoison(IGame<?, ?> game, int level, IAnimate hit, int probability,
+				/* @Nullable */ Trigger trigger) {
 			if (level <= 0)
 				return false;
 
@@ -195,8 +198,10 @@ public interface IAttackSolver extends ISkeletalSolver {
 				/* Nothing to do */
 				return false;
 
-			final int proba = 0 <= probability ? probability
-					: IRunic.Util.probability(game.getTitle(), RunicKind.POISON, level);
+			assert (probability < 0 || probability == 100) || trigger != null;
+
+			final int proba = (probability < 0 || probability == 100) ? probability
+					: IRunic.Util.probability(game.getTitle(), RunicKind.POISON, level, trigger);
 			final int roll = proba == 100 ? 100 : game.getStableRNG().nextInt(101);
 			if (roll <= proba) {
 				hit.getAttributes().addTemporaryEffect(EffectKind.POISONED, level);
@@ -511,6 +516,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 		/**
 		 * @param probability
 		 *            Give {@code -1} to use {@code level} to compute the probability.
+		 *            @param trigger
+		 *            Can only be null if {@code proba} is positive
 		 * @return Whether {@code hit} was affected
 		 */
 		protected final boolean handleParalysis(/* @Nullable */ IAnimate dealer, int level, IAnimate hit, int proba,
@@ -520,8 +527,8 @@ public interface IAttackSolver extends ISkeletalSolver {
 			if (hit.isDead() || hit.isImmuneTo(RunicKind.PARALYSIS, true))
 				/* Nothing to do */
 				return false;
-
-			final int proba_ = proba < 0 ? IRunic.Util.probability(game.getTitle(), RunicKind.PARALYSIS, level) : proba;
+			assert trigger != null || 0 <= proba;
+			final int proba_ = proba < 0 ? IRunic.Util.probability(game.getTitle(), RunicKind.PARALYSIS, level, trigger) : proba;
 			final int roll = proba_ == 100 ? 100 : game.getStableRNG().nextInt(101);
 
 			if (proba_ < roll)
@@ -557,9 +564,12 @@ public interface IAttackSolver extends ISkeletalSolver {
 		/**
 		 * @param probability
 		 *            Give {@code -1} to use {@code level} to compute the probability.
+		 * @param trigger
+		 *            The trigger or null if proba is 100
 		 */
-		protected final void handlePoison(int poisonLevel, IAnimate hit, int proba) {
-			final boolean affected = handlePoison(game, poisonLevel, hit, proba);
+		protected final void handlePoison(int poisonLevel, IAnimate hit, int proba, /* @Nullable */ Trigger trigger) {
+			assert trigger != null || proba == 100;
+			final boolean affected = handlePoison(game, poisonLevel, hit, proba, trigger);
 			if (affected) {
 				if (visibleByPlayersFOV(hit)) {
 					final IMessages msgs = game.getMessages();

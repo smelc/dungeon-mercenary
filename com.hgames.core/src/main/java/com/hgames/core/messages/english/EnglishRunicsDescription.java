@@ -78,7 +78,7 @@ public class EnglishRunicsDescription {
 							result.addText(" is already enchanted with a runic of ");
 							result.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 							result.addText(" which has ");
-							result.addColoredText(String.valueOf(IRunic.Util.probability(null, rk, rkLevel)),
+							result.addColoredText(String.valueOf(IRunic.Util.probability(null, rk, rkLevel, eligible.getIWRKind().toTrigger())),
 									Colors.DESCRIPTION_DAMAGE);
 							result.addColoredText("%", Colors.DESCRIPTION_DAMAGE);
 							result.addText(" chance to trigger. When it triggers, ");
@@ -229,7 +229,7 @@ public class EnglishRunicsDescription {
 			if (inventory.isEquipped(iwr))
 				result.addColoredText(" (equipped)", getEquippedColor());
 			result.addText(", it'll have ");
-			result.addColoredText(String.valueOf(IRunic.Util.probability(null, rk, 1)), Colors.DESCRIPTION_POSITIVE);
+			result.addColoredText(String.valueOf(IRunic.Util.probability(null, rk, 1, iwr.getIWRKind().toTrigger())), Colors.DESCRIPTION_POSITIVE);
 			result.addColoredText("%", Colors.DESCRIPTION_POSITIVE);
 			result.addText(" chance to trigger.");
 			if (!singleParagraph)

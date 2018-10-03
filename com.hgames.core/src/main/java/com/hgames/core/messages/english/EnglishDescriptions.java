@@ -10,6 +10,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.IAttackSolver;
+import com.hgames.core.attack.IAttackSolver.Trigger;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.attack.SwordSpecialAttackSolver;
@@ -394,7 +395,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addText("This monster is ");
 				result.addColoredText("poisonous", RunicKind.POISON.getColor());
 				result.addText(": with ");
-				result.addText(String.valueOf(IRunic.Util.probability(null, RunicKind.POISON, level)));
+				result.addText(String.valueOf(IRunic.Util.probability(null, RunicKind.POISON, level, Trigger.WEAPON)));
 				result.addText("% probability, ");
 				final IColoredString<IColor> buf = IColoredString.Impl.create();
 				describePoison(buf, level, true, null);
@@ -1646,11 +1647,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	private void describeVampirism(IColoredString<IColor> buf, final int level, boolean attack) {
 		buf.append("at most ", null);
 		final int sucked = BinaryAttackSolver.getSuckedDamages(level, -1);
-		/*
-		 * Give -1, always considering this is a defensive move, because for an attack;
-		 * the sucked damages is capped by the level anyway (like for defense), and
-		 * it'll be the bound.
-		 */
 		buf.appendInt(sucked, Colors.DESCRIPTION_DAMAGE);
 		buf.append(" hit point" + (sucked == 1 ? " is" : "s are") + " ", null);
 		buf.append(" transferred from the " + (attack ? "adversary" : "attacker") + " to you", Colors.DESCRIPTION_POSITIVE);
@@ -1867,7 +1863,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	@Deprecated
 	void addRunicHitProbability(IColoredString<IColor> buf, RunicKind rk, int level) {
-		buf.appendInt(IRunic.Util.probability(null, rk, level), Colors.DESCRIPTION_DAMAGE);
+		buf.appendInt(IRunic.Util.probability(null, rk, level, null), Colors.DESCRIPTION_DAMAGE);
 		buf.append('%', Colors.DESCRIPTION_DAMAGE);
 	}
 
