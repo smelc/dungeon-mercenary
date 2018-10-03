@@ -229,19 +229,14 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		assert attacker != null;
 		final /* @Nullable */ Weapon weapon = getWeapon(attacker, fstOrSecondWeapon);
 		if (weapon == null) {
-			/* Empty cell */
-			root.add();
+			root.add(newStringLabel(sty, String.valueOf(0)));
 			return false;
 		} else {
 			assert buf.isEmpty();
 			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf);
 			final /* @Nullable */ String sum = getSum(buf);
 			buf.clear();
-			if (sum == null)
-				/* Empty cell */
-				root.add();
-			else
-				root.add(newStringLabel(sty, sum));
+			root.add(newStringLabel(sty, sum == null ? String.valueOf(0) : sum));
 			return true;
 		}
 	}

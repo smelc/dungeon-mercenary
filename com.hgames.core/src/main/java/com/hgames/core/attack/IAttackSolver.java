@@ -785,8 +785,9 @@ public interface IAttackSolver extends ISkeletalSolver {
 					pe.addToAbsorb(-absorb);
 					assert 0 < pe.getAbsorb();
 				}
-				if (visibleByPlayersFOV(wounded))
+				if (visibleByPlayersFOV(wounded) && game.isBackendAsciiOrPixels())
 					game.getMessageService().write(game.getMessages().protectionProtects(wounded, absorb, vanishes));
+				/* else if game is pixels, protection changes are visible in health bars */
 				return damage - absorb;
 			}
 		}

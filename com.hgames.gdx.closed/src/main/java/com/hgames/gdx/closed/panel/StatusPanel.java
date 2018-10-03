@@ -1352,6 +1352,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		final boolean ally = player.getTeam().allies(ae.getTeam(), false);
 		final Pair<Color, Color> healths = levelColors.getHealths(ally);
 
+		boolean done = false;
+
 		final int aeh = Math.max(0, ae.getHealth());
 		final int aefh = Math.max(0, ae.getFullHealth());
 		{
@@ -1370,11 +1372,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 						/* Sounds good */
 						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, hpa.healthBefore,
 								hpa.healthAfter, Boolean.TRUE);
-						return;
-					} else
+						done = true;
+					} else {
 						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
 								+ hpa.getClass().getSimpleName() + ": " + hpa + " for " + ae);
-					/* Fallback to default */
+						/* Fallback to default */
+					}
 					break;
 				case LIFE_POTION:
 				case STONE_HEART_POTION:
@@ -1385,11 +1388,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 						/* Sounds good */
 						animateHealthOrLifePotion(batch, ae, x, y, width, fg, bg, percent, lpa.fullHealthBefore,
 								lpa.fullHealthAfter, healthOrLifeOrStoneHeart);
-						return;
-					} else
+						done = true;
+					} else {
 						Global.errLog(Tags.ANIMATIONS, "Unexpected state when handling "
 								+ lpa.getClass().getSimpleName() + lpa + " for " + ae);
-					/* Fallback to default */
+						/* Fallback to default */
+					}
 					break;
 				case VAMPIRISM:
 					final VampirismAnimation va = (VampirismAnimation) anim.animation;
@@ -1399,36 +1403,54 @@ public class StatusPanel extends Actor implements IStatusPanel {
 					if (lowHP != highHP && highHP <= fhp) {
 						/* Sounds good */
 						animateVampirism(batch, ae, x, y, width, fg, bg, percent, lowHP, highHP, fhp);
-						return;
-					} else
+						done = true;
+					} else {
 						Global.errLog(Tags.ANIMATIONS,
 								"Unexpected state when handling " + va.getClass().getSimpleName() + va + " for " + ae);
-					/* Fallback to default */
+						/* Fallback to default */
+					}
 					break;
 				}
 			}
 		}
 
-		final Color bg;
-		final Color fg;
-		if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
-			bg = hcc.get(Colors.STONE_HEART_DARKER);
-			fg = hcc.get(Colors.STONE_HEART);
-		} else {
-			bg = healths.fst;
-			fg = healths.snd;
-		}
-
-		final float protectionWidth = drawProtection(batch, ae, x, y, width, aefh);
-		assert protectionWidth <= width;
-		final boolean text = prepareDisplayOfAnimateText(ae);
-		assert text == !toDisplay.isEmpty();
 		final boolean ascii = game.isBackendAsciiOrPixels();
-		if (!ascii)
-			tileMachine.pushAnimate(ae);
-		putBar(batch, x, y, fg, bg, aeh, aefh, !ascii, toDisplay, width - protectionWidth);
-		if (highlight)
-			drawMarginsAroundBar(batch, x, y, width);
+		assert tileStack.isEmpty();
+
+		if (done) {
+			/* Solely the character's tile needs to be put */
+			if (!ascii) {
+				/* Draw tile */
+				tileMachine.pushAnimate(ae);
+				assert !tileStack.isEmpty();
+				final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
+				final SizeManager sizeManager = game.getSizeManager();
+				final int halfCellWidth = sizeManager.cellPixelsWidth / 2;
+				final float tilex = x + (width / 2) - halfCellWidth;
+				backend.drawTile(batch, tileStack.getLast(), null, tilex, y);
+			}
+		} else {
+			final Color bg;
+			final Color fg;
+			if (ae.getAttributes().hasEffect(EffectKind.STONE_HEART)) {
+				bg = hcc.get(Colors.STONE_HEART_DARKER);
+				fg = hcc.get(Colors.STONE_HEART);
+			} else {
+				bg = healths.fst;
+				fg = healths.snd;
+			}
+
+			/* Requires tileStack to be empty */
+			final float protectionWidth = drawProtection(batch, ae, x, y, width, aefh);
+			assert protectionWidth <= width;
+			final boolean text = prepareDisplayOfAnimateText(ae);
+			assert text == !toDisplay.isEmpty();
+			if (!ascii)
+				tileMachine.pushAnimate(ae);
+			putBar(batch, x, y, fg, bg, aeh, aefh, !ascii, toDisplay, width - protectionWidth);
+			if (highlight)
+				drawMarginsAroundBar(batch, x, y, width);
+		}
 		if (!ascii)
 			tileStack.clear();
 	}
