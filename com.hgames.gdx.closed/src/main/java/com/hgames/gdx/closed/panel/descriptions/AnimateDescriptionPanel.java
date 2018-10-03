@@ -19,6 +19,7 @@ import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellColorClient;
@@ -147,7 +148,10 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final boolean animatePurelyByMagic = other != null && other.getMonsterKind().isAnimatedPurelyByMagic();
 		final boolean laysEggs = Animates.layEggs(other);
 		final boolean regenerates = other != null && 0 < other.getMonsterKind().getRegeneration();
-		final boolean more = orunics || animatePurelyByMagic || laysEggs || regenerates;
+		final boolean immunities = other != null && Animates.isImmuneToSomething(other, true);
+		final boolean weakness = other != null && other.getRace().getWeakness() != null;
+		final boolean more = orunics || animatePurelyByMagic || laysEggs || regenerates
+				|| immunities || weakness;
 
 		if (more) {
 			addSeparator(game, root, colspan, null).padTop(padding * 2);
@@ -171,6 +175,22 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			final Color color = hcc.get(SpellKind.LAY_EGG.getIColor(SpellColorClient.TEXT));
 			final String text = msgs.bundle_get("Lays_eggs");
 			addSpecial(root, text, color);
+		}
+
+		if (immunities) {
+			final IColoredString<Color> text = IColoredString.Impl.<Color>create();
+			text.append(msgs.bundle_get("Immunities"));
+			text.append(":");
+			boolean some = false;
+			for (RunicKind rkind : RunicKind.values()) {
+				if (other.isImmuneTo(rkind, true)) {
+					text.append(" ");
+					text.append(msgs.presentRunicKind(rkind), hcc.get(rkind.getColor()));
+					some |= true;
+				}
+			}
+			assert some;
+			addSpecial(root, text);
 		}
 
 		if (orunics) {
@@ -287,6 +307,11 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private void addSpecial(Table root, String text, Color color) {
 		row();
 		root.add(newStringLabel(sty, markup, text, color)).colspan(colspan).align(Align.left);
+	}
+
+	private void addSpecial(Table root, IColoredString<Color> text) {
+		row();
+		root.add(newStringLabel(sty, markup, text)).colspan(colspan).align(Align.left);
 	}
 
 	private /* @Nullable */ Weapon getWeapon(/* @Nullable */ IAnimate animate, boolean fstOrSecond) {

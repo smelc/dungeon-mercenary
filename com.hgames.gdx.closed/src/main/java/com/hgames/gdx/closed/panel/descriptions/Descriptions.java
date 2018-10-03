@@ -13,6 +13,7 @@ import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 
 import squidpony.IColorCenter;
+import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
 
 /**
@@ -69,6 +70,11 @@ public class Descriptions {
 			return newStringLabel(sty, string);
 		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
 		return new Label(markup.getMarkup(color) + string + markup.closeMarkup(), lsty);
+	}
+
+	static <T> Label newStringLabel(DescriptionPanelStyle sty, IMarkup<T> markup, IColoredString<T> text) {
+		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
+		return new Label(text.presentWithMarkup(markup), lsty);
 	}
 
 	@Deprecated

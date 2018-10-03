@@ -13,6 +13,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HatchingEggEffect;
 import com.hgames.core.effect.ManyColorsEffect;
 import com.hgames.core.game.Game;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
@@ -180,6 +181,14 @@ public class Animates {
 
 	public static boolean isHidden(IAnimate ae) {
 		return !ae.getAttributes().discovered;
+	}
+
+	public static boolean isImmuneToSomething(IAnimate ae, boolean considerDynamics) {
+		for (RunicKind rkind : RunicKind.values()) {
+			if (ae.isImmuneTo(rkind, considerDynamics))
+				return true;
+		}
+		return false;
 	}
 
 	public static boolean isLayingEgg(IAnimate animate) {

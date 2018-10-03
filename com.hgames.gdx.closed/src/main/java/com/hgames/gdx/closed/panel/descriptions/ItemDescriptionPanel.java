@@ -176,7 +176,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			final IDamage damage = weapon.getDamage();
 			final IColoredString<Color> text = textOfDamage(damage);
 			addLevel(hcc, text, vanillaLevel, true);
-			table.add(newICSLabel(sty, text, markup));
+			table.add(Descriptions.newStringLabel(sty, markup, text));
 		}
 
 		protected void add(ItemWithRunics item) {
@@ -208,7 +208,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				final IColoredString<Color> damageText = textOfDamage(reduction);
 				final int vanillaLevel = item.getVanillaLevel();
 				addLevel(hcc, damageText, vanillaLevel, true);
-				table.add(newICSLabel(sty, damageText, markup));
+				table.add(Descriptions.newStringLabel(sty, markup, damageText));
 			}
 
 			{
@@ -220,7 +220,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(evasionMalus));
-					table.add(newICSLabel(sty, text, markup));
+					table.add(Descriptions.newStringLabel(sty, markup, text));
 				}
 			}
 		}
@@ -235,11 +235,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				if (meleeReduction != 0) {
 					/* Melee evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.melee(false) + ")");
-					addLineFirstCell(newICSLabel(sty, buf, markup));
+					addLineFirstCell(Descriptions.newStringLabel(sty, markup, buf));
 					buf.clear();
 					buf.append(String.valueOf(meleeReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					table.add(newICSLabel(sty, buf, markup));
+					table.add(Descriptions.newStringLabel(sty, markup, buf));
 					buf.clear();
 				}
 				table.row();
@@ -247,11 +247,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				if (rangedReduction != 0) {
 					/* Ranged evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.rangedAttacks() + ")");
-					addLineFirstCell(newICSLabel(sty, buf, markup));
+					addLineFirstCell(Descriptions.newStringLabel(sty, markup, buf));
 					buf.clear();
 					buf.append(String.valueOf(rangedReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					table.add(newICSLabel(sty, buf, markup));
+					table.add(Descriptions.newStringLabel(sty, markup, buf));
 					buf.clear();
 				}
 			}
@@ -275,7 +275,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 					final int vanillaLevel = item.getVanillaLevel();
 					if (0 != vanillaLevel)
 						addLevel(hcc, text, vanillaLevel, true);
-					table.add(newICSLabel(sty, text, markup));
+					table.add(Descriptions.newStringLabel(sty, markup, text));
 				}
 			}
 
@@ -303,19 +303,13 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			return colorize ? (level < 0 ? Colors.DESCRIPTION_NEGATIVE : Colors.DESCRIPTION_POSITIVE) : null;
 		}
 
-		private static Actor newICSLabel(DescriptionPanelStyle sty, IColoredString<Color> string,
-				IMarkup<Color> markup) {
-			final LabelStyle lsty = new LabelStyle(sty.textFont, null);
-			return new Label(string.presentWithMarkup(markup), lsty);
-		}
-
 		/** @return The text {@code +level} or {code -level} */
 		@SuppressWarnings("unused")
 		private static Actor newLevelLabel(HColorCenter<Color> hcc, DescriptionPanelStyle sty, int level,
 				boolean colorize, IMarkup<Color> markup) {
 			final IColoredString<Color> text = IColoredString.Impl.create();
 			addLevel(hcc, text, level, colorize);
-			return newICSLabel(sty, text, markup);
+			return Descriptions.newStringLabel(sty, markup, text);
 		}
 
 		private static IColoredString<Color> textOfDamage(IDamage damage) {
