@@ -2,9 +2,11 @@ package com.hgames.gdx.closed.screen;
 
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -23,6 +25,8 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.input.ArrowsInputListener;
+import com.hgames.gdx.closed.input.GameInputProcessor;
+import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.widget.BracketsChoices;
 import com.hgames.gdx.closed.widget.BracketsChoices.BracketsChoicesStyle;
 import com.hgames.lib.Exceptions;
@@ -30,6 +34,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidgrid.gui.gdx.UIUtil.YMoveKind;
 
@@ -118,18 +123,39 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 				}
 				throw Exceptions.newUnmatchedISE(move);
 			}
-
-			private int getCheckedButtonIndex() {
-				final int nbc = checkables.size();
-				for (int i = 0; i < nbc; i++) {
-					final Actor actor = checkables.get(i);
-					if (isChecked(actor))
-						return i;
-				}
-				return -1;
-			}
 		};
 		stage.addListener(vertical);
+		final InputListener horizontal = new InputListener() {
+			@Override
+			public boolean keyTyped(InputEvent event, char character) {
+				if (!MenuShortcutsHelper.VIM_SHORTCUTS)
+					return false;
+				if (character == 'h')
+					return handleHorizontalInput(true, true);
+				else if (character == 'l')
+					return handleHorizontalInput(false, true);
+				else
+					return false;
+			}
+
+			@Override
+			public boolean keyDown(InputEvent event, int keycode) {
+				return isHorizontal(GameInputProcessor.getArrowDirection(keycode));
+			}
+
+			@Override
+			public boolean keyUp(InputEvent event, int keycode) {
+				final Direction dir = GameInputProcessor.getArrowDirection(keycode);
+				if (!isHorizontal(dir))
+					return false;
+				return handleHorizontalInput(dir == Direction.LEFT, true);
+			}
+
+			private boolean isHorizontal(Direction dir) {
+				return dir == Direction.LEFT || dir == Direction.RIGHT;
+			}
+		};
+		stage.addListener(horizontal);
 	}
 
 	@Override
@@ -324,6 +350,46 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final HPanelBuilder hpb = getPanelBuilder();
 		final BitmapFont font = hpb.getFontSafely(false, getCellSize());
 		return new BracketsChoicesStyle(font, getColorCenter());
+	}
+
+	private int getCheckedButtonIndex() {
+		final int nbc = checkables.size();
+		for (int i = 0; i < nbc; i++) {
+			final Actor actor = checkables.get(i);
+			if (isChecked(actor))
+				return i;
+		}
+		return -1;
+	}
+
+	/**
+	 * @param leftOrRight
+	 * @param async
+	 *            To execute effect later on. Required to avoid disposing the Stage
+	 *            while in an input handler (which fails because the stage empties a
+	 *            collection while iterating on it)
+	 */
+	private boolean handleHorizontalInput(final boolean leftOrRight, boolean async) {
+		final int idx = getCheckedButtonIndex();
+		if (idx < 0)
+			return false;
+		final Actor actor = checkables.get(idx);
+		if (actor instanceof BracketsChoices) {
+			final BracketsChoices bchoices = (BracketsChoices) actor;
+			final Runnable runnable = new Runnable() {
+				@Override
+				public void run() {
+					bchoices.clicked(leftOrRight);
+				}
+			};
+			if (async)
+				Gdx.app.postRunnable(runnable);
+			else
+				runnable.run();
+			return true;
+		}
+		Global.errLog(Tags.MENUS, "Unrecognized Actor in " + getClass().getSimpleName() + ": " + actor.getClass());
+		return false;
 	}
 
 	private static boolean isChecked(Actor actor) {

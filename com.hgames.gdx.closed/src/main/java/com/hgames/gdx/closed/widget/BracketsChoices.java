@@ -68,6 +68,10 @@ public abstract class BracketsChoices extends Table {
 		updateDisability();
 	}
 
+	public void clicked(boolean leftOrRight) {
+		setNewChoice(currentChoice + (leftOrRight ? -1 : 1));
+	}
+
 	public boolean isChecked() {
 		return text.isChecked();
 	}
@@ -104,10 +108,6 @@ public abstract class BracketsChoices extends Table {
 				throw Exceptions.newUnmatchedISE(move);
 			}
 		};
-	}
-
-	private void clicked(boolean leftOrRight) {
-		setNewChoice(currentChoice + (leftOrRight ? -1 : 1));
 	}
 
 	/**
@@ -150,9 +150,9 @@ public abstract class BracketsChoices extends Table {
 
 	public static class BracketsChoicesStyle {
 
+		public final Color checkedColor;
 		public final BitmapFont font;
 		public final Color textColor;
-		public final Color checkedColor;
 
 		public BracketsChoicesStyle(BitmapFont font, HColorCenter<Color> hcc) {
 			this.font = font;
