@@ -67,6 +67,11 @@ public abstract class BracketsChoices extends Table {
 		updateDisability();
 	}
 
+	@Deprecated
+	public void setChecked(boolean val) {
+		text.setChecked(val);
+	}
+
 	/**
 	 * @param idx
 	 *            The index of the new entry selected. Valid in {@link #choices}.
