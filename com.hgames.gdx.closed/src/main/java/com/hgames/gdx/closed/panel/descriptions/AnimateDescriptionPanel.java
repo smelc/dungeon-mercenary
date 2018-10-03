@@ -177,6 +177,17 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			addSpecial(root, text, color);
 		}
 
+		if (weakness) {
+			final IColoredString<Color> text = IColoredString.Impl.<Color>create();
+			text.append(msgs.bundle_get("Weakness"));
+			text.append(":");
+			final RunicKind rkind = other.getRace().getWeakness();
+			assert rkind != null;
+			text.append(" ");
+			text.append(msgs.presentRunicKind(rkind), hcc.get(rkind.getColor()));
+			addSpecial(root, text);
+		}
+
 		if (immunities) {
 			final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 			text.append(msgs.bundle_get("Immunities"));
