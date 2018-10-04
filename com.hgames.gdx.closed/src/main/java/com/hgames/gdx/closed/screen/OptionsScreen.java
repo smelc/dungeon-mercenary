@@ -376,8 +376,8 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
 		final int leftIdx = 0;
 		final int rightIdx = 1;
-		choices.add(msgs.Direction(true));
-		choices.add(msgs.Direction(false));
+		choices.add(msgs.bundle_get("direction_" + Direction.LEFT.name()));
+		choices.add(msgs.bundle_get("direction_" + Direction.RIGHT.name()));
 		final int defaultChoice = PlatformDependent.getPreferStatusPanelRight(props) ? rightIdx : leftIdx;
 		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), sty, choices, defaultChoice) {
 			@Override

@@ -347,8 +347,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String description();
 
-	public String Direction(boolean leftOrRight);
-
 	public String disappearsIntoTheVoid(IAnimate ae);
 
 	public String diveIntoTheDepthsQuestion();

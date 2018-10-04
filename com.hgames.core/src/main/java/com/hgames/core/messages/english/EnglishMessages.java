@@ -1107,11 +1107,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String Direction(boolean leftOrRight) {
-		return briefs.Direction(leftOrRight);
-	}
-
-	@Override
 	public String disappearsIntoTheVoid(IAnimate ae) {
 		if (ae.isPlayer())
 			return "You disappear into the void!";

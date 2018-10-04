@@ -546,11 +546,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String Direction(boolean leftOrRight) {
-		return bundle.get(leftOrRight ? "Left" : "Right");
-	}
-
-	@Override
 	public String disappearsIntoTheVoid(IAnimate ae) {
 		return Quietus();
 	}
