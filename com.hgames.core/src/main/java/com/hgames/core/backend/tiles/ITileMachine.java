@@ -7,6 +7,7 @@ import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
+import com.hgames.core.persistent.BloodSpatterLevel;
 
 /**
  * @author smelC
@@ -23,8 +24,10 @@ public interface ITileMachine {
 	 * @param level
 	 *            The amount of blood spatter, valid w.r.t.
 	 *            {@link IBloodSpatterColorProvider}
+	 * @param prefLevel
+	 * 			  The level set in the preferences
 	 */
-	public void pushBloodSpatter(int level);
+	public void pushBloodSpatter(int level, BloodSpatterLevel bloodSpatterLevel);
 
 	public void pushBookshelf(Bookshelf bs);
 

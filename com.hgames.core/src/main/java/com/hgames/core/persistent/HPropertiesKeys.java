@@ -12,6 +12,9 @@ import com.hgames.core.messages.Language;
  */
 public class HPropertiesKeys {
 
+	/** The key to indicate the amount of blood spatter */
+	public static final String BLOOD_SPATTER_LEVEL = "BLOOD_SPATTER_LEVEL";
+
 	/**
 	 * The key of the property indicating whether the dagger's special attack has
 	 * been already suggested. The corresponding value is a boolean.

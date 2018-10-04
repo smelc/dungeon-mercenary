@@ -632,11 +632,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String classy() {
-		return briefs.classy();
-	}
-
-	@Override
 	public String comesFromTheStair(IAnimate ae, boolean down) {
 		if (ae.isPlayer()) {
 			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs.";
@@ -1737,11 +1732,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		}
 		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item) + runics
 				+ " on the " + (rackOrBookshelf ? "rack" : "bookshelf") + ".";
-	}
-
-	@Override
-	public String pixely() {
-		return briefs.pixely();
 	}
 
 	@Override

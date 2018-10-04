@@ -17,12 +17,14 @@ import com.hgames.core.Global;
 import com.hgames.core.HPropertiesValues;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.persistent.BloodSpatterLevel;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.persistent.WorldSave;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.input.ArrowsInputListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
@@ -181,7 +183,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			master.row();
 		}
 
-		final IPlatformHandler platform = getIPlatformDependent();
+		final IPlatformDependent<?> platform = getIPlatformDependent();
 		final HProperties props = platform.getProperties();
 
 		final float titleRightPad = titleFont.getLineHeight();
@@ -190,6 +192,9 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			addFontChoice(platform, props, master, bsty, titleRightPad);
 
 		addStatusPanelPositionChoice(platform, props, master, bsty, titleRightPad);
+
+		if (!platform.isBackendAsciiOrPixels())
+			addBloodChoice(platform, props, master, bsty, titleRightPad);
 
 		switch (getIPlatformDependent().getPlatform()) {
 		case ANDROID:
@@ -226,6 +231,58 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		return new OptionsScreen<I>(toScreenInput(), game, wsave);
 	}
 
+	private void addBloodChoice(final IPlatformHandler platform, final HProperties props, final Table master,
+			BracketsChoicesStyle bsty, final float titleRightPad) {
+		/* Add title */
+		addOptionTitleLabel(master, bsty.font, msgs.bundle_get("Blood"), titleRightPad);
+
+		/* Add chooser */
+		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
+		final int noneIdx = 0;
+		final int aBitIdx = 1;
+		final int fullIdx = 2;
+		choices.add(msgs.bundle_get("blood_none"));
+		choices.add(msgs.bundle_get("blood_a_bit"));
+		choices.add(msgs.bundle_get("blood_full"));
+		final BloodSpatterLevel choice = PlatformDependent.getPreferredBloodSpatterLevel(props);
+		int defaultChoice = fullIdx;
+		switch (choice) {
+		case A_BIT: defaultChoice = aBitIdx; break;
+		case FULL: defaultChoice = fullIdx; break;
+		case NONE: defaultChoice = noneIdx; break;
+		}
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), bsty, choices, defaultChoice) {
+			@Override
+			protected void handleSelection(int idx) {
+				final String key = HPropertiesKeys.BLOOD_SPATTER_LEVEL;
+				final BloodSpatterLevel value;
+				if (idx == noneIdx)
+					value = BloodSpatterLevel.NONE;
+				else if (idx == aBitIdx)
+					value = BloodSpatterLevel.A_BIT;
+				else if (idx == fullIdx)
+					value = BloodSpatterLevel.FULL;
+				else {
+					Global.errLog(Tags.MENUS, "Unrecognized preferred blood spatter index: " + idx);
+					return;
+				}
+				/* Don't suppose HProperties is persistent */
+				final HProperties cur = platform.getProperties();
+				cur.setProperty(key, value.getPreferenceValue());
+				platform.writePreferences(cur);
+				if (game != null) {
+					/* So that change is visible */
+					recreate = true;
+					dispose();
+				}
+			}
+		};
+		checkables.add(brackets);
+		master.add(brackets);
+		master.row();
+	}
+
+
 	private void addFontChoice(final IPlatformHandler platform, final HProperties props, final Table master,
 			BracketsChoicesStyle bsty, final float titleRightPad) {
 		/* Add title */
@@ -235,8 +292,8 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
 		final int pixelIdx = 0;
 		final int classyIdx = 1;
-		choices.add(msgs.pixely());
-		choices.add(msgs.classy());
+		choices.add(msgs.bundle_get("font_style_pixely"));
+		choices.add(msgs.bundle_get("font_style_classy"));
 		final int defaultChoice = PlatformDependent.getPreferredFont(props) ? pixelIdx : classyIdx;
 		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), bsty, choices, defaultChoice) {
 			@Override

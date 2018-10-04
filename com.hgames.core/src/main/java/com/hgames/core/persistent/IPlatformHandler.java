@@ -7,6 +7,8 @@ import com.hgames.core.Platform;
  */
 public interface IPlatformHandler {
 
+	public BloodSpatterLevel getPreferredBloodSpatterLevel();
+
 	// FIXME Rename me into getPreferences()
 	public HProperties getProperties();
 

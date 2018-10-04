@@ -28,6 +28,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.persistent.BloodSpatterLevel;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
@@ -73,14 +74,14 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void pushBloodSpatter(int level) {
-		if (level == 0)
+	public void pushBloodSpatter(int level, BloodSpatterLevel pref) {
+		if (level == 0 || pref == BloodSpatterLevel.NONE)
 			return;
 		final Tile tile;
 		final int length = IBloodSpatterColorProvider.Members.LEVELS.length;
 		if (level <= (length / 3))
 			tile = Tile.BLOOD_SPATTER;
-		else if (level <= (2 * (length / 3)))
+		else if (level <= (2 * (length / 3)) || pref == BloodSpatterLevel.A_BIT)
 			tile = Tile.BLOOD_SPATTER_MORE;
 		else
 			tile = Tile.BLOOD_SPATTER_MORE_MORE;

@@ -22,6 +22,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.colors.ILevelColors.Layer;
 import com.hgames.core.lighting.HLightSource;
+import com.hgames.core.persistent.BloodSpatterLevel;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
@@ -655,7 +656,8 @@ public final class Grid<T> extends SkeletalGrid {
 		final int width = map.length;
 		final int height = width == 0 ? 0 : map[0].length;
 		final char[][] result = new char[width][height];
-		final CellDrawingConfiguration cdc = new IPixelsDrawingConfiguration.Impl(config, false, null, true);
+		final CellDrawingConfiguration cdc = new IPixelsDrawingConfiguration.Impl(config, false, null, true,
+				BloodSpatterLevel.getDefault());
 		for (int x = 0; x < width; x++) {
 			for (int y = 0; y < height; y++)
 				result[x][y] = map[x][y].toDraw(cdc);

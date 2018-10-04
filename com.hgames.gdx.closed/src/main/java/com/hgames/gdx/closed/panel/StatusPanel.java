@@ -61,6 +61,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.panel.IStatusPanel;
+import com.hgames.core.persistent.BloodSpatterLevel;
 import com.hgames.core.pool.HPool;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
@@ -155,6 +156,12 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			this.tileStack = stack;
 			this.pixelsDrawingConfig = new IPixelsDrawingConfiguration() {
 				@Override
+				public BloodSpatterLevel getBloodSpatterLevel() {
+					assert false;
+					return BloodSpatterLevel.NONE;
+				}
+
+				@Override
 				public boolean getFogOfWar() {
 					return false;
 				}
@@ -162,6 +169,11 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				@Override
 				public boolean ignoresWalker() {
 					return false;
+				}
+
+				@Override
+				public void setBloodSpatterLevel(BloodSpatterLevel level) {
+					assert false;
 				}
 
 				@Override

@@ -75,7 +75,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		final Tile base = getWallTile();
 		stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
-		stack.pushBloodSpatter(bloodSpatter);
+		stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
 	}
 
 	@Override

@@ -593,7 +593,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					break;
 				}
 			}
-			stack.pushBloodSpatter(bloodSpatter);
+			stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
 			if (onFloor != null) {
 				if (onFloor.isItem())
 					stack.pushItem((Item) onFloor);
