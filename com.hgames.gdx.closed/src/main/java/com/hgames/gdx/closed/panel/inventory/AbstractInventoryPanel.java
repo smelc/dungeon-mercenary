@@ -9,7 +9,6 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.Pool.Poolable;
 import com.hgames.core.Global;
-import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
@@ -17,8 +16,6 @@ import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.panel.InventoryPanel;
-import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.Arrays;
 import com.hgames.rhogue.Tags;
 
@@ -30,7 +27,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	/** The font with which to draw items */
 	public final BitmapFont itemFont;
 
-	protected final GDXGame<?> game;
+	protected final IInventoryPanelCaller game;
 
 	protected /* @Nullable */ Item highlight;
 	protected /* @Nullable */ Map<Item, Character> shortcutsSubscripts;
@@ -67,11 +64,10 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 		assert !Arrays.anyNull(BASE_DRAWING_ORDER);
 	}
 
-	protected AbstractInventoryPanel(GDXGame<?> game, IAnimate animate) {
+	protected AbstractInventoryPanel(IInventoryPanelCaller game, IAnimate animate) {
 		this.game = game;
 		this.animate = animate;
-		final SizeManager szm = game.getSizeManager();
-		this.itemFont = game.getPanelBuilder().serifFontForCellSize(szm.cellPixelsWidth);
+		this.itemFont = game.getScreen().getPanelBuilder().serifFontForCellSize(game.getCellPixelsWidth());
 	}
 
 	/** @return The actor to add to the stage. */
@@ -135,11 +131,8 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	}
 
 	protected void clickedItem(/* @Nullable */ Item item) {
-		if (item != null) {
-			final GameMenusManager<?> mm = game.getMenusManager();
-			mm.closeAnyMenu();
-			mm.openItemActionPanel(game.getPlayerService().getPlayers(false).get(0), item, false);
-		}
+		if (item != null)
+			game.openPanel(item);
 	}
 
 	/**

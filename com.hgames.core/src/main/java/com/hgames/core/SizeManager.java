@@ -54,7 +54,9 @@ public class SizeManager {
 	public final int mapMaximumVisibleVerticalCells;
 	public final int mapMaximumVisibleVerticalPixels;
 
+	/** The pixels width of the screen, margins excluded */
 	public final int pixelsHeight;
+	/** The pixels height of the screen, margins excluded */
 	public final int pixelsWidth;
 
 	public final int rightMargin;

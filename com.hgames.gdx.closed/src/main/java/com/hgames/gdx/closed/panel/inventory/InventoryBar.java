@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -40,6 +41,7 @@ import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
+import com.hgames.gdx.closed.screen.AbstractScreen;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
@@ -59,7 +61,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	protected int phantomPosition = -1;
 
 	protected final float scrollPaneWidth;
+
 	/** Whether to show decorations on the left and right. */
+	@Deprecated
 	protected final boolean showDeco;
 
 	/** The maximum number of items shown */
@@ -77,24 +81,28 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	private static final int DECO_LEFT_SIZE = 2;
 	private static final int DECO_RIGHT_SIZE = DECO_LEFT_SIZE;
 
-	protected InventoryBar(GDXGame<?> game, IAnimate animate) {
+	/**
+	 * @param game
+	 * @param animate
+	 * @param slts
+	 * 			The base number of slots
+	 */
+	protected InventoryBar(IInventoryPanelCaller game, IAnimate animate, int slts) {
 		super(game, animate);
 
 		if (game.isBackendAsciiOrPixels())
 			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the ascii backend");
 
 		this.pixmap = GDXUtils.createTexture(null);
-		this.tileMachine = game.getPool().obtainSTM(); /* Freed in dispose() */
+		this.tileMachine = new StandaloneTileMachine();
 		this.topLevelActor = this; /* the default */
 
-		final SizeManager szm = game.getSizeManager();
-
-		int slts = (szm.horizontalCells / 3) * 2;
+		final int cellPixelsWidth = game.getCellPixelsWidth();
 
 		final float width;
 		if (animate.getInventory() == null) {
 			Global.errLog(Tags.INVENTORY, "Inventory bar should be applied to animate with an inventory");
-			width = slts * (szm.pixelsWidth + xoffset);
+			width = slts * (cellPixelsWidth + xoffset);
 			this.slots = slts;
 		} else {
 			final int capacity = animate.getInventory().capacity();
@@ -107,10 +115,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		this.scrollPaneWidth = slots * getSlotWidth();
 		this.needScrollPane = scrollPaneWidth < width;
 		Global.infoLog(Tags.UI, "Inventory bar " + (needScrollPane ? "needs" : "doesn't need") + " a scrollpane");
-		setPosition((szm.screenPixelsWidth - (needScrollPane ? scrollPaneWidth : width)) / 2,
-				szm.getMapPixelsBottomLeftIfTakingWholeSpace().y);
-		this.showDeco = scrollPaneWidth
-				+ (szm.cellPixelsWidth * (DECO_LEFT_SIZE + DECO_RIGHT_SIZE)) < szm.mapMaximumVisibleHorizontalPixels;
+		this.showDeco = false;
+		// scrollPaneWidth + (cellPixelsWidth * (DECO_LEFT_SIZE + DECO_RIGHT_SIZE)) <
+		// szm.mapMaximumVisibleHorizontalPixels;
 
 		setDebug(DEBUG);
 
@@ -165,7 +172,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	@Override
 	public void dispose() {
 		pixmap.dispose();
-		game.getPool().freeSTM(tileMachine);
 	}
 
 	@Override
@@ -335,7 +341,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	/** This method may set {@link #phantomPosition} */
 	private void addStackableItems(final int childIndex, Item item, boolean equipped, int count) {
-		final boolean stackItems = game.getTitle().stackItemsInInventoryBar();
+		final boolean stackItems = game.getScreen().getTitle().stackItemsInInventoryBar();
 		if (stackItems) {
 			addItem(childIndex, item, equipped, count);
 		} else {
@@ -453,11 +459,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	private float getSlotHeight() {
-		return game.getSizeManager().cellPixelsHeight + yoffset;
+		return game.getCellPixelsHeight() + yoffset;
 	}
 
 	private float getSlotWidth() {
-		return game.getSizeManager().cellPixelsWidth + xoffset;
+		return game.getCellPixelsWidth() + xoffset;
 	}
 
 	private float getXBase() {
@@ -471,13 +477,19 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	public static InventoryBarWrapper create(GDXGame<?> game, IAnimate animate) {
-		final InventoryBar bar = new InventoryBar(game, animate);
+		final SizeManager szm = game.getSizeManager();
+		final int slts = (szm.horizontalCells / 3) * 2;
+		final InventoryBar bar = new InventoryBar(new GameInventoryPanelCaller(game), animate, slts);
+		{
+			final float width = bar.getWidth();
+			bar.setPosition((szm.screenPixelsWidth - (bar.needScrollPane ? bar.scrollPaneWidth : width)) / 2,
+					szm.getMapPixelsBottomLeftIfTakingWholeSpace().y);
+		}
 		final InventoryBarWrapper result;
 		if (bar.needScrollPane(true) || bar.needScrollPane(false)) {
 			final WrappingScrollPane scrollPane = new WrappingScrollPane(bar);
 			result = scrollPane;
 			UI.installScrollPaneStyle(game, scrollPane);
-			final SizeManager szm = game.getSizeManager();
 			scrollPane.setPosition(bar.getX(), bar.getY());
 			scrollPane.setSize(szm.inventoryPixelsWidth, bar.getHeight());
 			/* Override */
@@ -509,16 +521,17 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			super.draw(batch, parentAlpha);
 			tileMachine.clear();
 			if (1 < toDraw.count) {
-				final BitmapFont font = getSubscriptFont();
+				final BitmapFont font = game.getSubscriptFont();
 				final String str = String.valueOf(toDraw.count);
 				writeSubscript(batch, font, str, null, Align.bottomRight);
 			}
 			final /* @Nuullable */ Character binding = shortcutsSubscripts == null || toDraw.item == null ? null
 					: shortcutsSubscripts.get(toDraw.item);
 			if (binding != null) {
-				final BitmapFont font = getSubscriptFont();
+				final BitmapFont font = game.getSubscriptFont();
 				final String str = String.valueOf(binding);
-				writeSubscript(batch, font, str, game.getColorCenter().getShortcutColor(), Align.bottomLeft);
+				final HColorCenter<Color> hcc = game.getScreen().getColorCenter();
+				writeSubscript(batch, font, str, hcc.getShortcutColor(), Align.bottomLeft);
 			}
 			if (highlight != null) {
 				if (highlight == toDraw.item && !downlight) {
@@ -532,8 +545,9 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					 * Either an element that is not highlighted or the element to highlight was
 					 * shown already and all next ones should be downlighted.
 					 */
-					GDXUtils.drawRectangle(batch, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP),
-							game.getColorCenter().get(150, 150, 150, 150), getX(), getY(), getSlotWidth(),
+					final AbstractScreen<?,Color> screen = game.getScreen();
+					GDXUtils.drawRectangle(batch, screen.getAssetManager().getTexture(TextureKind.PIXMAP),
+							screen.getColorCenter().get(150, 150, 150, 150), getX(), getY(), getSlotWidth(),
 							getSlotHeight());
 				}
 			}
@@ -558,12 +572,6 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 		void setToDraw(/* @Nullable */ ToDraw toDraw) {
 			this.toDraw = toDraw;
-		}
-
-		private BitmapFont getSubscriptFont() {
-			final SizeManager szm = game.getSizeManager();
-			final BitmapFont font = game.gameScreen.getAssetManager().getSerifFont(szm.cellPixelsWidth / 2, false);
-			return font;
 		}
 
 	}

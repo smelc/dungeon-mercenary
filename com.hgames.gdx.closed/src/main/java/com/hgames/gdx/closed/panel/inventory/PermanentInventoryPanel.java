@@ -61,7 +61,9 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
-public class PermanentInventoryPanel extends AbstractInventoryPanel {
+public final class PermanentInventoryPanel extends AbstractInventoryPanel {
+
+	protected final GDXGame<?> game;
 
 	/** The height of this panel, in terms of cells */
 	protected final int cellsHeight;
@@ -111,7 +113,9 @@ public class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 *            The element whose inventory should be displayed.
 	 */
 	public PermanentInventoryPanel(GDXGame<?> game, IAnimate element) {
-		super(game, element);
+		super(new GameInventoryPanelCaller(game), element);
+
+		this.game = game;
 
 		if (!game.isBackendAsciiOrPixels())
 			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the pixels backend");
