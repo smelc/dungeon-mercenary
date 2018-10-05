@@ -1,0 +1,100 @@
+package com.hgames.gdx.closed.backend.pixels;
+
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.backend.tiles.TileStack;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.Item;
+import com.hgames.core.level.colors.IPixelsTheme;
+import com.hgames.core.title.HTitle;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.TileToTextureRegion;
+
+/**
+ * @author smelC
+ */
+public abstract class PixelsBackend implements IPixelsBackend {
+
+	private final TileToTextureRegion<Tile> tile2TextureRegion;
+
+	public PixelsBackend(HAssetManager ham, HTitle<?> title) {
+		this.tile2TextureRegion = ham.getTileToTextureRegion(title);
+	}
+
+	@Override
+	public Actor createActor(StandaloneTileMachine tiles) {
+		return new StandaloneTileActor(this, tiles);
+	}
+
+	@Override
+	public Actor createStandaloneActor(IAnimate animate) {
+		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
+		tileMachine.pushAnimate(animate);
+		final Actor acteur = new StandaloneTileActor(this, tileMachine);
+		return acteur;
+	}
+
+	@Override
+	public Actor createStandaloneActor(Item item) {
+		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
+		tileMachine.pushItem(item);
+		final Actor acteur = new StandaloneTileActor(this, tileMachine);
+		return acteur;
+	}
+
+	@Override
+	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float rotation) {
+		final int sz = stack.size();
+		final IPixelsTheme theme = getPixelsTheme();
+		for (int i = 0; i < sz; i++) {
+			final Tile tile = stack.get(i);
+			drawTile(batch, tile, theme, xdrawn, ydrawn, rotation);
+		}
+	}
+
+	@Override
+	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn) {
+		drawTile(batch, tile_, theme_, xdrawn, ydrawn, /* no rotation */ 0f);
+	}
+
+	@Override
+	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
+			float rotation) {
+		if (tile_ == null) {
+			assert false;
+			return;
+		}
+		final Tile tile;
+		{
+			final IPixelsTheme theme = theme_ == null ? getPixelsTheme() : theme_;
+			assert theme != null;
+			tile = theme == null ? tile_ : theme.interpret(tile_);
+		}
+		/* Set tile alpha */
+		final Color bcolor = batch.getColor();
+		batch.setColor(bcolor.r, bcolor.g, bcolor.b, bcolor.a * tile.alpha());
+		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
+		final int width = getCellPixelsWidth();
+		final int height = getCellPixelsHeight();
+		final float originx = width / 2;
+		final float originy = height / 2;
+		final float scaleX = 1f;
+		final float scaleY = 1f;
+		// public void draw (TextureRegion region, float x, float y, float originX,
+		// float originY, float width, float height,
+		// float scaleX, float scaleY, float rotation);
+		batch.draw(region, xdrawn, ydrawn, originx, originy, width, height, scaleX, scaleY, rotation);
+		/* Restore */
+		batch.setColor(1, 1, 1, 1);
+	}
+
+	protected abstract int getCellPixelsHeight();
+
+	protected abstract int getCellPixelsWidth();
+
+	protected abstract IPixelsTheme getPixelsTheme();
+}

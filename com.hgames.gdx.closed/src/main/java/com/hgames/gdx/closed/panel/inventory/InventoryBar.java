@@ -38,7 +38,7 @@ import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
-import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
+import com.hgames.gdx.closed.backend.pixels.IPixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.gdx.closed.screen.AbstractScreen;
@@ -324,7 +324,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			/* Reuse actor */
 			actor = (InventoryBarSlotActor) children.items[childIndex];
 		} else {
-			actor = new InventoryBarSlotActor((PixelsMapBackend) game.getMapBackend(), tileMachine);
+			actor = new InventoryBarSlotActor(game.getPixelsBackend(), tileMachine);
 			actor.setPosition(childIndex * getSlotWidth(), 0);
 			if (DEBUG)
 				Global.infoLog(Tags.UI, "Creating " + actor.getClass().getSimpleName() + " at index " + childIndex);
@@ -507,8 +507,8 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		protected boolean isPhantom = false;
 		protected ToDraw toDraw;
 
-		InventoryBarSlotActor(PixelsMapBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
-			super(pixelsMapBackend, tileMachine);
+		InventoryBarSlotActor(IPixelsBackend pixelsBackend, StandaloneTileMachine tileMachine) {
+			super(pixelsBackend, tileMachine);
 			setDebug(DEBUG);
 		}
 

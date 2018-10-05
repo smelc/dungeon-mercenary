@@ -4,6 +4,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.backend.pixels.IPixelsBackend;
+import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.screen.AbstractScreen;
@@ -17,8 +19,10 @@ final class GameInventoryPanelCaller extends AbstratInventoryPanelCaller {
 	}
 
 	@Override
-	public void handleSpellSelection(Spell spell) {
-		GameInputProcessor.handleSpellSelection(game, spell);
+	public IPixelsBackend getPixelsBackend() {
+		// Valid cast this method is only called by InventoryBar and GDXGame::buildInventoryPanel
+		// takes care of checking that backend is pixels before creating an InventoryBar
+		return ((PixelsMapBackend) game.getMapBackend()).getCore();
 	}
 
 	@Override
@@ -34,6 +38,11 @@ final class GameInventoryPanelCaller extends AbstratInventoryPanelCaller {
 	@Override
 	public AbstractScreen<?, Color> getScreen() {
 		return game.gameScreen;
+	}
+
+	@Override
+	public void handleSpellSelection(Spell spell) {
+		GameInputProcessor.handleSpellSelection(game, spell);
 	}
 
 	@Override

@@ -1146,6 +1146,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			/* rhs: InventoryBar doesn't support ascii */
 			inventoryPanel = new PermanentInventoryPanel(this, player);
 		} else if (title.showsInventoryBar()) {
+			assert getMapBackend() instanceof PixelsMapBackend;
 			final InventoryBarWrapper actor = InventoryBar.create(this, player);
 			inventoryPanel = actor.getInventoryBar();
 		}

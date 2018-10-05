@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -23,7 +22,6 @@ import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.AbstractCellHighlighter;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
@@ -40,7 +38,6 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
-import com.hgames.gdx.closed.assets.TileToTextureRegion;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.color.Vector2AndColor;
 import com.hgames.gdx.closed.pool.GamePool;
@@ -51,10 +48,13 @@ import com.hgames.rhogue.Tags;
 import squidpony.squidmath.Coord;
 
 /**
+ * Drawing pixels-stuff on the map.
+ * 
  * @author smelC
  * 
  * @see PixelsLayersDrawer
  * @see AsciiMapBackend
+ * @see IPixelsBackend
  */
 public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
@@ -63,17 +63,34 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private final PixelsLayersDrawer<Color> ldrawer;
 
 	private Group mapGroup;
-	private final TileToTextureRegion<Tile> tile2TextureRegion;
+	private final IPixelsBackend core;
 
 	public static final float DEFAULT_ALPHA = -1f;
 
 	private static final boolean debug_grass_neighbor_bits = false;
 	private static final boolean debug_wall_neighbor_bits = false;
 
-	public PixelsMapBackend(GDXGame<?> game) {
+	public PixelsMapBackend(final GDXGame<?> game) {
 		super(game);
 		this.ldrawer = new PixelsLayersDrawer<Color>();
-		this.tile2TextureRegion = game.gameScreen.getAssetManager().getTileToTextureRegion(game.getTitle());
+
+		final SizeManager szm = game.getSizeManager();
+		this.core = new PixelsBackend(game.gameScreen.getAssetManager(), game.getTitle()) {
+			@Override
+			protected int getCellPixelsHeight() {
+				return szm.cellPixelsHeight;
+			}
+
+			@Override
+			protected int getCellPixelsWidth() {
+				return szm.cellPixelsWidth;
+			}
+
+			@Override
+			protected IPixelsTheme getPixelsTheme() {
+				return game.getColorCenter().getPixelsTheme();
+			}
+		};
 	}
 
 	@Override
@@ -84,18 +101,12 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public Actor createStandaloneActor(/* @Nullable */ BitmapFont font, Item item) {
-		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
-		tileMachine.pushItem(item);
-		final Actor acteur = new StandaloneTileActor(this, tileMachine);
-		return acteur;
+		return core.createStandaloneActor(item);
 	}
 
 	@Override
-	public Actor createStandaloneActor(BitmapFont font, IAnimate animate) {
-		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
-		tileMachine.pushAnimate(animate);
-		final Actor acteur = new StandaloneTileActor(this, tileMachine);
-		return acteur;
+	public Actor createStandaloneActor(/*@Nullable*/ BitmapFont font, IAnimate animate) {
+		return core.createStandaloneActor(animate);
 	}
 
 	@Override
@@ -107,56 +118,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		}
 	}
 
-	public void drawStack(Batch batch, TileStack stack, float xdrawn, float ydrawn, float rotation) {
-		final int sz = stack.size();
-		final IPixelsTheme theme = getPixelsTheme();
-		for (int i = 0; i < sz; i++) {
-			final Tile tile = stack.get(i);
-			drawTile(batch, tile, theme, xdrawn, ydrawn, rotation);
-		}
-	}
-
-	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn) {
-		drawTile(batch, tile_, theme_, xdrawn, ydrawn, /* no rotation */ 0f);
-	}
-
-	/**
-	 * @param batch
-	 * @param tile_
-	 * @param xdrawn
-	 * @param ydrawn
-	 * @param theme
-	 *            To give if at hand, otherwise obtained internally.
-	 */
-	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn,
-			float rotation) {
-		if (tile_ == null) {
-			assert false;
-			return;
-		}
-		final Tile tile;
-		{
-			final IPixelsTheme theme = theme_ == null ? game.getColorCenter().getPixelsTheme() : theme_;
-			assert theme != null;
-			tile = theme == null ? tile_ : theme.interpret(tile_);
-		}
-		/* Set tile alpha */
-		final Color bcolor = batch.getColor();
-		batch.setColor(bcolor.r, bcolor.g, bcolor.b, bcolor.a * tile.alpha());
-		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
-		final SizeManager sizeManager = game.getSizeManager();
-		final int width = sizeManager.cellPixelsWidth;
-		final int height = sizeManager.cellPixelsHeight;
-		final float originx = width / 2;
-		final float originy = height / 2;
-		final float scaleX = 1f;
-		final float scaleY = 1f;
-		// public void draw (TextureRegion region, float x, float y, float originX,
-		// float originY, float width, float height,
-		// float scaleX, float scaleY, float rotation);
-		batch.draw(region, xdrawn, ydrawn, originx, originy, width, height, scaleX, scaleY, rotation);
-		/* Restore */
-		batch.setColor(1, 1, 1, 1);
+	public IPixelsBackend getCore() {
+		return core;
 	}
 
 	@Override
@@ -250,7 +213,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final Coord gdxStart = ldrawer.absoluteToGdxViewPort(szm, absoluteSrc, true);
 				final Coord gdxEnd = ldrawer.absoluteToGdxViewPort(szm, absoluteDst, true);
 				if (gdxStart != null && gdxEnd != null) {
-					final Actor sactor = new StandaloneTileActor(this, tiles);
+					final Actor sactor = new StandaloneTileActor(core, tiles);
 					/* Set initial position */
 					GDXUtils.setPosition(sactor, gdxStart);
 					/* Add action to move */
@@ -292,7 +255,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 					tintedActor.getColor().set(Color.CLEAR);
 					actions[i++] = GDXActions.tintAction(tintedActor, tinter, pixelsDuration);
 				} else {
-					tintedActor = new StandaloneTileActor(this, machine);
+					tintedActor = new StandaloneTileActor(core, machine);
 					tintedActor.setColor(1, 1, 1, 0);
 					actions[i++] = Actions.fadeIn(TINT_GO_RATIO * pixelsDuration);
 					actions[i++] = Actions.fadeOut(TINT_BACK_RATIO * pixelsDuration);
@@ -317,7 +280,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	protected Actor createActor(StandaloneTileMachine tiles, String str, Color color) {
-		return new StandaloneTileActor(this, tiles);
+		return core.createActor(tiles);
 	}
 
 	@Override
@@ -468,7 +431,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				if (debugNeighborsBits)
 					batch.setColor(1, 1, 1, 0.5f);
 				for (int i = 0; i < sz; i++) {
-					drawTile(batch, stack.get(i), theme, xdrawn, ydrawn);
+					core.drawTile(batch, stack.get(i), theme, xdrawn, ydrawn);
 				}
 				if (debugNeighborsBits) {
 					batch.setColor(1, 1, 1, 1);

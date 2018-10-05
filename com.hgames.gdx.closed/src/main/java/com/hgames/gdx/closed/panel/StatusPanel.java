@@ -840,7 +840,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		if (tile != null) {
 			final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
-			backend.drawTile(batch, tile, colorCenter.getPixelsTheme(), x, y);
+			backend.getCore().drawTile(batch, tile, colorCenter.getPixelsTheme(), x, y);
 			textx = x + sizeManager.cellPixelsWidth;
 			if (textx < 0)
 				return;
@@ -1146,7 +1146,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				tilex = x + halfCellWidth;
 			else
 				tilex = x + (width / 2) - halfCellWidth;
-			backend.drawTile(batch, tileStack.getLast(), null, tilex, y);
+			backend.getCore().drawTile(batch, tileStack.getLast(), null, tilex, y);
 			textx = x + sizeManager.cellPixelsWidth;
 			textwidth = width - sizeManager.cellPixelsWidth;
 		} else {
@@ -1427,7 +1427,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		}
 
 		final boolean ascii = game.isBackendAsciiOrPixels();
-		assert tileStack.isEmpty();
+		assert ascii || tileStack.isEmpty();
 
 		if (done) {
 			/* Solely the character's tile needs to be put */
@@ -1439,7 +1439,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				final SizeManager sizeManager = game.getSizeManager();
 				final int halfCellWidth = sizeManager.cellPixelsWidth / 2;
 				final float tilex = x + (width / 2) - halfCellWidth;
-				backend.drawTile(batch, tileStack.getLast(), null, tilex, y);
+				backend.getCore().drawTile(batch, tileStack.getLast(), null, tilex, y);
 			}
 		} else {
 			final Color bg;

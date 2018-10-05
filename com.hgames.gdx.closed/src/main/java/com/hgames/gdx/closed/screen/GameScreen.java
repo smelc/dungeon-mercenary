@@ -116,7 +116,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	public GameScreen(ScreenInput<I, Color> si, GDXGame<I> game, /* @Nullable */ WorldSave wsave) {
 		super(si, game.getMessages(), game.getGlobal());
 		this.wsave = wsave;
-		assert getTitle().useWorldMap() || wsave != null : "There should a " + WorldSave.class;
+		assert getTitle().useWorldMap() == (wsave != null);
 		final boolean headless = getHeadless();
 		final HTitle<I> title = game.getTitle();
 		final IPlatformDependent<I> ipd = getIPlatformDependent();

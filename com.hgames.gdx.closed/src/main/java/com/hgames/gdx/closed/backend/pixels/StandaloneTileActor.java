@@ -13,7 +13,7 @@ import com.hgames.core.backend.tiles.Tile;
  */
 public class StandaloneTileActor extends Actor {
 
-	protected final PixelsMapBackend pixelsMapBackend;
+	protected final IPixelsBackend pixelsBackend;
 	protected final StandaloneTileMachine tileMachine;
 
 	/**
@@ -22,8 +22,8 @@ public class StandaloneTileActor extends Actor {
 	 * @param pixelsMapBackend
 	 * @param tileMachine
 	 */
-	public StandaloneTileActor(PixelsMapBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
-		this.pixelsMapBackend = pixelsMapBackend;
+	public StandaloneTileActor(IPixelsBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
+		this.pixelsBackend = pixelsMapBackend;
 		this.tileMachine = tileMachine;
 	}
 
@@ -33,8 +33,8 @@ public class StandaloneTileActor extends Actor {
 	 * @param pixelsMapBackend
 	 * @param tile
 	 */
-	public StandaloneTileActor(PixelsMapBackend pixelsMapBackend, Tile tile) {
-		this.pixelsMapBackend = pixelsMapBackend;
+	public StandaloneTileActor(IPixelsBackend pixelsMapBackend, Tile tile) {
+		this.pixelsBackend = pixelsMapBackend;
 		this.tileMachine = StandaloneTileMachine.create(tile);
 	}
 
@@ -43,7 +43,7 @@ public class StandaloneTileActor extends Actor {
 		final Color save = batch.getColor();
 		/* Required for tinting to work (ColorAction modifies the Actor's color) */
 		batch.setColor(this.getColor());
-		this.pixelsMapBackend.drawStack(batch, tileMachine.getStack(), getX(), getY(), getRotation());
+		this.pixelsBackend.drawStack(batch, tileMachine.getStack(), getX(), getY(), getRotation());
 		batch.setColor(save);
 	}
 
