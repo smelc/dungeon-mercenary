@@ -1,0 +1,34 @@
+package com.hgames.core;
+
+import com.hgames.core.color.HColorCenter;
+import com.hgames.core.input.IKeysInterpretation;
+import com.hgames.core.messages.IMessages;
+import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.core.title.HTitle;
+import com.hgames.rhogue.level.ILevelIdentifier;
+
+import squidpony.panel.IMarkup;
+
+/**
+ * Stuff that screens provide, that are visible from the core plugin
+ * 
+ * @author smelC
+ *
+ * @param <I>
+ * @param <T>
+ */
+public interface Screen<I extends ILevelIdentifier, T> {
+
+	public HColorCenter<T> getColorCenter();
+
+	public IKeysInterpretation getKeys();
+
+	public IMessages getMessages();
+
+	public IMarkup<T> getMarkup();
+
+	public IPlatformHandler getPlatformHandler();
+
+	public HTitle<I> getTitle();
+
+}

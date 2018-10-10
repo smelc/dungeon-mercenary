@@ -54,7 +54,6 @@ import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.UIUtil;
 import squidpony.squidmath.Coord;
 
@@ -104,8 +103,6 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 	private final Map<Spell, Float> spellToY = new HashMap<Spell, Float>();
 
 	private String typesetTitle = null;
-
-	private static final IMarkup<Color> MARKUP = new GDXMarkup();
 
 	/**
 	 * @param game
@@ -761,7 +758,8 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 			buf.append(" +" + spell.getDisplayedLevel());
 		}
 		assert buf != null;
-		final String text = buf.presentWithMarkup(MARKUP);
+		final IMarkup<Color> markup = game.gameScreen.getMarkup();
+		final String text = buf.presentWithMarkup(markup);
 		UIUtil.drawPossiblyElipsedText(batch, itemFont, text, color, Align.left, getWidth(), getX(), y);
 	}
 
@@ -919,7 +917,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 				if (idx != title.length() - 1)
 					/* Not the last one */
 					ics.append(title.substring(idx + 1), null);
-				typesetTitle = ics.presentWithMarkup(MARKUP);
+				typesetTitle = ics.presentWithMarkup(game.gameScreen.getMarkup());
 			}
 			assert typesetTitle != null;
 		}
@@ -952,8 +950,9 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 			acc.append(toShow.substring(whiteBound, tsl), hcc.getWhite());
 	}
 
-	static String colorize(String text, Color color) {
-		return MARKUP.getMarkup(color) + text + MARKUP.closeMarkup();
+	private String colorize(String text, Color color) {
+		final IMarkup<Color> markup = game.gameScreen.getMarkup();
+		return markup.getMarkup(color) + text + markup.closeMarkup();
 	}
 
 	private static int firstIndexOf(String s, char high) {

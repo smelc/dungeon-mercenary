@@ -27,8 +27,6 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
@@ -72,8 +70,6 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
 		master.setWidth(width);
-
-		final IMarkup<Color> markup = new GDXMarkup();
 
 		final PlayerService pservice = game.getPlayerService();
 		final List<IAnimate> players = pservice.getPlayers(false);

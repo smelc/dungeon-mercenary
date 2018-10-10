@@ -75,7 +75,6 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 
 /**
  * The panel that is below the map; or to its right. If below the map it
@@ -120,8 +119,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private final List<InRightPartElement> externalHighlights;
 
 	private /* @Nullable */ InRightPartElement internalHighlight;
-
-	private final GDXMarkup markup = new GDXMarkup();
 
 	private final /* @Nullable */ IPixelsDrawingConfiguration pixelsDrawingConfig;
 
@@ -800,7 +797,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	private void drawText(Batch batch, float x, float y, float width, IColoredString<Color> string, int align) {
 		final int cellHeight = game.getSizeManager().cellPixelsHeight;
 		final GlyphLayout glyph = Pools.obtain(GlyphLayout.class);
-		final String sent = string.presentWithMarkup(markup);
+		final String sent = string.presentWithMarkup(game.gameScreen.getMarkup());
 		glyph.setText(font, sent, 0, sent.length(),
 				/* For markupless parts of 'string' */game.getColorCenter().getWhite(), width, align,
 				/* do not wrap */ false, "…");

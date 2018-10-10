@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.hgames.core.Global;
+import com.hgames.core.Screen;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
@@ -21,6 +22,7 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
+import com.hgames.core.persistent.IPlatformHandler;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.HPoolImpl;
@@ -33,7 +35,9 @@ import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
+import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.AbstractSquidScreen;
+import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidmath.Coord;
@@ -44,10 +48,11 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The type of colors
  */
-public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color> extends AbstractSquidScreen<T> {
+public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color> extends AbstractSquidScreen<T> implements Screen<I, T> {
 
 	protected final Global global;
 	protected final IKeysInterpretation keys;
+	protected final IMarkup<T> markup;
 
 	protected IMessages msgs;
 	private final HAssetManager assetManager;
@@ -59,6 +64,9 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.keys = si.keys;
+		@SuppressWarnings("unchecked")
+		final IMarkup<T> markup_ = (IMarkup<T>) new GDXMarkup();
+		this.markup = markup_;
 		this.assetManager = si.assetManager;
 		this.hcc = si.colorCenter;
 		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
@@ -70,6 +78,9 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.keys = si.keys;
+		@SuppressWarnings("unchecked")
+		final IMarkup<T> markup_ = (IMarkup<T>) new GDXMarkup();
+		this.markup = markup_;
 		this.assetManager = si.assetManager;
 		this.hcc = si.colorCenter;
 		this.msgs = msgs;
@@ -96,6 +107,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return assetManager;
 	}
 
+	@Override
 	public final HColorCenter<T> getColorCenter() {
 		return hcc;
 	}
@@ -104,10 +116,17 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return ipd;
 	}
 
+	@Override
 	public final IKeysInterpretation getKeys() {
 		return keys;
 	}
 
+	@Override
+	public IMarkup<T> getMarkup() {
+		return markup;
+	}
+
+	@Override
 	public final IMessages getMessages() {
 		return msgs;
 	}
@@ -125,10 +144,16 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return (HPanelBuilder) ipb;
 	}
 
+	@Override
+	public final IPlatformHandler getPlatformHandler() {
+		return ipd;
+	}
+
 	public final ScreenSizeManager getScreenSizeManager() {
 		return sizeManager;
 	}
 
+	@Override
 	public final HTitle<I> getTitle() {
 		return ipd.getTitle();
 	}

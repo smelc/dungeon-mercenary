@@ -34,7 +34,6 @@ import com.hgames.lib.color.Colors;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidmath.Coord;
 
 /**
@@ -66,7 +65,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final boolean orunics = RunicsTableContributor.doRunics(other, true)
 				|| RunicsTableContributor.doRunics(other, false);
 		this.colspan = 3;
-		this.markup = new GDXMarkup();
+		this.markup = game.gameScreen.getMarkup();
 
 		final float padding = Descriptions.getPadding(sty);
 		final Table root = this;

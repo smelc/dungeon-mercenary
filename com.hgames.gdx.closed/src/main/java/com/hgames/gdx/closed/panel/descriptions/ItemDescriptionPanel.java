@@ -35,7 +35,6 @@ import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidmath.Coord;
 
 /**
@@ -57,7 +56,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 		sty.enableMarkup();
 
-		final IMarkup<Color> markup = new GDXMarkup();
+		final IMarkup<Color> markup = game.gameScreen.getMarkup();
 
 		final Actor titleText = createTitleCell(game, sty.titleFont, markup, item);
 		final Actor title = Descriptions.newImageAndText(sty,

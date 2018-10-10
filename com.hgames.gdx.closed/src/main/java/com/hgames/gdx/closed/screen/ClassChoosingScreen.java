@@ -41,8 +41,6 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
-import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
@@ -60,7 +58,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	protected boolean back = false;
 
-	protected final IMarkup<Color> markup = new GDXMarkup();
 	private final EnumMap<Class, ClassActors> classToActors;
 
 	private final BitmapFont titleFont;

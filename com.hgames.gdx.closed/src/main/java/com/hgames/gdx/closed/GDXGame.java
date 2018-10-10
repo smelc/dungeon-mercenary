@@ -103,7 +103,6 @@ import squidpony.ColoredStringList;
 import squidpony.IFilter;
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.GrayscaleFilter;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
@@ -1132,7 +1131,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (!title.showsInfoPanel())
 			return;
 		final int panelPixelHeight = sizeManager.infoPanelPixelsHeight;
-		infoPanel = new InfoPanel<Color>(this, new GDXMarkup(), colorCenter, getSerifFont(SerifFontUser.INFO_PANEL),
+		infoPanel = new InfoPanel<Color>(this, gameScreen.getMarkup(), colorCenter, getSerifFont(SerifFontUser.INFO_PANEL),
 				panelPixelHeight);
 		infoPanel.setHeight(panelPixelHeight);
 		infoPanel.setWidth(sizeManager.infoPanelPixelsWidth);

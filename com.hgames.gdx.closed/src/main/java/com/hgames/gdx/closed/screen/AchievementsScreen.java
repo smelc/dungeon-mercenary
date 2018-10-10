@@ -20,8 +20,6 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.IColorCenter;
 import squidpony.panel.IColoredString;
-import squidpony.panel.IMarkup;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
@@ -30,7 +28,6 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 public final class AchievementsScreen<I extends ILevelIdentifier> extends AbstractActorScreen<I, Color> {
 
 	protected final EnumSet<Achievement> achieveds;
-	protected final IMarkup<Color> markup = new GDXMarkup();
 
 	public AchievementsScreen(AbstractScreen.ScreenInput<I, Color> si, EnumSet<Achievement> achieveds) {
 		super(si);

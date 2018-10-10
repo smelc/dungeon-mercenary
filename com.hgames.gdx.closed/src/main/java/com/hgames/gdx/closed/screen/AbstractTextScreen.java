@@ -7,7 +7,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
-import squidpony.squidgrid.gui.gdx.GDXMarkup;
+import squidpony.panel.IMarkup;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
@@ -28,7 +28,9 @@ public abstract class AbstractTextScreen<I extends ILevelIdentifier, T extends C
 		final IColoredString<Color> text = buildText();
 		final LabelStyle sty = new LabelStyle(font, null);
 		sty.background = getBackground();
-		final Label result = new Label(text.presentWithMarkup(new GDXMarkup()), sty);
+		@SuppressWarnings("unchecked")
+		final IMarkup<Color> m = (IMarkup<Color>) getMarkup();
+		final Label result = new Label(text.presentWithMarkup(m), sty);
 		result.setWrap(true);
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		result.setWidth(ssm.screenWidth);
