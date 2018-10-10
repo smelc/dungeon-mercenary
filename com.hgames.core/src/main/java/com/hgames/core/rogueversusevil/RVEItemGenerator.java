@@ -4,33 +4,36 @@ import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.item.IItemGenerator;
+import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.ItemWithRunics;
+import com.hgames.core.item.IItemGenerator.Skeleton;
+import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.IRunic.Util;
+import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.foundry.Foundry;
-import com.hgames.core.title.HTitle;
+import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.squidmath.IRNG;
 
-/**
- * @author smelC
- */
-public class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIdentifier> {
+public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIdentifier> {
 
-	private static final long serialVersionUID = 8326062636338740123L;
+	private static final long serialVersionUID = 8786621288525184037L;
 
 	public RVEItemGenerator(Foundry foundry) {
 		super(foundry);
-	}
-
-	@Override
-	public List<Item> getItems(IRNG stable, RVELevelIdentifier depth) {
-		return Collections.emptyList();
-	}
-
-	@Override
-	public List<Item> getItemsForRack(IRNG stable, RVELevelIdentifier depth, int nb) {
-		return Collections.emptyList();
 	}
 
 	@Override
@@ -39,13 +42,269 @@ public class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIdentifier
 	}
 
 	@Override
-	public void reinit(HTitle<RVELevelIdentifier> title) {
-		/* Nothing done */
+	public List<Item> getItemsForLevel(IRNG stable, RVELevelIdentifier depth) {
+		return Collections.emptyList();
+	}
+
+	@Override
+	public List<Item> getItemsForRack(IRNG stable, RVELevelIdentifier depth, int nb) {
+		assert false;
+		return Collections.emptyList();
+	}
+
+	List<List<Item>> getRewards(IRNG stable, RVELevelIdentifier depth_, int nbLists) {
+		final List<List<Item>> items = Lists.newArrayListWithExpectedSize(nbLists);
+		{
+			/* First batch */
+			final List<Item> fst = Lists.newArrayList();
+			/* Always a health pot first */
+			fst.add(Potion.HEALTH);
+			final Potion potion = getPotionRandomly(stable);
+			fst.add(potion);
+			if (!isMajor(potion) || stable.nextInt(5) == 0)
+				fst.add(getPotionRandomly(stable));
+		}
+		final int bound = nbLists * 6;
+		final List<List<Item>> nexts = Lists.newArrayListWithExpectedSize(bound);
+		while (nexts.size() < bound)
+			nexts.add(generateRewards(stable, depth_));
+		return items;
+	}
+
+	@Override
+	protected int getNbRunics(IRNG stable, RVELevelIdentifier depth, int itemRunicLikeliness) {
+		final RVEDungeonKind dungeon = depth.toDungeonKind();
+		int result = 0;
+		switch (dungeon) {
+		case EVIL:
+			assert false;
+			result = 4 + (stable.nextBoolean() ? 1 : 0);
+			break;
+		case GOBLINS:
+			result = stable.nextInt(3) == 0 ? 0 : 1;
+			break;
+		case KOBOLDS:
+		case UNDEAD_EASY:
+			result = stable.nextBoolean() ? 1 : 0;
+			break;
+		case OGRES_N_TROLLS:
+			result = 1 + (stable.nextBoolean() ? 1 : 0) + (stable.nextInt(3) == 0 ? 1 : 0);
+			break;
+		case ORCS:
+			result = 1 + (stable.nextInt(3) == 0 ? 1 : 0);
+			break;
+		case RATS:
+			result = stable.nextInt(3) == 0 ? 1 : 0;
+			break;
+		case UNDEAD_HARD:
+			result = 2 + (stable.nextBoolean() ? 1 : 0) + (stable.nextBoolean() ? 1 : 0);
+			break;
+		}
+		if (stable.nextInt(6) == 0)
+			result++;
+		return result;
 	}
 
 	@Override
 	protected ItemKind getNextItemKind(IRNG stable, RVELevelIdentifier depth) {
-		return stable.getRandomElement(AUTHORIZED_GET_ONE);
+		// TODO Auto-generated method stub
+		return null;
+	}
+
+	@Override
+	protected int getProbability(RVELevelIdentifier depth_, ItemCategory category) {
+		// TODO Auto-generated method stub
+		return 0;
+	}
+
+	@Override
+	protected RunicKind getRunicKind(IRNG stable) {
+		return stable.nextInt(4) == 0 ? RunicKind.VANILLA : stable.getRandomElement(IRunic.Util.NON_VANILLAS);
+	}
+
+	@Override
+	/*
+	 * Contrary to its super implementation, this method returns more focused runics
+	 * (less chance to have different runics)
+	 */
+	protected EnumMultiset<RunicKind> getRunics(IRNG stable, int nb) {
+		if (nb == 1)
+			return super.getRunics(stable, nb);
+		else if (nb == 2) {
+			if (stable.nextBoolean())
+				/* 50%: +2 */
+				return EnumMultiset.of(RunicKind.class, getRunicKind(stable), nb);
+			else
+				/* 50%: likely +1 +1 */
+				return super.getRunics(stable, nb);
+		} else if (nb == 3) {
+			final int roll = stable.nextInt(8);
+			assert 0 <= roll && roll < 8;
+			if (roll <= 3)
+				/* 0, 1, 2, 3: +3 */
+				return EnumMultiset.of(RunicKind.class, getRunicKind(stable), nb);
+			else if (roll <= 6) {
+				/* 3, 4, 5, 6: +2, +1 */
+				final EnumMultiset<RunicKind> result = EnumMultiset.noneOf(RunicKind.class);
+				return result;
+			} else {
+				assert roll == 7;
+				/* 7: likely +1 +1 +1 */
+				return super.getRunics(stable, nb);
+			}
+		} else {
+			final int quo = nb / 3;
+			final int rest = nb % 3;
+			final EnumMultiset<RunicKind> result = EnumMultiset.noneOf(RunicKind.class);
+			for (int i = 0; i < quo; i++)
+				result.union(getRunics(stable, 3));
+			if (0 < rest)
+				result.union(getRunics(stable, rest));
+			return result;
+		}
+	}
+
+	private List<Item> generateRewards(IRNG stable, RVELevelIdentifier depth) {
+		final List<Item> result = Lists.newArrayList();
+		final int nbWAS = 1 + (stable.nextInt(10) == 0 ? 1 : 0);
+		int nbItems = 1;
+		switch (depth.toDungeonKind()) {
+		case EVIL:
+			assert false;
+			break;
+		case RATS:
+		case UNDEAD_EASY:
+		case KOBOLDS:
+			nbItems += 1;
+			break;
+		case GOBLINS:
+		case OGRES_N_TROLLS:
+		case ORCS:
+			nbItems += 2;
+			break;
+		case UNDEAD_HARD:
+			nbItems += 3;
+			break;
+		}
+		for (int i = 0; i < nbWAS && result.size() < nbItems; i++) {
+			final Item item = getWeaponArmorOrShield(stable, depth);
+			if (item == null) assert false;
+			else result.add(item);
+		}
+		return result;
+	}
+
+	/** @return true for a weapon, false for an armor, null for a shield */
+	private Item getWeaponArmorOrShield(IRNG stable, RVELevelIdentifier depth) {
+		final int roll = stable.nextInt(3);
+		switch (roll) {
+		case 0:
+			/* Weapon */
+			return getWeapon(stable, depth);
+		case 1:
+			/* Armor */
+			return getArmor(stable, depth);
+		case 2:
+			/* Shield */
+			return getShield(stable, depth);
+		default:
+			assert false;
+			return null;
+		}
+	}
+
+	private static int goodness(IRunics runics) {
+		int result = 0;
+		for (RunicKind rkind : RunicKind.values())
+			result += runics.getLevel(rkind);
+		return result;
+	}
+
+	private static int goodness(Item item) {
+		int result = 1;
+		switch (item.getItemKind()) {
+		case ARMOR:
+			result += goodness(((Armor) item).getArmorKind().getItemCategory());
+			break;
+		case SHIELD:
+			result += goodness(((Shield) item).getShieldKind().getItemCategory());
+			break;
+		case WEAPON:
+			result += goodness(((Weapon) item).getWeaponKind().getItemCategory());
+			break;
+		case BOMB:
+		case MISC:
+		case POTION:
+		case RING:
+		case RUNIC:
+		case SPELL:
+			result += goodness(((Spell) item).getSpellKind());
+			break;
+		}
+		if (item instanceof ItemWithRunics) {
+			final ItemWithRunics iwr = (ItemWithRunics) item;
+			result += goodness(iwr.getRunics());
+		}
+		return result;
+	}
+
+	private static int goodness(ItemCategory category) {
+		switch (category) {
+		case HEAVY:
+			return 3;
+		case LIGHT:
+			return 1;
+		case MIDDLE:
+			return 2;
+		}
+		throw Exceptions.newUnmatchedISE(category);
+	}
+
+	private static int goodness(SpellKind skind) {
+		switch (skind) {
+		case BLOOD_LUST:
+		case CRUMBLE_WALL:
+		case DARK_INVOCATION:
+		case DRAGON_BREATH:
+		case DRAGON_SLAYING:
+		case FIREBOLT:
+		case FORCE:
+		case HEALTH:
+		case LAY_EGG:
+		case LIGHTNING:
+		case MAGIC_DRAIN:
+		case ORC_N_GOBS_N_TROLLS_SLAYING:
+		case POISON:
+		case PROTECTION:
+		case RAISE_SKELETON:
+		case SLOWNESS:
+		case TELEPORTATION:
+		case UNDEAD_SLAYING:
+		case VAMPIRISM:
+			return 1;
+		case FINGER_OF_DEATH:
+		case PARALYSIS:
+			return 2;
+		case QUIETUS:
+			return 3;
+		}
+		throw Exceptions.newUnmatchedISE(skind);
+	}
+
+	private static boolean isMajor(Potion potion) {
+		switch (potion) {
+		case FURY:
+		case HEALTH:
+		case MANY_COLORS:
+		case NEGATION:
+		case POISON_IMMUNITY:
+		case TELEPATHY:
+			return false;
+		case LIFE:
+		case STONE_HEART:
+			return true;
+		}
+		throw Exceptions.newUnmatchedISE(potion);
 	}
 
 }

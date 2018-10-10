@@ -52,7 +52,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 	 *         The returned list is fresh if non empty, and mutable.
 	 *         </p>
 	 */
-	public List<Item> getItems(IRNG stable, I depth);
+	public List<Item> getItemsForLevel(IRNG stable, I depth);
 
 	public /* @Nullable */ Item getRandom(IRNG stable, I depth);
 
@@ -119,7 +119,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 				return getArmor(stable, depth);
 			case 3:
 			case 4:
-				return getRunic(stable);
+				return getSingleRunic(stable);
 			}
 			Global.errLog(Tags.GENERATION, "Unmatched index in IItemGenerator.Skeleton.getReward(RNG): " + i);
 			return null;
@@ -212,13 +212,13 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 			case POTION:
 				return getPotion(stable, depth);
 			case RING:
-				return getRing(stable);
+				return getRing(stable, depth);
 			case RUNIC:
-				return getRunic(stable);
+				return getSingleRunic(stable);
 			case SHIELD:
 				return getShield(stable, depth);
 			case SPELL:
-				return getSpell(stable);
+				return getSpell(stable, depth);
 			case WEAPON:
 				return getWeapon(stable, depth);
 			}
@@ -228,37 +228,37 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		protected Weapon getWeapon(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
-			if (roll <= heavyProba)
-				return getWeaponInCategory(stable, ItemCategory.HEAVY);
+			if (0 < heavyProba && roll <= heavyProba)
+				return getWeaponInCategory(stable, depth, ItemCategory.HEAVY);
 			final int middleProba = getProbability(depth, ItemCategory.HEAVY);
-			if (roll <= middleProba)
-				return getWeaponInCategory(stable, ItemCategory.MIDDLE);
-			return getWeaponInCategory(stable, ItemCategory.LIGHT);
+			if (0 < middleProba && roll <= middleProba)
+				return getWeaponInCategory(stable, depth, ItemCategory.MIDDLE);
+			return getWeaponInCategory(stable, depth, ItemCategory.LIGHT);
 		}
 
 		protected Armor getArmor(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
-			if (roll <= heavyProba)
-				return getArmorInCategory(stable, ItemCategory.HEAVY);
+			if (0 < heavyProba && roll <= heavyProba)
+				return getArmorInCategory(stable, depth, ItemCategory.HEAVY);
 			final int middleProba = getProbability(depth, ItemCategory.HEAVY);
-			if (roll <= middleProba)
-				return getArmorInCategory(stable, ItemCategory.MIDDLE);
-			return getArmorInCategory(stable, ItemCategory.LIGHT);
+			if (0 < middleProba && roll <= middleProba)
+				return getArmorInCategory(stable, depth, ItemCategory.MIDDLE);
+			return getArmorInCategory(stable, depth, ItemCategory.LIGHT);
 		}
 
 		protected Shield getShield(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);
 			final int heavyProba = getProbability(depth, ItemCategory.HEAVY);
-			if (roll <= heavyProba)
-				return getShieldInCategory(stable, ItemCategory.HEAVY);
+			if (0 < heavyProba && roll <= heavyProba)
+				return getShieldInCategory(stable, depth, ItemCategory.HEAVY);
 			final int middleProba = getProbability(depth, ItemCategory.HEAVY);
-			if (roll <= middleProba)
-				return getShieldInCategory(stable, ItemCategory.MIDDLE);
-			return getShieldInCategory(stable, ItemCategory.LIGHT);
+			if (0 < middleProba && roll <= middleProba)
+				return getShieldInCategory(stable, depth, ItemCategory.MIDDLE);
+			return getShieldInCategory(stable, depth, ItemCategory.LIGHT);
 		}
 
-		protected Spell getSpell(IRNG stable) {
+		protected Spell getSpell(IRNG stable, I depth) {
 			/* k==null <==> blank spell */
 			SpellKind k = stable.nextBoolean() ? null : stable.getRandomElement(SpellKind.values());
 			int frustration = 0;
@@ -279,15 +279,27 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 				boost = 0;
 			else {
 				// Because branded spells are always generated +1
-				boost = getNbRunics(stable, k.getBoostProbability()) + 1;
+				boost = getNbRunics(stable, depth, k.getBoostProbability()) + 1;
 			}
 			return new SpellImpl(boost, k, false);
 		}
 
-		protected Ring getRing(IRNG stable) {
+		protected Ring getRing(IRNG stable, I depth) {
 			final RingKind k = stable.getRandomElement(RingKind.values());
-			int nbr = getNbRunics(stable, k.getBoostProbability());
+			int nbr = getNbRunics(stable, depth, k.getBoostProbability());
 			return new RingImpl(k, Math.max(1, nbr), false);
+		}
+
+		/** @return A really random potion, solely honoring {@link #generatedStoneHearthPot} */
+		protected Potion getPotionRandomly(IRNG stable) {
+			while (true) {
+				final Potion result = stable.getRandomElement(Potion.values());
+				if (result != Potion.STONE_HEART || !generatedStoneHearthPot) {
+					if (result == Potion.STONE_HEART)
+						generatedStoneHearthPot = true;
+					return result;
+				}
+			}
 		}
 
 		/**
@@ -318,6 +330,10 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 			return new Bomb.Impl(stable.getRandomElement(BombKind.values()), null);
 		}
 
+		protected abstract RunicKind getRunicKind(IRNG stable);
+
+		/* This method distribute runics uniformly */
+		/* Clients may override */
 		protected EnumMultiset<RunicKind> getRunics(IRNG stable, int nb) {
 			final EnumMultiset<RunicKind> result = EnumMultiset.noneOf(RunicKind.class);
 			for (int i = 0; i < nb; i++) {
@@ -328,21 +344,20 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 			return result;
 		}
 
-		protected IRunic getRunic(IRNG stable) {
-			return new IRunic.Impl(1,
-					stable.nextBoolean() ? RunicKind.VANILLA : stable.getRandomElement(IRunic.Util.NON_VANILLAS));
+		protected IRunic getSingleRunic(IRNG stable) {
+			return new IRunic.Impl(1, getRunicKind(stable));
 		}
 
-		private Armor getArmorInCategory(IRNG stable, ItemCategory category) {
+		private Armor getArmorInCategory(IRNG stable, I depth, ItemCategory category) {
 			final Armor.ArmorKind ak = stable.getRandomElement(Armor.ArmorKind.getAll(category));
-			final EnumMultiset<RunicKind> runics = getRunics0(stable, ak.getRunicsLikeliness());
+			final EnumMultiset<RunicKind> runics = getRunics0(stable, depth, ak.getRunicsLikeliness());
 			Armor result = foundry.getArmor(ak, true);
 			if (runics != null && !runics.isEmpty())
 				result = result.addRunics(runics);
 			return result;
 		}
 
-		private Shield getShieldInCategory(IRNG stable, ItemCategory category) {
+		private Shield getShieldInCategory(IRNG stable, I depth, ItemCategory category) {
 			ShieldKind sk = null;
 			switch (category) {
 			case HEAVY:
@@ -357,57 +372,22 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 			}
 			if (sk == null)
 				throw Utils.newUnmatchedISE(category);
-			return new ShieldImpl(sk, IRunics.Impl.of(getRunics0(stable, sk.getRunicsLikeliness())), false);
+			return new ShieldImpl(sk, IRunics.Impl.of(getRunics0(stable, depth, sk.getRunicsLikeliness())), false);
 		}
 
-		private Weapon getWeaponInCategory(IRNG stable, ItemCategory category) {
+		private Weapon getWeaponInCategory(IRNG stable, I depth, ItemCategory category) {
 			final Weapon result = foundry.getRandomForPlayer(stable, category);
-			final EnumMultiset<RunicKind> runics = getRunics0(stable, result.getWeaponKind().getRunicsLikeliness());
+			final EnumMultiset<RunicKind> runics = getRunics0(stable, depth, result.getWeaponKind().getRunicsLikeliness());
 			return (Weapon) Item.Util.addRunics(result, runics);
 		}
 
-		private int getProbability(I depth_, ItemCategory category) {
-			// (UNSAFE-LID)
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			switch (category) {
-			case HEAVY:
-				/* So that at the end it's 30% */
-				return 2 * depth;
-			case LIGHT:
-				/* So that at the middle it's 30% */
-				return 5 * depth;
-			case MIDDLE:
-				return Math.max(0, 100
-						- (getProbability(depth_, ItemCategory.HEAVY) + getProbability(depth_, ItemCategory.MIDDLE)));
-			}
-			throw Utils.newUnmatchedISE(category);
+		protected abstract int getProbability(I depth_, ItemCategory category);
+
+		protected /* @Nullable */EnumMultiset<RunicKind> getRunics0(IRNG stable, I depth, int itemRunicLikeliness) {
+			return getRunics(stable, getNbRunics(stable, depth, itemRunicLikeliness));
 		}
 
-		protected /* @Nullable */EnumMultiset<RunicKind> getRunics0(IRNG stable, int likeliness) {
-			return getRunics(stable, getNbRunics(stable, likeliness));
-		}
-
-		private int getNbRunics(IRNG stable, int likeliness) {
-			int ceil = 101;
-			int i = 0;
-			// if (Global.DEBUG)
-			// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
-			// likeliness + "/" + ceil);
-			int roll = stable.nextInt(ceil);
-			// if (Global.DEBUG)
-			// Global.log(SquidTags.GENERATION, "Roll: " + roll);
-			while (roll <= likeliness) {
-				ceil *= 2;
-				i++;
-				// if (Global.DEBUG)
-				// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
-				// likeliness + "/" + ceil);
-				roll = stable.nextInt(ceil);
-				// if (Global.DEBUG)
-				// Global.log(SquidTags.GENERATION, "Roll: " + roll);
-			}
-			return i;
-		}
+		protected abstract int getNbRunics(IRNG stable, I depth, int itemRunicLikeliness);
 
 	}
 

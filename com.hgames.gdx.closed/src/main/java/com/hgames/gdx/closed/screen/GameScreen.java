@@ -284,7 +284,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			return linear.getFirst();
 		case RVE:
 			@SuppressWarnings("unchecked")
-			final I omaFirst = (I) RVELevelIdentifier.KOBOLDS1;
+			final I omaFirst = (I) RVELevelIdentifier.RATS1;
 			return omaFirst;
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());

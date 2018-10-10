@@ -10,6 +10,7 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -62,7 +63,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	}
 
 	@Override
-	public List<Item> getItems(IRNG stable, I depth) {
+	public List<Item> getItemsForLevel(IRNG stable, I depth) {
 		final List<Item> result = new ArrayList<Item>(16);
 
 		@SuppressWarnings("unchecked")
@@ -181,10 +182,10 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 				result.add(getBomb(stable));
 				break;
 			case 2:
-				result.add(getRunic(stable));
+				result.add(getSingleRunic(stable));
 				break;
 			case 3:
-				result.add(getRing(stable));
+				result.add(getRing(stable, depth));
 				break;
 			default:
 				Global.errLog(Tags.GENERATION, "Unexpected index in " + getClass().getSimpleName()
@@ -230,6 +231,51 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 			Global.infoLog(Tags.GENERATION, print.toString());
 		}
 		return stable.getRandomElement(distri);
+	}
+
+	@Override
+	protected RunicKind getRunicKind(IRNG stable) {
+		return stable.nextBoolean() ? RunicKind.VANILLA : stable.getRandomElement(IRunic.Util.NON_VANILLAS);
+	}
+
+	@Override
+	protected int getNbRunics(IRNG stable, I depth, int itemRunicLikeliness) {
+		int ceil = 101;
+		int i = 0;
+		// if (Global.DEBUG)
+		// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
+		// likeliness + "/" + ceil);
+		int roll = stable.nextInt(ceil);
+		// if (Global.DEBUG)
+		// Global.log(SquidTags.GENERATION, "Roll: " + roll);
+		while (roll <= itemRunicLikeliness) {
+			ceil *= 2;
+			i++;
+			// if (Global.DEBUG)
+			// Global.log(SquidTags.GENERATION, "Chance to have a runic: " +
+			// likeliness + "/" + ceil);
+			roll = stable.nextInt(ceil);
+			// if (Global.DEBUG)
+			// Global.log(SquidTags.GENERATION, "Roll: " + roll);
+		}
+		return i;
+	}
+
+	@Override
+	protected int getProbability(I depth_, ItemCategory category) {
+		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
+		switch (category) {
+		case HEAVY:
+			/* So that at the end it's 30% */
+			return 2 * depth;
+		case LIGHT:
+			/* So that at the middle it's 30% */
+			return 5 * depth;
+		case MIDDLE:
+			return Math.max(0,
+					100 - (getProbability(depth_, ItemCategory.HEAVY) + getProbability(depth_, ItemCategory.MIDDLE)));
+		}
+		throw Utils.newUnmatchedISE(category);
 	}
 
 	private ItemKind[] getDistribution(I depth) {
@@ -347,7 +393,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 				dm, null, stable, true);
 		for (IntegerLevelIdentifier i : allLevelIDs) {
 			System.out.println("At depth " + i + ":");
-			for (Item item : igen.getItems(stable, i))
+			for (Item item : igen.getItemsForLevel(stable, i))
 				System.out.println("  " + item.toString());
 			final List<? extends SpecialRoomCreator<?, ?>> creators = lgen.getSpecialRoomCreators(stable, i);
 			if (creators != null) {

@@ -144,11 +144,11 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 			return new StartupScreen<I>(toScreenInput());
 		case RVE:
 			final PlayerService pservice = game.getPlayerService();
+			final IAnimate player = pservice.getFirstPlayer(false);
 			if (lossOrWin) {
 				assert nbLevels(pservice.getPlayers(false)) == 0;
 			} else {
 				/* A win. Is it the whole game ? */
-				final IAnimate player = pservice.getFirstPlayer(false);
 				final Level<?, ?> level = player.getLevel();
 				if (level == null)
 					assert false;
@@ -159,10 +159,10 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 						return new StartupScreen<I>(toScreenInput());
 				}
 			}
-			/* Not won the whole game, going back to world map */
+			/* Not won the whole game, going to rewards */
 			final Save<I, Color> save = game.toSave();
 			assert save.wsave != null;
-			return new WorldMapScreen<I>(toScreenInput(), save, save.wsave);
+			return new RewardsScreen<I, Color>(toScreenInput(), save, player);
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

@@ -129,7 +129,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
-		public ItemCategory getCategory() {
+		public ItemCategory getItemCategory() {
 			switch (this) {
 			case BOW:
 			case CROSSBOW:

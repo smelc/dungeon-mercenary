@@ -96,7 +96,7 @@ public class SilLikeFoundry implements Foundry {
 		final List<WeaponKind> result = Lists.<WeaponKind>newArrayList();
 		for (int i = 0; i < sz; i++) {
 			final WeaponKind wkind = all.get(i);
-			if (wkind.getCategory() == category)
+			if (wkind.getItemCategory() == category)
 				result.add(wkind);
 		}
 		return result;

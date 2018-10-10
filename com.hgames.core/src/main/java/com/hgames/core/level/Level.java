@@ -295,7 +295,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 		final ArrayList<Zone> forbiddenZonesForItems = pool.obtainALZ();
 		final ArrayList<Item> additionalItems = pool.obtainALI();
-		final List<Item> items = iig.getItems(stable, depth);
+		final List<Item> items = iig.getItemsForLevel(stable, depth);
 		if (acceptsQuests)
 			createSpecialRooms(levelInput.title, lg, stable, detail, iig, items, pool, forbiddenZonesForItems,
 					questsDone, additionalItems);

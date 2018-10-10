@@ -76,6 +76,12 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 		Gdx.input.setInputProcessor(new InputMultiplexer(new AnywhereInputProcessor(this), stage));
 		Gdx.graphics.requestRendering();
+
+		afterStageCreation();
+	}
+
+	protected void afterStageCreation() {
+		/* Nothing done */
 	}
 
 	protected abstract List<IColoredString<Color>> buildButtonsText();
