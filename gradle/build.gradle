@@ -29,6 +29,7 @@ allprojects {
     }
 
     apply plugin: "java"
+    // apply plugin: "eclipse" <- nah yields pollution in .classpath when Gradle > Refresh Gradle is chosen
 
     // Must be after apply plugin "java"
     sourceCompatibility = javaVersion
@@ -82,12 +83,7 @@ project(":com.hgames.gdx.desktop") {
         testCompile 'junit:junit:4.12'
     }
 
-    sourceSets {
-        test {
-	    java { srcDir 'src/test/java' }
-        }
-    }
-
+    sourceSets.test.java.srcDirs += 'src/test/java'
 }
 
 // TODO CH Move me the project itself

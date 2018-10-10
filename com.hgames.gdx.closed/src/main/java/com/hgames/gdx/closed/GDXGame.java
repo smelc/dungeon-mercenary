@@ -276,20 +276,22 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		inventoryPanel.setPhantom(item, null, false);
 		current.phantom = item;
 
-		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxsrcx + ipx, gdxsrcy + ipy, dstx, dsty, true,
+		final FullMapBackend<Color> fullMapBackend = getMapBackend();
+		fullMapBackend.addInventoryPanelMoveAnimation(stage, null, item, gdxsrcx + ipx, gdxsrcy + ipy, dstx, dsty, true,
 				current);
 	}
 
 	@Override
 	public void flyToInventory(Level<I, ?> current, Coord src, Item item) {
-		if (current == null || stage == null || mapBackend == null)
+		final FullMapBackend<Color> fullMapBackend = getMapBackend();
+		if (current == null || stage == null || fullMapBackend == null)
 			/* Should not happen */
 			return;
 		if (inventoryPanel == null)
 			return;
 
 		/* Clamping should be useless, but it doesn't harm */
-		final Coord gdxSrc = mapBackend.getLayersDrawer().absoluteToGdxViewPort(sizeManager, src, true);
+		final Coord gdxSrc = fullMapBackend.getLayersDrawer().absoluteToGdxViewPort(sizeManager, src, true);
 		if (gdxSrc == null)
 			/* Weird */
 			return;
@@ -307,7 +309,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final float destx = inventoryPanel.getX() + vec2.x;
 		final float desty = inventoryPanel.getY() + vec2.y;
 		gpool.freeVector2(vec2);
-		mapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx, desty, false, null);
+		fullMapBackend.addInventoryPanelMoveAnimation(stage, null, item, srcx, srcy, destx, desty, false, null);
 	}
 
 	@Override
@@ -1075,8 +1077,10 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 				Global.infoLog(Tags.LAYOUT, "Setting mapGroup at " + mx + "," + my);
 			mapGroup.setPosition(mx, my);
 
+			final FullMapBackend<Color> fullMapBackend = getMapBackend();
+			assert fullMapBackend == mapBackend;
 			assert mapBackend != null;
-			mapBackend.setMapGroup(mapGroup);
+			fullMapBackend.setMapGroup(mapGroup);
 			// mapBackend.addActors(mapGroup);
 
 			mip = new MapInputListener(this);

@@ -1,11 +1,8 @@
 package com.hgames.core.backend;
 
-import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IMapCellAffector;
-import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 
@@ -17,10 +14,6 @@ import squidpony.squidmath.Coord;
  * @author smelC
  */
 public interface IMapBackend<T> {
-
-	public void addInventoryPanelMoveAnimation(final /* @Nullable */ Stage toAddTo,
-			final /* @Nullable */ Group orToAddTo, Item item, float srcx, float srcy, final float dstx,
-			final float dsty, boolean destIsMapViewPortDependent, /* @Nullable */ final Level<?, ?> phantomHolder);
 
 	/**
 	 * @param src
@@ -53,8 +46,6 @@ public interface IMapBackend<T> {
 
 	public void putMaps(Level<?, T> level, DrawOptions opts, double perlinCounter, int horizontalVisibleCells,
 			int verticalVisibleCells);
-
-	public void setMapGroup(Group g);
 
 	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
 			/* @Nullable */ StandaloneTileMachine tiles, String s, T color, Coord absoluteDst, int xdst, int ydst,
