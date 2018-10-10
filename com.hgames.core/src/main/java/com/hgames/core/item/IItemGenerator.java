@@ -349,7 +349,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		}
 
 		private Armor getArmorInCategory(IRNG stable, I depth, ItemCategory category) {
-			final Armor.ArmorKind ak = stable.getRandomElement(Armor.ArmorKind.getAll(category));
+			final Armor.ArmorKind ak = stable.getRandomElement(Armor.ArmorKind.getAllPlayerArmorsInCategory(category));
 			final EnumMultiset<RunicKind> runics = getRunics0(stable, depth, ak.getRunicsLikeliness());
 			Armor result = foundry.getArmor(ak, true);
 			if (runics != null && !runics.isEmpty())

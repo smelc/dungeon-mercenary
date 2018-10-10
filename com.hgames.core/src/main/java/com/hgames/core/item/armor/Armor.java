@@ -116,7 +116,7 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 		}
 
 		public Armor.ArmorKind getRandom(IRNG rng, ItemCategory category) {
-			return rng.getRandomElement(getAll(category));
+			return rng.getRandomElement(getAllPlayerArmorsInCategory(category));
 		}
 
 		public boolean isMetallic() {
@@ -133,10 +133,10 @@ public interface Armor extends Item, ItemWithRunics, ArmorOrShield {
 			throw Utils.newUnmatchedISE(this);
 		}
 
-		public static List<Armor.ArmorKind> getAll(ItemCategory category) {
+		public static List<Armor.ArmorKind> getAllPlayerArmorsInCategory(ItemCategory category) {
 			final List<Armor.ArmorKind> result = new ArrayList<ArmorKind>(3);
 			for (Armor.ArmorKind ak : values()) {
-				if (ak.getItemCategory() == category)
+				if (ak != MONSTER_ONLY && ak.getItemCategory() == category)
 					result.add(ak);
 			}
 			return result;

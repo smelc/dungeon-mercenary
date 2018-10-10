@@ -77,7 +77,17 @@ project(":com.hgames.gdx.desktop") {
         compile project(":com.hgames.gdx.closed")
         compile "com.badlogicgames.gdx:gdx-backend-lwjgl:$gdxVersion"
         compile "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+
+        testCompile "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+        testCompile 'junit:junit:4.12'
     }
+
+    sourceSets {
+        test {
+	    java { srcDir 'src/test/java' }
+        }
+    }
+
 }
 
 // TODO CH Move me the project itself

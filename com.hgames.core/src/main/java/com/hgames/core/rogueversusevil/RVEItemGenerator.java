@@ -5,14 +5,12 @@ import java.util.List;
 
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.IRunic;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.IItemGenerator.Skeleton;
-import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.IRunic.Util;
 import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.potion.Potion;
@@ -52,7 +50,7 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		return Collections.emptyList();
 	}
 
-	List<List<Item>> getRewards(IRNG stable, RVELevelIdentifier depth_, int nbLists) {
+	public List<List<Item>> getRewards(IRNG stable, RVELevelIdentifier depth_, int nbLists) {
 		final List<List<Item>> items = Lists.newArrayListWithExpectedSize(nbLists);
 		{
 			/* First batch */
@@ -68,6 +66,7 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		final List<List<Item>> nexts = Lists.newArrayListWithExpectedSize(bound);
 		while (nexts.size() < bound)
 			nexts.add(generateRewards(stable, depth_));
+		items.addAll(nexts); // FIXME temporary
 		return items;
 	}
 
