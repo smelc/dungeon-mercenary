@@ -5,7 +5,6 @@ import java.util.EnumMap;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.PathChoosingMode;
@@ -20,6 +19,7 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.input.IKeysInterpretation;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;

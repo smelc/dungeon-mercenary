@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.input.IKeysInterpretation.Action;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.messages.IMessages;

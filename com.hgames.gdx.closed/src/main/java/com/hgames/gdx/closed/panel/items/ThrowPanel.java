@@ -5,10 +5,10 @@ import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
-import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.input.IKeysInterpretation.Action;
 import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.bomb.Bomb;

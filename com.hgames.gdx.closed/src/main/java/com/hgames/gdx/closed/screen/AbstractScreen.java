@@ -12,11 +12,10 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.hgames.core.Global;
-import com.hgames.core.IKeysInterpretation;
-import com.hgames.core.KeysInterpretation;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.input.IKeysInterpretation;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
@@ -29,6 +28,7 @@ import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -239,7 +239,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		result.setPosition(x, y);
 
 		if (plugInputProcessor) {
-			final IKeysInterpretation keysInterpretation = new KeysInterpretation();
+			final IKeysInterpretation keysInterpretation = new GdxKeysInterpretation();
 			result.addListener(new InputListener() {
 
 				@Override

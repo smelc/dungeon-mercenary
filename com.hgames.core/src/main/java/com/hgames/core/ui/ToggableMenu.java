@@ -1,7 +1,7 @@
 package com.hgames.core.ui;
 
-import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.Utils;
+import com.hgames.core.input.IKeysInterpretation;
 
 /**
  * @author smelC

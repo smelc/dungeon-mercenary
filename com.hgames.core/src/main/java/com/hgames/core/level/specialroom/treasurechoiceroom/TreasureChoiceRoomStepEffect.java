@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.hgames.core.IKeysInterpretation;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimationsPerformer;
@@ -15,6 +14,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.input.IKeysInterpretation;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.ILevelFovService;

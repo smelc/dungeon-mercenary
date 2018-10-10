@@ -4,13 +4,13 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.hgames.core.IKeysInterpretation;
-import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
+import com.hgames.core.input.IKeysInterpretation;
+import com.hgames.core.input.IKeysInterpretation.Action;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
 import com.hgames.core.gridelement.wall.Forge;

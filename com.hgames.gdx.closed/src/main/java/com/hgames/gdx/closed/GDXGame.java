@@ -30,7 +30,6 @@ import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.KeysInterpretation;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
@@ -47,6 +46,7 @@ import com.hgames.core.game.InputService;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.highscores.HighScore;
+import com.hgames.core.input.KeysInterpretation;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.bomb.Bomb.BombActionKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -76,6 +76,7 @@ import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
+import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.messages.AbstractMessageService;
@@ -370,7 +371,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	public KeysInterpretation getKeysInterpretation() {
 		if (keysInterpretation == null)
-			keysInterpretation = new KeysInterpretation();
+			keysInterpretation = new GdxKeysInterpretation();
 		return keysInterpretation;
 	}
 

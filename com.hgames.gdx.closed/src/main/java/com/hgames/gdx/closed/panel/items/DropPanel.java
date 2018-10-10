@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.hgames.core.IKeysInterpretation.Action;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.input.IKeysInterpretation.Action;
 import com.hgames.core.item.DropSolver;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemSolver;

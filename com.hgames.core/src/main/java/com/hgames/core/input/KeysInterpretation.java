@@ -1,6 +1,6 @@
-package com.hgames.core;
+package com.hgames.core.input;
 
-import com.badlogic.gdx.Input.Keys;
+import com.hgames.core.Utils;
 import com.hgames.lib.Arrays;
 
 import squidpony.squidgrid.Direction;
@@ -11,7 +11,7 @@ import squidpony.squidgrid.Direction;
  * 
  * @author smelC
  */
-public class KeysInterpretation implements IKeysInterpretation {
+public abstract class KeysInterpretation implements IKeysInterpretation {
 
 	private static final char[] SHORTCUTS_EXPLORE = { 'x' };
 	private static final char[] SHORTCUTS_CAST = { 'c' };
@@ -77,12 +77,6 @@ public class KeysInterpretation implements IKeysInterpretation {
 	@Override
 	public boolean isHelp(char c) {
 		return c == '?';
-	}
-
-	@Override
-	public boolean isFullScreen(int keycode) {
-		// Must be consistent with getFullScreenString
-		return keycode == Keys.F11;
 	}
 
 	@Override

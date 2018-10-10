@@ -1,4 +1,4 @@
-package com.hgames.core;
+package com.hgames.core.input;
 
 import squidpony.squidgrid.Direction;
 
