@@ -1,6 +1,10 @@
 package com.hgames.gdx.closed;
 
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane.ScrollPaneStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
@@ -9,6 +13,9 @@ import com.hgames.core.SizeManager;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
+
+import squidpony.panel.IColoredString;
+import squidpony.panel.IMarkup;
 
 /**
  * Various static methods for UI.
@@ -45,6 +52,7 @@ public final class UI {
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
 		case BRACKET_RIGHT_DISABLED:
+		case FULLY_TRANSPARENT:
 			break;
 		case HSCROLL:
 		case HSCROLLKNOB:
@@ -103,5 +111,24 @@ public final class UI {
 		final Drawable vScrollKnob = getDrawable(ham, cellWidth, cellHeight, TextureKind.VSCROLLKNOB);
 		scrollPane.setStyle(new ScrollPaneStyle(background, hScroll, hScrollKnob, vScroll, vScrollKnob));
 	}
+
+	public static Label newLabel(BitmapFont font, String string) {
+		final LabelStyle lsty = new LabelStyle(font, null);
+		return new Label(string, lsty);
+	}
+
+	public static Label newLabel(BitmapFont font, IMarkup<? super Color> markup, String string,
+			/* @Nullable */ Color color) {
+		if (color == null)
+			return newLabel(font, string);
+		final LabelStyle lsty = new LabelStyle(font, null);
+		return new Label(markup.getMarkup(color) + string + markup.closeMarkup(), lsty);
+	}
+
+	public static <T> Label newLabel(BitmapFont font, IMarkup<? super T> markup, IColoredString<T> text) {
+		final LabelStyle lsty = new LabelStyle(font, null);
+		return new Label(text.presentWithMarkup(markup), lsty);
+	}
+
 
 }

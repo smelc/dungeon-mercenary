@@ -29,7 +29,7 @@ import squidpony.squidmath.IRNG;
  */
 public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelIdentifier, T> {
 
-	private final IQuestGenerator<RVELevelIdentifier> quests;
+	private transient IQuestGenerator<RVELevelIdentifier> quests;
 	private final IItemGenerator<RVELevelIdentifier> items;
 
 	private static final long serialVersionUID = 8029387580805640985L;
@@ -93,6 +93,8 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 
 	@Override
 	public IQuestGenerator<RVELevelIdentifier> getQuestGenerator() {
+		if (quests == null)
+			quests = new RVEQuestGenerator();
 		return quests;
 	}
 
@@ -130,7 +132,7 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 
 	@Override
 	public boolean isSaved() {
-		return false;
+		return true; // For the rewards
 	}
 
 	@Override

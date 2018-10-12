@@ -4,11 +4,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 
@@ -59,22 +59,17 @@ public class Descriptions {
 		return result;
 	}
 
-	static Label newStringLabel(DescriptionPanelStyle sty, String string) {
-		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
-		return new Label(string, lsty);
+	static Label newLabel(DescriptionPanelStyle sty, String string) {
+		return UI.newLabel(sty.textFont, string);
 	}
 
-	static <T> Label newStringLabel(DescriptionPanelStyle sty, IMarkup<T> markup, String string,
-			/* @Nullable */ T color) {
-		if (color == null)
-			return newStringLabel(sty, string);
-		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
-		return new Label(markup.getMarkup(color) + string + markup.closeMarkup(), lsty);
+	static Label newLabel(DescriptionPanelStyle sty, IMarkup<? super Color> markup, String string,
+			/* @Nullable */ Color color) {
+		return UI.newLabel(sty.textFont, markup, string, color);
 	}
 
-	static <T> Label newStringLabel(DescriptionPanelStyle sty, IMarkup<T> markup, IColoredString<T> text) {
-		final LabelStyle lsty = new LabelStyle(sty.textFont, null);
-		return new Label(text.presentWithMarkup(markup), lsty);
+	static <T> Label newLabel(DescriptionPanelStyle sty, IMarkup<? super T> markup, IColoredString<T> text) {
+		return UI.newLabel(sty.textFont, markup, text);
 	}
 
 	@Deprecated

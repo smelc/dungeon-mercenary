@@ -193,6 +193,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
 		case BRACKET_RIGHT_DISABLED:
+		case FULLY_TRANSPARENT:
 		case HSCROLL:
 		case HSCROLLKNOB:
 		case PIXMAP:
@@ -275,6 +276,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			return tnp.getScroll(ScrollBarKind.HORIZONTAL);
 		case HSCROLLKNOB:
 			return tnp.getScrollKnob(ScrollBarKind.HORIZONTAL);
+		case FULLY_TRANSPARENT:
+			return tnp.getFullyTransparent();
 		case VSCROLL:
 			return tnp.getScroll(ScrollBarKind.VERTICAL);
 		case VSCROLLKNOB:
@@ -311,16 +314,11 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 * @author smelC
 	 */
 	public static enum TextureKind {
-		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, HSCROLL, HSCROLLKNOB, @Deprecated /*
-																														 * Use
-																														 * Pixmap
-																														 * instead
-																														 * and
-																														 * color
-																														 * on
-																														 * the
-																														 * fly
-																														 */
+		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, 
+		@Deprecated
+		FULLY_TRANSPARENT,
+		HSCROLL, HSCROLLKNOB, 
+		@Deprecated
 		PANELBG, PIXMAP, VSCROLL, VSCROLLKNOB
 	}
 

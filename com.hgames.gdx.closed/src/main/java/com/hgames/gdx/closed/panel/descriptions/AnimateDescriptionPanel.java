@@ -4,7 +4,7 @@ import static com.hgames.core.attack.BinaryAttackSolver.getEvasion;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.LABEL_RIGHT_PAD;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.addSeparator;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newImageAndText;
-import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newLabel;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.parenthesize;
 
 import java.util.ArrayList;
@@ -93,11 +93,11 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		if (other != null) {
 			final Actor image = backend.createStandaloneActor(sty.textFont, other);
 			final String monsterText = parenthesize(msgs.presentMonsterKind(other.getMonsterKind()));
-			root.add(newImageAndText(sty, image, newStringLabel(sty, monsterText)))
+			root.add(newImageAndText(sty, image, newLabel(sty, monsterText)))
 					.padRight(Descriptions.LABEL_RIGHT_PAD);
 		}
 		root.add(newImageAndText(sty, backend.createStandaloneActor(sty.textFont, player),
-				newStringLabel(sty, parenthesize(you))));
+				newLabel(sty, parenthesize(you))));
 		root.row();
 
 		final List<Short> buf = new ArrayList<Short>();
@@ -114,14 +114,14 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			/* First attack */
 			final String tail = (twoWeapons ? " #1" : "");
 			String attackLabel = attackLabelBase + tail;
-			addLineFirstCell(root, newStringLabel(sty, attackLabel));
+			addLineFirstCell(root, newLabel(sty, attackLabel));
 			if (other != null)
 				addAttack(root, other, ranged, player, true, buf);
 			addAttack(root, player, ranged, other, true, buf);
 			if (ofstw != null || pinventory.hasFirstWieldedWeapon()) {
 				/* Damage */
 				row();
-				addLineFirstCell(root, newStringLabel(sty, msgs.bundle_get("Damage") + tail));
+				addLineFirstCell(root, newLabel(sty, msgs.bundle_get("Damage") + tail));
 				icontributor.addDamage(ofstw, false);
 				icontributor.addDamage(pinventory.getFirstWieldedWeapon(), false);
 			}
@@ -130,14 +130,14 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			/* Second attack */
 			root.row();
 			final String attackLabel = attackLabelBase + " #2";
-			addLineFirstCell(root, newStringLabel(sty, attackLabel));
+			addLineFirstCell(root, newLabel(sty, attackLabel));
 			if (other != null)
 				addAttack(root, other, ranged, player, false, buf);
 			addAttack(root, player, ranged, other, false, buf);
 
 			/* Damage */
 			row();
-			addLineFirstCell(root, newStringLabel(sty, msgs.bundle_get("Damage") + " #2"));
+			addLineFirstCell(root, newLabel(sty, msgs.bundle_get("Damage") + " #2"));
 			icontributor.addDamage(osndw, false);
 			icontributor.addDamage(pinventory.getSecondWieldedWeapon(), false);
 		}
@@ -159,7 +159,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				row();
 				final Actor image = backend.createStandaloneActor(sty.textFont, other);
 				final String monsterText = parenthesize(msgs.presentMonsterKind(other.getMonsterKind()));
-				root.add(newImageAndText(sty, image, newStringLabel(sty, monsterText)))
+				root.add(newImageAndText(sty, image, newLabel(sty, monsterText)))
 						.padRight(Descriptions.LABEL_RIGHT_PAD).colspan(colspan);
 			}
 		}
@@ -248,7 +248,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 
 	protected void addHealths(Table root) {
 		row();
-		addLineFirstCell(root, newStringLabel(sty, game.getMessages().bundle_get("Health")));
+		addLineFirstCell(root, newLabel(sty, game.getMessages().bundle_get("Health")));
 		addHealth(root, other);
 		addHealth(root, player);
 	}
@@ -259,14 +259,14 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		assert attacker != null;
 		final /* @Nullable */ Weapon weapon = getWeapon(attacker, fstOrSecondWeapon);
 		if (weapon == null) {
-			root.add(newStringLabel(sty, String.valueOf(0)));
+			root.add(newLabel(sty, String.valueOf(0)));
 			return false;
 		} else {
 			assert buf.isEmpty();
 			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf);
 			final /* @Nullable */ String sum = getSum(buf);
 			buf.clear();
-			root.add(newStringLabel(sty, sum == null ? String.valueOf(0) : sum));
+			root.add(newLabel(sty, sum == null ? String.valueOf(0) : sum));
 			return true;
 		}
 	}
@@ -280,11 +280,11 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private void addEvasions(Table root, boolean ranged, List<Short> buf) {
 		final IMessages msgs = game.getMessages();
 		if (ranged) {
-			root.add(newStringLabel(sty, msgs.EvasionRanged())).padRight(LABEL_RIGHT_PAD).align(Align.left);
+			root.add(newLabel(sty, msgs.EvasionRanged())).padRight(LABEL_RIGHT_PAD).align(Align.left);
 			addEvasion(root, true, buf);
 			root.row();
 		}
-		root.add(newStringLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
+		root.add(newLabel(sty, msgs.evasion(true))).padRight(LABEL_RIGHT_PAD).align(Align.left);
 		addEvasion(root, false, buf);
 		root.row();
 	}
@@ -306,7 +306,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		text.append(String.valueOf(health), color);
 		text.append("/");
 		text.append(String.valueOf(full));
-		table.add(Descriptions.newStringLabel(sty, text.presentWithMarkup(markup)));
+		table.add(Descriptions.newLabel(sty, text.presentWithMarkup(markup)));
 	}
 
 	private Cell<Actor> addLineFirstCell(Table table, Actor actor) {
@@ -316,12 +316,12 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 
 	private void addSpecial(Table root, String text, Color color) {
 		row();
-		root.add(newStringLabel(sty, markup, text, color)).colspan(colspan).align(Align.left);
+		root.add(newLabel(sty, markup, text, color)).colspan(colspan).align(Align.left);
 	}
 
 	private void addSpecial(Table root, IColoredString<Color> text) {
 		row();
-		root.add(newStringLabel(sty, markup, text)).colspan(colspan).align(Align.left);
+		root.add(newLabel(sty, markup, text)).colspan(colspan).align(Align.left);
 	}
 
 	private /* @Nullable */ Weapon getWeapon(/* @Nullable */ IAnimate animate, boolean fstOrSecond) {
@@ -343,7 +343,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		if (sum == null)
 			root.add();
 		else
-			root.add(newStringLabel(sty, sum));
+			root.add(newLabel(sty, sum));
 	}
 
 	private static /* @Nullable */ String getSum(List<Short> buf) {

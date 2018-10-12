@@ -24,7 +24,7 @@ public class WorldSave implements Serializable {
 	 */
 	public int posy;
 
-	/** Data that is game specific */
+	/** Data that is game specific. An instance of RVEWorldSave for RVE */
 	public Object gameSpecific;
 
 	/** Cells of the world map that have been seen */

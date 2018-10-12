@@ -13,6 +13,10 @@ public class TextureNameProvider {
 		return leftOrRight ? "chevron_left_disabled.png" : "chevron_right_disabled.png";
 	}
 
+	public String getFullyTransparent() {
+		return "fully_transparent.png";
+	}
+
 	public String getPixmap() {
 		return "pixmap.png";
 	}

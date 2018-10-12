@@ -158,7 +158,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 			/* Not won the whole game, going to rewards */
 			final Save<I, Color> save = game.toSave();
 			assert save.wsave != null;
-			return new RewardsScreen<I, Color>(toScreenInput(), save, player);
+			return new RewardsScreen<I>(toScreenInput(), save, player, game.getStableRNG());
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

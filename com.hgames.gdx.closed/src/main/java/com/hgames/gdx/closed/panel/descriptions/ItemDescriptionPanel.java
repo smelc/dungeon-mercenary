@@ -1,6 +1,6 @@
 package com.hgames.gdx.closed.panel.descriptions;
 
-import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newStringLabel;
+import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newLabel;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -171,11 +171,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 			/* Damage */
 			if (addDamageLabel)
-				addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Damage")));
+				addLineFirstCell(newLabel(sty, msgs.bundle_get("Damage")));
 			final IDamage damage = weapon.getDamage();
 			final IColoredString<Color> text = textOfDamage(damage);
 			addLevel(hcc, text, vanillaLevel, true);
-			table.add(Descriptions.newStringLabel(sty, markup, text));
+			table.add(Descriptions.newLabel(sty, markup, text));
 		}
 
 		protected void add(ItemWithRunics item) {
@@ -203,11 +203,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			final IDamage reduction = item.getDamageReduction();
 			{
 				/* Protection */
-				addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Protection")));
+				addLineFirstCell(newLabel(sty, msgs.bundle_get("Protection")));
 				final IColoredString<Color> damageText = textOfDamage(reduction);
 				final int vanillaLevel = item.getVanillaLevel();
 				addLevel(hcc, damageText, vanillaLevel, true);
-				table.add(Descriptions.newStringLabel(sty, markup, damageText));
+				table.add(Descriptions.newLabel(sty, markup, damageText));
 			}
 
 			{
@@ -215,11 +215,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				final int evasionMalus = item.getArmorKind().getEvasionMalus();
 				if (0 != evasionMalus) {
 					table.row();
-					addLineFirstCell(newStringLabel(sty, msgs.evasion(true)));
+					addLineFirstCell(newLabel(sty, msgs.evasion(true)));
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(evasionMalus));
-					table.add(Descriptions.newStringLabel(sty, markup, text));
+					table.add(Descriptions.newLabel(sty, markup, text));
 				}
 			}
 		}
@@ -234,11 +234,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				if (meleeReduction != 0) {
 					/* Melee evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.melee(false) + ")");
-					addLineFirstCell(Descriptions.newStringLabel(sty, markup, buf));
+					addLineFirstCell(Descriptions.newLabel(sty, markup, buf));
 					buf.clear();
 					buf.append(String.valueOf(meleeReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					table.add(Descriptions.newStringLabel(sty, markup, buf));
+					table.add(Descriptions.newLabel(sty, markup, buf));
 					buf.clear();
 				}
 				table.row();
@@ -246,11 +246,11 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				if (rangedReduction != 0) {
 					/* Ranged evasion */
 					buf.append(msgs.evasion(true) + " (" + msgs.rangedAttacks() + ")");
-					addLineFirstCell(Descriptions.newStringLabel(sty, markup, buf));
+					addLineFirstCell(Descriptions.newLabel(sty, markup, buf));
 					buf.clear();
 					buf.append(String.valueOf(rangedReduction));
 					addLevel(hcc, buf, item.getVanillaLevel(), true);
-					table.add(Descriptions.newStringLabel(sty, markup, buf));
+					table.add(Descriptions.newLabel(sty, markup, buf));
 					buf.clear();
 				}
 			}
@@ -267,14 +267,14 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				final int parry = item.getParry();
 				if (0 != parry) {
 					table.row();
-					addLineFirstCell(newStringLabel(sty, msgs.evasion(true)));
+					addLineFirstCell(newLabel(sty, msgs.evasion(true)));
 					final IColoredString<Color> text = IColoredString.Impl.<Color>create();
 					/* Not a boost, not colorizing */
 					text.append(String.valueOf(parry));
 					final int vanillaLevel = item.getVanillaLevel();
 					if (0 != vanillaLevel)
 						addLevel(hcc, text, vanillaLevel, true);
-					table.add(Descriptions.newStringLabel(sty, markup, text));
+					table.add(Descriptions.newLabel(sty, markup, text));
 				}
 			}
 
@@ -282,7 +282,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				/* Specials */
 				if (item.getWeaponKind().isTwoHanded()) {
 					table.row();
-					final Label label = Descriptions.newStringLabel(sty, msgs.twoHanded(true));
+					final Label label = Descriptions.newLabel(sty, msgs.twoHanded(true));
 					label.setColor(Descriptions.getPropertyColor(hcc));
 					table.add(label).colspan(colspan);
 				}
@@ -308,7 +308,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				boolean colorize, IMarkup<Color> markup) {
 			final IColoredString<Color> text = IColoredString.Impl.create();
 			addLevel(hcc, text, level, colorize);
-			return Descriptions.newStringLabel(sty, markup, text);
+			return Descriptions.newLabel(sty, markup, text);
 		}
 
 		private static IColoredString<Color> textOfDamage(IDamage damage) {
@@ -341,9 +341,9 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 			table.row();
 			final IMessages msgs = game.getMessages();
-			addLineFirstCell(newStringLabel(sty, msgs.bundle_get("Runic")));
-			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Probability")));
-			addLineMiddleCell(newStringLabel(sty, msgs.bundle_get("Effect")));
+			addLineFirstCell(newLabel(sty, msgs.bundle_get("Runic")));
+			addLineMiddleCell(newLabel(sty, msgs.bundle_get("Probability")));
+			addLineMiddleCell(newLabel(sty, msgs.bundle_get("Effect")));
 
 			int done = 0;
 
@@ -380,7 +380,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			left.append(msgs.presentRunicKind(rkind));
 
 			table.row();
-			table.add(newStringLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
+			table.add(newLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
 					.padRight(sty.textFont.getSpaceWidth());
 			final StringBuilder probaString = new StringBuilder();
 			probaString.append(String.valueOf(proba));
@@ -389,7 +389,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			case SHIELD: { probaString.append(" ").append(msgs.bundle_get("at_shield_block")); break; }
 			case ARMOR: case RING: case SPELL: case WEAPON: break;
 			}
-			table.add(newStringLabel(sty, probaString.toString())).padRight(sty.textFont.getSpaceWidth());
+			table.add(newLabel(sty, probaString.toString())).padRight(sty.textFont.getSpaceWidth());
 			addRunicEffect(rkind, level);
 			table.row();
 		}
@@ -437,7 +437,7 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			if (text == null) { assert false; return; }
 
 			assert !text.isEmpty();
-			final Label label = newStringLabel(sty, text);
+			final Label label = newLabel(sty, text);
 			label.setWrap(true);
 			final float prefWidth = getMaxWidth() / 2;
 			label.setWidth(prefWidth);

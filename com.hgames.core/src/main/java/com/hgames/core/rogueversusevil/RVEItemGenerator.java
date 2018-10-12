@@ -1,6 +1,7 @@
 package com.hgames.core.rogueversusevil;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 
 import com.hgames.core.item.IItemGenerator;
@@ -50,8 +51,8 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		return Collections.emptyList();
 	}
 
-	public List<List<Item>> getRewards(IRNG stable, RVELevelIdentifier depth_, int nbLists) {
-		final List<List<Item>> items = Lists.newArrayListWithExpectedSize(nbLists);
+	public List<List<Item>> getItemsForRewardsScreen(IRNG stable, RVEDungeonKind dungeon, int nbLists) {
+		final List<List<Item>> result = Lists.newArrayListWithExpectedSize(nbLists);
 		{
 			/* First batch */
 			final List<Item> fst = Lists.newArrayList();
@@ -63,11 +64,31 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 				fst.add(getPotionRandomly(stable));
 		}
 		final int bound = nbLists * 6;
-		final List<List<Item>> nexts = Lists.newArrayListWithExpectedSize(bound);
-		while (nexts.size() < bound)
-			nexts.add(generateRewards(stable, depth_));
-		items.addAll(nexts); // FIXME temporary
-		return items;
+		{
+			final List<List<Item>> nexts = Lists.newArrayListWithExpectedSize(bound);
+			while (nexts.size() < bound)
+				nexts.add(generateRewards(stable, dungeon));
+			float gsum = 0;
+			final int sz = nexts.size();
+			for (int i = 0; i < sz; i++) {
+				final List<Item> list = nexts.get(i);
+				gsum += (float) goodness(list) / (float) list.size();
+			}
+			final float mean = gsum / sz;
+			Collections.sort(nexts, new Comparator<List<Item>>() {
+				@Override
+				public int compare(List<Item> o1, List<Item> o2) {
+					final int goodness1 = goodness(o1);
+					final int goodness2 = goodness(o1);
+					final float diff1 = Math.abs(mean - goodness1);
+					final float diff2 = Math.abs(mean - goodness2);
+					return Float.compare(diff1, diff2);
+				}});
+			int i = 0;
+			while (result.size() < nbLists && i < nexts.size())
+				result.add(nexts.get(i++));
+		}
+		return result;
 	}
 
 	@Override
@@ -163,11 +184,11 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		}
 	}
 
-	private List<Item> generateRewards(IRNG stable, RVELevelIdentifier depth) {
+	private List<Item> generateRewards(IRNG stable, RVEDungeonKind dungeon) {
 		final List<Item> result = Lists.newArrayList();
 		final int nbWAS = 1 + (stable.nextInt(10) == 0 ? 1 : 0);
 		int nbItems = 1;
-		switch (depth.toDungeonKind()) {
+		switch (dungeon) {
 		case EVIL:
 			assert false;
 			break;
@@ -185,8 +206,9 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 			nbItems += 3;
 			break;
 		}
+		final RVELevelIdentifier first = dungeon.toStartingLevel();
 		for (int i = 0; i < nbWAS && result.size() < nbItems; i++) {
-			final Item item = getWeaponArmorOrShield(stable, depth);
+			final Item item = getWeaponArmorOrShield(stable, first);
 			if (item == null) assert false;
 			else result.add(item);
 		}
@@ -212,8 +234,10 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		}
 	}
 
-	private static int goodness(IRunics runics) {
+	private static int goodness(/*@Nullable*/ IRunics runics) {
 		int result = 0;
+		if (runics == null)
+			return 0;
 		for (RunicKind rkind : RunicKind.values())
 			result += runics.getLevel(rkind);
 		return result;
@@ -257,6 +281,14 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 			return 2;
 		}
 		throw Exceptions.newUnmatchedISE(category);
+	}
+
+	private static int goodness(List<Item> items) {
+		final int sz = items.size();
+		int goodness = 0;
+		for (int i = 0; i < sz; i++)
+			goodness += goodness(items.get(i));
+		return goodness;
 	}
 
 	private static int goodness(SpellKind skind) {

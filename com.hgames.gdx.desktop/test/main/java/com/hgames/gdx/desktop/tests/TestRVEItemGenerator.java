@@ -61,10 +61,10 @@ public class TestRVEItemGenerator {
 	public void test() {
 		final RVEItemGenerator generator =  new RVEItemGenerator(title.getFoundry());
 		final IRNG stable = new DefaultRNG();
-		for (RVELevelIdentifier rveID : title.getAllLevelIDs()) {
-			if (rveID.toDungeonKind() == RVEDungeonKind.EVIL) continue; // To avoid breaking assertions
-			final List<List<Item>> rewards = generator.getRewards(stable, rveID, 1);
-			System.out.println("Printing rewards at depth: " + rveID);
+		for (RVEDungeonKind dungeon : RVEDungeonKind.values()) {
+			if (dungeon == RVEDungeonKind.EVIL) continue; // To avoid breaking assertions
+			final List<List<Item>> rewards = generator.getItemsForRewardsScreen(stable, dungeon, 4);
+			System.out.println("Printing rewards at depth: " + dungeon);
 			for (List<Item> items : rewards)
 				printItems(items);
 		}
