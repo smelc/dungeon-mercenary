@@ -17,6 +17,9 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.input.IKeysInterpretation;
+import com.hgames.core.level.colors.ColorTheme;
+import com.hgames.core.level.colors.IPixelsTheme;
+import com.hgames.core.level.colors.PixelsTheme;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.messages.english.EnglishMessages;
@@ -30,6 +33,7 @@ import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
@@ -59,6 +63,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	private final HColorCenter<T> hcc;
 
 	private final IPlatformDependent<I> ipd;
+	private /*@Nullable*/ PixelsBackend pixelsBackend;
 
 	public AbstractScreen(ScreenInput<I, T> si) {
 		super(si.toSquidScreenInput());
@@ -142,6 +147,49 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	@Override
 	public final HPanelBuilder getPanelBuilder() {
 		return (HPanelBuilder) ipb;
+	}
+
+	/**
+	 * @param colorTheme
+	 * @param cwidth
+	 * 			The cell width to use or anything negative for a default
+	 * @param cheight
+	 * 			The cell height to use or anything negative for a default
+	 */
+	public final PixelsBackend getPixelsBackend(final ColorTheme colorTheme, final int cwidth,
+			final int cheight) {
+		if (getIPlatformDependent().isBackendAsciiOrPixels()) {
+			assert false;
+			return null;
+		} else {
+			final int width = cwidth < 0 ? getCellSize() : cwidth;
+			final int height = cheight < 0 ? getCellSize() : cheight;
+			boolean build = pixelsBackend == null;
+			build |= pixelsBackend != null && !pixelsBackend.getPixelsTheme().getColorTheme().equals(colorTheme);
+			build |= pixelsBackend != null && pixelsBackend.getCellPixelsWidth() != width;
+			build |= pixelsBackend != null && pixelsBackend.getCellPixelsHeight() != height;
+			if (build) {
+				/* Initialize it */
+				final IPixelsTheme theme = new PixelsTheme(colorTheme);
+				pixelsBackend = new PixelsBackend(assetManager, getTitle()) {
+					@Override
+					public int getCellPixelsWidth() {
+						return width;
+					}
+
+					@Override
+					public int getCellPixelsHeight() {
+						return height;
+					}
+
+					@Override
+					public IPixelsTheme getPixelsTheme() {
+						return theme;
+					}
+				};
+			}
+			return pixelsBackend;
+		}
 	}
 
 	@Override

@@ -92,9 +92,9 @@ public abstract class PixelsBackend implements IPixelsBackend {
 		batch.setColor(1, 1, 1, 1);
 	}
 
-	protected abstract int getCellPixelsHeight();
+	public abstract int getCellPixelsHeight();
 
-	protected abstract int getCellPixelsWidth();
+	public abstract int getCellPixelsWidth();
 
-	protected abstract IPixelsTheme getPixelsTheme();
+	public abstract IPixelsTheme getPixelsTheme();
 }

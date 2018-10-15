@@ -7,6 +7,8 @@ import com.hgames.core.backend.tiles.Tile;
  */
 public interface IPixelsTheme {
 
+	public ColorTheme getColorTheme();
+
 	/**
 	 * @param tile
 	 * @return The interpretation of {@code tile} according to this theme

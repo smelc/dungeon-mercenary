@@ -1,5 +1,10 @@
 dependencies {
-        compile project(":SquidLib")
-        compile project(":com.hgames.rhogue")
-        compile project(":com.hgames.lib")
+    compile project(":SquidLib")
+    compile project(":com.hgames.rhogue")
+    compile project(":com.hgames.lib")
+
+    testCompile "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
+    testCompile 'junit:junit:4.12'
 }
+
+sourceSets.test.java.srcDirs += 'src/test/java'

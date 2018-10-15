@@ -5,12 +5,17 @@ import com.hgames.core.backend.tiles.Tile;
 /**
  * @author smelC
  */
-class PixelsTheme implements IPixelsTheme {
+public final class PixelsTheme implements IPixelsTheme {
 
 	protected final ColorTheme theme;
 
-	PixelsTheme(ColorTheme theme) {
+	public PixelsTheme(ColorTheme theme) {
 		this.theme = theme;
+	}
+
+	@Override
+	public ColorTheme getColorTheme() {
+		return theme;
 	}
 
 	@Override

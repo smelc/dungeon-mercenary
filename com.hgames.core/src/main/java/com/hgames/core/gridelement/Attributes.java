@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 
@@ -24,6 +25,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.core.player.Skill;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
@@ -48,6 +50,8 @@ public final class Attributes implements Serializable {
 	public boolean seenWhiteGhost = false;
 
 	private /* @Nullable */EnumMap<EffectKind, HEffect> effects;
+
+	private /*@Nullable*/ EnumSet<Skill> skills;
 
 	private static final long serialVersionUID = 8695496608895037935L;
 
@@ -98,6 +102,13 @@ public final class Attributes implements Serializable {
 	 */
 	public final void addLastingEffect(EffectKind k) {
 		addEffect(k);
+	}
+
+	/** @return Whether something changed */
+	public boolean addSkill(Skill skill) {
+		if (skills == null)
+			skills = EnumSet.noneOf(Skill.class);
+		return skills.add(skill);
 	}
 
 	/**
@@ -295,6 +306,10 @@ public final class Attributes implements Serializable {
 
 	public boolean hasEffect(EffectKind tek) {
 		return 0 < getLevel(tek);
+	}
+
+	public boolean hasSkill(Skill skill) {
+		return skills != null && skills.contains(skill);
 	}
 
 	public boolean justAdded(EffectKind tek) {

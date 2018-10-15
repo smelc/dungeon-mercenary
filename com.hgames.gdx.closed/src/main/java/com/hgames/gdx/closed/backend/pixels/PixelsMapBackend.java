@@ -77,17 +77,17 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		final SizeManager szm = game.getSizeManager();
 		this.core = new PixelsBackend(game.gameScreen.getAssetManager(), game.getTitle()) {
 			@Override
-			protected int getCellPixelsHeight() {
+			public int getCellPixelsHeight() {
 				return szm.cellPixelsHeight;
 			}
 
 			@Override
-			protected int getCellPixelsWidth() {
+			public int getCellPixelsWidth() {
 				return szm.cellPixelsWidth;
 			}
 
 			@Override
-			protected IPixelsTheme getPixelsTheme() {
+			public IPixelsTheme getPixelsTheme() {
 				return game.getColorCenter().getPixelsTheme();
 			}
 		};

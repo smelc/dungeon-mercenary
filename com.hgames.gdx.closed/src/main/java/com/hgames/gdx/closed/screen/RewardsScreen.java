@@ -6,21 +6,22 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
-import com.hgames.core.persistent.RVEWorldSave;
+import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.persistent.Save;
-import com.hgames.core.rogueversusevil.RVEItemGenerator;
+import com.hgames.core.player.Skill;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.UI;
+import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
+import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -52,39 +53,15 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
 		root.setWidth(width);
-
-		final HTitle<I> title = getTitle();
+		final float height = ssm.screenHeight;
 
 		getTextFont().getData().markupEnabled |= true;
 		getTitleFont().getData().markupEnabled |= true;
 
-		I levelID = null;
-		if (animate.hasLevel()) {
-			final Level<?, ?> level = animate.getLevel();
-			final ILevelIdentifier levelID_ = level.getIdentifier();
-			@SuppressWarnings("unchecked")
-			final I iLevelID = (I) levelID_;
-			levelID = iLevelID;
-			final IItemGenerator<I> ig = save.lg.getItemGenerator(levelID);
-			switch (title.getKind()) {
-			case DM:
-				assert false;
-				break;
-			case RVE:
-				final RVEWorldSave rsave = (RVEWorldSave) save.wsave.gameSpecific;
-				final RVELevelIdentifier rveLevelID = (RVELevelIdentifier) levelID;
-				final RVEItemGenerator rveIG = (RVEItemGenerator) ig;
-				/* Theoretically we should redo the Save here, because we alter the stable rng */
-				// 4 possible lists of items per reward
-				rewards = rsave.getRewards(stable, rveIG, rveLevelID.toDungeonKind(), nbRewards * 4);
-				break;
-			}
-		}
-		else
-			levelID = null;
+		final List<List<Skill>> slines = Skill.byLines();
 
 		for (int i = 0; i < nbRewards; i++) {
-			addReward(root, width, i + 1);
+			addReward(root, width, ssm.screenHeight, i + 1, nbRewards, slines);
 			root.row();
 		}
 
@@ -146,20 +123,42 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		throw Utils.newUnmatchedTitle(title);
 	}
 
-	private void addReward(Table root, float width, int idx) {
+	private void addReward(Table root, float totalWidth, float totalHeight, int idx, int nbRewards, List<List<Skill>> skillLines) {
 		{
 			final String text = msgs.bundle_get("Reward") + " #" + String.valueOf(idx);
 			final Label label = UI.newLabel(getTitleFont(), markup, text, getTitleColor());
-			root.add(label).prefWidth(width / 4);
+			root.add(label).prefWidth(totalWidth / 4);
 		}
 		{
-			final Table menu = new Table();
-			final TextButton but1 = new TextButton(msgs.bundle_get("Items"), getTextButtonStyle());
-			final TextButton but2 = new TextButton(msgs.bundle_get("Skills"), getTextButtonStyle());
-			menu.add(but1);
-			menu.row();
-			menu.add(but2);
-			root.add(menu).prefWidth(width / 4);
+			final int nbSkillLines = skillLines.size();
+			int maxLineSize = 0;
+			{
+				for (int i = 0; i < nbSkillLines; i++)
+					maxLineSize = Math.max(skillLines.get(i).size(), maxLineSize);
+			}
+			final float skillsTableWidth = (totalWidth / 4) * 3;
+			final int skillWidth = getCellSize() * 2; // (int) Math.floor(skillsTableWidth / maxLineSize);
+			final int skillHeight = skillWidth;
+			final PixelsBackend backend = getPixelsBackend(ColorTheme.GREY_CASTLE, skillWidth, skillHeight);
+
+			final Table skills = new Table();
+			skills.defaults().align(Align.left);
+			for (int i = 0; i < nbSkillLines; i++) {
+				System.out.println("Adding line " + i);
+				final List<Skill> line = skillLines.get(i);
+				final int lineSize = line.size();
+				for (int j = 0; j < lineSize; j++) {
+					System.out.println("Adding skill " + j + " in line " + i);
+					final Skill skill = line.get(j);
+					final StandaloneTileActor actor = new StandaloneTileActor(backend, skill.toTile());
+					actor.setSize(skillWidth, skillHeight);
+					final boolean lastInLine = j == (lineSize - 1);
+					skills.add(actor).prefWidth(skillWidth).colspan(lastInLine ? 1 : maxLineSize - lineSize);
+				}
+				skills.row();
+			}
+			skills.setSize(skillsTableWidth, nbSkillLines * skillHeight);
+			root.add(skills).prefWidth(skillsTableWidth); // .prefHeight(totalHeight / nbRewards);
 		}
 	}
 
