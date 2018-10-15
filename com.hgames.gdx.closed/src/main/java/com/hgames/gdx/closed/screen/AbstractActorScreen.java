@@ -20,6 +20,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.hgames.core.Global;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -27,6 +28,7 @@ import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.input.ScrollPaneInputListener;
 import com.hgames.gdx.closed.widget.FadeOutLabel;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -69,7 +71,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		final float width = ssm.screenWidth;
 		final int cellSize = getCellSize();
 		final HAssetManager ham = getAssetManager();
-		final boolean debug = false;
+		final boolean debug = true;
 
 		/* Build master */
 		master = buildMaster();
@@ -93,7 +95,13 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			masterPrefHeight = master.getHeight();
 		}
 		final ScrollPane scroller;
-		if (masterAvailableWidth < masterPrefWidth || masterAvailableHeight < masterPrefHeight) {
+		final boolean hScrollNeed = masterAvailableWidth < masterPrefWidth;
+		final boolean vScrollNeed = masterAvailableHeight < masterPrefHeight;
+		if (hScrollNeed || vScrollNeed) {
+			if (hScrollNeed)
+				Global.infoLog(Tags.LAYOUT, "Horizontal scroller needed: " + masterAvailableWidth + "<" + masterPrefWidth);
+			if (vScrollNeed)
+				Global.infoLog(Tags.LAYOUT, "Vertical scroller needed: " + masterAvailableHeight + "<" + masterPrefHeight);
 			/* ScrollPane needed */
 			scroller = new ScrollPane(master);
 			UI.installScrollPaneStyle(ham, scroller, cellSize, cellSize);
