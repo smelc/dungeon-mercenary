@@ -3,12 +3,12 @@ package com.hgames.gdx.closed.screen;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.hgames.core.Utils;
-import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ColorTheme;
@@ -44,7 +44,6 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	@Override
 	protected Actor buildMaster() {
 		final Table root = new Table();
-		root.defaults().spaceBottom(getTextFont().getLineHeight());
 		final int nbRewards = getNbRewards();
 
 		final ScreenSizeManager ssm = getScreenSizeManager();
@@ -147,23 +146,18 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 			skills.row();
 		}
 
-		root.add(skills);
+		final BitmapFont titleFont = getTitleFont();
+		final Cell<Table> skillsCell = root.add(skills);
+		final float padding = titleFont.getLineHeight();
+		if (1 < idx)
+			skillsCell.padTop(padding);
 		root.row();
 
 		{
 			final String text = msgs.bundle_get("Reward") + " #" + String.valueOf(idx);
-			final Label label = UI.newLabel(getTitleFont(), markup, text, getTitleColor());
-			root.add(label).prefWidth(totalWidth).colspan(nbSkillLines);
+			final Label label = UI.newLabel(titleFont, markup, text, getTitleColor());
+			root.add(label).colspan(nbSkillLines).padTop(padding);
 		}
-	}
-
-	private TextButtonStyle getTextButtonStyle() {
-		final TextButtonStyle sty = new TextButtonStyle();
-		sty.font = getTextFont();
-		final HColorCenter<Color> hcc = getColorCenter();
-		sty.checkedFontColor = hcc.getFocusColor();
-		sty.disabledFontColor = hcc.getDisabledButtonColor();
-		return sty;
 	}
 
 }
