@@ -10,7 +10,7 @@ import com.hgames.core.color.ForestColors;
 import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.color.MudColors;
 import com.hgames.core.color.UndeadDesolationGridColors;
-import com.hgames.core.game.IQuestGenerator;
+import com.hgames.core.game.AbstractQuestsGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
@@ -31,7 +31,7 @@ import squidpony.squidmath.IRNG;
  * @author smelC
  * @see QuestKind
  */
-class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>, Serializable {
+class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsGenerator<I> implements Serializable {
 
 	private transient HTitle<I> title;
 
@@ -159,14 +159,6 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 		return dones;
 	}
 
-	private static final int AC_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
-	private static final int DR_MAX_DEPTH = ForestColors.END_DEPTH;
-	private static final int GK_MAX_DEPTH = 6;
-	private static final int GQ_MAX_DEPTH = 5;
-	private static final int PG_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH;
-	private static final int SW_MAX_DEPTH = MudColors.END_DEPTH;
-	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
-
 	/**
 	 * @param grandMix
 	 *            Quests planned so far.
@@ -175,7 +167,8 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 	 * @return Against which bound to roll {@code 0} on the random number generator.
 	 *         The smaller the more likely. 1 means 100% success.
 	 */
-	private int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk) {
+	@Override
+	protected int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk) {
 		switch (title.getKind()) {
 		case RVE:
 			assert false;
@@ -342,6 +335,14 @@ class DMQuestGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>
 		}
 		throw Utils.newUnmatchedTitle(title);
 	}
+
+	private static final int AC_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
+	private static final int DR_MAX_DEPTH = ForestColors.END_DEPTH;
+	private static final int GK_MAX_DEPTH = 6;
+	private static final int GQ_MAX_DEPTH = 5;
+	private static final int PG_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH;
+	private static final int SW_MAX_DEPTH = MudColors.END_DEPTH;
+	private static final int VC_MAX_DEPTH = UndeadDesolationGridColors.END_DEPTH;
 
 	/**
 	 * @param qk

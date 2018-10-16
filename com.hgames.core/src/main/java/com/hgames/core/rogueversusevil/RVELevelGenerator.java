@@ -124,14 +124,13 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 	}
 
 	@Override
-	public ArrayList<SpecialRoomCreator<RVELevelIdentifier, T>> getSpecialRoomCreators(IRNG stable,
+	public /*@Nullable*/ ArrayList<SpecialRoomCreator<RVELevelIdentifier, T>> getSpecialRoomCreators(IRNG stable,
 			RVELevelIdentifier depth) {
 		return null;
 	}
 
 	@Override
 	public List<Statue> getStableStatues(IRNG stable, RVELevelIdentifier depth) {
-		// There are no sprites for statues in tiny dungeon (MISSING-TILE)
 		return Collections.emptyList();
 	}
 

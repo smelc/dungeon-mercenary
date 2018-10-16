@@ -3,6 +3,7 @@ package com.hgames.core.gridelement.wall;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.Positioned;
+import com.hgames.core.Utils;
 import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
@@ -20,6 +21,7 @@ import com.hgames.core.monster.IGuardable;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.status.WetKind;
 import com.hgames.core.status.Wetable;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
@@ -38,7 +40,7 @@ import squidpony.squidmath.IRNG;
 public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 
 	/**
-	 * The element that spawns when the statue crasks, or null if not a cracking
+	 * The element that spawns when the statue cracks, or null if not a cracking
 	 * statue; or null if cracked already.
 	 */
 	private IAnimate animate;
@@ -80,7 +82,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	}
 
 	/**
-	 * @return The description of this statue.
+	 * @return The description of this statue. Also used for display in RVE.
 	 */
 	public StatueDescription getDescription() {
 		return desc;
@@ -143,8 +145,27 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(Tile.VANILLA_WALL);
-		stack.push(Tile.STATUE);
+		final HTitle<?> title = stack.getTitle();
+		switch (title.getKind()) {
+		case DM:
+			stack.push(Tile.VANILLA_WALL);
+			stack.push(Tile.STATUE_0);
+			return;
+		case RVE:
+			stack.push(Tile.FLOOR);
+			if (desc == null) {
+				assert false;
+				stack.push(Tile.STATUE_0);
+			} else {
+				switch (desc) {
+				case DESC1: stack.push(Tile.STATUE_0); break;
+				case DESC2: stack.push(Tile.STATUE_1); break;
+				case DESC3: stack.push(Tile.STATUE_2); break;
+				}
+			}
+			return;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override

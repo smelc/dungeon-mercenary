@@ -168,7 +168,7 @@ public enum Tile {
 	/** Stairs up */
 	STAIR_UP, STAIR_UP_GREY, STAIR_UP_MUD,
 	/** Statue */
-	STATUE,
+	STATUE_0, STATUE_1, STATUE_2,
 	/** A tomb */
 	TOMB,
 	/** A torch */

@@ -46,7 +46,12 @@ public class TileMachine implements ITileMachine {
 		this.title = title;
 	}
 
-	public boolean invariant() {
+	@Override
+	public final HTitle<?> getTitle() {
+		return title;
+	}
+
+	public final boolean invariant() {
 		final Set<Tile> tiles = EnumSet.noneOf(Tile.class);
 		boolean result = true;
 		for (Potion potion : Potion.values()) {
@@ -59,7 +64,7 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void push(Tile tile) {
+	public final void push(Tile tile) {
 		if (current == null)
 			Global.errLog(Tags.RENDER, "Cannot draw tile: " + tile);
 		else
@@ -67,7 +72,7 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void pushAnimate(IAnimate animate) {
+	public final void pushAnimate(IAnimate animate) {
 		final MKind mkind = animate.getMonsterKind();
 		if (mkind == MKind.PLAYER)
 			push(Tile.MONSTER_SWORDMAN_BLUE);
@@ -76,12 +81,12 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void pushBarrel(BarrelKind barrelKind) {
+	public final void pushBarrel(BarrelKind barrelKind) {
 		push(Tile.BARREL);
 	}
 
 	@Override
-	public void pushBloodSpatter(int level, BloodSpatterLevel pref) {
+	public final void pushBloodSpatter(int level, BloodSpatterLevel pref) {
 		if (level == 0 || pref == BloodSpatterLevel.NONE)
 			return;
 		final Tile tile;
@@ -96,18 +101,18 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void pushBookshelf(Bookshelf bs) {
+	public final void pushBookshelf(Bookshelf bs) {
 		push(bs.getItem() == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED);
 	}
 
 	@Override
-	public void pushDoor(IDoor door) {
+	public final void pushDoor(IDoor door) {
 		// (MISSING-TILE) closed door
 		push(Tile.DOOR_OPENABLE);
 	}
 
 	@Override
-	public void pushGrassNeighbors(int bits) {
+	public final void pushGrassNeighbors(int bits) {
 		switch (title.getKind()) {
 		case DM:
 			if (0 < bits)
@@ -121,7 +126,7 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void pushItem(Item item) {
+	public final void pushItem(Item item) {
 		switch (item.getItemKind()) {
 		case ARMOR:
 			push(getArmorTile((Armor) item));
@@ -158,7 +163,7 @@ public class TileMachine implements ITileMachine {
 		throw Utils.newUnmatchedISE(item.getItemKind());
 	}
 
-	public void pushRightPartElement(InRightPartElement rpe, IPixelsDrawingConfiguration cdc) {
+	public final void pushRightPartElement(InRightPartElement rpe, IPixelsDrawingConfiguration cdc) {
 		switch (rpe.getRightPartKind()) {
 		case ALTAR:
 		case BOOKSHELF:
@@ -185,7 +190,7 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public void pushStair(Stair stair) {
+	public final void pushStair(Stair stair) {
 		final StairKind stairKind = stair.getStairKind();
 		push(Tile.VANILLA_WALL);
 		switch (stairKind) {
@@ -205,7 +210,7 @@ public class TileMachine implements ITileMachine {
 		throw Exceptions.newUnmatchedISE(stairKind);
 	}
 
-	public void setCurrentStack(TileStack current) {
+	public final void setCurrentStack(TileStack current) {
 		this.current = current;
 	}
 

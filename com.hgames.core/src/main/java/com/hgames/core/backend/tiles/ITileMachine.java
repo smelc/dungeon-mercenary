@@ -8,11 +8,14 @@ import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.persistent.BloodSpatterLevel;
+import com.hgames.core.title.HTitle;
 
 /**
  * @author smelC
  */
 public interface ITileMachine {
+
+	public HTitle<?> getTitle();
 
 	public void push(Tile tile);
 

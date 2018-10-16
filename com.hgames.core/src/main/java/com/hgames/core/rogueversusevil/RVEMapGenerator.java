@@ -4,6 +4,7 @@ import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.title.TitleKind;
+import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 
 import squidpony.squidgrid.Direction;
@@ -60,7 +61,21 @@ public final class RVEMapGenerator extends SkeletalMapGenerator<RVELevelIdentifi
 
 	@Override
 	protected int getGrassPercentage(IRNG stable, RVELevelIdentifier depth) {
-		return stable.between(10, 31);
+		switch (depth.toDungeonKind()) {
+		case KOBOLDS:
+			/* Grass is nice */
+			return stable.between(10, 31);
+		case EVIL:
+		case GOBLINS:
+		case OGRES_N_TROLLS:
+		case ORCS:
+		case RATS:
+		case UNDEAD_EASY:
+		case UNDEAD_HARD:
+			/* Grass untested or not nice */
+			return 0;
+		}
+		throw Exceptions.newUnmatchedISE(depth.toDungeonKind());
 	}
 
 	@Override
