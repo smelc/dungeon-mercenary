@@ -72,6 +72,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	protected AbstractScreen<I, Color> getNext0() {
 		final HTitle<I> title = getTitle();
 		assert title.useWorldMap();
+		alterStateForWorldMapScreen(); /* In a method, to highlight it */
 		final ScreenInput<I, Color> si = toScreenInput();
 		return new WorldMapScreen<I>(si, this.save, this.save.wsave);
 	}
@@ -160,4 +161,15 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		}
 	}
 
+
+	// Should match WorldMapScreen::isValidSave
+	private void alterStateForWorldMapScreen() {
+		animate.setLevel(null); // Forget Level, required by WorldMapScreen
+		if (save.depthToLevel != null)
+			save.depthToLevel.clear(); // We're going to a new streak of dungeons
+		if (save.toAddToNewDepth != null)
+			save.toAddToNewDepth.clear();
+		if (save.scheduler != null)
+			save.scheduler.clear();
+	}
 }

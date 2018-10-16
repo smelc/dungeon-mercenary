@@ -175,8 +175,11 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		this.itemPresenter = new ItemPresenter<T>(this);
 		this.stable = gi.stable;
 
+		final boolean booting = save == null || getCurrentLevel() == null;
+
 		final List<IAnimate> players = getPlayerService().getPlayers(false);
-		if (save == null) {
+		if (booting) {
+			assert scheduler.isEmpty();
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);
@@ -190,9 +193,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		assert this.lg != null;
 		assert this.lg.isInitialized();
 
-		if (save == null) {
+		if (booting) {
 			/* Create the first level */
 			final I firstIdent = gi.first;
+			assert firstIdent != null : "First level should be set when save is null or when starting streak of dungeons";
 			colorCenter.setLevelColors(lg.getGridColors(firstIdent));
 			final LevelInput<I, T> li = buildLevelInput(firstIdent);
 			final Level<I, T> first = new Level<I, T>(li, lg, stable, global.detailRNG, firstIdent);
@@ -271,7 +275,9 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	@SuppressWarnings("unchecked")
 	@Override
 	public final/* @Nullable */Level<I, T> getCurrentLevel() {
-		return (Level<I, T>) getPlayerService().getPlayers(false).get(0).getLevel();
+		final PlayerService ps = getPlayerService();
+		final IAnimate fplayer = ps.getFirstPlayer(false);
+		return fplayer.hasLevel() ? (Level<I, T>) fplayer.getLevel() : null;
 	}
 
 	@Override
@@ -1015,7 +1021,11 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		public final AchievementsAndHighScoresCenter ac;
 		/** The size of cells */
 		public final int desiredMapCellSize;
-		/** The identifier of the first level */
+		/**
+		 * The identifier of the first level <b>in this connected streak of
+		 * dungeons</b>. Only used when there's no save or if the player has no level, to
+		 * find the first level
+		 */
 		public final I first;
 		public final Global global;
 		public final boolean headless;

@@ -23,6 +23,12 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 	/** @return Whether falling this level makes you fall into the abyss and die */
 	public boolean fallIntoTheAbyss(I levelID);
 
+	/**
+	 * It's unlikely that new callers should be added
+	 * 
+	 * @return The level to use when starting a game. */
+	public I getFirstLevel();
+
 	public Foundry getFoundry();
 
 	public HMonstersFactory getHatchery();

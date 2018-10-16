@@ -106,6 +106,10 @@ public class LevelColorsBuilder {
 		redCarpetBG.add(c);
 	}
 
+	public ColorTheme getTheme() {
+		return theme;
+	}
+
 	public void setDoorFG(IColor c) {
 		doorsFG = c;
 	}

@@ -71,6 +71,12 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 	}
 
 	@Override
+	public RVELevelIdentifier getFirstLevel() {
+		assert false : "First level should be taken from world map in RVE";
+		return RVELevelIdentifier.RATS1;
+	}
+
+	@Override
 	public TitleKind getKind() {
 		return TitleKind.RVE;
 	}

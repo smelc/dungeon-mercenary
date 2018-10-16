@@ -31,6 +31,7 @@ import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.actor.UniformActor;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
@@ -351,9 +352,10 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 			return new StartupScreen<I>(toScreenInput());
 		else {
 			final PlayerInput playerInput = new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen);
-			assert !getTitle().useWorldMap();
-			return new GameScreen<I>(toScreenInput(), /* no save */ null, /* no world save */ null,
-					Lists.newSingletonArrayList(playerInput));
+			final HTitle<I> title = getTitle();
+			assert !title.useWorldMap();
+			return new GameScreen<I>(toScreenInput(), title.getFirstLevel(), /* no save */ null,
+					/* no world save */ null, Lists.newSingletonArrayList(playerInput));
 		}
 	}
 

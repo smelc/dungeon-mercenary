@@ -106,7 +106,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 					 * creating it here.
 					 */
 					assert wsave == null != useWorldMap;
-					return new GameScreen<I>(si, save, wsave, null);
+					return new GameScreen<I>(si, /* because should be useless */ null, save, wsave, null);
 				}
 			}
 		}

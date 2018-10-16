@@ -78,7 +78,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			/* @Nullable */ WorldSave wsave) {
 		super(si);
 		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
-		this.save = save == null || save.isWorldOnly() ? null : null;
+		this.save = save == null || save.isWorldOnly() ? null : save;
 		/* Take WorldSave from Save if available, otherwise initialize it */
 		final boolean alloc;
 		if (wsave == null) {
@@ -93,6 +93,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			this.wsave = wsave;
 			alloc = false;
 		}
+		assert isValidSave(save);
 		assert this.wsave != null;
 		this.needSave = alloc; /* Because WorldMap will have filled wsave with initial data */
 	}
@@ -219,7 +220,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			final List<PlayerInput> pinput = save == null
 					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))
 					: null;
-			return new GameScreen<I>(toScreenInput(), save, wsave, pinput);
+			return new GameScreen<I>(toScreenInput(), dungeon, save, wsave, pinput);
 		}
 
 		/* If going to the GameScreen, don't forget to give the wsave */
@@ -335,6 +336,21 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 				return menus == null || !menus.isDisplayingPanel();
 			}
 		};
+	}
+
+	// Should match RewardsScreen::alterStateForWorldMapScreen
+	private static boolean isValidSave(Save<?, ?> save) {
+		if (save == null || save.isWorldOnly())
+			return true;
+		if (save.nbPlayersWithALevelSet() != 0)
+			return false;
+		if (save.depthToLevel != null && !save.depthToLevel.isEmpty())
+			return false;
+		if (save.toAddToNewDepth != null && !save.toAddToNewDepth.isEmpty())
+			return false;
+		if (save.scheduler != null && !save.scheduler.isEmpty())
+			return false;
+		return true;
 	}
 
 	private final /* non-static */ class WorldMapUIService extends MenusManager

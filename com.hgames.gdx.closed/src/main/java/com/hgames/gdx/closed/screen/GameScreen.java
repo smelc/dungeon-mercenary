@@ -28,11 +28,9 @@ import com.hgames.gdx.closed.ColorArrayBuilder;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.array.ArrayBuilder;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
-import com.hgames.rhogue.title.LinearTitle;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.IRNG;
@@ -71,8 +69,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 * @param players
 	 *            The players to use. Nullity should be opposite from save.
 	 */
-	public GameScreen(ScreenInput<I, Color> si, /* @Nullable */Save<I, Color> save, /* @Nullable */ WorldSave wsave,
-			/* @Nullable */ List<PlayerInput> players) {
+	public GameScreen(ScreenInput<I, Color> si, /*@Nullable*/ I startingLevel, /* @Nullable */Save<I, Color> save,
+			/* @Nullable */ WorldSave wsave, /* @Nullable */ List<PlayerInput> players) {
 		super(si);
 
 		assert save == null || !save.isWorldOnly();
@@ -99,8 +97,8 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			lg.reinit(title, textMapInAssetsLoader);
 		}
 		final GameInput<I, Color> gi = new GameInput<I, Color>(title, msgs, rng, global, si.screenSize, getCellSize(),
-				getStatusPanelDirection(ipd, title), getArrayBuilder(), getColorCenter(), lg,
-				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
+				getStatusPanelDirection(ipd, title), getArrayBuilder(), getColorCenter(), lg, startingLevel,
+				si.ipd.getAchievementsAndHighScoresCenter(), players, headless);
 		this.game = generateGame(gi, save);
 		setInputProcessor();
 		game.go(!ipd.isBackendAsciiOrPixels(), save != null, save == null, true);
@@ -122,7 +120,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		final IPlatformDependent<I> ipd = getIPlatformDependent();
 		final GameInput<I, Color> gi = new GameInput<I, Color>(game, msgs, si.screenSize, getCellSize(),
 				getStatusPanelDirection(ipd, title), getArrayBuilder(), getColorCenter(),
-				getFirstLevelIdentifier(title), si.ipd.getAchievementsAndHighScoresCenter(), headless);
+				game.getCurrentLevel().getIdentifier(), si.ipd.getAchievementsAndHighScoresCenter(), headless);
 		GDXGame<I> gset = null;
 		final Save<I, Color> save = game.toSave();
 		/* Restoring a Game, no need to set the world save; it's unused by GDXGame */
@@ -272,22 +270,6 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		}
 		/* Giving up */
 		throw Utils.newLevelBuildingFailure(bound);
-	}
-
-	// This method is intentionally NOT in HTitle because it is bad practice
-	// to depend on it. Here it is REALLY needed.
-	private I getFirstLevelIdentifier(HTitle<I> title) {
-		switch (title.getKind()) {
-		case DM:
-			@SuppressWarnings("unchecked")
-			final LinearTitle<I> linear = (LinearTitle<I>) title;
-			return linear.getFirst();
-		case RVE:
-			@SuppressWarnings("unchecked")
-			final I omaFirst = (I) RVELevelIdentifier.RATS1;
-			return omaFirst;
-		}
-		throw Exceptions.newUnmatchedISE(title.getKind());
 	}
 
 	private void prepareGame(final GDXGame<I> g) {

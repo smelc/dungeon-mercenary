@@ -53,6 +53,12 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 		this.toSchedule = new LinkedList<>();
 	}
 
+	public void clear() {
+		toSchedule.clear();
+		reentrantSchedules.clear();
+		assert isEmpty();
+	}
+
 	public void setPool(HPool pool) {
 		this.pool = pool;
 	}
@@ -201,6 +207,14 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 	 */
 	public void execute(IEvent e) {
 		run(e);
+	}
+
+	public boolean isEmpty() {
+		for (Bucket bucket : toSchedule) {
+			if (!bucket.isEmpty())
+				return false;
+		}
+		return reentrantSchedules.isEmpty();
 	}
 
 	public boolean isPlayerTurnNext() {

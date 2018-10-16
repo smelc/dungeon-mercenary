@@ -44,8 +44,7 @@ public final class RVEMapGenerator extends SkeletalMapGenerator<RVELevelIdentifi
 	@Override
 	protected void configureDungeonGenerator(IRNG stable, RVELevelIdentifier depth, DungeonGenerator dg) {
 		super.configureDungeonGenerator(stable, depth, dg);
-		// (MISSING-TILE-TINY) It's there actually, but it doesn't look
-		// like shallow water
+		// Shallow is there actually, but it doesn't look good
 		dg.setAllowShallowWater(false);
 	}
 

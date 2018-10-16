@@ -5,7 +5,9 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
+import com.hgames.core.color.MudColors;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
@@ -20,6 +22,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 
 import squidpony.squidmath.IRNG;
@@ -52,7 +55,24 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 
 	@Override
 	public LevelColorsBuilder getGridColors(RVELevelIdentifier depth) {
-		return new GreyCastleGridColors();
+		switch (depth.toDungeonKind()) {
+		case EVIL:
+		case GOBLINS:
+			break;
+		case KOBOLDS:
+			return new MudColors();
+		case OGRES_N_TROLLS:
+		case ORCS:
+			break;
+		case RATS:
+			return new GreyCastleGridColors();
+		case UNDEAD_EASY:
+		case UNDEAD_HARD:
+			break;
+		}
+		final LevelColorsBuilder result = new GreyCastleGridColors();
+		Global.errLog(Tags.GAME, "Using default color theme for level " + depth + ": " + result.getTheme() + ". Please specify it explicitly.");
+		return result;
 	}
 
 	@Override

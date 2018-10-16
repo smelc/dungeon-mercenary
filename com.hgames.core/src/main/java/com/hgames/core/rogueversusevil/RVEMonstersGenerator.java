@@ -6,13 +6,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.core.Global;
 import com.hgames.core.generation.SkeletalMonstersGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
@@ -52,7 +53,13 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		case OGRES_N_TROLLS3:
 		case ORCS1:
 		case ORCS2:
-		case RATS1:
+			break;
+		case RATS1: {
+			final EnumMultiset<MKind> idents = EnumMultiset.noneOf(MKind.class);
+			idents.multiAdd(MKind.RAT, 12);
+			idents.add(MKind.SKELETON);
+			return MGGBuilder.list(idents);
+		}
 		case UNDEAD_EASY1:
 		case UNDEAD_EASY2:
 		case UNDEAD_HARD1:
@@ -63,12 +70,10 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		case UNDEAD_HARD6:
 		case UNDEAD_HARD7:
 		case UNDEAD_HARD8:
-			final EnumMultiset<MKind> idents = EnumMultiset.noneOf(MKind.class);
-			idents.multiAdd(MKind.RAT, 12);
-			idents.add(MKind.SKELETON);
-			return MGGBuilder.list(idents);
+			break;
 		}
-		throw Exceptions.newUnmatchedISE(depth);
+		Global.errLog(Tags.GAME, "No monsters generator for dungeon " + depth + "!");
+		return MGGBuilder.list(EnumMultiset.noneOf(MKind.class));
 	}
 
 	@Override

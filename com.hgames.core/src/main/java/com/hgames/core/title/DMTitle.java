@@ -145,6 +145,11 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	}
 
 	@Override
+	public IntegerLevelIdentifier getFirstLevel() {
+		return getFirst();
+	}
+
+	@Override
 	public TitleKind getKind() {
 		return TitleKind.DM;
 	}
