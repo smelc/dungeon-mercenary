@@ -22,8 +22,6 @@ public class DesktopLauncher {
 	 */
 	@SuppressWarnings({ "rawtypes", "unused" })
 	public static void main(String[] args) {
-		assert staticChecks();
-
 		try {
 			System.out.println("desktop main is starting.");
 			LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
@@ -39,6 +37,7 @@ public class DesktopLauncher {
 			final PlatformDependent<?> ipd = new AndroidOrDesktopPlatformDependent(args);
 
 			final HTitle title = ipd.getTitle();
+			assert staticChecks(title);
 			final String titleName = title.getName();
 			System.out.println("Found title: " + titleName);
 			config.title = titleName;
@@ -53,13 +52,13 @@ public class DesktopLauncher {
 		}
 	}
 
-	private static boolean staticChecks() {
+	private static boolean staticChecks(HTitle<?> title) {
 		assert AIForAll.staticCheck();
 		// GridIteratorsTest.main(null);
 		// LevelGeneratorTest.main(1, false);
 		// EnglishMessagesTests.main(null);
 		// EnglishDescriptionsTest.main(null);
-		assert new TileMachine().invariant();
+		assert new TileMachine(title).invariant();
 		return true;
 	}
 

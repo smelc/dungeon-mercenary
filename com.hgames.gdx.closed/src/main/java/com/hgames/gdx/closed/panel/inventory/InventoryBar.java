@@ -94,7 +94,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the ascii backend");
 
 		this.pixmap = GDXUtils.createTexture(null);
-		this.tileMachine = new StandaloneTileMachine();
+		this.tileMachine = new StandaloneTileMachine(game.getScreen().getTitle());
 		this.topLevelActor = this; /* the default */
 
 		final int cellPixelsWidth = game.getCellPixelsWidth();

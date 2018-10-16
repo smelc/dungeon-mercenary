@@ -130,6 +130,8 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final int skillHeight = skillWidth;
 		final PixelsBackend backend = getPixelsBackend(ColorTheme.GREY_CASTLE, skillWidth, skillHeight);
 
+		final HTitle<I> title = getTitle();
+
 		final Table skills = new Table();
 		for (int cur = maxLineSize - 1; 0 <= cur; cur--) {
 			for (int i = 0; i < nbSkillLines; i++) {
@@ -139,7 +141,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 					/* Line doesn't extend that far, add placeholder */
 					skills.add();
 				} else {
-					final StandaloneTileActor actor = new StandaloneTileActor(backend, skill.toTile());
+					final StandaloneTileActor actor = new StandaloneTileActor(title, backend, skill.toTile());
 					actor.setSize(skillWidth, skillHeight);
 					skills.add(actor).prefWidth(skillWidth).prefHeight(skillHeight);
 				}

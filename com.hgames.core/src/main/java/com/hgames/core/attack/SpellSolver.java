@@ -248,7 +248,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	/** @return Whether the spell was cast. */
 	protected boolean solveBloodLust() {
 		final IAnimate chosen = genericSolveDefensiveSpell(com.hgames.lib.color.Colors.RED,
-				game.isBackendAsciiOrPixels() ? null : StandaloneTileMachine.create(Tile.SKILL_BLOOD_LUST),
+				game.isBackendAsciiOrPixels() ? null : StandaloneTileMachine.create(game.getTitle(), Tile.SKILL_BLOOD_LUST),
 				EffectKind.BLOOD_LUST, true);
 		if (chosen == null)
 			return attacker.isPlayer();
@@ -760,7 +760,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			final char sym = Constants.SHIELD;
 			final boolean createLight = true;
 			final StandaloneTileMachine tiles = game.isBackendAsciiOrPixels() ? null
-					: StandaloneTileMachine.create(Tile.FIREBALL_1);
+					: StandaloneTileMachine.create(game.getTitle(), Tile.FIREBALL_1);
 			animation = new IAnimation.Slide(attackerLevel, attackerCoord, tiles, sym, offensiveColor, targetCoord,
 					createLight);
 			affector = new FireboltOrSlayingCellAffector<I, T>(game, this, offensiveColor,
@@ -1170,7 +1170,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						if (ascii)
 							addInfo(msgs.somethingUselessHappens(filteredChosen), ic);
 						else if (chosen.hasLevel()) {
-							final StandaloneTileMachine machine = StandaloneTileMachine.create(Tile.SKILL_PROTECTION);
+							final StandaloneTileMachine machine = StandaloneTileMachine.create(game.getTitle(), Tile.SKILL_PROTECTION);
 							machine.push(Tile.SKILL_X_RED);
 							addAnimation(new IAnimation.Tint(chosen, ic, machine, Boolean.FALSE));
 						}
@@ -1211,7 +1211,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						? IAnimation.Sequence.createNineSparks(level, targetCoord, ic, game.getDetailRNG(),
 								filterWalls.booleanValue())
 						: new IAnimation.Tint(level, targetCoord, ic,
-								StandaloneTileMachine.create(Tile.SKILL_PROTECTION), filterWalls);
+								StandaloneTileMachine.create(game.getTitle(), Tile.SKILL_PROTECTION), filterWalls);
 				addAnimation(anim);
 			}
 		}
@@ -1377,7 +1377,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 					addAnimation(IAnimation.Sequence.createNineSparks(level, skeleton_c, hcc.toIColor(color),
 							game.getDetailRNG(), false));
 			} else
-				addAnimation(new IAnimation.Tint(level, skeleton_c, StandaloneTileMachine.create(Tile.SKILL_SKULL),
+				addAnimation(new IAnimation.Tint(level, skeleton_c, StandaloneTileMachine.create(game.getTitle(), Tile.SKILL_SKULL),
 						Boolean.FALSE));
 		}
 		return true;
@@ -1728,7 +1728,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						affected);
 				pixelTarget = null;
 			} else {
-				final StandaloneTileMachine machine = StandaloneTileMachine.forVampirised(affected);
+				final StandaloneTileMachine machine = StandaloneTileMachine.forVampirised(game.getTitle(), affected);
 				pixelTarget = new IAnimation.Tint(spellTarget, color, machine);
 			}
 		} else if (casterVisible) {
@@ -1738,7 +1738,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			pixelTarget = null;
 		if (!ascii) {
 			final IAnimation pixelCaster = casterVisible
-					? new IAnimation.Tint(attacker, color, StandaloneTileMachine.forVampiriser(), Boolean.FALSE)
+					? new IAnimation.Tint(attacker, color, StandaloneTileMachine.forVampiriser(game.getTitle()), Boolean.FALSE)
 					: null;
 			/* create returns null if both arguments are null, intended */
 			addAnimation(IAnimation.Sequence.create(pixelTarget, pixelCaster));

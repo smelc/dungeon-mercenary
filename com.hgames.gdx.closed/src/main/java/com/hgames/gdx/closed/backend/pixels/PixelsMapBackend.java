@@ -31,6 +31,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
@@ -72,10 +73,12 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	public PixelsMapBackend(final GDXGame<?> game) {
 		super(game);
-		this.ldrawer = new PixelsLayersDrawer<Color>();
+		final HTitle<?> title = game.getTitle();
+
+		this.ldrawer = new PixelsLayersDrawer<Color>(title);
 
 		final SizeManager szm = game.getSizeManager();
-		this.core = new PixelsBackend(game.gameScreen.getAssetManager(), game.getTitle()) {
+		this.core = new PixelsBackend(game.gameScreen.getAssetManager(), title) {
 			@Override
 			public int getCellPixelsHeight() {
 				return szm.cellPixelsHeight;

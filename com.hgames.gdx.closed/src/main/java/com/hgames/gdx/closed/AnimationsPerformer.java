@@ -422,7 +422,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 				}
 			}
 			tinter = cc.get(b.color);
-			machine = b.tile == null ? null : StandaloneTileMachine.create(b.tile);
+			machine = b.tile == null ? null : StandaloneTileMachine.create(game.getTitle(), b.tile);
 			skipTint = b.notVisibleByPlayers;
 			break;
 		}

@@ -494,13 +494,14 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final IMessages msgs = game.getMessages();
 		final boolean ascii = game.isBackendAsciiOrPixels();
+		final HTitle<I> title = game.getTitle();
 
 		if (suckedAE.isImmuneTo(RunicKind.VAMPIRISM, true)) {
 			if (visibleByPlayersFOV(suckedAE)) {
 				if (ascii)
 					addInfo(msgs.fooIsUnaffectedByBlah(suckedAE, RunicKind.VAMPIRISM, item, suckingAE));
 				else
-					addAnimation(new IAnimation.Tint(suckedAE, StandaloneTileMachine.forVampirised(false)));
+					addAnimation(new IAnimation.Tint(suckedAE, StandaloneTileMachine.forVampirised(title, false)));
 			}
 			return;
 		}
@@ -522,11 +523,11 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final IAnimation go = visibleByPlayersFOV(suckedAE) ?
 				(ascii ? IAnimation.Tint.create(level, suckedAE.toCoord(), vcolor, false)
-					: new IAnimation.Tint(suckedAE, StandaloneTileMachine.forVampirised(true)))
+					: new IAnimation.Tint(suckedAE, StandaloneTileMachine.forVampirised(title, true)))
 				: null;
 		final IAnimation back = visibleByPlayersFOV(suckingAE) ?
 				(ascii ? IAnimation.Tint.create(level, suckingAE.toCoord(), vcolor, false)
-					: new IAnimation.Tint(suckingAE, StandaloneTileMachine.forVampiriser()))
+					: new IAnimation.Tint(suckingAE, StandaloneTileMachine.forVampiriser(title)))
 				: null;
 		/* create returns null if both 'go' and 'back' are null, intended */
 		addAnimation(IAnimation.Sequence.create(go, back));

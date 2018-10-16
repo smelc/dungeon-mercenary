@@ -19,9 +19,11 @@ import com.hgames.gdx.closed.assets.TileToTextureRegion;
  */
 public abstract class PixelsBackend implements IPixelsBackend {
 
+	protected final HTitle<?> title;
 	private final TileToTextureRegion<Tile> tile2TextureRegion;
 
 	public PixelsBackend(HAssetManager ham, HTitle<?> title) {
+		this.title = title;
 		this.tile2TextureRegion = ham.getTileToTextureRegion(title);
 	}
 
@@ -32,7 +34,7 @@ public abstract class PixelsBackend implements IPixelsBackend {
 
 	@Override
 	public Actor createStandaloneActor(IAnimate animate) {
-		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
+		final StandaloneTileMachine tileMachine = new StandaloneTileMachine(title);
 		tileMachine.pushAnimate(animate);
 		final Actor acteur = new StandaloneTileActor(this, tileMachine);
 		return acteur;
@@ -40,7 +42,7 @@ public abstract class PixelsBackend implements IPixelsBackend {
 
 	@Override
 	public Actor createStandaloneActor(Item item) {
-		final StandaloneTileMachine tileMachine = new StandaloneTileMachine();
+		final StandaloneTileMachine tileMachine = new StandaloneTileMachine(title);
 		tileMachine.pushItem(item);
 		final Actor acteur = new StandaloneTileActor(this, tileMachine);
 		return acteur;

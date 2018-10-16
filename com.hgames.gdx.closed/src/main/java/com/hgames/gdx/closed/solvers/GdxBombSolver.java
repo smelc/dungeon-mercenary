@@ -51,7 +51,7 @@ public final class GdxBombSolver<I extends ILevelIdentifier, T> extends BombSolv
 		if (game.isBackendAsciiOrPixels())
 			tiles = null;
 		else {
-			tiles = new StandaloneTileMachine();
+			tiles = new StandaloneTileMachine(game.getTitle());
 			tiles.pushItem(item);
 		}
 		subSolver.solve(planter, planter.toCoord(), tiles, Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)), where);

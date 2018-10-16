@@ -63,6 +63,7 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.panel.IStatusPanel;
 import com.hgames.core.persistent.BloodSpatterLevel;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.title.HTitle;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
@@ -136,7 +137,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	public StatusPanel(GDXGame<?> game, IAnimate player, List<InRightPartElement> externalHighlights) {
 		this.game = game;
-		this.vertical = game.getTitle().useVerticalStatusPanel();
+		final HTitle<?> title = game.getTitle();
+		this.vertical = title.useVerticalStatusPanel();
 		this.player = player;
 		this.externalHighlights = externalHighlights;
 		this.columns = new ArrayList<ArrayList<InRightPartElement>>(4);
@@ -145,7 +147,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			this.tileStack = null;
 			this.pixelsDrawingConfig = null;
 		} else {
-			final TileMachine tileMachine_ = new TileMachine();
+			final TileMachine tileMachine_ = new TileMachine(title);
 			final TileStack stack = new TileStack.Impl();
 			tileMachine_.setCurrentStack(stack);
 

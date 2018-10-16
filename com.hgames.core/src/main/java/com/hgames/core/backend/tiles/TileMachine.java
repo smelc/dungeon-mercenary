@@ -29,6 +29,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.BloodSpatterLevel;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
@@ -37,7 +38,13 @@ import com.hgames.rhogue.Tags;
  */
 public class TileMachine implements ITileMachine {
 
+	protected final HTitle<?> title;
+
 	private TileStack current;
+
+	public TileMachine(HTitle<?> title) {
+		this.title = title;
+	}
 
 	public boolean invariant() {
 		final Set<Tile> tiles = EnumSet.noneOf(Tile.class);
@@ -101,8 +108,16 @@ public class TileMachine implements ITileMachine {
 
 	@Override
 	public void pushGrassNeighbors(int bits) {
-		if (0 < bits)
-			push(getGrass(bits));
+		switch (title.getKind()) {
+		case DM:
+			if (0 < bits)
+				push(getAutoTiledGrass(bits));
+			return;
+		case RVE:
+			push(Tile.GRASS);
+			return;
+		}
+		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override
@@ -194,7 +209,7 @@ public class TileMachine implements ITileMachine {
 		this.current = current;
 	}
 
-	private Tile getGrass(int neighborsBits) {
+	private Tile getAutoTiledGrass(int neighborsBits) {
 		switch (neighborsBits) {
 		case 1:
 			return Tile.GRASS_BORDER_EXCEPT_NORTH;

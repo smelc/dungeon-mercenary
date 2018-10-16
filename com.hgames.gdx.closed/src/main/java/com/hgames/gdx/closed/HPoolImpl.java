@@ -11,7 +11,6 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.attack.MonsterSpellTargetChooser;
-import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.Item;
@@ -76,17 +75,6 @@ public class HPoolImpl implements HPool {
 	};
 	private final HashSetPool<Coord> scPool = new HashSetPool<Coord>(Coord.class);
 	private final EnumSetPool<FloorAttribute> sfaPool = new EnumSetPool<FloorAttribute>(FloorAttribute.class);
-
-	private final Pool<StandaloneTileMachine> stmPool = new Pool<StandaloneTileMachine>() {
-		@Override
-		protected StandaloneTileMachine newObject() {
-			if (Global.DEBUG)
-				Global.infoLog(Tags.MEMORY, "Allocating a " + StandaloneTileMachine.class.getSimpleName());
-			final StandaloneTileMachine result = new StandaloneTileMachine();
-			assert result.getStack().isEmpty();
-			return result;
-		}
-	};
 
 	private final EnumSetPool<Team> stPool = new EnumSetPool<Team>(Team.class);
 
@@ -213,12 +201,6 @@ public class HPoolImpl implements HPool {
 	@Override
 	public void freeST(EnumSet<Team> o) {
 		stPool.free(o);
-	}
-
-	@Override
-	public void freeSTM(StandaloneTileMachine o) {
-		o.clear();
-		stmPool.free(o);
 	}
 
 	@Override
@@ -368,13 +350,6 @@ public class HPoolImpl implements HPool {
 	public EnumSet<Team> obtainST() {
 		final EnumSet<Team> result = stPool.obtain();
 		assert result.isEmpty();
-		return result;
-	}
-
-	@Override
-	public StandaloneTileMachine obtainSTM() {
-		final StandaloneTileMachine result = stmPool.obtain();
-		assert result.getStack().isEmpty();
 		return result;
 	}
 

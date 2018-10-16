@@ -1,5 +1,7 @@
 package com.hgames.core.backend.tiles;
 
+import com.hgames.core.title.HTitle;
+
 /**
  * @author smelC
  */
@@ -7,7 +9,8 @@ public class StandaloneTileMachine extends TileMachine {
 
 	private final TileStack stack;
 
-	public StandaloneTileMachine() {
+	public StandaloneTileMachine(HTitle<?> title) {
+		super(title);
 		this.stack = new TileStack.Impl();
 		setCurrentStack(stack);
 	}
@@ -24,21 +27,21 @@ public class StandaloneTileMachine extends TileMachine {
 		return stack;
 	}
 
-	public static StandaloneTileMachine create(Tile tile) {
-		final StandaloneTileMachine result = new StandaloneTileMachine();
+	public static StandaloneTileMachine create(HTitle<?> title, Tile tile) {
+		final StandaloneTileMachine result = new StandaloneTileMachine(title);
 		result.push(tile);
 		return result;
 	}
 
-	public static StandaloneTileMachine forVampirised(boolean affected) {
-		final StandaloneTileMachine result = new StandaloneTileMachine();
+	public static StandaloneTileMachine forVampirised(HTitle<?> title, boolean affected) {
+		final StandaloneTileMachine result = new StandaloneTileMachine(title);
 		result.push(Tile.SKILL_BLOOD);
 		if (!affected)
 			result.push(Tile.SKILL_X_RED);
 		return result;
 	}
 
-	public static StandaloneTileMachine forVampiriser() {
-		return create(Tile.SKILL_BLOOD_RED);
+	public static StandaloneTileMachine forVampiriser(HTitle<?> title) {
+		return create(title, Tile.SKILL_BLOOD_RED);
 	}
 }

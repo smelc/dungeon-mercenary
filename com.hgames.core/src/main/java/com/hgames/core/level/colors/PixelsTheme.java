@@ -47,7 +47,8 @@ public final class PixelsTheme implements IPixelsTheme {
 			return Tile.BOULDER_GREY;
 		/* Grasses */
 		case GRASS:
-			return Tile.GRASS_GREEN;
+			if (theme == ColorTheme.GREY_CASTLE) return Tile.GRASS_GREEN;
+			else return Tile.GRASS_MUD_THEME;
 		case GRASS_BORDER_NORTH:
 			return Tile.GRASS_GREEN_BORDER_NORTH;
 		case GRASS_BORDER_EAST:

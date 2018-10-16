@@ -61,7 +61,7 @@ public final class GdxPotionSolver<I extends ILevelIdentifier, T> extends Potion
 		if (game.isBackendAsciiOrPixels())
 			tiles = null;
 		else {
-			tiles = new StandaloneTileMachine();
+			tiles = new StandaloneTileMachine(game.getTitle());
 			tiles.pushItem(item);
 		}
 		subSolver.solve(ae, ae.toCoord(), tiles, item.toDraw(), hcc.toIColor(hcc.getFGColor(item)), where);

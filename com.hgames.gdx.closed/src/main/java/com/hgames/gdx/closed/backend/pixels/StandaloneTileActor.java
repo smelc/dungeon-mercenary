@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.title.HTitle;
 
 /**
  * An actor that displays a {@link StandaloneTileMachine}.
@@ -33,9 +34,9 @@ public class StandaloneTileActor extends Actor {
 	 * @param pixelsMapBackend
 	 * @param tile
 	 */
-	public StandaloneTileActor(IPixelsBackend pixelsMapBackend, Tile tile) {
+	public StandaloneTileActor(HTitle<?> title, IPixelsBackend pixelsMapBackend, Tile tile) {
 		this.pixelsBackend = pixelsMapBackend;
-		this.tileMachine = StandaloneTileMachine.create(tile);
+		this.tileMachine = StandaloneTileMachine.create(title, tile);
 	}
 
 	@Override

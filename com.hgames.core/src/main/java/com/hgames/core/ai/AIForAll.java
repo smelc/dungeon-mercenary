@@ -1187,7 +1187,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	private StandaloneTileMachine toTiles(RangedWeaponKind rwk) {
 		if (game.isBackendAsciiOrPixels())
 			return null;
-		final StandaloneTileMachine result = new StandaloneTileMachine();
+		final StandaloneTileMachine result = new StandaloneTileMachine(game.getTitle());
 		/* XXX Could use other symbols */
 		switch (rwk) {
 		case BOW:

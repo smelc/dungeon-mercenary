@@ -9,6 +9,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -30,8 +31,8 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	/**
 	 * @param game
 	 */
-	public PixelsLayersDrawer() {
-		this.tileMachine = new TileMachine();
+	public PixelsLayersDrawer(HTitle<?> title) {
+		this.tileMachine = new TileMachine(title);
 	}
 
 	public void dispose() {
