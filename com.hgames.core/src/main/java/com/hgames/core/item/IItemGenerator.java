@@ -108,24 +108,6 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		}
 
 		@Override
-		public Item getReward(IRNG stable, I depth) {
-			final int i = stable.nextInt(5);
-			switch (i) {
-			case 0:
-				return getWeapon(stable, depth);
-			case 1:
-				return getShield(stable, depth);
-			case 2:
-				return getArmor(stable, depth);
-			case 3:
-			case 4:
-				return getSingleRunic(stable);
-			}
-			Global.errLog(Tags.GENERATION, "Unmatched index in IItemGenerator.Skeleton.getReward(RNG): " + i);
-			return null;
-		}
-
-		@Override
 		public /* @Nullable */ Item getRandom(IRNG stable, I depth) {
 			final ItemKind ik = getNextItemKind(stable, depth);
 			return getOne(stable, ik, depth);

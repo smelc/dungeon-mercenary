@@ -196,9 +196,22 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 	}
 
 	@Override
+	/* Rewards are not counted, since they are hard to obtain */
 	public Item getReward(IRNG stable, I depth) {
-		/* Rewards are not counted, since they are hard to obtain */
-		return super.getReward(stable, depth);
+		final int i = stable.nextInt(5);
+		switch (i) {
+		case 0:
+			return getWeapon(stable, depth);
+		case 1:
+			return getShield(stable, depth);
+		case 2:
+			return getArmor(stable, depth);
+		case 3:
+		case 4:
+			return getSingleRunic(stable);
+		}
+		Global.errLog(Tags.GENERATION, "Unmatched index in " + getClass().getSimpleName() + "::getReward");
+		return null;
 	}
 
 	@Override

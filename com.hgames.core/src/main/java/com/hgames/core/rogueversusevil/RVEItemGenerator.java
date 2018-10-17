@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
+import com.hgames.core.Global;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -24,6 +25,7 @@ import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.IRNG;
 
@@ -89,6 +91,23 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 				result.add(nexts.get(i++));
 		}
 		return result;
+	}
+
+	@Override
+	public Item getReward(IRNG stable, RVELevelIdentifier depth) {
+		final int i = stable.nextInt(4);
+		switch (i) {
+		case 0:
+			return getWeapon(stable, depth);
+		case 1:
+			return getShield(stable, depth);
+		case 2:
+			return getArmor(stable, depth);
+		case 3:
+			return getSpell(stable, depth);
+		}
+		Global.errLog(Tags.GENERATION, "Unmatched index in " + getClass().getSimpleName() + "::getReward");
+		return null;
 	}
 
 	@Override

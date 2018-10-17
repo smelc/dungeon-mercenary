@@ -339,7 +339,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		monsters.addAll(placedMonsters);
 		if (acceptsQuests) {
 			final ArrayList<IAnimate> acc = pool.obtainALA();
-			placement.placeGoblinThroneRoom(pool, lg, hatchery, iig, dprepper, acc, questsDone);
+			placement.placeGoblinThroneRoom(levelInput.title, pool, lg, hatchery, iig, dprepper, acc, questsDone);
 			// inamovible.addAll(acc);
 			monsters.addAll(acc);
 			pool.freeALA(acc);

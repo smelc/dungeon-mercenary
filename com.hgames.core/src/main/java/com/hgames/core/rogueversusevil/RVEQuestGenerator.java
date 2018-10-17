@@ -34,15 +34,20 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 	@Override
 	protected int questProbability(EnumMultiset<QuestKind> grandMix, RVELevelIdentifier depth_, QuestKind qk) {
 		switch (qk) {
-		case GOBLIN_KING:
-		case GOBLIN_QUEEN:
-			return 0;
 		case ABANDONED_THRONE_ROOM:
-		case ASSASSIN_CORRIDOR:
-		case CEMETERY:
-		case CLOSING_ROOM_TRAP:
-		case CRACKING_STATUE:
-		case DEFENDED_REWARD:
+			switch (depth_.toDungeonKind()) {
+			case GOBLINS:
+			case KOBOLDS:
+			case RATS:
+			case UNDEAD_EASY:
+				return 1; // grandMix.contains(qk) ? 0 : 3;
+			case EVIL:
+			case OGRES_N_TROLLS:
+			case ORCS:
+			case UNDEAD_HARD:
+				return 0;
+			}
+			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
 		case INVOKE_EVIL_CELL:
 			switch (depth_.toDungeonKind()) {
 			case RATS:
@@ -58,6 +63,13 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 				return 4; /* 25 */
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
+		case ASSASSIN_CORRIDOR:
+		case CEMETERY:
+		case CLOSING_ROOM_TRAP:
+		case CRACKING_STATUE:
+		case DEFENDED_REWARD:
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
 		case POISONOUS_AREA:

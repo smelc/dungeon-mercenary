@@ -41,6 +41,7 @@ import com.hgames.core.monster.Monsters;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.ByRef;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -1053,7 +1054,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 	 * @param hatchery
 	 */
 	// TODO Move me to QuestsInstaller
-	boolean placeGoblinThroneRoom(HPool pool, LevelGenerator<I, ?> lg, IMonstersFactory<MKind, IAnimate> hatchery,
+	boolean placeGoblinThroneRoom(HTitle<I> title, HPool pool, LevelGenerator<I, ?> lg, IMonstersFactory<MKind, IAnimate> hatchery,
 			IItemGenerator<I> ig, DungeonPrepper rmap, Collection<IAnimate> acc, EnumMultiset<QuestKind> questsDone) {
 		final I d = level.getIdentifier();
 		final IQuestGenerator<I> qg = lg.getQuestGenerator();
@@ -1084,7 +1085,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				continue;
 			/* The default */
 			redCarpetZone.set(room);
-			if (buildGoblinThroneRoom(pool, hatchery, ig, rmap, room, queen, mustBeAbandoned, redCarpetZone, acc)) {
+			if (buildGoblinThroneRoom(title, pool, hatchery, ig, rmap, room, queen, mustBeAbandoned, redCarpetZone, acc)) {
 				/* Book the room */
 				availables.book(z);
 				final Zone redCarpet = redCarpetZone.get();
@@ -1107,7 +1108,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 	 *            Where to add created monsters.
 	 * @param hatchery
 	 */
-	private boolean buildGoblinThroneRoom(HPool pool, IMonstersFactory<MKind, IAnimate> hatchery, IItemGenerator<I> iig,
+	private boolean buildGoblinThroneRoom(HTitle<I> title, HPool pool, IMonstersFactory<MKind, IAnimate> hatchery, IItemGenerator<I> iig,
 			DungeonPrepper rmap, Rectangle room, boolean queenOrKing, boolean mustBeAbandoned,
 			ByRef<Zone> redCarpetZone, Collection<IAnimate> acc) {
 		if (Global.DEBUG)
@@ -1240,7 +1241,17 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				stable.shuffleInPlace(throneFloor);
 				final int bound = throneFloor.size();
 				final int expectedNbChests = stable.nextInt(3) + 1;
-				Item toPutInChest = abandonedRoom ? null : iig.getReward(stable, level.getIdentifier());
+				Item toPutInChest = null;
+				switch (title.getKind()) {
+				case DM:
+					/* Nothing in abandoned rooms */
+					toPutInChest = abandonedRoom ? null : iig.getReward(stable, level.getIdentifier());
+					break;
+				case RVE:
+					/* Always a reward */
+					toPutInChest = iig.getReward(stable, level.getIdentifier());
+					break;
+				}
 				int placedChests = 0;
 				for (int i = 0; i < bound && placedChests < expectedNbChests; i++) {
 					final Coord floor = throneFloor.get(i);
