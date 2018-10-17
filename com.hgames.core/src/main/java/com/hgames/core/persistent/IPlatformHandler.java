@@ -14,6 +14,8 @@ public interface IPlatformHandler {
 
 	public /*@Nullable*/ String getTextMapFromDisk(String filename);
 
+	public boolean isBackendAsciiOrPixels();
+
 	/** The dual of {@link #getProperties()}. */
 	public void writePreferences(HProperties property);
 

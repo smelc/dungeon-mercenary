@@ -2,12 +2,14 @@ package com.hgames.core.level;
 
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Wall;
@@ -27,6 +29,7 @@ import squidpony.squidai.DijkstraMap;
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.AStarSearch;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -163,6 +166,37 @@ public class LevelMapService implements ILevelMapService {
 			return waterbornMap;
 		}
 		throw Exceptions.newUnmatchedISE(smk);
+	}
+
+	void installPixelsRedCarpet(IRNG detail) {
+		final List<Zone> carpets = level.redCarpetZones;
+		if (carpets == null) return;
+		final int sz = carpets.size();
+		for (int i = 0; i < sz; i++) {
+			final Zone carpet = carpets.get(i);
+			if (carpet == null) { assert false; continue; }
+			for (Coord coord : carpet) {
+				final IMapCell mc = level.getMapCellAt(coord);
+				if (mc == null) { assert false; continue; }
+				switch (mc.getMapCellKind()) {
+				case CHASM:
+					assert false; continue;
+				case WALL:
+					/* Happens (goblin throne room) */
+					continue;
+				case FLOOR:
+					final IMapCell.Floor floor = (IMapCell.Floor) mc;
+					if (floor.decal != null) { Global.errLog(Tags.GENERATION, "Not replacing decal by red carpet"); continue; }
+					final int roll = detail.nextInt(3);
+					switch (roll) {
+					case 0: case 1: floor.decal = Tile.CARPET_RED_PRISTINE; continue;
+					case 2: floor.decal = detail.nextBoolean() ? Tile.CARPET_RED_TAINTED_0 : Tile.CARPET_RED_TAINTED_1; continue;
+					default: assert false; continue;
+					}
+				}
+				throw Utils.newUnmatchedMapCellKind(mc);
+			}
+		}
 	}
 
 	void updateSearchMaps(int x, int y, DungeonSymbol rms) {

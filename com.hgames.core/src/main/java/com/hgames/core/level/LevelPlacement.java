@@ -1170,28 +1170,35 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			if (abandonedRoom) {
 				forbiddenChestLocations = null;
 
-				/* Destroy some of the red carpet */
-				final ArrayList<Coord> shuffle = pool.obtainALC();
-				try {
-					final List<Coord> holyRedCarpet = new ArrayList<Coord>(throneFloor.size() / 3);
-					{
-						/* Take 1/2 of the floor */
-						stable.shuffle(throneFloor, shuffle);
-						final int sz = shuffle.size();
-						for (int i = 0; i < sz; i += 2)
-							holyRedCarpet.add(shuffle.get(i));
+				switch (title.getKind()) {
+				case DM:
+					/* Destroy some of the red carpet */
+					final ArrayList<Coord> shuffle = pool.obtainALC();
+					try {
+						final List<Coord> holyRedCarpet = new ArrayList<Coord>(throneFloor.size() / 3);
+						{
+							/* Take 1/2 of the floor */
+							stable.shuffle(throneFloor, shuffle);
+							final int sz = shuffle.size();
+							for (int i = 0; i < sz; i += 2)
+								holyRedCarpet.add(shuffle.get(i));
+						}
+						shuffle.clear();
+						{
+							/* Take 1/2 of the pillars */
+							stable.shuffle(pillars, shuffle);
+							final int sz = shuffle.size();
+							for (int i = 0; i < sz; i += 2)
+								holyRedCarpet.add(shuffle.get(i));
+						}
+						redCarpetZone.set(new ListZone(holyRedCarpet));
+					} finally {
+						pool.freeALC(shuffle);
 					}
-					shuffle.clear();
-					{
-						/* Take 1/2 of the pillars */
-						stable.shuffle(pillars, shuffle);
-						final int sz = shuffle.size();
-						for (int i = 0; i < sz; i += 2)
-							holyRedCarpet.add(shuffle.get(i));
-					}
-					redCarpetZone.set(new ListZone(holyRedCarpet));
-				} finally {
-					pool.freeALC(shuffle);
+					break;
+				case RVE:
+					/* Don't destroy anything, it looks bad with pixelart */
+					break;
 				}
 			} else {
 				final IMonstersGroupGenerator<MKind, IAnimate> imgg = QuestKind

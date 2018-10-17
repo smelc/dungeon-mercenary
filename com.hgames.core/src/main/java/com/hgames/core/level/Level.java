@@ -356,6 +356,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		assert invariant(levelInput.global);
 
 		mapService.computeNeighborsBits(levelInput.title.getOryxTheme());
+		mapService.installPixelsRedCarpet(detail);
 	}
 
 	public IMoveResolution canGo(Game<?, ?> game, IAnimate e, Direction d, /* @Nullable */ MoveOption moption,
@@ -935,6 +936,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 
 		fovService.reinit(players);
 		mapService.computeNeighborsBits(levelInput.title.getOryxTheme());
+		// mapService.installPixelsRedCarpet(detail); <- not needed, it was saved
 	}
 
 	/**
