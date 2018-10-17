@@ -1,9 +1,7 @@
 package com.hgames.core.dungeonmercenary;
 
-import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -17,11 +15,9 @@ import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
-import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
@@ -32,19 +28,15 @@ import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
-import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
-import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.TitleKind;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
-import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
@@ -275,7 +267,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	}
 
 	@Override
-	public List<Statue> getStableStatues(IRNG stable, I depth) {
+	public int getNumberStableStatues(IRNG stable, I depth) {
 		int nb = 0;
 		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
 			/* There's always a stable statue at depth 1 */
@@ -285,25 +277,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 				/* 8% chance */
 				nb++;
 		}
-		if (nb == 0)
-			return Collections.emptyList();
-
-		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
-		final HMonstersFactory hatchery = title.getHatchery();
-		while (0 < nb) {
-			final MKind mk = MKind.getRandomMonster(stable);
-			final IAnimate animate = hatchery.create(Team.MONSTERS, mk, AIState.WANDERING);
-			assert animate.getTeam() == Team.MONSTERS;
-			/* Stable statue: no event handler to make it crack */
-			result.add(Statue.createStableStatue(stable, animate));
-			nb--;
-		}
-
-		if (Global.DEBUG)
-			Global.infoLog(Tags.GENERATION,
-					"Requesting placement of " + result.size() + " stable statue" + (result.size() == 1 ? "" : "s"));
-
-		return result;
+		return nb;
 	}
 
 	@Override

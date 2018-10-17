@@ -1,8 +1,6 @@
 package com.hgames.core.rogueversusevil;
 
-import java.util.Collections;
 import java.util.EnumMap;
-import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
@@ -11,7 +9,6 @@ import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
-import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
@@ -19,6 +16,7 @@ import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
@@ -120,11 +118,6 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 	}
 
 	@Override
-	public List<Statue> getStableStatues(IRNG stable, RVELevelIdentifier depth) {
-		return Collections.emptyList();
-	}
-
-	@Override
 	public int getTaintingProbability(RVELevelIdentifier depth) {
 		return 6;
 	}
@@ -152,6 +145,24 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 	@Override
 	protected MapGenerator<RVELevelIdentifier> getMapGenerator() {
 		return new RVEMapGenerator(title);
+	}
+
+	@Override
+	protected int getNumberStableStatues(IRNG stable, RVELevelIdentifier depth) {
+		switch (depth.toDungeonKind()) {
+		case GOBLINS:
+		case KOBOLDS:
+		case OGRES_N_TROLLS:
+		case ORCS:
+		case UNDEAD_HARD:
+			return 0;
+		case RATS:
+			return 1;
+		case EVIL:
+		case UNDEAD_EASY:
+			return (stable.nextInt(3) == 0 ? 1 : 0) + (stable.nextInt(3) == 0 ? 1 : 0);
+		}
+		throw Exceptions.newUnmatchedISE(depth.toDungeonKind());
 	}
 
 }

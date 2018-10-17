@@ -2,6 +2,7 @@ package com.hgames.core.generation;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import com.hgames.core.Global;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
@@ -21,11 +23,13 @@ import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -131,6 +135,25 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	}
 
 	@Override
+	public final List<Statue> getStableStatues(IRNG stable, I depth) {
+		int nb = getNumberStableStatues(stable, depth);
+		if (nb == 0)
+			return Collections.emptyList();
+
+		final List<Statue> result = Lists.newArrayListWithExpectedSize(nb);
+		while (0 < nb) {
+			result.add(createStableMonsterStatue(stable));
+			nb--;
+		}
+
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION,
+					"Requesting placement of " + result.size() + " stable statue" + (result.size() == 1 ? "" : "s"));
+
+		return result;
+	}
+
+	@Override
 	public final double getTorchesRadius() {
 		return 3;
 	}
@@ -146,6 +169,16 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	}
 
 	protected abstract void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen);
+
+	protected Statue createStableMonsterStatue(IRNG stable) {
+		final MKind mk = MKind.getRandomMonster(stable);
+		final IAnimate animate = title.getHatchery().create(Team.MONSTERS, mk, AIState.WANDERING);
+		assert animate.getTeam() == Team.MONSTERS;
+		/* Stable statue: no event handler to make it crack */
+		return Statue.createStableStatue(stable, animate);
+	}
+
+	protected abstract int getNumberStableStatues(IRNG stable, I depth);
 
 	protected abstract MapGenerator<I> getMapGenerator();
 

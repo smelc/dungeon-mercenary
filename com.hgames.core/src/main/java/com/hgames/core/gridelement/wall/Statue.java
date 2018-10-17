@@ -40,8 +40,7 @@ import squidpony.squidmath.IRNG;
 public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 
 	/**
-	 * The element that spawns when the statue cracks, or null if not a cracking
-	 * statue; or null if cracked already.
+	 * The element that spawns when the statue cracks, or null if cracked already.
 	 */
 	private IAnimate animate;
 
