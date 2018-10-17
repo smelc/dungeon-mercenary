@@ -334,8 +334,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			eventHandler.turnON();
 
 			/* In the same order as above */
-			eventHandler.preMove(game, a2, c1);
-			eventHandler.preMove(game, a1, c2);
+			eventHandler.preMove(game, a2, c1, false);
+			eventHandler.preMove(game, a1, c2, false);
 			eventHandler.postPlacement(game, a2, c1, false);
 			eventHandler.postPlacement(game, a1, c2, false);
 

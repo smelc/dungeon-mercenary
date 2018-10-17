@@ -144,9 +144,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 	/**
 	 * @param fstOrLast
 	 * @param dry
-	 * @return Items to put in the level. Most important items are first, so
-	 *         implementors should likely hit this list from the end. This list
-	 *         should be muted when an item is consumed.
+	 * @return An item to put in the level or null.
 	 */
 	public /* @Nullable */ Item getItemToPutInLevel(boolean fstOrLast, boolean dry) {
 		if (itemsToPutInLevel.isEmpty())

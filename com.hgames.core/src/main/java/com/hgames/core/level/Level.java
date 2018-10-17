@@ -842,7 +842,9 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	public boolean move(Game<I, T> game, IAnimate ge, Coord cdest) {
 		final Coord gec = ge.toCoord();
 
-		eventHandler.preMove(game, ge, cdest);
+		final boolean placementOrMove = false;
+
+		eventHandler.preMove(game, ge, cdest, placementOrMove);
 
 		final int oldx = gec.x;
 		final int oldy = gec.y;
@@ -871,7 +873,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		if (Global.EXTRA_DEBUG)
 			Global.infoLog(Tags.GAME, "Moved " + ge + " from " + oldx + "," + oldy + " to " + newx + "," + newy);
 
-		eventHandler.postPlacement(game, ge, cdest, false);
+		eventHandler.postPlacement(game, ge, cdest, placementOrMove);
 
 		return true;
 	}
@@ -1722,6 +1724,9 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					assert list != null;
 					list.add(created);
 				}
+
+				/* Final installation callback */
+				created.postInstall();
 			}
 
 			/* Record creation */

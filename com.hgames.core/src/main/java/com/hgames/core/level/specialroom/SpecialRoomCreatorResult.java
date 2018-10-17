@@ -7,6 +7,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
+import com.hgames.core.level.Level;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -15,11 +16,13 @@ import com.hgames.rhogue.zone.Zone;
 import squidpony.squidmath.Coord;
 
 /**
+ * Subclassers may want to override {@link #postInstall}.
+ * 
  * @author smelC
  * @param <T>
  *            The type of colors
  */
-public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
+public class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 
 	protected final Zone zone;
 	protected final boolean book;
@@ -64,7 +67,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * @return Whether the generic item placing mechanism can place items in this
 	 *         room afterwards.
 	 */
-	public boolean acceptsRandomItems() {
+	public final boolean acceptsRandomItems() {
 		return acceptsRandomItems;
 	}
 
@@ -73,7 +76,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * 
 	 * @param forbidden
 	 */
-	public void addForbiddenZonePlacement(Zone forbidden) {
+	public final void addForbiddenZonePlacement(Zone forbidden) {
 		if (forbiddenPlacement == null)
 			forbiddenPlacement = new ArrayList<Zone>();
 		assert !forbiddenPlacement.contains(forbidden);
@@ -86,7 +89,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * 
 	 * @param door
 	 */
-	public void addLockedDoor(Coord door) {
+	public final void addLockedDoor(Coord door) {
 		if (lockedDoors == null)
 			lockedDoors = Lists.newArrayList();
 		final boolean added = lockedDoors.add(door);
@@ -98,7 +101,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * 
 	 * @param redCarpet
 	 */
-	public void addRedCarpetZone(Zone redCarpet) {
+	public final void addRedCarpetZone(Zone redCarpet) {
 		if (redCarpetZones == null)
 			redCarpetZones = new ArrayList<Zone>();
 		redCarpetZones.add(redCarpet);
@@ -109,7 +112,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * 
 	 * @param redCarpet
 	 */
-	public void addRedCarpetZones(List<? extends Zone> redCarpets) {
+	public final void addRedCarpetZones(List<? extends Zone> redCarpets) {
 		if (redCarpets.isEmpty())
 			return;
 		if (redCarpetZones == null)
@@ -122,7 +125,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * 
 	 * @param item
 	 */
-	public void addItemToPutRandomlyInLevel(Item item) {
+	public final void addItemToPutRandomlyInLevel(Item item) {
 		if (itemsToPlaceRandomlyInLevel == null)
 			itemsToPlaceRandomlyInLevel = Lists.newArrayList();
 		if (Global.DEBUG)
@@ -130,16 +133,16 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 		itemsToPlaceRandomlyInLevel.add(item);
 	}
 
-	public List<Coord> getLockedDoors() {
+	public final List<Coord> getLockedDoors() {
 		return lockedDoors;
 	}
 
-	public List<Zone> getRedCarpetZones() {
+	public final List<Zone> getRedCarpetZones() {
 		return redCarpetZones == null ? Collections.<Zone>emptyList() : redCarpetZones;
 	}
 
 	/** @return The {@link Zone} that this results uses or null if none. */
-	public /* @Nullable */ Zone getZone() {
+	public final /* @Nullable */ Zone getZone() {
 		return zone;
 	}
 
@@ -147,25 +150,31 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * @return Whether this result should book {@link #getZone()}, i.e. make it
 	 *         unavailable for other creators.
 	 */
-	public boolean isBooking() {
+	public final boolean isBooking() {
 		return book;
 	}
 
-	public boolean hasEventHandler() {
+	public final boolean hasEventHandler() {
 		return stepEffect != null;
 	}
 
-	public /* @Nullable */ IEventHandler<I, T> getEventHandler() {
+	public final /* @Nullable */ IEventHandler<I, T> getEventHandler() {
 		return stepEffect;
 	}
 
-	public List<Zone> getForbiddenZoneForPlacement() {
+	public final List<Zone> getForbiddenZoneForPlacement() {
 		return forbiddenPlacement == null ? Collections.<Zone>emptyList() : forbiddenPlacement;
 	}
 
 	/** @return Items that should be put on the floor or in chests */
-	public List<Item> getItemsToPlaceRandomlyInLevel() {
+	public final List<Item> getItemsToPlaceRandomlyInLevel() {
 		return itemsToPlaceRandomlyInLevel == null ? Collections.<Item>emptyList() : itemsToPlaceRandomlyInLevel;
+	}
+
+	/**
+	 */
+	public void postInstall() {
+		/* Nothing done by default, subclassers should override */
 	}
 
 	/**
@@ -173,11 +182,11 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * 
 	 * @param next
 	 */
-	public void setNextCreator(SpecialRoomCreator<I, T> next) {
+	public final void setNextCreator(SpecialRoomCreator<I, T> next) {
 		this.next = next;
 	}
 
-	boolean hasNextCreator() {
+	final boolean hasNextCreator() {
 		return next != null;
 	}
 
@@ -185,7 +194,7 @@ public final class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	 * @return The creator to call next, or null if the creator that created this
 	 *         result is done.
 	 */
-	/* @Nullable */ SpecialRoomCreator<I, T> getNextCreator() {
+	final /* @Nullable */ SpecialRoomCreator<I, T> getNextCreator() {
 		return next;
 	}
 }

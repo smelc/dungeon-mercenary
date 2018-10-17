@@ -1,6 +1,5 @@
 package com.hgames.core.dungeonmercenary;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -29,7 +28,6 @@ import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
-import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
@@ -277,32 +275,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	}
 
 	@Override
-	public ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(IRNG stable, I depth) {
-		final /* @Nullable */ EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
-		ArrayList<SpecialRoomCreator<I, T>> result = null;
-		if (dquests == null)
-			return result;
-		for (QuestKind quest : dquests.keySet()) {
-			final SpecialRoomKind srk = quest.toSpecialRoomKind();
-			if (srk == null)
-				/* Not associated to an instance of {@link SpecialRoomCreator}. It's fine. */
-				continue;
-			final int count = dquests.count(quest);
-			assert count <= quest.maxInLevel();
-			if (result == null)
-				result = Lists.newArrayList();
-			for (int i = 0; i < count; i++) {
-				final SpecialRoomCreator<I, T> src = srk.<I, T>toSpecialRoomCreator(title, quest, depth);
-				if (src == null)
-					Global.errLog(Tags.GENERATION, "Cannot build special room creator for quest: " + quest);
-				else
-					result.add(src);
-			}
-		}
-		return result;
-	}
-
-	@Override
 	public List<Statue> getStableStatues(IRNG stable, I depth) {
 		int nb = 0;
 		if ((depth instanceof IntegerLevelIdentifier) && ((IntegerLevelIdentifier) depth).isFirst()) {
@@ -524,6 +496,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 			case CEMETERY:
 			case CLOSING_ROOM_TRAP:
 			case CRACKING_STATUE:
+			case INVOKE_EVIL_CELL:
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 			case PETRIFIED_ALLY:

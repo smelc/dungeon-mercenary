@@ -5,7 +5,6 @@ import java.util.BitSet;
 import java.util.List;
 
 import com.hgames.core.game.Game;
-import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.gridelement.fiddle.Fiddled;
@@ -63,7 +62,7 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 	}
 
 	@Override
-	public void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
+	public void preMove(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!on)
 			return;
 		final List<IEventHandler<I, T>> handlers = delegates;
@@ -72,7 +71,7 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 			toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
 			final IEventHandler<I, T> handler = handlers.get(i);
-			handler.preMove(game, ae, cdest);
+			handler.preMove(game, ae, cdest, placementOrMove);
 			if (handler.shouldBeRemoved()) {
 				if (toRemove == null)
 					toRemove = new BitSet();

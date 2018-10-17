@@ -247,7 +247,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 		case RVE:
 			@SuppressWarnings("unchecked")
 			final LevelGenerator<RVELevelIdentifier, Color> omaLG = new RVELevelGenerator<Color>(
-					(HTitle<RVELevelIdentifier>) title);
+					(HTitle<RVELevelIdentifier>) title, rng);
 			@SuppressWarnings("unchecked")
 			final LevelGenerator<I, Color> omaLG_ = (LevelGenerator<I, Color>) omaLG;
 			return omaLG_;

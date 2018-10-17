@@ -49,8 +49,11 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 	 * @param ae
 	 * @param cdest
 	 *            A valid move for {@code ae}.
+	 * @param placementOrMove
+	 *            Whether this is a placement-only event (arrival in level) or a
+	 *            move.
 	 */
-	public void preMove(IGame<I, T> game, IAnimate ae, Coord cdest);
+	public void preMove(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove);
 
 	/**
 	 * Callback done right after {@code ae} move or placement. Beware that this call
@@ -116,9 +119,8 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 		}
 
 		@Override
-		public void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
+		public void preMove(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 			/* Nothing done */
-
 		}
 
 		@Override

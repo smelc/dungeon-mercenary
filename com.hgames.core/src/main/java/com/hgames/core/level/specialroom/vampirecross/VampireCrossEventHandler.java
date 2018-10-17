@@ -137,7 +137,7 @@ final class VampireCrossEventHandler<I extends ILevelIdentifier, T> extends NopE
 	 * @param movek
 	 *            The kind of monster we want to put on {@code c}.
 	 */
-	private boolean isCoordBusy(Level<?, ?> level, Coord c, MoverKind movek) {
+	private static boolean isCoordBusy(Level<?, ?> level, Coord c, MoverKind movek) {
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return true;

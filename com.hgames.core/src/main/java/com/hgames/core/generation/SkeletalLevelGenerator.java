@@ -18,6 +18,9 @@ import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
+import com.hgames.core.level.QuestKind;
+import com.hgames.core.level.specialroom.SpecialRoomCreator;
+import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.Monsters;
@@ -99,6 +102,32 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public final BarrelKind getNextBarrelKind(IRNG rng) {
 		return rng.nextBoolean() ? BarrelKind.VANILLA : rng.getRandomElement(BarrelKind.values());
+	}
+
+	@Override
+	public final ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(IRNG stable, I depth) {
+		final /* @Nullable */ EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
+		ArrayList<SpecialRoomCreator<I, T>> result = null;
+		if (dquests == null)
+			return result;
+		for (QuestKind quest : dquests.keySet()) {
+			final SpecialRoomKind srk = quest.toSpecialRoomKind();
+			if (srk == null)
+				/* Not associated to an instance of {@link SpecialRoomCreator}. It's fine. */
+				continue;
+			final int count = dquests.count(quest);
+			assert count <= quest.maxInLevel();
+			if (result == null)
+				result = Lists.newArrayList();
+			for (int i = 0; i < count; i++) {
+				final SpecialRoomCreator<I, T> src = srk.<I, T>toSpecialRoomCreator(title, quest, depth);
+				if (src == null)
+					Global.errLog(Tags.GENERATION, "Cannot build special room creator for quest: " + quest);
+				else
+					result.add(src);
+			}
+		}
+		return result;
 	}
 
 	@Override

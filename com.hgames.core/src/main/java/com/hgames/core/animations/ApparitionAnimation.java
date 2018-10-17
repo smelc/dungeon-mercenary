@@ -165,7 +165,7 @@ public class ApparitionAnimation {
 							.write(apparitionText == null ? game.getMessages().aFooAppears(animate) : apparitionText);
 				}
 			} else {
-				Global.errLog(Tags.ANIMATIONS, "Could not add " + animate + " to " + animate.toCoord());
+				Global.infoLog(Tags.ANIMATIONS, "Could not invoke " + animate + " at " + animate.toCoord());
 				visible = false;
 			}
 

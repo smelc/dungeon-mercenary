@@ -148,6 +148,9 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 				return 4;
 			else
 				return 0;
+		case INVOKE_EVIL_CELL:
+			/* RVE only for the moment */
+			return 0;
 		case PETRIFIED_ALLY: {
 			final int qdones = grandMix.count(QuestKind.PETRIFIED_ALLY);
 			if (2 <= qdones)
@@ -252,6 +255,8 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 			return downwardDepth <= GK_MAX_DEPTH;
 		case GOBLIN_QUEEN:
 			return downwardDepth <= GQ_MAX_DEPTH;
+		case INVOKE_EVIL_CELL:
+			return false;
 		case PETRIFIED_ALLY:
 			return downwardDepth <= DMTitle.MAX_DEPTH - 2;
 		case PETRIFIED_GARGOYLES:

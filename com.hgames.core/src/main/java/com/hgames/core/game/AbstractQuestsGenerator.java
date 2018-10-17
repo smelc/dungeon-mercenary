@@ -1,5 +1,6 @@
 package com.hgames.core.game;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -12,12 +13,14 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
-public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I> {
+public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implements IQuestGenerator<I>, Serializable {
 
 	/** This map is complete w.r.t. to the list of all levels */
 	protected final Map<I, EnumMultiset<QuestKind>> todos;
 
 	protected final Map<I, EnumMultiset<QuestKind>> dones;
+
+	private static final long serialVersionUID = 4854314687915658852L;
 
 	protected AbstractQuestsGenerator(HTitle<I> title, IRNG rng) {
 		this.todos = new HashMap<I, EnumMultiset<QuestKind>>();
@@ -31,37 +34,37 @@ public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implem
 			for (QuestKind qk : QuestKind.values()) {
 				final int proba = questProbability(grandMix, depth, qk);
 				assert 0 <= proba;
-				if (0 < proba) {
-					final int maxInLevel = qk.maxInLevel();
-					assert 1 <= maxInLevel;
-					final boolean supportsMany = 1 < proba; // i.e. roll can fail
-					int qdones = 0;
-					while (qdones < maxInLevel) {
-						final int roll = rng.nextInt(proba);
-						if (roll == 0) {
-							atThisDepth.add(qk);
-							grandMix.add(qk);
-							qdones++;
-							if (!supportsMany)
-								break;
-						} else
+				if (0 == proba)
+					continue;
+				final int maxInLevel = qk.maxInLevel();
+				assert 1 <= maxInLevel;
+				final boolean supportsMany = 1 < proba; // i.e. roll can fail
+				int qdones = 0;
+				while (qdones < maxInLevel) {
+					final int roll = rng.nextInt(proba);
+					if (roll == 0) {
+						atThisDepth.add(qk);
+						grandMix.add(qk);
+						qdones++;
+						if (!supportsMany)
 							break;
-					}
-					if (1 <= qdones && Global.DEBUG)
-						Global.infoLog(Tags.GENERATION,
-								"Requesting quest " + qk + " " + qdones + " times at depth " + depth);
+					} else
+						break;
 				}
+				if (1 <= qdones && Global.DEBUG)
+					Global.infoLog(Tags.GENERATION,
+							"Requesting quest " + qk + " " + qdones + " times at depth " + depth);
 			}
 		}
 	}
 
 	@Override
-	public EnumMultiset<QuestKind> getQuests(I depth) {
+	public final EnumMultiset<QuestKind> getQuests(I depth) {
 		return todos.get(depth);
 	}
 
 	@Override
-	public void questsDone(I depth, EnumMultiset<QuestKind> donesAtLevel) {
+	public final void questsDone(I depth, EnumMultiset<QuestKind> donesAtLevel) {
 		{
 			/* Record in #dones */
 			EnumMultiset<QuestKind> record = dones.get(depth);
@@ -109,7 +112,7 @@ public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implem
 	}
 
 	@Override
-	public Map<I, EnumMultiset<QuestKind>> getDones() {
+	public final Map<I, EnumMultiset<QuestKind>> getDones() {
 		return dones;
 	}
 
@@ -121,7 +124,7 @@ public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implem
 	 * 			A set recording all quests generated so far
 	 * @param depth_
 	 * @param qk
-	 * @return The probability of {@code qk} at {@code depth_}
+	 * @return The probability of {@code qk} at {@code depth_}. Success is 0 on {@code qk}.
 	 */
 	protected abstract int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk);
 

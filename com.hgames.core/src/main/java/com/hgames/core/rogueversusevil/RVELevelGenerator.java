@@ -1,6 +1,5 @@
 package com.hgames.core.rogueversusevil;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
@@ -16,7 +15,6 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
-import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.title.HTitle;
@@ -32,14 +30,14 @@ import squidpony.squidmath.IRNG;
  */
 public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelIdentifier, T> {
 
-	private transient IQuestGenerator<RVELevelIdentifier> quests;
+	private final IQuestGenerator<RVELevelIdentifier> quests;
 	private final IItemGenerator<RVELevelIdentifier> items;
 
 	private static final long serialVersionUID = 8029387580805640985L;
 
-	public RVELevelGenerator(HTitle<RVELevelIdentifier> title) {
+	public RVELevelGenerator(HTitle<RVELevelIdentifier> title, IRNG stable) {
 		super(title);
-		this.quests = new RVEQuestGenerator();
+		this.quests = new RVEQuestGenerator(title, stable);
 		this.items = new RVEItemGenerator(title.getFoundry());
 	}
 
@@ -113,20 +111,12 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 
 	@Override
 	public IQuestGenerator<RVELevelIdentifier> getQuestGenerator() {
-		if (quests == null)
-			quests = new RVEQuestGenerator();
 		return quests;
 	}
 
 	@Override
 	public int getSizeOfPoisonousArea(IRNG stable, RVELevelIdentifier depth) {
 		return 0;
-	}
-
-	@Override
-	public /*@Nullable*/ ArrayList<SpecialRoomCreator<RVELevelIdentifier, T>> getSpecialRoomCreators(IRNG stable,
-			RVELevelIdentifier depth) {
-		return null;
 	}
 
 	@Override

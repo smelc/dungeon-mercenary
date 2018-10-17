@@ -27,6 +27,8 @@ public enum QuestKind {
 	GOBLIN_KING,
 	/** Throne room with goblin queen */
 	GOBLIN_QUEEN,
+	/** A cell which invokes a monster when stepped upon by a player */
+	INVOKE_EVIL_CELL,
 	/**
 	 * Room in which an ally is in a statue (any {@link MKind} whose default team is
 	 * {@link Team#PLAYER_ALLIES}), there's a negation potion in the level; and
@@ -60,6 +62,7 @@ public enum QuestKind {
 		case DEFENDED_REWARD:
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
+		case INVOKE_EVIL_CELL:
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
 		case SLAYER_WEAPON:
@@ -93,6 +96,8 @@ public enum QuestKind {
 			return SpecialRoomKind.CRACKING_STATUE;
 		case DEFENDED_REWARD:
 			return SpecialRoomKind.DEFENDED_REWARD;
+		case INVOKE_EVIL_CELL:
+			return SpecialRoomKind.INVOKE_EVIL_CELL;
 		case PRISONER_ROOM:
 			return SpecialRoomKind.PRISONER_ROOM;
 		case ASSASSIN_CORRIDOR:

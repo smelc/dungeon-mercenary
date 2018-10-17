@@ -403,6 +403,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 					case CLOSING_ROOM_TRAP:
 					case CRACKING_STATUE:
 					case DEFENDED_REWARD:
+					case INVOKE_EVIL_CELL:
 					case PRISONER_ROOM:
 					case STATUES_GUARDED_WEAPON:
 					case VAMPIRE_CROSS:

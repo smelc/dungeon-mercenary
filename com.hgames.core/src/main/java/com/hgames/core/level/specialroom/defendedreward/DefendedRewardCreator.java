@@ -223,13 +223,14 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			/* Can happen but should be rare */
 			return null;
 		try {
-			/* We're good do go, nothing can stop us now */
 			/* Place reward */
 			{
 				final LightLevelPlacement<I> placement = input.getPlacement();
 				/* Peek but do no consumed it */
 				final boolean fstOrLast = false;
 				final Item reward = input.getItemToPutInLevel(fstOrLast, true);
+				if (reward == null) return null; /* No reward :-( */
+				/* We're good do go, nothing can stop us now */
 				final boolean placed = placement.placeItem(creward, reward, false);
 				if (!placed) {
 					assert false;

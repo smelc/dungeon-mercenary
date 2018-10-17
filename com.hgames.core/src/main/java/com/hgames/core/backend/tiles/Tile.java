@@ -36,6 +36,8 @@ public enum Tile {
 	CHASM,
 	/** Chests */
 	CHEST_CLOSED, CHEST_EMPTY, CHEST_FILLED,
+	/** Decals */
+	DECAL_0, /* Redish in tiny dungeon */
 	/** Doors */
 	DOOR_OPENABLE,
 	/** Ending stair */

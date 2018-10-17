@@ -55,9 +55,9 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 	}
 
 	@Override
-	public void preMove(IGame<I, T> game, IAnimate ae, Coord cdest) {
+	public void preMove(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		final boolean player = ae.isPlayer();
-		// TODO CH Is this required ? Since it's done in postPlacement too
+		// TODO CH Is this required (lights update) ? Since it's done in postPlacement too
 		if (ae.getLightColor() != null)
 			level.getFovService().requestColorLightsUpdate(game, ae);
 		if (!player)

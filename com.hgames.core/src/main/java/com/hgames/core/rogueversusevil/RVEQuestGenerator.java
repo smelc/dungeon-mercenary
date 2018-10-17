@@ -1,37 +1,79 @@
 package com.hgames.core.rogueversusevil;
 
-import java.util.Map;
-
-import com.hgames.core.game.IQuestGenerator;
+import com.hgames.core.Utils;
+import com.hgames.core.game.AbstractQuestsGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
+import squidpony.squidmath.IRNG;
+
 /**
  * @author smelC
  */
-public class RVEQuestGenerator implements IQuestGenerator<RVELevelIdentifier> {
+public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifier>  {
 
-	@Override
-	public EnumMultiset<QuestKind> getQuests(RVELevelIdentifier depth) {
-		return null;
-	}
+	private static final long serialVersionUID = -227565614542876422L;
 
-	@Override
-	public void questsDone(RVELevelIdentifier depth, EnumMultiset<QuestKind> dones) {
-	}
-
-	@Override
-	public Map<RVELevelIdentifier, EnumMultiset<QuestKind>> getDones() {
-		// TODO Auto-generated method stub
-		return null;
+	public RVEQuestGenerator(HTitle<RVELevelIdentifier> title, IRNG rng) {
+		super(title, rng);
 	}
 
 	@Override
 	public void reinit(HTitle<RVELevelIdentifier> title) {
-		// TODO Auto-generated method stub
+		/* Nothign done */
+	}
 
+	@Override
+	protected RVELevelIdentifier getNextDepth(RVELevelIdentifier depth) {
+		final RVELevelIdentifier moreDifficult = depth.getMoreDifficult();
+		return depth.equals(moreDifficult) ? null : moreDifficult;
+	}
+
+	@Override
+	protected int questProbability(EnumMultiset<QuestKind> grandMix, RVELevelIdentifier depth_, QuestKind qk) {
+		switch (qk) {
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
+			return 0;
+		case ABANDONED_THRONE_ROOM:
+		case ASSASSIN_CORRIDOR:
+		case CEMETERY:
+		case CLOSING_ROOM_TRAP:
+		case CRACKING_STATUE:
+		case DEFENDED_REWARD:
+		case INVOKE_EVIL_CELL:
+			switch (depth_.toDungeonKind()) {
+			case RATS:
+				return 1; /* 100% */
+			case UNDEAD_EASY:
+				return 2; /* 50 */
+			case EVIL:
+			case GOBLINS:
+			case KOBOLDS:
+			case OGRES_N_TROLLS:
+			case ORCS:
+			case UNDEAD_HARD:
+				return 4; /* 25 */
+			}
+			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		case PETRIFIED_ALLY:
+		case PETRIFIED_GARGOYLES:
+		case POISONOUS_AREA:
+		case PRISONER_ROOM:
+		case SLAYER_WEAPON:
+		case TREASURE_CHOICE_ROOM:
+		case VAMPIRE_CROSS:
+		case VAMPIRE_WEAPON:
+			return 0;
+		}
+		throw Utils.newUnmatchedISE(qk);
+	}
+
+	@Override
+	protected boolean missShouldBePropagatedDownward(QuestKind qk, RVELevelIdentifier downwardDepth_) {
+		return false;
 	}
 
 }

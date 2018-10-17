@@ -7,8 +7,6 @@ import java.util.List;
 
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
@@ -18,8 +16,8 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
-import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.rhogue.grid.DoerInACircle;
@@ -136,7 +134,7 @@ public class VampireCrossRoomCreator<I extends ILevelIdentifier, T> extends Abst
 			if (pathBetweenStairs.contains(c))
 				return null;
 			final IMapCell mc = level.getMapCellAt(c);
-			if (mc == null || !acceptableCrossCell(mc))
+			if (mc == null || !AbstractSpecialRoomCreator.acceptableAnimateApparitionCell(mc, false))
 				return null;
 			for (Direction dir : Direction.CARDINALS) {
 				final Coord d = c.translate(dir);
@@ -156,54 +154,6 @@ public class VampireCrossRoomCreator<I extends ILevelIdentifier, T> extends Abst
 			return null;
 		}
 		return new ListZone(result);
-	}
-
-	private static boolean acceptableCrossCell(IMapCell mc) {
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			for (FloorAttribute fa : FloorAttribute.values()) {
-				if (floor.hasAttribute(fa)) {
-					switch (fa) {
-					case BARREL:
-					case ITEM:
-						assert false : "There should be no barrel nor item yet in an available room";
-						/* Those are okay */
-						break;
-					case PASSIVE_TRAP:
-						/* Those are okay */
-						break;
-					case DOOR:
-					case ON_FIRE:
-					case TRAP:
-						/* Don't mix things up */
-						return false;
-					}
-				}
-			}
-			final FloorTerrain terrain = floor.getLiquidOrPlant();
-			if (terrain != null) {
-				switch (terrain.kind) {
-				case GRAVAS:
-				case HIGH_GRASS:
-				case GRASS:
-					break;
-				case CHASM_NEIGHBOR:
-				case BENCH:
-				case DEEP_WATER:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-					return false;
-				}
-			}
-			return true;
-		}
-		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	// http://i.imgur.com/TthDxrx.png

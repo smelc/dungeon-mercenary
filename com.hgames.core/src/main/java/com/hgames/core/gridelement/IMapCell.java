@@ -299,6 +299,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		/** The tainting's index or 0 for none */
 		protected short tainting = 0;
 
+		/** A decal put after the floor but below all the rest (below items, monsters) */
+		public /*@Nullable*/ Tile decal;
+
 		protected /* @Nullable */IAnimate buried;
 
 		protected /* @Nullable */ IFloorFeature feature;
@@ -575,6 +578,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			final Tile base = Tile.FLOOR;
 			stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
+			if (decal != null)
+				stack.push(decal);
 			if (lop != null) {
 				switch (lop.kind) {
 				case GRASS:
