@@ -3655,6 +3655,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String youHearDogsBarking() {
+		return briefs.youHearDogsBarking();
+	}
+
+	@Override
 	public String youHearTheAssassinShoutAMenace(boolean visible) {
 		final StringBuilder result = new StringBuilder();
 		result.append(visible ? "The goblin assassin shouts:" : "You hear someone shout in the distance:");

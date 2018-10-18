@@ -1,7 +1,6 @@
 package com.hgames.core.dungeonmercenary;
 
 import java.util.EnumMap;
-import java.util.EnumSet;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -13,6 +12,7 @@ import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
+import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
 import com.hgames.core.gridelement.wall.Altar;
@@ -40,8 +40,7 @@ import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
-import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
-import com.hgames.rhogue.generation.map.lifetime.SomeShots;
+import com.hgames.rhogue.generation.map.lifetime.OneShot;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
@@ -423,12 +422,19 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 					rg.setMinMaxSideSizes(h, true);
 					rg.setMinSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE);
 					rg.setMaxSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE + increment);
-					final int watermark = DMMapGenerator.DEFENDED_REWARD_ROOM;
+					final int watermark = SkeletalMapGenerator.DEFENDED_REWARD_ROOM;
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
 								"Installing room generator with watermark " + watermark + " for defended reward room");
-					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
 				}
+				continue;
+			}
+			case DOGS_IN_A_ROOM: {
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				for (int i = 0; i < count; i++)
+					configureDungeonForDogsInARoomQuest(dgen);
 				continue;
 			}
 			case TREASURE_CHOICE_ROOM: {
@@ -441,11 +447,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 					configureLockedRoomGenerator(rg);
 					rg.setMinSideSizes(TreasureChoiceRoomCreator.MIN_SIDE_SIZE);
 					rg.setMaxSideSizes(TreasureChoiceRoomCreator.MAX_SIDE_SIZE);
-					final int watermark = DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
+					final int watermark = SkeletalMapGenerator.LOCKED_TREASURE_CHOICE_ROOM;
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
 								"Installing room generator with watermark " + watermark + " for locked treasure rooms");
-					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
 				}
 				continue;
 			}
@@ -457,11 +463,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 					configureLockedRoomGenerator(rg);
 					rg.setMinSideSizes(PrisonerRoomCreator.MIN_SIDE_SIZE);
 					rg.setMaxSideSizes(PrisonerRoomCreator.MAX_SIDE_SIZE);
-					final int watermark = DMMapGenerator.LOCKED_PRISONER_ROOM;
+					final int watermark = SkeletalMapGenerator.LOCKED_PRISONER_ROOM;
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
 								"Installing room generator with watermark " + watermark + " for locked prisoner room");
-					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new SomeShots(count));
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
 				}
 				continue;
 			}
@@ -587,15 +593,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		return ((IntegerLevelIdentifier) depth).getDepth().intValue() == 5 && mastersOfficeAtDepth3;
 	}
 
-	/** Configures {@code rg} for generating locked rooms. */
-	private static void configureLockedRoomGenerator(IRoomGenerator rg) {
-		/* We don't want the stairs to be in locked rooms */
-		rg.setAcceptsStairs(false);
-		rg.setMaxConnections(1);
-		rg.setForceDoors(true);
-		setAcceptsOnlyWallsNeighbors(rg);
-	}
-
 	private static ILevelBuildingInstructions loadCustomMap(ITextMapsInAssetsLoader assetLoader, HPool pool,
 			LevelKind lkind) {
 		final String filename = toFilename(lkind);
@@ -619,29 +616,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 
 	private static void logWitnessingDisposedCustomMap() {
 		Global.infoLog(Tags.CUSTOM_MAP, "Requesting the same custom map twice. This should work, but is unexpected.");
-	}
-
-	private static void setAcceptsOnlyWallsNeighbors(IRoomGenerator rg) {
-		final EnumSet<DungeonSymbol> neighbors = EnumSet.noneOf(DungeonSymbol.class);
-		for (DungeonSymbol dsym : DungeonSymbol.values()) {
-			switch (dsym) {
-			case CHASM:
-			case DEEP_WATER:
-			case DOOR:
-			case FLOOR:
-			case GRASS:
-			case HIGH_GRASS:
-			case SHALLOW_WATER:
-			case STAIR_DOWN:
-			case STAIR_UP:
-				/* Not an acceptable neighbor */
-				continue;
-			case WALL:
-				neighbors.add(dsym);
-				continue;
-			}
-		}
-		rg.setAcceptedNeighbors(neighbors);
 	}
 
 	private static String toFilename(LevelKind lkind) {

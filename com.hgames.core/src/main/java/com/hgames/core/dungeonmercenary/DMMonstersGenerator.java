@@ -1,7 +1,5 @@
 package com.hgames.core.dungeonmercenary;
 
-import static com.hgames.core.monster.MKind.SPIDER_BLACK;
-import static com.hgames.core.monster.MKind.KNIGHT_BLUE;
 import static com.hgames.core.monster.MKind.BOUNTY_HUNTRESS;
 import static com.hgames.core.monster.MKind.CERBERUS;
 import static com.hgames.core.monster.MKind.CHAOS_DANCER;
@@ -14,26 +12,28 @@ import static com.hgames.core.monster.MKind.GOBLIN;
 import static com.hgames.core.monster.MKind.GOBLIN_ARCHER;
 import static com.hgames.core.monster.MKind.GOBLIN_ASSASSIN;
 import static com.hgames.core.monster.MKind.GOBLIN_NINJA;
-import static com.hgames.core.monster.MKind.SPIDER_GREEN;
 import static com.hgames.core.monster.MKind.KNIGHT;
+import static com.hgames.core.monster.MKind.KNIGHT_BLUE;
 import static com.hgames.core.monster.MKind.KOBOLD;
 import static com.hgames.core.monster.MKind.KOBOLD_WIZARD;
 import static com.hgames.core.monster.MKind.LICH;
-import static com.hgames.core.monster.MKind.SPIDER_MOTHER;
 import static com.hgames.core.monster.MKind.MOUNTAIN_TROLL;
 import static com.hgames.core.monster.MKind.MUD_GOLEM;
 import static com.hgames.core.monster.MKind.OGRE;
 import static com.hgames.core.monster.MKind.ORC;
 import static com.hgames.core.monster.MKind.ORC_CROSSBOWMAN;
 import static com.hgames.core.monster.MKind.ORC_SHAMAN;
-import static com.hgames.core.monster.MKind.SPIDER_PINK;
+import static com.hgames.core.monster.MKind.ORC_WARRIOR;
 import static com.hgames.core.monster.MKind.POISON_WORM;
 import static com.hgames.core.monster.MKind.RAT;
 import static com.hgames.core.monster.MKind.SKELETON;
-import static com.hgames.core.monster.MKind.TROLL;
-import static com.hgames.core.monster.MKind.ORC_WARRIOR;
-import static com.hgames.core.monster.MKind.WHITE_GHOST;
+import static com.hgames.core.monster.MKind.SPIDER_BLACK;
+import static com.hgames.core.monster.MKind.SPIDER_GREEN;
+import static com.hgames.core.monster.MKind.SPIDER_MOTHER;
+import static com.hgames.core.monster.MKind.SPIDER_PINK;
 import static com.hgames.core.monster.MKind.SPIDER_WHITE;
+import static com.hgames.core.monster.MKind.TROLL;
+import static com.hgames.core.monster.MKind.WHITE_GHOST;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.and;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.maybe;
 import static com.hgames.rhogue.generation.monsters.group.MGGBuilder.or;
@@ -51,6 +51,7 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
+import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.generation.SkeletalMonstersGenerator;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
@@ -182,8 +183,8 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 			final IRoomGenerator croom = new ShallowRoomGenerator(new CircularRoomGenerator(), true);
 			if (Global.DEBUG)
 				Global.infoLog(Tags.GENERATION, "Installing room generator with watermark "
-						+ DMMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
-			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, DMMapGenerator.CHAOS_FAIRY_ROOM), 100,
+						+ SkeletalMapGenerator.CHAOS_FAIRY_ROOM + " for chaos fairies");
+			dgen.installRoomGenerator(new DelegatingRoomGenerator(croom, SkeletalMapGenerator.CHAOS_FAIRY_ROOM), 100,
 					new OneShot());
 		}
 		return;
@@ -210,7 +211,7 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 				if (!(rg instanceof DelegatingRoomGenerator))
 					continue;
 				final DelegatingRoomGenerator drg = (DelegatingRoomGenerator) rg;
-				if (drg.getIdentifier() != DMMapGenerator.CHAOS_FAIRY_ROOM)
+				if (drg.getIdentifier() != SkeletalMapGenerator.CHAOS_FAIRY_ROOM)
 					continue;
 				/* We have our guy */
 				final Coord center = room.getCenter();

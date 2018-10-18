@@ -5,6 +5,7 @@ import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
+import com.hgames.core.level.specialroom.dogsinaroom.DogsInARoomCreator;
 import com.hgames.core.level.specialroom.invokecell.InvokeCellRoomCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
@@ -29,6 +30,8 @@ public enum SpecialRoomKind {
 	ASSASSIN_CORRIDOR, CRACKING_STATUE, CLOSING_ROOM_TRAP,
 	/** Reward defended by something */
 	DEFENDED_REWARD,
+	/** Dogs in a locked room */
+	DOGS_IN_A_ROOM,
 	/** Cell that invokes a monster when stepped upon */
 	INVOKE_EVIL_CELL,
 	TREASURE_CHOICE_ROOM, PRISONER_ROOM,
@@ -52,6 +55,8 @@ public enum SpecialRoomKind {
 				return new DefendedRewardCreator<I, T>();
 			}
 			throw Utils.newUnmatchedTitle(title);
+		case DOGS_IN_A_ROOM:
+			return new DogsInARoomCreator<I, T>();
 		case INVOKE_EVIL_CELL:
 			return new InvokeCellRoomCreator<I, T>();
 		case PRISONER_ROOM:
@@ -81,6 +86,7 @@ public enum SpecialRoomKind {
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:
 		case DEFENDED_REWARD:
+		case DOGS_IN_A_ROOM:
 		case INVOKE_EVIL_CELL:
 		case STATUES_GUARDED_WEAPON:
 		case TREASURE_CHOICE_ROOM:

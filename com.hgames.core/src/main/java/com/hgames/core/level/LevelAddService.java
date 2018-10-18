@@ -1,10 +1,12 @@
 package com.hgames.core.level;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.Item;
@@ -13,6 +15,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.zone.Zone;
 import com.hgames.rhogue.zone.Zones;
 
 import squidpony.squidgrid.Direction;
@@ -110,6 +113,36 @@ final class LevelAddService<I extends ILevelIdentifier, T> implements ILevelAddS
 				return c;
 		}
 		return null;
+	}
+
+	@Override
+	public boolean addAnimates(/*@Nullable*/ Game<I, T>  game, boolean initial, HPool pool, IRNG stable, Zone candidate, List<IAnimate> animates, boolean dry) {
+		final ArrayList<Coord> zone = pool.obtainALC();
+		zone.addAll(candidate.getAll(false));
+		stable.shuffleInPlace(zone);
+		final int zsz = zone.size();
+		try {
+			final int nba = animates.size();
+			// XXX Could be enhanced by looping solely on zsz
+			nextAnimate: for (int i = 0; i < nba; i++) {
+				final IAnimate animate = animates.get(i);
+				for (int j = 0; j < zsz; j++) {
+					final Coord c = zone.get(j);
+					if (Animates.anyIsAt(animates, c))
+						/* Booked already */
+						continue;
+					if (addAnimateElementAt(game, initial, animate, c, null, dry) != null) {
+						animate.setCoord(c); // remember position, even if 'dry' holds
+						continue nextAnimate;
+					}
+				}
+				/* Cannot place 'animate' */
+				return false;
+			}
+		} finally {
+			pool.freeALC(zone);
+		}
+		return true;
 	}
 
 	@Override

@@ -1077,6 +1077,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youHearAGrindingSoundAndSeeTheWallsBehindYou(Coord w, boolean wallVisible, boolean closingUp);
 
+	public String youHearDogsBarking();
+
 	public String youHearTheAssassinShoutAMenace(boolean visible);
 
 	/**

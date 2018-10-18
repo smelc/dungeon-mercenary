@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.dungeonmercenary.DMMapGenerator;
+import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
@@ -69,7 +69,7 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 
 	@Override
 	public int getRoomGeneratorIdentifier(I depth) {
-		return DMMapGenerator.LOCKED_PRISONER_ROOM;
+		return SkeletalMapGenerator.LOCKED_PRISONER_ROOM;
 	}
 
 	@Override

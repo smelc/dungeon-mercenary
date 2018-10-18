@@ -12,7 +12,8 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.Utils.CoordAndDistance;
 import com.hgames.core.color.ForestColors;
-import com.hgames.core.dungeonmercenary.DMMapGenerator;
+import com.hgames.core.generation.SkeletalMapGenerator;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
@@ -190,7 +191,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 
 	@Override
 	public int getRoomGeneratorIdentifier(I depth) {
-		return DMMapGenerator.DEFENDED_REWARD_ROOM;
+		return SkeletalMapGenerator.DEFENDED_REWARD_ROOM;
 	}
 
 	@Override
@@ -405,7 +406,6 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 	private ArrayList<IAnimate> createDefenders(SpecialRoomCreatorInput<I> input, Zone candidate, Coord creward) {
 		final HPool pool = input.getPool();
 		final ArrayList<IAnimate> result = pool.obtainALA();
-		final IRNG stable = input.getStableRNG();
 		createDefenders(input, candidate, result);
 		final int nbd = result.size();
 		if (nbd == 0) {
@@ -413,34 +413,15 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			pool.freeALA(result);
 			return null;
 		}
-		final Level<I, ?> level = input.getLevel();
-		final ILevelAddService<I, ?> addService = level.getAddService();
-		final ArrayList<Coord> zone = pool.obtainALC();
-		zone.addAll(candidate.getAll(false));
-		stable.shuffleInPlace(zone);
-		try {
-			nextDefender: for (int i = 0; i < nbd; i++) {
-				final IAnimate defender = result.get(i);
-				final int zsz = zone.size();
-				for (int j = 0; j < zsz; j++) {
-					final Coord c = zone.get(j);
-					if (someAnimateAt(result, c))
-						/* Booked already */
-						continue;
-					if (addService.addAnimateElementAt(null, true, defender, c, null, true) != null) {
-						defender.setCoord(c); // remember position
-						continue nextDefender;
-					}
-				}
-				/* Cannot place 'defender' */
-				if (Global.DEBUG)
-					Global.infoLog(Tags.GENERATION, "Defender at index " + i + " cannot be placed. Failing.");
-				pool.freeALA(result);
-				return null;
-			}
-		} finally {
-			pool.freeALC(zone);
+		final IRNG stable = input.getStableRNG();
+		final ILevelAddService<I, ?> addService = input.getLevel().getAddService();
+		final boolean placed = addService.addAnimates(null, false, pool, stable, candidate, result, true);
+		if (!placed) {
+			/* Cannot place defenders */
+			pool.freeALA(result);
+			return null;
 		}
+		assert Animates.allIn(result, candidate);
 		/* result hasn't been freed */
 		return result;
 	}
@@ -534,21 +515,6 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 		return true;
-	}
-
-	/** @return Whether a member of {@code animates} is at {@code c} */
-	private static boolean someAnimateAt(/* @Nullable */ List<IAnimate> animates, Coord c) {
-		if (animates == null)
-			return false;
-		final int sz = animates.size();
-		for (int i = 0; i < sz; i++) {
-			final IAnimate animate = animates.get(i);
-			if (animate == null)
-				continue;
-			if (animate.getX() == c.x && animate.getY() == c.y)
-				return true;
-		}
-		return false;
 	}
 
 	/**

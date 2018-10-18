@@ -3,6 +3,7 @@ package com.hgames.core.generation;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Statue;
@@ -23,6 +25,7 @@ import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.level.specialroom.dogsinaroom.DogsInARoomCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -31,10 +34,16 @@ import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
+import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
+import com.hgames.rhogue.generation.map.lifetime.OneShot;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
@@ -72,7 +81,13 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			monsters = Lists.newArrayListWithExpectedSize(mnum);
 			mgen.generate(title.getHatchery(), stable, monsters, mnum);
 			assert isUniquenessCorrect(monsters, hmg.getUniques());
-			Monsters.groupify(stable, monsters);
+			switch (title.getKind()) {
+			case DM:
+				Monsters.groupify(stable, monsters);
+				break;
+			case RVE:
+				break;
+			}
 			assert disjointGroups(monsters);
 			if (Global.DEBUG) {
 				final int sz = monsters.size();
@@ -168,7 +183,62 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		this.title = t;
 	}
 
-	protected abstract void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen);
+	protected void configureDungeonForDogsInARoomQuest(DungeonGenerator dgen) {
+		final IRoomGenerator rg = new RectangleRoomGenerator();
+		configureLockedRoomGenerator(rg);
+		rg.setMinSideSizes(DogsInARoomCreator.MIN_SIDE_SIZE);
+		rg.setMaxSideSizes(DogsInARoomCreator.MAX_SIDE_SIZE);
+		final int watermark = SkeletalMapGenerator.DOGS_ROOM;
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION,
+					"Installing room generator with watermark " + watermark + " for dogs room");
+		dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
+	}
+
+	protected void configureDungeonForQuests(@SuppressWarnings("unused") IRNG stable, I depth, DungeonGenerator dgen) {
+		/* This method handles quests that are supported by all subclassers */
+		final IQuestGenerator<I> quests = getQuestGenerator();
+		final /* @Nullable */ EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
+		for (QuestKind qk : QuestKind.values()) {
+			if (dquests == null || !dquests.contains(qk))
+				continue;
+			switch (qk) {
+			case DEFENDED_REWARD: 
+				/* Not supported yet here */
+				continue;
+			case DOGS_IN_A_ROOM: {
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				for (int i = 0; i < count; i++)
+					configureDungeonForDogsInARoomQuest(dgen);
+				continue;
+			}
+			case TREASURE_CHOICE_ROOM: 
+				/* Not supported yet here */
+				continue;
+			case PRISONER_ROOM: 
+				/* Not supported yet here */
+				continue;
+			case ABANDONED_THRONE_ROOM:
+			case ASSASSIN_CORRIDOR:
+			case CEMETERY:
+			case CLOSING_ROOM_TRAP:
+			case CRACKING_STATUE:
+			case INVOKE_EVIL_CELL:
+			case GOBLIN_KING:
+			case GOBLIN_QUEEN:
+			case PETRIFIED_ALLY:
+			case PETRIFIED_GARGOYLES:
+			case POISONOUS_AREA:
+			case SLAYER_WEAPON:
+			case VAMPIRE_CROSS:
+			case VAMPIRE_WEAPON:
+				/* No configuration */
+				continue;
+			}
+			throw Exceptions.newUnmatchedISE(qk);
+		}
+	}
 
 	protected Statue createStableMonsterStatue(IRNG stable) {
 		final MKind mk = MKind.getRandomMonster(stable);
@@ -181,6 +251,38 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	protected abstract int getNumberStableStatues(IRNG stable, I depth);
 
 	protected abstract MapGenerator<I> getMapGenerator();
+
+	/** Configures {@code rg} for generating locked rooms. */
+	protected static void configureLockedRoomGenerator(IRoomGenerator rg) {
+		/* We don't want the stairs to be in locked rooms */
+		rg.setAcceptsStairs(false);
+		rg.setMaxConnections(1);
+		rg.setForceDoors(true);
+		setAcceptsOnlyWallsNeighbors(rg);
+	}
+
+	protected static void setAcceptsOnlyWallsNeighbors(IRoomGenerator rg) {
+		final EnumSet<DungeonSymbol> neighbors = EnumSet.noneOf(DungeonSymbol.class);
+		for (DungeonSymbol dsym : DungeonSymbol.values()) {
+			switch (dsym) {
+			case CHASM:
+			case DEEP_WATER:
+			case DOOR:
+			case FLOOR:
+			case GRASS:
+			case HIGH_GRASS:
+			case SHALLOW_WATER:
+			case STAIR_DOWN:
+			case STAIR_UP:
+				/* Not an acceptable neighbor */
+				continue;
+			case WALL:
+				neighbors.add(dsym);
+				continue;
+			}
+		}
+		rg.setAcceptedNeighbors(neighbors);
+	}
 
 	private static boolean disjointGroups(Iterable<IAnimate> monsters) {
 		final Set<IGroup> groups = new HashSet<>();

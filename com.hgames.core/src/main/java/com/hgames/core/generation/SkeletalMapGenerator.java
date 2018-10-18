@@ -17,6 +17,7 @@ import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
 import com.hgames.rhogue.generation.map.lifetime.OneShot;
+import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -34,6 +35,13 @@ import squidpony.squidmath.IRNG;
  * @param <I>
  */
 public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implements MapGenerator<I> {
+
+	/** Constants used for identifiers of {@link DelegatingRoomGenerator}. Should be unique */
+	public static final int CHAOS_FAIRY_ROOM = 0;
+	public static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
+	public static final int LOCKED_PRISONER_ROOM = LOCKED_TREASURE_CHOICE_ROOM + 1;
+	public static final int DEFENDED_REWARD_ROOM = LOCKED_PRISONER_ROOM + 1;
+	public static final int DOGS_ROOM = DEFENDED_REWARD_ROOM + 1;
 
 	@Override
 	public final DungeonPrepper getDungeonPrepper(DungeonGenerator dg) throws UnbuildableLevel {

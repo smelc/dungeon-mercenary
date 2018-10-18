@@ -9,7 +9,6 @@ import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator.Complexity;
-import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
@@ -28,12 +27,6 @@ public final class DMMapGenerator<I extends ILevelIdentifier> extends SkeletalMa
 	public DMMapGenerator(HTitle<I> title) {
 		this.title = title;
 	}
-
-	/** Constants used for identifiers of {@link DelegatingRoomGenerator} */
-	static final int CHAOS_FAIRY_ROOM = 0;
-	public static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
-	public static final int LOCKED_PRISONER_ROOM = LOCKED_TREASURE_CHOICE_ROOM + 1;
-	public static final int DEFENDED_REWARD_ROOM = LOCKED_PRISONER_ROOM + 1;
 
 	@Override
 	public DungeonGenerator getDungeonGenerator(IRNG stable, I depth) {

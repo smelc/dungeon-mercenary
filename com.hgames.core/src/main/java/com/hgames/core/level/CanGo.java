@@ -123,7 +123,7 @@ class CanGo {
 				dest = save_dest;
 			}
 
-			return blocker(game, animate, dash);
+			return blocker(animate, dash);
 		} finally {
 			if (dash && !dest.equals(src) && !dest.isAdjacent(src)) {
 				final Coord last = dest.translate(dir.opposite());
@@ -232,7 +232,7 @@ class CanGo {
 	}
 
 	/** Method called when {@link #blocker} is not null */
-	private IMoveResolution blocker(Game<?, ?> game, IAnimate animate, boolean dash) {
+	private IMoveResolution blocker(IAnimate animate, boolean dash) {
 		assert blocker != null;
 		/* When blocked you don't unlock the door */
 		final /* @Nullable */ IDoor unlock = null;
@@ -318,7 +318,7 @@ class CanGo {
 						 */
 						bumpedInto = mblocker == MoveBlocker.DIAGONAL ? null : w;
 					return new BumpInanimateMoveResolution(bumpedInto,
-							game.getMessages().bumpIntoWall(dest), dest);
+							dest);
 				}
 			}
 		}

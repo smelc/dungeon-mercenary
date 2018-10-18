@@ -548,8 +548,8 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			final Coord src = element.toCoord();
 			final boolean move = !src.equals(bimr.dest);
 			if (bimr.w == null || bimr.w.getWallKind() == Wall.WallKind.VANILLA) {
-				if (player && bimr.message != null && !dry)
-					getMessageService().write(bimr.message);
+				if (player && !dry)
+					getMessageService().write(msgs.bumpIntoWall(bimr.dest));
 				if (move && !dry) {
 					/* Happens when a dash bumps into a wall */
 					@SuppressWarnings("unchecked")
@@ -826,6 +826,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 					getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
 				/* Unlock the door */
 				door.setKey(null);
+				current.getEventHandler().unlocked(this, element, coord, door);
 				current.fillBGColor(DungeonSymbol.DOOR, coord.x, coord.y, floor, stable, colorCenter.getLevelColors());
 			}
 			return;

@@ -45,6 +45,7 @@ public enum Tile {
 	/** Decals */
 	DECAL_0, /* Redish in tiny dungeon */
 	/** Doors */
+	DOOR_LOCKED,
 	DOOR_OPENABLE,
 	/** Ending stair */
 	ESCAPE,
@@ -98,7 +99,7 @@ public enum Tile {
 	/** Chaos fairy */
 	MONSTER_FAIRY_CHAOS,
 	/** Keys */
-	KEY_GREY,
+	KEY_0,
 	/** Ghost */
 	MONSTER_GHOST,
 	/** Goblin */

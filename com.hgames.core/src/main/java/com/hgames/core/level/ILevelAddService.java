@@ -10,6 +10,7 @@ import com.hgames.core.item.ItemNCoord;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
@@ -106,6 +107,23 @@ public interface ILevelAddService<I extends ILevelIdentifier, T> {
 	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, IRNG stable, boolean dry);
+
+	/**
+	 * In dry mode, the positions are recorded in 'animates'. If 'dry' holds, even
+	 * if false is returned; positions may have been changed.
+	 * 
+	 * @param game
+	 *            Can only be null if {@code initial} holds (in which case
+	 *            {@link IEventHandler handlers} aren't notified).
+	 * @param candidate
+	 *            Where to place the animates
+	 * @param animates
+	 *            The animates to place
+	 * @param dry
+	 * @return Whether {@code animates} could be placed in {@code candidate}
+	 */
+	public boolean addAnimates(/* @Nullable */ Game<I, T> game, boolean initial, HPool pool, IRNG stable, Zone candidate,
+			List<IAnimate> animates, boolean dry);
 
 	/** @return The number of barrel(s) placed */
 	public int addBarrels(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends BarrelNCoord> barrels,

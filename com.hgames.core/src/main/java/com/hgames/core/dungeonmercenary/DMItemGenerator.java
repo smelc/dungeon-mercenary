@@ -412,21 +412,13 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 			if (creators != null) {
 				for (SpecialRoomCreator<?, ?> creator : creators) {
 					switch (creator.getSpecialRoomKind()) {
-					case ASSASSIN_CORRIDOR:
-					case CLOSING_ROOM_TRAP:
-					case CRACKING_STATUE:
-					case DEFENDED_REWARD:
-					case INVOKE_EVIL_CELL:
-					case PRISONER_ROOM:
-					case STATUES_GUARDED_WEAPON:
-					case VAMPIRE_CROSS:
-						continue;
 					case TREASURE_CHOICE_ROOM:
 						for (Item item : igen.getTreasureRooms(stable, 2 + stable.nextInt(2), i))
 							System.out.println("  (" + item.toString() + ")");
 						continue;
+					default:
+						continue;
 					}
-					throw Utils.newUnmatchedISE(creator.getSpecialRoomKind());
 				}
 			}
 			float rtotal = 0;

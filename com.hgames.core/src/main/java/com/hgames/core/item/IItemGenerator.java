@@ -7,7 +7,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
-import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item.ItemCategory;
 import com.hgames.core.item.Item.ItemKind;
@@ -33,7 +32,6 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
-import com.hgames.rhogue.level.IntegerLevelIdentifier;
 
 import squidpony.squidmath.IRNG;
 
@@ -288,12 +286,10 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		 * @param stable
 		 * @return A kinda random potion.
 		 */
-		protected Potion getPotion(IRNG stable, I depth_) {
+		protected Potion getPotion(IRNG stable, @SuppressWarnings("unused") I depth_) {
 			final Potion[] values = Potion.RANDOM_ONES;
 			int sz = values.length;
-			// (UNSAFE-LID)
-			final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
-			if (depth < UndeadDesolationGridColors.STARTING_DEPTH && !generatedStoneHearthPot)
+			if (!generatedStoneHearthPot)
 				sz++;
 			final int roll = stable.nextInt(sz);
 			final Potion pk;

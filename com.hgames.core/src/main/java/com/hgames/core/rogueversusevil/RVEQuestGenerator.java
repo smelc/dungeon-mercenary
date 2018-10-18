@@ -48,6 +48,24 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 				return 0;
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		case DOGS_IN_A_ROOM: {
+			if (grandMix.contains(qk))
+				/* No more */
+				return 0;
+			switch (depth_.toDungeonKind()) {
+			case RATS:
+			case UNDEAD_EASY:
+				return 4; /* 33% */
+			case EVIL:
+			case GOBLINS:
+			case KOBOLDS:
+			case OGRES_N_TROLLS:
+			case ORCS:
+			case UNDEAD_HARD:
+				return 0;
+			}
+			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		}
 		case INVOKE_EVIL_CELL:
 			switch (depth_.toDungeonKind()) {
 			case RATS:

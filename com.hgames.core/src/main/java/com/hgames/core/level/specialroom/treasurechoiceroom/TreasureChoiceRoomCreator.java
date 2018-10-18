@@ -10,7 +10,7 @@ import com.hgames.core.Global;
 import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
-import com.hgames.core.dungeonmercenary.DMMapGenerator;
+import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.UnsafeMapCell;
@@ -90,7 +90,7 @@ public class TreasureChoiceRoomCreator<I extends ILevelIdentifier, T> extends Ab
 
 	@Override
 	public int getRoomGeneratorIdentifier(I depth) {
-		return shouldCloseDoor(depth) ? DMMapGenerator.LOCKED_TREASURE_CHOICE_ROOM : -1;
+		return shouldCloseDoor(depth) ? SkeletalMapGenerator.LOCKED_TREASURE_CHOICE_ROOM : -1;
 	}
 
 	@Override

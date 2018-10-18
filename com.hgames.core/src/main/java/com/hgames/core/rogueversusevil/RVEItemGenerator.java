@@ -95,7 +95,7 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 
 	@Override
 	public Item getReward(IRNG stable, RVELevelIdentifier depth) {
-		final int i = stable.nextInt(4);
+		final int i = stable.nextInt(5);
 		switch (i) {
 		case 0:
 			return getWeapon(stable, depth);
@@ -104,6 +104,8 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		case 2:
 			return getArmor(stable, depth);
 		case 3:
+			return getPotion(stable, depth);
+		case 4:
 			return getSpell(stable, depth);
 		}
 		Global.errLog(Tags.GENERATION, "Unmatched index in " + getClass().getSimpleName() + "::getReward");

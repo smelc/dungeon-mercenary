@@ -2059,6 +2059,12 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
+	public String youHearDogsBarking() {
+		setMessageStyle(MessageStyle.LONG);
+		return bundle.get("you_hear_dogs_barking");
+	}
+
+	@Override
 	public String youHearTheAssassinShoutAMenace(boolean visible) {
 		final StringBuilder result = new StringBuilder();
 		result.append(visible ? bundle.format("shout_someone_known", presentMonsterKind(MKind.GOBLIN_ASSASSIN))

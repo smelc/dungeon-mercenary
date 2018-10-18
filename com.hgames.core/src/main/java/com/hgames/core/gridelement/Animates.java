@@ -26,6 +26,9 @@ import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 import com.hgames.rhogue.game.IMessageService;
+import com.hgames.rhogue.zone.Zone;
+
+import squidpony.squidmath.Coord;
 
 /**
  * Static methods about {@link IAnimate}.
@@ -36,6 +39,20 @@ public class Animates {
 
 	private static final MutableInt MANY_COLORS_CONTRIB = MutableInt.create(0);
 
+	public static boolean allIn(/* @Nullable */ List<IAnimate> animates, Zone z) {
+		if (animates == null)
+			return true;
+		final int sz = animates.size();
+		for (int i = 0; i < sz; i++) {
+			final IAnimate animate = animates.get(i);
+			if (animate == null)
+				continue;
+			if (!z.contains(animate.toCoord()))
+				return false;
+		}
+		return true;
+	}
+
 	public static boolean allLiving(Collection<? extends IAnimate> aes) {
 		for (IAnimate ae : aes) {
 			if (ae.isDead()) {
@@ -45,6 +62,22 @@ public class Animates {
 		}
 		return true;
 	}
+
+	/** @return Whether a member of {@code animates} is at {@code c} */
+	public static boolean anyIsAt(/* @Nullable */ List<IAnimate> animates, Coord c) {
+		if (animates == null)
+			return false;
+		final int sz = animates.size();
+		for (int i = 0; i < sz; i++) {
+			final IAnimate animate = animates.get(i);
+			if (animate == null)
+				continue;
+			if (animate.getX() == c.x && animate.getY() == c.y)
+				return true;
+		}
+		return false;
+	}
+
 
 	/**
 	 * @param ms

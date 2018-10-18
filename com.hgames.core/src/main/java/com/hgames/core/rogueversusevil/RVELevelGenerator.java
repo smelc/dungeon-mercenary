@@ -19,7 +19,6 @@ import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
-import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 
 import squidpony.squidmath.IRNG;
 
@@ -135,11 +134,6 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 	@Override
 	public boolean isSaved() {
 		return true; // For the rewards
-	}
-
-	@Override
-	protected void configureDungeonForQuests(IRNG stable, RVELevelIdentifier depth, DungeonGenerator dgen) {
-		/* Nothing done for now */
 	}
 
 	@Override

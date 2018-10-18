@@ -6,6 +6,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -84,15 +85,15 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 			Item pickedUp, Coord where);
 
 	/**
-	 * Callback done when {@code ae} is removed, after it has been effectively
+	 * Callback done when {@code animate} is removed, after it has been effectively
 	 * removed (from {@link Level}).
 	 * 
 	 * @param game
-	 * @param ae
+	 * @param animate
 	 * @param kill
 	 *            Whether {@code ae} is removed because it is being killed.
 	 */
-	public void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill);
+	public void removeAnimate(Game<I, T> game, IAnimate animate, boolean kill);
 
 	/**
 	 * This method is caller after every other method.
@@ -100,6 +101,16 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 	 * @return true if this should be removed, because it became obsolete.
 	 */
 	public boolean shouldBeRemoved();
+
+	/**
+	 * Callback done when the door at {@code coord} has been unlocked by {@code animate}
+	 * 
+	 * @param game
+	 * @param element
+	 * @param coord
+	 * @param door
+	 */
+	public void unlocked(Game<I, T> game, IAnimate element, Coord coord, IDoor door);
 
 	/**
 	 * An handler that does nothing, to make it easier to find method
@@ -140,7 +151,11 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 		@Override
 		public void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 			/* Nothing done */
+		}
 
+		@Override
+		public void unlocked(Game<I, T> game, IAnimate element, Coord coord, IDoor door) {
+			/* Nothing done */
 		}
 
 	}

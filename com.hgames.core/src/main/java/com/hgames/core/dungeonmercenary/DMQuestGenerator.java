@@ -112,6 +112,14 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 				return 0;
 			/* 8 % */
 			return 12;
+		case DOGS_IN_A_ROOM:
+			if (grandMix.contains(QuestKind.DOGS_IN_A_ROOM))
+				/* No more */
+				return 0;
+			if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
+				/* 8 % */
+				return 12;
+			return 0;
 		case GOBLIN_KING:
 			if (!goblinKingOrQueen)
 				return 0;
@@ -251,6 +259,8 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 			return true;
 		case DEFENDED_REWARD:
 			return downwardDepth <= DR_MAX_DEPTH;
+		case DOGS_IN_A_ROOM:
+			return downwardDepth < UndeadDesolationGridColors.STARTING_DEPTH;
 		case GOBLIN_KING:
 			return downwardDepth <= GK_MAX_DEPTH;
 		case GOBLIN_QUEEN:

@@ -8,6 +8,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.gridelement.fiddle.Fiddled;
+import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -154,6 +155,27 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 	public boolean shouldBeRemoved() {
 		assert false;
 		return false;
+	}
+
+	@Override
+	public void unlocked(Game<I, T> game, IAnimate element, Coord coord, IDoor door) {
+		if (!on)
+			return;
+		final List<IEventHandler<I, T>> handlers = delegates;
+		final int nbh = handlers.size();
+		if (toRemove != null)
+			toRemove.clear();
+		for (int i = 0; i < nbh; i++) {
+			final IEventHandler<I, T> handler = handlers.get(i);
+			handler.unlocked(game, element, coord, door);
+			if (handler.shouldBeRemoved()) {
+				if (toRemove == null)
+					toRemove = new BitSet();
+				toRemove.set(i);
+			}
+		}
+		if (toRemove != null && !toRemove.isEmpty())
+			Lists.removeByIndexes(handlers, toRemove);
 	}
 
 	/**

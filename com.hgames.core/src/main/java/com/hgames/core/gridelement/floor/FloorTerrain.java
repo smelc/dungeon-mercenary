@@ -165,6 +165,24 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 		TOMB,
 		/** Deep water */
 		DEEP_WATER;
+
+		public boolean isSafe() {
+			switch (this) {
+			case BENCH:
+			case CHASM_NEIGHBOR:
+			case GRASS:
+			case GRAVAS:
+			case HIGH_GRASS:
+			case MUD:
+			case SHALLOW_WATER:
+			case TOMB:
+				return true;
+			case DEEP_WATER:
+			case LAVA:
+				return false;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
 	}
 
 }

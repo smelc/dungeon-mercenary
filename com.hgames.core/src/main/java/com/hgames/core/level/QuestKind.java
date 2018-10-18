@@ -23,6 +23,8 @@ public enum QuestKind {
 	CRACKING_STATUE,
 	/** A room with a reward, guarded by something */
 	DEFENDED_REWARD,
+	/** A room packed with {@link MKind#CHAOS_DOG} and a reward inside */
+	DOGS_IN_A_ROOM,
 	/** Throne room with goblin king */
 	GOBLIN_KING,
 	/** Throne room with goblin queen */
@@ -60,6 +62,7 @@ public enum QuestKind {
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
 		case DEFENDED_REWARD:
+		case DOGS_IN_A_ROOM:
 		case GOBLIN_KING:
 		case GOBLIN_QUEEN:
 		case INVOKE_EVIL_CELL:
@@ -96,6 +99,8 @@ public enum QuestKind {
 			return SpecialRoomKind.CRACKING_STATUE;
 		case DEFENDED_REWARD:
 			return SpecialRoomKind.DEFENDED_REWARD;
+		case DOGS_IN_A_ROOM:
+			return SpecialRoomKind.DOGS_IN_A_ROOM;
 		case INVOKE_EVIL_CELL:
 			return SpecialRoomKind.INVOKE_EVIL_CELL;
 		case PRISONER_ROOM:

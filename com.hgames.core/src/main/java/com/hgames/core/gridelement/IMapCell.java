@@ -574,6 +574,16 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			bloodSpatter = increaseBloodSpatter0(bloodSpatter);
 		}
 
+		public final boolean isSafe() {
+			if (lop != null && !lop.kind.isSafe())
+				return false;
+			if (onFloor != null && onFloor.isTrap())
+				return false;
+			if (fireStatus != null)
+				return false;
+			return true;
+		}
+
 		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			final Tile base = Tile.FLOOR;

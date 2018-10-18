@@ -107,8 +107,7 @@ public class TileMachine implements ITileMachine {
 
 	@Override
 	public final void pushDoor(IDoor door) {
-		// (MISSING-TILE) closed door
-		push(Tile.DOOR_OPENABLE);
+		push(door.requiresKey() ? Tile.DOOR_LOCKED : Tile.DOOR_OPENABLE);
 	}
 
 	@Override
@@ -138,7 +137,8 @@ public class TileMachine implements ITileMachine {
 			final MiscItem misc = (MiscItem) item;
 			switch (misc.getMiscItemKind()) {
 			case KEY:
-				push(Tile.KEY_GREY);
+				push(Tile.KEY_0);
+				return;
 			}
 			throw newUnmatchedISE(misc.getMiscItemKind());
 		case POTION:

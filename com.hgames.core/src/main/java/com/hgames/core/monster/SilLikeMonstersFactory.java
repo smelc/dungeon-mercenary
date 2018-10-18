@@ -37,6 +37,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 	private final EnumMap<MKind, Weapon> kind2Weapon;
 
 	private static final int IMMOBILE_EVASION = -5;
+
+	private static final int FAIRY_HEALTH = 3;
 	private static final int GOBLIN_HEALTH = 7;
 	private static final int KOBOLD_HEALTH = 5;
 	private static final int ORC_HEALTH = (GOBLIN_HEALTH * 2) + 1; // 15
@@ -49,6 +51,9 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 	private static final int GOBLIN_EVASION = 3;
 	private static final int ORC_ATTACK = (GOBLIN_ATTACK * 2) + 1; // 5
 	private static final int ORC_EVASION = GOBLIN_EVASION * 2; // 6
+
+	private static final int FAIRY_ATTACK = ORC_EVASION;
+	private static final int FAIRY_EVASION = FAIRY_ATTACK;
 
 	private static final int SPIDER_ATTACK = ORC_ATTACK; // 5
 	private static final int SPIDER_EVASION = ORC_EVASION + GOBLIN_EVASION; // 9
@@ -99,6 +104,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			spellBook = SpellBook.createCerberusSpellBook();
 			break;
 		case CHAOS_DANCER:
+			attack = ORC_ATTACK;
+			evasion = ORC_EVASION * 2;
+			health = SPIDER_HEALTH;
+			race = IRace.HUMAN;
 			break;
 		case CHAOS_DOG:
 			attack = GOBLIN_ATTACK;
@@ -110,15 +119,27 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			attack = ORC_ATTACK;
 			evasion = ORC_EVASION;
 			health = ORC_HEALTH;
+			race = IRace.DWARF;
 			break;
 		case CHAOS_FAIRY:
+			attack = FAIRY_ATTACK;
+			evasion = FAIRY_EVASION;
+			health = FAIRY_HEALTH;
 			spellBook = SpellBook.createChaosFairySpellBook();
+			race = IRace.VANILLA_MONSTER;
 			break;
 		case DEATH_MAGE:
 			spellBook = SpellBook.createDeathMageSpellBook();
 			break;
 		case FAIRY:
+			attack = FAIRY_ATTACK;
+			evasion = FAIRY_EVASION;
+			health = FAIRY_HEALTH;
+			spellBook = SpellBook.createFairySpellBook();
+			race = IRace.VANILLA_MONSTER;
+			break;
 		case GARGOYLE:
+			race = IRace.VANILLA_MONSTER;
 			break;
 		case GHOUL:
 			attack = 4;
@@ -190,6 +211,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			spellBook = SpellBook.createMasterOfRatsSpellBook();
 			break;
 		case MUD_GOLEM:
+			attack = ORC_ATTACK;
+			health = ORC_HEALTH * 4;
+			evasion = GOBLIN_EVASION;
+			race = IRace.GOLEM;
 			break;
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
@@ -214,6 +239,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				spellBook = SpellBook.createOrcSpellBook(mkind == MKind.ORC_SHAMAN);
 			break;
 		case PINK_ARCHER:
+			attack = ORC_ATTACK * 2;
+			evasion = (short) (attack + 2);
+			health = (SPIDER_HEALTH + ORC_HEALTH) / 2;
+			race = IRace.HUMAN;
 			break;
 		case PLAYER:
 			Global.errLog(Tags.GAME, "A player should not be built through a monsters factory");
@@ -261,12 +290,14 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case TOTEM_TOUGHNESS:
 			attack = 0;
 			evasion = IMMOBILE_EVASION;
+			race = IRace.VANILLA_MONSTER;
 			break;
 		case MOUNTAIN_TROLL:
 		case TROLL:
 			attack = 15;
 			evasion = 13;
 			health = 45;
+			race = IRace.TROLL;
 			break;
 		case UNICORN:
 			race = IRace.UNICORN;
@@ -352,6 +383,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				weapon = createWeapon(Dices.manyD6(4));
 				break;
 			case CHAOS_DANCER:
+				armor = zero;
+				weapon = createWeapon(twoD6);
 				break;
 			case CHAOS_DOG:
 				armor = zero;
@@ -418,6 +451,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				break;
 			case ORC:
 				armor = oneD2;
+				weapon = createWeapon(twoD6);
 				break;
 			case ORC_CROSSBOWMAN:
 				armor = oneD2;
@@ -430,6 +464,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				break;
 			case PINK_ARCHER:
 				armor = oneD2;
+				weapon = createWeapon(WeaponKind.CROSSBOW, Dices.twoD4_plus((short) 2));
+				weapon = weapon.addToRunicKindLevel(RunicKind.FORCE, 4);
 				break;
 			case SPIDER_EGG:
 			case SPIDER_PINK:
