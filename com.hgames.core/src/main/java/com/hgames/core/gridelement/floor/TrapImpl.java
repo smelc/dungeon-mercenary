@@ -1,5 +1,10 @@
 package com.hgames.core.gridelement.floor;
 
+import com.hgames.core.attack.attacker.AttackerKind;
+import com.hgames.core.team.Team;
+
+import squidpony.squidmath.Coord;
+
 public final class TrapImpl implements Trap {
 
 	protected final TrapKind kind;
@@ -12,13 +17,18 @@ public final class TrapImpl implements Trap {
 	}
 
 	@Override
+	public AttackerKind getAttackerKind() {
+		return AttackerKind.TRAP;
+	}
+
+	@Override
 	public FGColorProviderKind getFGColorProviderKind() {
 		return FGColorProviderKind.TRAP;
 	}
 
 	@Override
-	public Object toFGColorProvider() {
-		return this;
+	public Team getTeam() {
+		return null;
 	}
 
 	@Override
@@ -37,8 +47,18 @@ public final class TrapImpl implements Trap {
 	}
 
 	@Override
+	public Coord toCoord() {
+		return null;
+	}
+
+	@Override
 	public char toDraw() {
 		return '^';
+	}
+
+	@Override
+	public Object toFGColorProvider() {
+		return this;
 	}
 
 }

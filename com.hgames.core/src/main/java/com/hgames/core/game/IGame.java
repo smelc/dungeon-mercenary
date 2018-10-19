@@ -164,7 +164,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 *            Whether {@link #putMapsForPlayersOnScreen()} should be called
 	 *            after {@link IAttackSolver#solve()}.
 	 */
-	public void resolve(GameSolvable ias, boolean putMaps);
+	public void resolve(IAttackSolver<I, T> ias, boolean putMaps);
 
 	/**
 	 * Callback to do after a player's turn. This method takes care of checking if

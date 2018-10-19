@@ -38,7 +38,7 @@ import squidpony.squidmath.Coord;
  */
 public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleporter<I, T, IMapCell.Wall> {
 
-	public WallTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver toPourInto) {
+	public WallTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver<I, T> toPourInto) {
 		super(game, level, toPourInto);
 	}
 

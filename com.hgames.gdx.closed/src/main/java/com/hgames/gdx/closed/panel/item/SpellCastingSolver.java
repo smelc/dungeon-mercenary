@@ -55,7 +55,7 @@ public final class SpellCastingSolver<I extends ILevelIdentifier, U> extends Thr
 	public final void doThrow(Coord[] beam, Coord where) {
 		if (shouldSuggestPanelShortcut)
 			game.getExtras().maybeSuggestPossibleUseOfShortcut(ShortcutSuggestionKind.CAST, item);
-		final ISpellSolver<U> solver = new SpellSolver<I, U>(game, ae, where, item, beam);
+		final ISpellSolver<I, U> solver = new SpellSolver<I, U>(game, ae, where, item, beam);
 		solver.solve();
 		if (solver.wasCast())
 			setConsumeTurn();

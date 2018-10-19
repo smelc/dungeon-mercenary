@@ -95,7 +95,7 @@ import squidpony.squidmath.IRNG;
  *            The type of colors.
  */
 public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Skeleton<I, T, IAnimate>
-		implements ISpellSolver<T> {
+		implements ISpellSolver<I, T> {
 
 	/**
 	 * The monster at {@link #target}, if any. When a monster casts a spell, this is
@@ -178,6 +178,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		return wasCast;
 	}
 
+	@Override
 	public Spell getSpell() {
 		return spell;
 	}
@@ -763,8 +764,10 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 					: StandaloneTileMachine.create(game.getTitle(), Tile.FIREBALL_1);
 			animation = new IAnimation.Slide(attackerLevel, attackerCoord, tiles, sym, offensiveColor, targetCoord,
 					createLight);
-			affector = new FireboltOrSlayingCellAffector<I, T>(game, this, offensiveColor,
-					line.length == 1 ? /* self hit */ null : line[0]);
+			@SuppressWarnings("unchecked")
+			final Level<I, T> ilevel = (Level<I, T>) attackerLevel;
+			affector = new FireboltOrSlayingCellAffector<I, T, IAnimate>(game, this, attacker, ilevel,
+					offensiveColor, line.length == 1 ? /* self hit */ null : line[0]);
 			animation.affector = affector;
 		}
 

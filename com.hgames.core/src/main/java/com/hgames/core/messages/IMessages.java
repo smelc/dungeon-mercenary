@@ -16,6 +16,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
@@ -808,6 +809,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String theFooIsBloodLusted(IAnimate boosted);
 
 	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo);
+
+	public String theFooIsHitByTheTrap(IAnimate foo, Trap trap);
 
 	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill);
 

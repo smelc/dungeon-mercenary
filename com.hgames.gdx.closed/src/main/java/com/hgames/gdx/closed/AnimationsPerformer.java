@@ -486,6 +486,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 		}
 		case TINT: {
 			final IAnimation.Tint t = (IAnimation.Tint) todo;
+			affector = t.affector;
 			application = AOEs.explosion(t.target, Direction.NONE, 1);
 			tinter = cc.get(t.tint);
 			machine = t.machine;

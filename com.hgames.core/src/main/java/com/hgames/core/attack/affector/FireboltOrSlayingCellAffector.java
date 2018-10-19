@@ -1,9 +1,11 @@
 package com.hgames.core.attack.affector;
 
+import com.hgames.core.ISkeletalSolver;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.FireboltOrSlayingOrBreathAnimateHitSpellSolver;
 import com.hgames.core.attack.IAttackSolver;
-import com.hgames.core.attack.SpellSolver;
+import com.hgames.core.attack.ISpellSolver;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -28,23 +30,35 @@ import squidpony.squidmath.Coord;
  *            The type of colors
  * @see FireboltOrSlayingAnimateHitSpellSolver<
  */
-public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extends SkeletalMapCellAffector {
+public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T, U extends IAttacker> extends SkeletalMapCellAffector {
 
 	private final Game<I, T> game;
-	private final SpellSolver<I, T> solver;
+	private final ISkeletalSolver<I, T> solver;
+	private final U attacker;
 	private final Level<I, T> level;
 	private final IColor offensiveColor;
+	private final Spell spell;
 	private final /* @Nullable */ Coord exception;
 
-	@SuppressWarnings("unchecked")
-	public FireboltOrSlayingCellAffector(Game<I, T> game, SpellSolver<I, T> solver, IColor offensiveColor,
-			Coord exception) {
+	public FireboltOrSlayingCellAffector(Game<I, T> game, ISpellSolver<I, T> solver, U attacker, Level<I, T> level,
+			IColor offensiveColor, /* @Nullable */ Coord exception) {
 		this.game = game;
 		this.solver = solver;
-		/* Correct, because synchronous at this point: */
-		this.level = (Level<I, T>) solver.getAttacker().getLevel();
+		this.attacker = attacker;
+		this.level = level;
 		this.offensiveColor = offensiveColor;
+		this.spell = solver.getSpell();
 		this.exception = exception;
+	}
+
+	public FireboltOrSlayingCellAffector(Game<I, T> game, ISkeletalSolver<I, T> solver, U attacker, Level<I, T> level, Spell spell) {
+		this.game = game;
+		this.solver = solver;
+		this.attacker = attacker;
+		this.level = level;
+		this.offensiveColor = null;
+		this.spell = spell;
+		this.exception = null;
 	}
 
 	@Override
@@ -108,12 +122,10 @@ public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extend
 			return;
 		requiresRealtime |= true;
 		if (!dry) {
-			final Spell spell = solver.getSpell();
 			final ProjectileSpellKind projectile = spell.getSpellKind().toProjectileSpellKind();
 			assert projectile != null;
-			final IAnimate attacker = solver.getAttacker();
-			final IAttackSolver sub = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<I, T>(game, attacker, spell,
-					walker, offensiveColor, projectile);
+			final IAttackSolver<I, T> sub = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<I, T, U>(game, attacker,
+					spell, walker, offensiveColor, projectile);
 			sub.solve();
 			game.resolve(sub, true);
 		}

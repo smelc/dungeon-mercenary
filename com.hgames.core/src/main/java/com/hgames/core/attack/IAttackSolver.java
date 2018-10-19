@@ -14,26 +14,15 @@ import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.attack.attacker.AttackerKind;
-import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
-import com.hgames.core.game.GameSolvable;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
-import com.hgames.core.gridelement.BarrelAboutToBlow;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCell.Floor;
-import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.gridelement.floor.FloorTerrain;
-import com.hgames.core.gridelement.floor.IDoor;
-import com.hgames.core.gridelement.wall.TextNote;
-import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.inventory.IInventory;
@@ -41,18 +30,15 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell.BeamSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
-import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.PositionedColoredString;
 import com.hgames.core.monster.AI;
-import com.hgames.core.scheduling.BombOrBarrelEvent;
-import com.hgames.core.status.BurntKind;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
 import squidpony.squidgrid.Direction;
@@ -70,7 +56,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
+public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalSolver<I, T> {
 
 	public com.hgames.core.attack.attacker.IAttacker getAttacker();
 
@@ -78,6 +64,41 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 	 * Resolves the attack.
 	 */
 	public void solve();
+
+	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
+	 * @return The amount of blood spattered by this attack.
+	 */
+	public List<Spatter> getSpatter();
+
+	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
+	 * @return The animations that must be done.
+	 */
+	public List<IAnimation> getAnimations();
+
+	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
+	 * @return What to write on the info panel.
+	 */
+	public List<IColoredString<IColor>> getInfos();
+
+	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
+	 * @return What to write on the info panel.
+	 */
+	public List<PositionedColoredString<IColor>> getPInfos();
+
+	/**
+	 * This method MUST be called after {@link #solve()}.
+	 * 
+	 * @return Elements killed during {@link #solve()}.
+	 */
+	public Set<IAnimate> getKills();
 
 	public void addSpatter(Spatter spatter);
 
@@ -97,7 +118,7 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 	 * 
 	 * @param receptacle
 	 */
-	public void pourInto(IAttackSolver receptacle);
+	public void pourInto(IAttackSolver<I, T> receptacle);
 
 	/**
 	 * @author smelC
@@ -108,7 +129,7 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 	// ILevelIdentifier: A fully qualified name to workaround a bug of Javac that
 	// won't find the class otherwise
 	public static abstract class Skeleton<I extends com.hgames.rhogue.level.ILevelIdentifier, T, U extends com.hgames.core.attack.attacker.IAttacker>
-			extends SkeletalSolver<I, T> implements IAttackSolver, Serializable {
+			extends SkeletalSolver<I, T> implements IAttackSolver<I, T>, Serializable {
 
 		protected final U attacker;
 
@@ -144,46 +165,9 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 			this.attacker = attacker;
 		}
 
-		/**
-		 * <b>It is the callers' responsibility to wake up 'hit' if affected.</b>
-		 * 
-		 * @param level
-		 * @param hit
-		 * @param probability
-		 *            Give {@code -1} to use {@code level} to compute the probability.
-		 * @param trigger
-		 *            The trigger or null if proba negative or 100
-		 * @return Whether the effect triggered. It is up to you to display a message.
-		 */
-		public static boolean handlePoison(IGame<?, ?> game, int level, IAnimate hit, int probability,
-				/* @Nullable */ Trigger trigger) {
-			if (level <= 0)
-				return false;
-
-			if (hit.isDead() || hit.isImmuneTo(RunicKind.POISON, true))
-				/* Nothing to do */
-				return false;
-
-			assert (probability < 0 || probability == 100) || trigger != null;
-
-			final int proba = (probability < 0 || probability == 100) ? probability
-					: IRunic.Util.probability(game.getTitle(), RunicKind.POISON, level, trigger);
-			final int roll = proba == 100 ? 100 : game.getStableRNG().nextInt(101);
-			if (roll <= proba) {
-				hit.getAttributes().addTemporaryEffect(EffectKind.POISONED, level);
-				return true;
-			} else
-				return false;
-		}
-
 		@Override
 		public final U getAttacker() {
 			return attacker;
-		}
-
-		@Override
-		public IAttacker getConcerned() {
-			return getAttacker();
 		}
 
 		@Override
@@ -257,7 +241,8 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 			final Coord c = wounded.toCoord();
 			if (!quietus && wounded.getMonsterKind().canBleed()) {
 				final Coord attackerc = attacker_.toCoord();
-				contributeSpatter(c, damage, Direction.toGoTo(attackerc, c));
+				if (attackerc != null)
+					contributeSpatter(c, damage, Direction.toGoTo(attackerc, c));
 			}
 			if (wounded.isDead())
 				addKill(wounded);
@@ -277,7 +262,7 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 		}
 
 		@Override
-		public final void pourInto(IAttackSolver receptacle) {
+		public final void pourInto(IAttackSolver< I, T> receptacle) {
 			for (IAnimation animation : getAnimations())
 				receptacle.addAnimation(animation);
 			for (IColoredString<IColor> info : getInfos())
@@ -323,96 +308,6 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 			doNotTellKill.add(kill);
 		}
 
-		public final void writeOrAddInfo(String info, boolean writeOrAdd) {
-			if (writeOrAdd)
-				game.getMessageService().write(info);
-			else
-				addInfo(info, null);
-		}
-
-		public final void explodeBarrelAt(Level<I, T> barrelLevel, Coord where, BarrelKind bk, boolean writeAsap) {
-			if (bk.isExplosive())
-				/* May explode nearby barrels */
-				/* Cannot honor 'writeAsap' */
-				game.getScheduler()
-						.execute(new BombOrBarrelEvent<I, T>(game, barrelLevel, new BarrelAboutToBlow(where, bk)));
-			else {
-				final IMapCell mc = barrelLevel.grid.getCellAt(where);
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case WALL:
-					Global.infoLog(Tags.GAME, "Not exploding a barrel on a " + mc.getMapCellKind());
-					return;
-				case FLOOR:
-					final Floor floor = (Floor) mc;
-					if (floor.hasAttribute(FloorAttribute.BARREL)) {
-						floor.removeBarrel();
-						final ILevelFovService fov = barrelLevel.getFovService();
-						if (fov.visibleByPlayersFOV(where))
-							writeOrAddInfo(game.getMessages().theBarrelBlowsUp(where), writeAsap);
-					} else
-						Global.infoLog(Tags.GAME, "Expected a barrel at " + where
-								+ ", but maybe it got blown up in a massive explosion ?");
-					return;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			}
-		}
-
-		/**
-		 * @param writeAsap
-		 *            Unused for {@link BurntKind#GRASS}
-		 */
-		public final void burnStuffDown(Level<?, ?> level, Coord c, BurntKind bk, boolean writeAsap) {
-			switch (bk) {
-			case DOOR:
-				burnDoorDown(level, c, writeAsap);
-				return;
-			case ITEM:
-				burnItemDown(level, c, writeAsap);
-				return;
-			case GRASS:
-				final IMapCell mc = level.getMapCellAt(c);
-				if (mc == null) {
-					assert false;
-					return;
-				}
-
-				switch (mc.getMapCellKind()) {
-				case CHASM:
-				case WALL:
-					/* Stuff changed since request */
-					return;
-				case FLOOR:
-					final IMapCell.Floor floor = (IMapCell.Floor) mc;
-					final FloorTerrain terrain = floor.getLiquidOrPlant();
-					if (terrain != null) {
-						switch (terrain.kind) {
-						case GRASS:
-						case HIGH_GRASS:
-							floor.removeStackTerrain(FloorTerrain.GRASSES_KINDS);
-							return;
-						case BENCH:
-						case CHASM_NEIGHBOR:
-						case DEEP_WATER:
-						case GRAVAS:
-						case LAVA:
-						case MUD:
-						case SHALLOW_WATER:
-						case TOMB:
-							return;
-						}
-						throw Exceptions.newUnmatchedISE(terrain.kind);
-					}
-					return;
-				}
-				throw Utils.newUnmatchedMapCellKind(mc);
-			case TEXT_NOTE:
-				burnParchmentDown(level, c, writeAsap);
-				return;
-			}
-			throw Exceptions.newUnmatchedISE(bk);
-		}
 
 		public final boolean isAttackerVisible() {
 			if (isAttackerVisible == null) {
@@ -434,6 +329,7 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 					case BOMB:
 					case POISON:
 					case POISONOUS_AREA:
+					case TRAP:
 						break;
 					}
 				}
@@ -442,11 +338,6 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 				assert isAttackerVisible != null;
 			}
 			return isAttackerVisible.booleanValue();
-		}
-
-		/** @return {@code a} if visible from the players, else null. */
-		public final /* @Nullable */ IAnimate filterByPlayersVisibility(IAnimate a) {
-			return visibleByPlayersFOV(a) ? a : null;
 		}
 
 		protected final void addtheFooIsAffectedOrNotByTheBeamFiredByInfo(IAnimate hit, BeamSpellKind bsk,
@@ -539,15 +430,7 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 		 *            The trigger or null if proba is 100
 		 */
 		protected final void handlePoison(int poisonLevel, IAnimate hit, int proba, /* @Nullable */ Trigger trigger) {
-			assert trigger != null || proba == 100;
-			final boolean affected = handlePoison(game, poisonLevel, hit, proba, trigger);
-			if (affected) {
-				if (visibleByPlayersFOV(hit)) {
-					final IMessages msgs = game.getMessages();
-					addInfo(msgs.theFooLooksSick(hit), null);
-				}
-				wakeUp(hit);
-			}
+			poison(poisonLevel, hit, proba, trigger, attacker, true, false);
 		}
 
 		protected final boolean isAttackerInDanger() {
@@ -556,6 +439,7 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 			case BOMB:
 			case POISON:
 			case POISONOUS_AREA:
+			case TRAP:
 				return false;
 			case ANIMATE_ELEMENT:
 				break;
@@ -593,140 +477,6 @@ public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 
 		protected final boolean lastDamagesWereReducedByArmor() {
 			return armorReducedDamage;
-		}
-
-		/**
-		 * @param level
-		 *            The door's level
-		 */
-		private void burnDoorDown(Level<?, ?> level, Coord c, boolean writeAsap) {
-			final boolean done = burnDoorDown0(level, c, writeAsap);
-			if (!done) {
-				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
-						+ ", but it may have changed asynchonously");
-			}
-		}
-
-		private boolean burnDoorDown0(Level<?, ?> level, Coord c, boolean writeAsap) {
-			if (level == null)
-				return false;
-			final IMapCell mc = level.getMapCellAt(c);
-			if (mc == null)
-				return false;
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				return false;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAttribute(FloorAttribute.DOOR)) {
-					final IDoor door = floor.getDoor();
-					assert door != null;
-					floor.removeDoor();
-					final ILevelFovService fov = level.getFovService();
-					if (fov.visibleByPlayersFOV(c)) {
-						writeOrAddInfo(game.getMessages().theWhatBurns(c, door), writeAsap);
-						if (writeAsap)
-							/*
-							 * We're asynchronous, we need to update the screen in case this is happening
-							 * after prePlayerTurn.
-							 */
-							game.putMapsForPlayersOnScreen();
-					}
-					return true;
-				} else
-					return false;
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
-		}
-
-		private void burnItemDown(Level<?, ?> level, Coord c, boolean writeAsap) {
-			final boolean done = burnItemDown0(level, c, writeAsap);
-			if (!done) {
-				Global.infoLog(Tags.GAME, "I though there would be a door to burn down at " + c
-						+ ", but it may have changed asynchonously");
-			}
-		}
-
-		private boolean burnItemDown0(Level<?, ?> level, Coord c, boolean writeAsap) {
-			if (level == null)
-				return false;
-			final IMapCell mc = level.getMapCellAt(c);
-			if (mc == null)
-				return false;
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				return false;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.hasAttribute(FloorAttribute.ITEM)) {
-					final Item item = floor.getItem();
-					floor.removeItem();
-					final ILevelFovService fov = level.getFovService();
-					if (fov.visibleByPlayersFOV(c)) {
-						writeOrAddInfo(game.getMessages().theWhatBurns(c, item), writeAsap);
-						if (writeAsap)
-							/*
-							 * We're asynchronous, we need to update the screen in case this is happening
-							 * after prePlayerTurn.
-							 */
-							game.putMapsForPlayersOnScreen();
-					}
-					return true;
-				} else if (floor.hasAttribute(FloorAttribute.TRAP))
-					throw Utils.newImplementMeISE("trap");
-				else
-					return false;
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
-		}
-
-		private void burnParchmentDown(Level<?, ?> parchmentLevel, Coord c, boolean writeAsap) {
-			if (parchmentLevel == null) {
-				assert false;
-				return;
-			}
-			final IMapCell mc = parchmentLevel.getMapCellAt(c);
-			if (mc == null) {
-				assert false;
-				return;
-			}
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case FLOOR:
-				Global.infoLog(Tags.GAME,
-						"I was supposed to burn a parchment down at " + c + " in level "
-								+ parchmentLevel.getIdentifier()
-								+ ", but there isn't a wall here. It's likely okay if the level changed recently.");
-				return;
-			case WALL:
-				final IMapCell.Wall wall = (IMapCell.Wall) mc;
-				switch (wall.getWallKind()) {
-				case TEXT_NOTE:
-					final TextNote tn = (TextNote) wall;
-					final boolean done = tn.setUnreadable(UnreadableExplanation.BURNT, false);
-					if (done && parchmentLevel.getFovService().visibleByPlayersFOV(c))
-						writeOrAddInfo(game.getMessages().theWhatBurns(c, tn), writeAsap);
-					return;
-				case ALTAR:
-				case BOOKSHELF:
-				case CHEST:
-				case FORGE:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-				case TORCH:
-				case VANILLA:
-					Global.infoLog(Tags.GAME,
-							"I was supposed to burn a parchment down at " + c + " in level "
-									+ parchmentLevel.getIdentifier() + ", but there's this wall: " + wall.getWallKind()
-									+ " here. It's likely okay if the level changed recently.");
-					return;
-				}
-				throw Exceptions.newUnmatchedISE(wall.getWallKind());
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
 		}
 
 		/** @return The resulting damage */

@@ -224,7 +224,7 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 		final List<BarrelAboutToBlow> nexts = new ArrayList<BarrelAboutToBlow>();
 
 		@SuppressWarnings("serial")
-		final IAttackSolver ias = new IAttackSolver.Skeleton<I, T, BombOrBarrel>(game, bombOrBarrel) {
+		final IAttackSolver<I, T> ias = new IAttackSolver.Skeleton<I, T, BombOrBarrel>(game, bombOrBarrel) {
 			@Override
 			public void solve() {
 				final Coord source = attacker.toCoord();

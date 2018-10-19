@@ -1218,7 +1218,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 				final Spell spell = spellBook.getSpell(sk);
 				if (spell == null)
 					continue;
-				final ISpellSolver<T> isa = new SpellSolver<I, T>(game, animate, target, spell, null);
+				final ISpellSolver<I, T> isa = new SpellSolver<I, T>(game, animate, target, spell, null);
 				isa.solve();
 				if (isa.wasCast()) {
 					if (sk == SpellKind.TELEPORTATION)

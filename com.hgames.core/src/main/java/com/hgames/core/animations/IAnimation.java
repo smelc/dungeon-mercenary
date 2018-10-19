@@ -680,10 +680,9 @@ public interface IAnimation {
 		public final Coord target;
 		/** Unused if {@link #machine} is used */
 		public final /* @Nullable */ IColor tint;
-		/**
-		 * The tile to use (instead of {@link #tint}) (only in pixels backend), or null
-		 */
+		/** The tile to use (instead of {@link #tint}) (only in pixels backend), or null */
 		public final /* @Nullable */ StandaloneTileMachine machine;
+		public IMapCellAffector affector;
 
 		/**
 		 * @param duration

@@ -38,15 +38,10 @@ public final class DragonBreathSolver<I extends ILevelIdentifier, T> extends Bin
 			final int spellLevel = spell.getEffectiveLevel();
 			switch (color) {
 			case GREEN:
-				final boolean affected = handlePoison(game, spellLevel, attacked, /* hit proba */ 100, null);
-				if (affected) {
-					if (isAttackedVisible())
-						addInfo(game.getMessages().hitByDragonBreath(attacked, attacker, color));
-					wakeUp(attacked);
-				}
+				poison(spellLevel, attacked, /* hit proba */ 100, null, attacker, true, false);
 				return;
 			case BLUE:
-				final IAttackSolver lsolver = new LightningSolver<I, T>(game, attacker, spellLevel, attacked,
+				final IAttackSolver<I, T> lsolver = new LightningSolver<I, T>(game, attacker, spellLevel, attacked,
 						LightningTrigger.DRAGON_BREATH);
 				lsolver.solve();
 				lsolver.pourInto(this);
@@ -68,7 +63,7 @@ public final class DragonBreathSolver<I extends ILevelIdentifier, T> extends Bin
 	}
 
 	private void delegateToFirebolt(IColor textColor) {
-		final IAttackSolver delegate = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<I, T>(
+		final IAttackSolver<I, T> delegate = new FireboltOrSlayingOrBreathAnimateHitSpellSolver<I, T, IAnimate>(
 				game, attacker, spell, attacked, textColor, null);
 		delegate.solve();
 		delegate.pourInto(this);

@@ -4,14 +4,11 @@ import static squidpony.squidgrid.Direction.CARDINALS;
 
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 import com.hgames.core.SkeletalSolver;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimation.AnimationKind;
-import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.IAttackSolver.Spatter;
-import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.attack.attacker.PoisonAttacker;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -42,26 +39,6 @@ final class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolv
 
 	GameSolveService(Game<I, T> game) {
 		super(game, false);
-	}
-
-	@Override
-	public List<IAnimation> getAnimations() {
-		throw new IllegalStateException();
-	}
-
-	@Override
-	public IAttacker getConcerned() {
-		throw new IllegalStateException();
-	}
-
-	@Override
-	public Set<IAnimate> getKills() {
-		throw new IllegalStateException();
-	}
-
-	@Override
-	public List<Spatter> getSpatter() {
-		throw new IllegalStateException();
 	}
 
 	void solveDeathEffect(IAnimate killed) {
@@ -157,12 +134,7 @@ final class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolv
 					if (visible)
 						ms.write(msgs.theFooIsCoveredWithPoisonLiquid(walker), color);
 					/* Apply poison */
-					final boolean affected = IAttackSolver.Skeleton.handlePoison(game, poisonLevel, walker,
-							/* hit proba */ 100, null);
-					/* Wake it up, being affected or not doesn't matter */
-					wakeUp(walker, PoisonAttacker.INSTANCE);
-					if (affected)
-						ms.write(msgs.theFooLooksSick(walker));
+					poison(poisonLevel, walker, /* hit proba */ 100, null, PoisonAttacker.INSTANCE, true, true);
 				}
 				if (visible) {
 					/* Visible: add animation */

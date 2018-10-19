@@ -1,5 +1,6 @@
 package com.hgames.core.attack.attacker;
 
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
 
 /**
@@ -15,5 +16,7 @@ public enum AttackerKind {
 	/** Kind used for poisoning */
 	POISON,
 	/** Kind corresponding to {@link PoisonousAreaKind} */
-	POISONOUS_AREA;
+	POISONOUS_AREA,
+	/** Kind used for traps. Corresponds to {@link Trap}. */
+	TRAP,
 }

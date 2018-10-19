@@ -18,6 +18,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
@@ -811,6 +812,9 @@ public final class BriefMessages implements IMessages {
 			break;
 		case POISONOUS_AREA:
 			start = bundle.get("killed_by_poisonous_area");
+			break;
+		case TRAP:
+			start = bundle.get("killed_by_trap");
 			break;
 		}
 
@@ -1625,6 +1629,12 @@ public final class BriefMessages implements IMessages {
 	public String theFooIsCoveredWithPoisonLiquid(IAnimate foo) {
 		setWhere(foo);
 		return Poisoned();
+	}
+
+	@Override
+	public String theFooIsHitByTheTrap(IAnimate foo, Trap trap) {
+		setWhere(foo);
+		return Hit();
 	}
 
 	@Override

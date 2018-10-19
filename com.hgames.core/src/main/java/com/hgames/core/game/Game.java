@@ -25,7 +25,6 @@ import com.hgames.core.attack.ContactAttackSolver;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.attack.SwordSpecialAttackSolver;
-import com.hgames.core.attack.attacker.Attacker;
 import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.color.HColorCenter;
@@ -418,7 +417,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	}
 
 	@Override
-	public void resolve(GameSolvable ias, boolean putMaps) {
+	public void resolve(IAttackSolver<I, T> ias, boolean putMaps) {
 		/* Pour 'ias' animations into {@code this} */
 		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
@@ -428,14 +427,30 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		for (PositionedColoredString<IColor> info : ias.getPInfos())
 			ms.write(info.getWhere(), info.getText(), info.getColor());
 
-		final IAttacker attacker = ias.getConcerned();
+		final IAttacker attacker = ias.getAttacker();
 
 		/* Stuff not done by solvers */
 		for (IAnimate killed : ias.getKills())
 			solveKill(attacker, killed);
 
-		@SuppressWarnings("unchecked")
-		final /* @Nullable */ Level<I, ?> level = (Level<I, ?>) Attacker.Util.getLevel(attacker);
+		Level<I, ?> level = null;
+		if (attacker != null) {
+			switch (attacker.getAttackerKind()) {
+			case ANIMATE_ELEMENT:
+				final IAnimate attacker_ = (IAnimate) attacker;
+				final Level<?, ?> rawlevel = attacker_.getLevel();
+				@SuppressWarnings("unchecked") final Level<I, ?> ilevel = (Level<I, ?>) rawlevel;
+				level = ilevel;
+				break;
+			case BARREL:
+			case BOMB:
+			case POISON:
+			case POISONOUS_AREA:
+			case TRAP:
+				break;
+			}
+		}
+
 		if (level != null) {
 			final List<Spatter> spatters = ias.getSpatter();
 			final int size = spatters.size();
@@ -517,7 +532,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 						 * This call may move 'bumpedInto' (if 'element' has a weapon of force for
 						 * example).
 						 */
-						final IAttackSolver ias = new ContactAttackSolver<I, T>(this, element, bumpedInto, moption);
+						final IAttackSolver<I, T> ias = new ContactAttackSolver<I, T>(this, element, bumpedInto, moption);
 						ias.solve();
 						resolve(ias, false);
 					}
@@ -617,7 +632,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				 * that if it indeed is a valid attack, 'element' is now adjacent to its
 				 * opponent (which ContactAttackSolver needs).
 				 */
-				final IAttackSolver cac = SwordSpecialAttackSolver.build(this, element, d, moption);
+				final IAttackSolver<I, T> cac = SwordSpecialAttackSolver.build(this, element, d, moption);
 				if (cac != null) {
 					cac.solve();
 					resolve(cac, false);
@@ -686,7 +701,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		} 
 
 		if (trap != null)
-			throw Utils.newImplementMeISE();
+			new TrapSolver<I, T>(this, animate, trap, coord).solve();
 	}
 
 	void todoAfterLevelCreation(Level<I, T> level) {
@@ -984,6 +999,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			break;
 		case POISON:
 		case POISONOUS_AREA:
+		case TRAP:
 			Global.errLog(Tags.GAME,
 					"Unexpected state: seeing a " + attacker.getAttackerKind() + " " + IAttacker.class.getSimpleName());
 			attackerIsPlayer = Boolean.FALSE;

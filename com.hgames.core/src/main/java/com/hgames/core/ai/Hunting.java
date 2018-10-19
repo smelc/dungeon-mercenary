@@ -383,7 +383,7 @@ public class Hunting {
 				assert false;
 				continue;
 			}
-			final ISpellSolver<T> iss = new SpellSolver<I, T>(mte.game, caster, target, spell, null);
+			final ISpellSolver<I, T> iss = new SpellSolver<I, T>(mte.game, caster, target, spell, null);
 			iss.solve();
 			if (iss.wasCast()) {
 				mte.game.resolve(iss, true);
@@ -401,7 +401,7 @@ public class Hunting {
 		final Spell teleportation = monster.getAttributes().getSpell(SpellKind.TELEPORTATION);
 		final boolean canTeleportAway = teleportation != null && teleportation.isReady();
 		if (canTeleportAway) {
-			final ISpellSolver<T> iss = new SpellSolver<I, T>(mte.game, monster, hunted, teleportation, null);
+			final ISpellSolver<I, T> iss = new SpellSolver<I, T>(mte.game, monster, hunted, teleportation, null);
 			iss.solve();
 			if (iss.wasCast()) {
 				mte.castTeleportation();

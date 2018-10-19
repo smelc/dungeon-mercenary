@@ -486,6 +486,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 					return get(255, 0, 0);
 				else
 					return levelColors.getTorches();
+			case TRAP:
+				return get(255, 0, 0);
 			case VANILLA_WALL:
 				final Object cp = target;
 				final int idx;

@@ -22,6 +22,8 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
+import com.hgames.core.gridelement.floor.Trap;
+import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Forge;
@@ -1842,6 +1844,15 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return briefs.presentSpellKind(sk);
 	}
 
+	public String presentTrapKind(TrapKind trapKind) {
+		switch (trapKind) {
+		case FIREBALL: return "fire";
+		case PARALYSIS:  return presentRunicKind(RunicKind.PARALYSIS);
+		case POISON: return presentRunicKind(RunicKind.POISON);
+		}
+		throw Exceptions.newUnmatchedISE(trapKind);
+	}
+
 	@Override
 	public String presentWeaponKind(Weapon.WeaponKind wkind) {
 		switch (wkind) {
@@ -2423,6 +2434,22 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
+	public String theFooIsHitByTheTrap(IAnimate foo, Trap trap) {
+		final StringBuilder result = new StringBuilder();
+		if (foo.isPlayer())
+			result.append("You are");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(foo.getMonsterKind()));
+			result.append(" is");
+		}
+		result.append(" hit by the ");
+		presentTrapKind(trap.getTrapKind());
+		result.append(" trap.");
+		return result.toString();
+	}
+
+	@Override
 	public String theFooIsKilledByTheNegationPotion(IAnimate animate, boolean drinkOrSpill) {
 		if (animate.isPlayer()) {
 			if (drinkOrSpill)
@@ -2536,12 +2563,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String theFooLooksSick(IAnimate ae) {
 		if (ae.isPlayer())
-			return "You feel sick.";
+			return "You are poisoned.";
 		else {
 			final StringBuilder result = new StringBuilder();
 			result.append("The ");
 			result.append(presentMonsterKind(ae.getMonsterKind()));
-			result.append(" looks sick.");
+			result.append(" is poisoned.");
 			return result.toString();
 		}
 	}

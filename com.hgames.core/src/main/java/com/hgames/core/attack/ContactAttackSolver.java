@@ -156,7 +156,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 				assert toAttack != null;
 				assert toAttack != attacked;
 				/* Giving 'false' avoids infinite recursion */
-				final IAttackSolver ias = new ContactAttackSolver<I, T>(game, attacker, toAttack, false, moption,
+				final IAttackSolver<I, T> ias = new ContactAttackSolver<I, T>(game, attacker, toAttack, false, moption,
 						doFirstHand, doSecondHand);
 				ias.solve();
 				ias.pourInto(this);

@@ -34,10 +34,10 @@ public abstract class ThingTeleporter<I extends ILevelIdentifier, T, U extends F
 
 	protected final Game<I, T> game;
 	protected final Level<I, T> level;
-	protected final IAttackSolver toPourInto;
+	protected final IAttackSolver<I, T> toPourInto;
 	protected final LightLevelPlacement<I> placement;
 
-	protected ThingTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver toPourInto) {
+	protected ThingTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver<I, T> toPourInto) {
 		this.game = game;
 		this.level = level;
 		this.toPourInto = toPourInto;
@@ -113,10 +113,7 @@ public abstract class ThingTeleporter<I extends ILevelIdentifier, T, U extends F
 			final IMessageService ms = game.getMessageService();
 			ms.write(game.getMessages().theSpellHasNoEffect((IAnimate) attacker, SpellKind.TELEPORTATION));
 			return;
-		case BARREL:
-		case BOMB:
-		case POISON:
-		case POISONOUS_AREA:
+		case BARREL: case BOMB: case POISON: case POISONOUS_AREA: case TRAP:
 			return;
 		}
 		throw Utils.newUnmatchedISE(attacker.getAttackerKind());
@@ -131,7 +128,7 @@ public abstract class ThingTeleporter<I extends ILevelIdentifier, T, U extends F
 	public static abstract class FloorTeleporter<I extends ILevelIdentifier, T, U extends Fiddled>
 			extends ThingTeleporter<I, T, U> {
 
-		protected FloorTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver toPourInto) {
+		protected FloorTeleporter(Game<I, T> game, Level<I, T> level, IAttackSolver<I, T> toPourInto) {
 			super(game, level, toPourInto);
 		}
 

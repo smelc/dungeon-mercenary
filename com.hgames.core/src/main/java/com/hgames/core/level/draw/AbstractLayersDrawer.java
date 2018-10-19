@@ -27,7 +27,6 @@ import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
-import com.hgames.core.persistent.BloodSpatterLevel;
 import com.hgames.core.team.Team;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
