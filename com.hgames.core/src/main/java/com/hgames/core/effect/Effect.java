@@ -80,6 +80,26 @@ public class Effect implements HEffect, Serializable {
 		return change;
 	}
 
+	/**
+	 * Tick one effect whose remaining time is {@code remaining}
+	 * @return Whether something was done
+	 */
+	public boolean tickOneAt(int remaining) {
+		final ListIterator<Pair<Integer, Integer>> it = inProgress.listIterator();
+		while (it.hasNext()) {
+			final Pair<Integer, Integer> next = it.next();
+			if (next.fst.intValue() == remaining) {
+				/* A matching one */
+				final int novel = remaining - 1;
+				it.remove();
+				if (0 < novel)
+					it.add(Pair.of(Integer.valueOf(novel), next.snd));
+				return true;
+			}
+		}
+		return false;
+	}
+
 	@Override
 	public EffectKind getEffectKind() {
 		return kind;

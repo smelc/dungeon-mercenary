@@ -129,22 +129,28 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 
 	@Override
 	public EnumMultiset<TrapKind> getTraps(IRNG stable, RVELevelIdentifier depth) {
+		TrapKind[] kinds = null;
 		int num = 0;
 		switch (depth.toDungeonKind()) {
 		case KOBOLDS:
 			num += 3 + stable.nextInt(3);
+			kinds = TrapKind.SMALL;
 			break;
 		case ORCS:
 			num += stable.nextInt(3);
+			kinds = TrapKind.values();
 			break;
 		case EVIL:
 			num += stable.nextInt(8);
+			kinds = TrapKind.LARGE;
 			break;
 		case GOBLINS:
 			num += stable.nextInt(2);
+			kinds = TrapKind.SMALL;
 			break;
 		case RATS:
 			num = 1;
+			kinds = TrapKind.SMALL;
 			break;
 		case OGRES_N_TROLLS:
 		case UNDEAD_EASY:
@@ -152,10 +158,10 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			break;
 		}
 		if (num == 0) return null;
+		if (kinds == null) { assert false; return null; }
 		final EnumMultiset<TrapKind> result = EnumMultiset.noneOf(TrapKind.class);
-		final TrapKind[] values = TrapKind.values();
 		for (int i = 0; i < num; i++)
-			result.add(stable.getRandomElement(values));
+			result.add(stable.getRandomElement(kinds));
 		return result;
 	}
 

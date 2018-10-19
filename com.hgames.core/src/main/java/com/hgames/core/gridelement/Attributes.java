@@ -118,17 +118,18 @@ public final class Attributes implements Serializable {
 	 * @param duration
 	 *            The duration to use, or something negative if
 	 *            {@link EffectKind#getDuration()} must be used.
+	 *            @return The effect to which duration was added. Maybe fresh maybe not.
 	 */
-	public void addTemporaryEffect(EffectKind k, int duration) {
+	public HEffect addTemporaryEffect(EffectKind k, int duration) {
 		switch (k.getCategory()) {
 		case CONTEXTUAL:
 		case LASTING:
 			Global.errLog(Tags.GAME, "Not adding a " + k.getCategory() + " effect via "
 					+ Attributes.class.getSimpleName() + "::addTemporaryEffect");
-			return;
+			return null;
 		case TEMPORARY:
-			addEffect0(k, duration);
-			return;
+			final HEffect result = addEffect0(k, duration);
+			return result;
 		}
 		throw Utils.newUnmatchedISE(k.getCategory());
 	}
@@ -396,16 +397,18 @@ public final class Attributes implements Serializable {
 		return change;
 	}
 
-	private void addEffect0(EffectKind k, int duration) {
+	private HEffect addEffect0(EffectKind k, int duration) {
 		switch (k.getCategory()) {
 		case CONTEXTUAL:
 			assert false;
-			return;
-		case LASTING:
+			return null;
+		case LASTING: {
 			if (effects == null)
 				effects = new EnumMap<EffectKind, HEffect>(EffectKind.class);
-			effects.put(k, new LastingEffect(k));
-			return;
+			final LastingEffect heffect = new LastingEffect(k);
+			effects.put(k, heffect);
+			return heffect;
+		}
 		case TEMPORARY:
 			if (effects == null)
 				effects = new EnumMap<EffectKind, HEffect>(EffectKind.class);
@@ -415,7 +418,7 @@ public final class Attributes implements Serializable {
 				effects.put(k, te);
 			} else
 				te.addNewEffect(duration);
-			return;
+			return te;
 		}
 		throw Utils.newUnmatchedISE(k.getCategory());
 	}

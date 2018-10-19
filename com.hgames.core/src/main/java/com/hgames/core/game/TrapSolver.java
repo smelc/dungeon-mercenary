@@ -7,7 +7,9 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.FireboltOrSlayingOrBreathAnimateHitSpellSolver;
 import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.effect.Effect;
 import com.hgames.core.effect.EffectKind;
+import com.hgames.core.effect.HEffect;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCellAffector;
@@ -31,6 +33,7 @@ import com.hgames.rhogue.zone.NineOrTenCellsZone;
 import com.hgames.rhogue.zone.SingleCellZone;
 import com.hgames.rhogue.zone.Zone;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -41,8 +44,6 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 	private final IAnimate animate;
 	private final Trap trap;
 	private final Coord where;
-
-	private static final int TRAP_LEVEL = 4;
 
 	/**
 	 * @param game
@@ -65,18 +66,12 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 
 		final List<IAnimation> squares = Lists.newArrayListWithExpectedSize(3);
 		Zone prev = null;
-		for (int i = 0; i < 3; i++) {
+		final int bound = trap.getTrapKind().getLevel() <= 3 ? 2 : 3;
+		for (int i = 0; i < bound; i++) {
 			final Zone zone;
-			if (i == 0)
-				zone = new SingleCellZone(where);
-			else if (i == 1)
-				zone = new NineOrTenCellsZone(where, false);
-			else if (i == 2) {
-				final List<Coord> all = prev.extend().getAll(true);
-				all.removeAll(prev.getAll(false));
-				all.remove(where);
-				zone = new ListZone(all);
-			}
+			if (i == 0)      zone = new SingleCellZone(where);
+			else if (i == 1) zone = new NineOrTenCellsZone(where, false);
+			else if (i == 2) zone = getThirdZone();
 			else { assert false; break; }
 			assert prev == null || !prev.intersectsWith(zone);
 			assert prev == null || zone.size() > prev.size();
@@ -86,6 +81,16 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 			squares.add(anim);
 		}
 		game.getAnimationsPerformer().enqueueAnimation(IAnimation.Sequence.create(squares));
+	}
+
+	private Zone getThirdZone() {
+		final List<Coord> coords = Lists.newArrayListWithExpectedSize(4);
+		final Direction[] dirs = game.getStableRNG().nextBoolean()
+				? Direction.CARDINALS : Direction.DIAGONALS;
+		assert dirs.length == 4;
+		for (Direction dir : dirs)
+			coords.add(where.translate(dir).translate(dir));
+		return new ListZone(coords);
 	}
 
 	private IAnimation toAnimation(Zone zone) {
@@ -101,8 +106,9 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 		Spell spell = null;
 
 		switch (trapKind) {
-		case FIREBALL: spell = new SpellImpl(TRAP_LEVEL, SpellKind.FIREBOLT, false); break;
-		case PARALYSIS: case POISON: break;
+		case FIREBALL: case FIREBOLT:
+			spell = new SpellImpl(trapKind.getLevel(), SpellKind.FIREBOLT, false); break;
+		case PARALYSIS: case STUN: case POISON: case TOXIC: break;
 		}
 		
 		final MapCellAffector affector = new MapCellAffector(level, spell);
@@ -135,18 +141,28 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 			final TrapKind trapKind = trap.getTrapKind();
 			final IAnimate walker = UnsafeMapCell.getWalker(mc);
 			final boolean writeAsap = true;
+			final int duration = trapKind.getLevel();
 			switch (trapKind) {
 			case FIREBALL:
+			case FIREBOLT:
 				if (walker == null)
 					return;
 				new FireboltOrSlayingOrBreathAnimateHitSpellSolver<I, T, IAttacker>(game, trap, spell, walker, null,
 						ProjectileSpellKind.FIREBOLT).solve();
 				return;
 			case PARALYSIS:
+			case STUN:
 				if (walker == null || walker.isImmuneTo(RunicKind.PARALYSIS, true))
 					return;
 				/* Do it */
-				walker.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS, TRAP_LEVEL);
+				final HEffect heff = walker.getAttributes().addTemporaryEffect(EffectKind.PARALYSIS, duration);
+				if (heff instanceof Effect) {
+					final Effect effect = (Effect) heff;
+					/* So that displayed duration is correct. Required because I guess this mixes badly
+					 * with tickTurn. */
+					final boolean change = effect.tickOneAt(duration);
+					assert change;
+				} else assert false;
 				if (level.getFovService().visibleByPlayersFOV(c)) {
 					/* Tell the player */
 					final IMessageService ms = game.getMessageService();
@@ -154,7 +170,8 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 				}
 				return;
 			case POISON:
-				poison(TRAP_LEVEL, walker, 100, null, trap, true, writeAsap);
+			case TOXIC:
+				poison(duration, walker, 100, null, trap, true, writeAsap);
 				return;
 			}
 			throw Exceptions.newUnmatchedISE(trapKind);

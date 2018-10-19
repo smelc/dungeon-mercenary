@@ -54,7 +54,7 @@ public enum Tile {
 	/** Fireballs */
 	FIREBALL_1,
 	/** Fires */
-	FIRE_1, FIRE_2, FIRE_BLACK_1, FIRE_BLUE_1, FIRE_GOLD_1, FIRE_GREEN_1, FIRE_PINK_1,
+	FIRE_1, FIRE_2_SMALLER, FIRE_BLACK_1, FIRE_BLUE_1, FIRE_GOLD_1, FIRE_GREEN_1, FIRE_GREEN_2_SMALLER, FIRE_PINK_1, FIRE_PINK_2_SMALLER,
 	/** Flasks */
 	FLASK_BROWN, FLASK_GREY, FLASK_YELLOW, FLASK_PURPLE,
 	/** Floors */
@@ -206,7 +206,7 @@ public enum Tile {
 	public float alpha() {
 		switch (this) {
 		case FIRE_1:
-		case FIRE_2:
+		case FIRE_2_SMALLER:
 		case TORCH:
 			return 0.65f;
 		case WATER_DEEP:

@@ -1493,7 +1493,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				for (int i = 0; i < nbr; i++) {
 					final Zone room = rooms.get(i);
 					if (gmap.isCloseToStart(room)) continue;
-					for (Coord c : room) {
+					for (Coord c : stable.getRandomStartIterable(room.getAll(false))) {
 						if (!placeTrap(c, kind, true))
 							continue;
 						/* Trap can maybe be placed */
