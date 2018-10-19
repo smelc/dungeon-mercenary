@@ -13,7 +13,6 @@ import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.SizeManager;
@@ -36,8 +35,8 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
-import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.item.bomb.Bomb.BombKind;
@@ -419,7 +418,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	}
 
 	@Override
-	public void resolve(IAttackSolver ias, boolean putMaps) {
+	public void resolve(GameSolvable ias, boolean putMaps) {
 		/* Pour 'ias' animations into {@code this} */
 		getAnimationsPerformer().enqueueAllAnimations(ias.getAnimations());
 
@@ -429,7 +428,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		for (PositionedColoredString<IColor> info : ias.getPInfos())
 			ms.write(info.getWhere(), info.getText(), info.getColor());
 
-		final IAttacker attacker = ias.getAttacker();
+		final IAttacker attacker = ias.getConcerned();
 
 		/* Stuff not done by solvers */
 		for (IAnimate killed : ias.getKills())
@@ -586,7 +585,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			@SuppressWarnings("unchecked")
 			final Level<I, T> current = (Level<I, T>) element.getLevel();
 			/* If stuff is added here, GameMoveService::swap must be completed too */
-			pickItemOrTriggerTrapIfAny(current, element, cgmr.iot, dest, dry);
+			pickItemOrTriggerTrapIfAny(current, element, dest, dry);
 			openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest, dry);
 			/* Do the move */
 			final Coord src = element.toCoord();
@@ -612,8 +611,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 					current.move(this, element, dest);
 				}
 			}
-			if (!dry && cgmr.iot == null && !cgmr.dash
-					&& ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
+			if (!dry && !cgmr.dash && ContactAttackSolver.specialAttackRequested(moption, element, WeaponKind.SWORD)) {
 				/*
 				 * Sword special attack requested. We handle it after 'current.move(...)', so
 				 * that if it indeed is a valid attack, 'element' is now adjacent to its
@@ -651,33 +649,44 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	/**
 	 * @param animte
-	 *            The animate doing the move, may NOT be in on {@code iot} yet!
+	 *            The animate doing the move, may NOT be in on {@code coord} yet!
 	 * @param iot
 	 * @param coord
-	 *            Where {@code iot} is.
+	 *            Where to pick up/trigger
 	 */
-	void pickItemOrTriggerTrapIfAny(Level<I, T> level, IAnimate animate, ItemOrTrap iot, Coord coord, boolean dry) {
-		if (dry || iot == null)
+	void pickItemOrTriggerTrapIfAny(Level<I, T> level, IAnimate animate, Coord coord, boolean dry) {
+		if (dry)
 			return;
-		if (iot.isItem()) {
-			final Item item = (Item) iot;
-			assert UnsafeMapCell.getItem(level.getMapCellAt(coord)) == item;
-			if (!item.shouldAutoPick())
-				return;
+		final IMapCell mc = level.getMapCellAt(coord);
+		Item item = null;
+		Trap trap = null;
+		switch (mc.getMapCellKind()) {
+		case CHASM: /* No item or trap here */ return;
+		case WALL: assert false; return;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			item = floor.getItem();
+			trap = floor.getTrap();
+			break;
+		}
+		if (item == null && trap == null)
+			/* Nothing to do */
+			return;
+
+		if (item != null) {
+			if (!item.shouldAutoPick()) return;
 			final boolean done = pickup(animate, item, animate.isPlayer());
-			if (!done)
-				return;
+			if (!done) return;
 			final IMapCell.Floor floor = (IMapCell.Floor) level.getMapCellAt(coord);
-			assert floor.getOnFloor() == item;
-			floor.remove(false, true, false);
+			floor.removeItem();
 			level.grid.update(coord.x, coord.y);
 			flyToInventory(level, coord, item);
 			/* Notify event handlers */
 			level.getEventHandler().pickup(this, level, animate, item, coord);
-		} else {
-			assert iot.isTrap();
+		} 
+
+		if (trap != null)
 			throw Utils.newImplementMeISE();
-		}
 	}
 
 	void todoAfterLevelCreation(Level<I, T> level) {

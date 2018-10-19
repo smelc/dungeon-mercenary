@@ -6,7 +6,6 @@ import java.util.EnumSet;
 
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
@@ -18,14 +17,13 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.fiddle.FiddledKind;
-import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
-import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap.AITKind;
 import com.hgames.core.gridelement.floor.BarrelOnFloor;
 import com.hgames.core.gridelement.floor.FireStatus;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.floor.IFloorFeature;
 import com.hgames.core.gridelement.floor.IFloorFeature.FloorFeatureKind;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.inventory.IInventory;
@@ -198,11 +196,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		}
 
 		@Override
-		public final ItemOrTrap getOnFloor() {
-			return null;
-		}
-
-		@Override
 		public void increaseBloodSpatter() {
 			/* Nothing to do */
 		}
@@ -264,12 +257,6 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return !walker.getTeam().equals(t);
 		}
 
-		/**
-		 * @return The element on the floor, if any. For example traps and walls are
-		 *         there.
-		 */
-		public abstract /* @Nullable */ItemOrTrap getOnFloor();
-
 		public final IAnimate getWalker() {
 			return walker;
 		}
@@ -306,7 +293,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		protected /* @Nullable */ IFloorFeature feature;
 		protected /* @Nullable */ FireStatus fireStatus;
-		protected /* @Nullable */ItemOrTrap onFloor;
+		protected /* @Nullable */Item item;
+		protected /* @Nullable */Trap trap;
 
 		protected /* @Nullable */ PoisonousAreaKind passiveTrap;
 
@@ -320,7 +308,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * A feature less, terrain less floor cell.
 		 */
 		public Floor(short tainting) {
-			this(tainting, null, null, null, null, null, null);
+			this(tainting, null, null, null, null, null, null, null);
 		}
 
 		/**
@@ -328,11 +316,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * door.
 		 */
 		public Floor(short tainting, FloorTerrain lop) {
-			this(tainting, null, null, null, lop, null, null);
+			this(tainting, null, null, null, null, lop, null, null);
 		}
 
 		public Floor(short tainting, /* @Nullable */ IFloorFeature feature) {
-			this(tainting, null, null, null, null, feature, null);
+			this(tainting, null, null, null, null, null, feature, null);
 		}
 
 		/**
@@ -344,7 +332,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 * @param lop
 		 *            The liquid/plant filling this cell.
 		 */
-		private Floor(short tainting, /* @Nullable */IAnimate walking, /* @Nullable */ ItemOrTrap onFloor,
+		private Floor(short tainting, /* @Nullable */IAnimate walking, /*@Nullable*/ Trap trap, /* @Nullable */ Item item,
 				/* @Nullable */IAnimate below, /* @Nullable */FloorTerrain lop, /* @Nullable */ IFloorFeature feature,
 				/* @Nullable */ FireStatus fs) {
 			super(walking);
@@ -352,34 +340,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			this.feature = feature;
 			this.fireStatus = fs;
 
-			this.onFloor = onFloor;
+			this.trap = trap;
+			this.item = item;
 			this.buried = below;
 
 			this.lop = lop;
-		}
-
-		public void add(IAnimate walkerToAdd, ItemOrTrap onFloorToAdd, IAnimate below) {
-			if (walkerToAdd != null) {
-				if (this.walker == null)
-					this.walker = walkerToAdd;
-				else
-					Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
-			}
-
-			if (onFloorToAdd != null) {
-				if (this.onFloor == null)
-					this.onFloor = onFloorToAdd;
-				else
-					Global.errLog(Tags.GAME, "Cannot place two item/traps on a single location. Ignoring new one");
-			}
-
-			if (below != null) {
-				if (this.buried == null)
-					this.buried = below;
-				else
-					Global.errLog(Tags.GAME,
-							"Cannot place two animates on a single location's 'below' area. Ignoring new one");
-			}
 		}
 
 		public void addAttributes(EnumSet<FloorAttribute> s) {
@@ -389,9 +354,40 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 		}
 
+		public void addBuried(IAnimate below) {
+			if (below == null) return;
+			if (this.buried == null)
+				this.buried = below;
+			else
+				Global.errLog(Tags.GAME,
+						"Cannot place two animates on a single location's 'below' area. Ignoring new one");
+		}
+
+		public void addItem(Item i) {
+			if (i == null) return;
+			if (this.item == null)
+				this.item = i;
+			else
+				Global.errLog(Tags.GAME,
+						"Cannot place two items on a single location. Ignoring new one");
+		}
+
+		public void addTrap(Trap t) {
+			if (t == null) return;
+			if (this.trap == null)
+				this.trap = t;
+			else
+				Global.errLog(Tags.GAME,
+						"Cannot place two traps on a single location. Ignoring new one");
+		}
+
 		@Override
 		public void addWalker(IAnimate walkerToAdd) {
-			add(walkerToAdd, null, null);
+			if (walkerToAdd == null) return;
+			if (this.walker == null)
+				this.walker = walkerToAdd;
+			else
+				Global.errLog(Tags.GAME, "Cannot place two walkers on a single location. Ignoring new one");
 		}
 
 		@Override
@@ -463,9 +459,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			}
 		}
 
+		public /* @Nullable*/ Item getItem() { return item; }
+
 		@Override
 		public/* @Nullable */IFGColorProvider getFGColorProvider(CellDrawingConfiguration cdc) {
-			final AnimateOrItemOrTrap o = getAnimateOrItemOrTrapToDraw(cdc, true);
+			final Object o = getAnimateOrItemOrTrapToDraw(cdc, true);
 
 			if (o == null) {
 				if (fireStatus != null)
@@ -489,14 +487,16 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					return blood;
 				}
 			} else {
-				switch (o.getAITKind()) {
-				case ANIMATE:
+				if (o instanceof IAnimate)
 					return (IAnimate) o;
-				case ITEM:
-				case TRAP:
-					return feature == null ? (ItemOrTrap) o : feature;
+				else if (o instanceof Item)
+					return (Item) o;
+				else if (o instanceof Trap)
+					return (Trap) o;
+				else {
+					assert false;
+					return null;
 				}
-				throw Utils.newUnmatchedISE(o.getAITKind());
 			}
 		}
 
@@ -519,17 +519,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return IMapCell.MapCellKind.FLOOR;
 		}
 
-		/**
-		 * If you want to check everything that's on the floor, better call
-		 * {@link #hasAttribute(FloorAttribute)}.
-		 * 
-		 * @return The element on the floor, if any. For example traps and walls are
-		 *         there.
-		 */
-		@Override
-		public/* @Nullable */ItemOrTrap getOnFloor() {
-			return onFloor;
-		}
+		public /* @Nullable*/ Trap getTrap() { return trap; }
 
 		public boolean hasAnyAttribute() {
 			for (FloorAttribute fa : FloorAttribute.values()) {
@@ -544,18 +534,12 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		public boolean hasAttribute(FloorAttribute attr) {
 			switch (attr) {
-			case BARREL:
-				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
-			case DOOR:
-				return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
-			case ITEM:
-				return onFloor != null && onFloor.getAITKind() == AITKind.ITEM;
-			case ON_FIRE:
-				return fireStatus != null;
-			case PASSIVE_TRAP:
-				return passiveTrap != null;
-			case TRAP:
-				return onFloor != null && onFloor.getAITKind() == AITKind.TRAP;
+			case BARREL: return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
+			case DOOR: return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
+			case ITEM: return item != null;
+			case ON_FIRE: return fireStatus != null;
+			case PASSIVE_TRAP: return passiveTrap != null;
+			case TRAP: return trap != null;
 			}
 			throw Utils.newUnmatchedISE(attr);
 		}
@@ -577,7 +561,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		public final boolean isSafe() {
 			if (lop != null && !lop.kind.isSafe())
 				return false;
-			if (onFloor != null && onFloor.isTrap())
+			if (trap != null)
 				return false;
 			if (fireStatus != null)
 				return false;
@@ -609,12 +593,10 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				}
 			}
 			stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
-			if (onFloor != null) {
-				if (onFloor.isItem())
-					stack.pushItem((Item) onFloor);
-				else
-					throw Utils.newImplementMeISE();
-			}
+			if (trap != null)
+				stack.pushTrap(trap);
+			if (item != null)
+				stack.pushItem(item);
 			if (feature != null) {
 				switch (feature.getFloorFeatureKind()) {
 				case BARREL:
@@ -629,49 +611,25 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				stack.pushAnimate(walker);
 		}
 
-		/**
-		 * @param delWalker
-		 *            Whether to remove {@link #getWalker()}.
-		 * @param delOnFloor
-		 *            Whether to remove {@link #getOnFloor()}.
-		 * @param belowFloor
-		 *            Whether to remove {@link #getBuried()}.
-		 */
-		public void remove(boolean delWalker, boolean delOnFloor, boolean belowFloor) {
-			if (delWalker)
-				this.walker = null;
-			if (delOnFloor)
-				this.onFloor = null;
-			if (belowFloor)
-				this.buried = null;
-		}
-
 		@Override
 		public void remove(IAnimate ae, boolean kill) {
 			final boolean present = ae == walker;
 			assert present || (kill && ae.isDead());
 			final boolean canBeEntombed = buried == null;
 
-			remove(true, false, false);
+			removeWalker();
 
 			// lhs: monsters animated purely by magic do not leave a corpse
 			// Note that this means that raised skeletons cannot be raised after being
 			// killed
 			if (canBeEntombed && present && kill && !ae.getMonsterKind().isAnimatedPurelyByMagic())
-				add(null, null, ae);
+				addBuried(ae);
 		}
 
-		public void removeBarrel() {
-			this.feature = null;
-		}
-
-		public void removeDoor() {
-			this.feature = null;
-		}
-
-		public void removeItem() {
-			this.onFloor = null;
-		}
+		public void removeBarrel() { this.feature = null; }
+		public void removeBuried() { this.buried = null; }
+		public void removeDoor() { this.feature = null; }
+		public void removeItem() { this.item = null; }
 
 		public boolean removeStackTerrain(EnumSet<FloorTerrain.Kind> toRemove) {
 			if (this.lop == null)
@@ -684,9 +642,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return true;
 		}
 
+		public void removeTrap() { this.trap = null; }
+
 		@Override
 		public void removeWalker() {
-			remove(true, false, false);
+			this.walker = null;
 		}
 
 		public void setBarrelKind(/* @Nullable */ BarrelKind bk) {
@@ -741,9 +701,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				return TelepathyTrigger.BELOW;
 			if (walker != null && walker.triggersTelepathy())
 				return TelepathyTrigger.WALKER;
-			if (onFloor != null && onFloor.getAITKind() == AITKind.ITEM) {
-				final Item i = (Item) onFloor;
-				final IRunics runics = i.getRunics();
+			if (item != null) {
+				final IRunics runics = item.getRunics();
 				if (runics != null && !runics.isEmpty())
 					return TelepathyTrigger.RUNIC;
 			}
@@ -752,7 +711,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		@Override
 		public char toDraw(CellDrawingConfiguration cdc) {
-			final AnimateOrItemOrTrap o = getAnimateOrItemOrTrapToDraw(cdc, false);
+			final Object o = getAnimateOrItemOrTrapToDraw(cdc, false);
 
 			if (o == null) {
 				if (fireStatus != null)
@@ -787,8 +746,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 					throw Utils.newUnmatchedISE(lop.kind);
 				}
 			} else {
-				switch (o.getAITKind()) {
-				case ANIMATE:
+				assert o instanceof Animate || o instanceof Item || o instanceof Trap;
+				if (o instanceof Animate) {
 					final IAnimate animate = (IAnimate) o;
 					if (animate == walker)
 						return animate.getSymbol();
@@ -796,18 +755,19 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 						assert animate == buried;
 						return Constants.CORPSE;
 					}
-				case ITEM:
-				case TRAP:
+				} else if (o instanceof Item || o instanceof Trap) {
 					if (feature != null)
 						return toDrawFeature();
-					final ItemOrTrap iot = (ItemOrTrap) o;
-					if (iot.getAITKind() == AITKind.ITEM) {
-						final Item i = (Item) iot;
-						return i.toDraw();
-					} else
-						throw Utils.newImplementMeISE();
+					if (o instanceof Item && item != null)
+						/*
+						 * Item hides trap if any, haha evil; but more seriously we cannot draw a stack
+						 */
+						return item.toDraw();
+					else if (o instanceof Trap && trap != null)
+						return trap.toDraw();
 				}
-				throw Utils.newUnmatchedISE(o.getAITKind());
+				Global.errLog(Tags.GAME, "Unexpected state in " + getClass().getSimpleName() + "::toDraw");
+				return ' ';
 			}
 		}
 
@@ -846,26 +806,19 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 				fireStatus = null;
 		}
 
-		protected int getNbElements() {
-			int result = 0;
-			if (walker != null)
-				result++;
-			if (onFloor != null)
-				result++;
-			if (buried != null)
-				result++;
-			return result;
-		}
-
 		/**
+		 * The result MUST be an instance of {@link Animate} or {@link Item} or {@link Trap}
+		 * 
 		 * @param color
 		 *            Whether the result is used for the color.
 		 */
-		private AnimateOrItemOrTrap getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc, boolean color) {
+		private Object getAnimateOrItemOrTrapToDraw(CellDrawingConfiguration cdc, boolean color) {
 			if (walker != null && !cdc.ignoreWalker && (!Animates.isHidden(walker) || color))
 				return walker;
-			else if (onFloor != null && onFloor != cdc.phantom)
-				return onFloor;
+			else if (item != null && item != cdc.phantom)
+				return item;
+			else if (trap != null)
+				return trap;
 			else if (cdc.showBurieds && buried != null)
 				return buried;
 			else

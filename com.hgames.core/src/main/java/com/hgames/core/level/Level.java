@@ -162,6 +162,9 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	 */
 	/* @Nullable */ List<Zone> redCarpetZones = null;
 
+	/** Filled during level generation. It doesn't contain doublons. */
+	/* @Nullable */ List<Coord> traps = null;
+
 	protected transient List<Coord> chasms;
 
 	protected transient HColorCenter<T> colorCenter;
@@ -330,9 +333,12 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		pool.freeALI(itemsToPlace);
 		pool.freeALZ(forbiddenZonesForItems);
 
+		placement.placeTraps(lg.getTraps(stable, identifier), dprepper);
+
 		/*
 		 * Finally place monsters. Done last because #forbiddenPlacement must be filled
-		 * before and because we don't want to disturb quests.
+		 * before and because we don't want to disturb quests and because we wanna avoid
+		 * traps.
 		 */
 		// 'iig' is used to place rewards close to dangerous monsters
 		final Set<IAnimate> placedMonsters = placement.placeMonsters(lg, hatchery, iig, dprepper);
@@ -826,6 +832,16 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 			return Boolean.FALSE;
 		else
 			return null;
+	}
+
+	public boolean isTrap(int x, int y) {
+		if (traps == null) return false;
+		final int sz = traps.size();
+		for (int i = 0; i < sz; i++) {
+			final Coord c = traps.get(i);
+			if (c.x == x && c.y == y) return true;
+		}
+		return false;
 	}
 
 	/**
@@ -1417,7 +1433,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 				e.setLevel(this);
 				if (engraved) {
 					final IMapCell.Floor floor = (IMapCell.Floor) g.map[p.x][p.y];
-					floor.add(null, null, e);
+					floor.addBuried(e);
 				} else {
 					final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) g.map[p.x][p.y];
 					cof.addWalker(e);
@@ -1901,7 +1917,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 				m.kill();
 				/* Required because monsters factory return monsters at (0,0) */
 				m.setXY(c.x, c.y);
-				mc.add(null, null, m);
+				mc.addBuried(m);
 				placeds++;
 				i++;
 				continue nextCorpse;

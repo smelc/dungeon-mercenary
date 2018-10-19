@@ -240,10 +240,8 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 						final IMapCell.Floor floor = (IMapCell.Floor) map[source.x][source.y];
 						if (bombOrBarrel.isBombOrIsBarrel())
 							/* Remove the bomb */
-							/*
-							 * It's okay for the bomb not be there when it's a throw
-							 */
-							floor.remove(false, true, false);
+							/* It's okay for the bomb not be there when it's a throw */
+							floor.removeItem();
 						else {
 							/* Remove the barrel */
 							assert floor.getBarrelKind() != null;

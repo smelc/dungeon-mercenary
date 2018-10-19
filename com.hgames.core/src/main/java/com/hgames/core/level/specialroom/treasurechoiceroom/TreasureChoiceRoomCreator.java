@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
 import com.hgames.core.generation.SkeletalMapGenerator;
@@ -297,9 +296,8 @@ public class TreasureChoiceRoomCreator<I extends ILevelIdentifier, T> extends Ab
 				continue;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final ItemOrTrap iot = floor.getOnFloor();
-				if (iot != null && iot.isItem())
-					acc.add((Item) iot);
+				final Item item = floor.getItem();
+				if (item != null) acc.add(item);
 				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

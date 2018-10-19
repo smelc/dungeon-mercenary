@@ -129,7 +129,7 @@ public class LevelMapService implements ILevelMapService {
 			return null;
 		final AStarSearch astar;
 		if (mandatory) {
-			final SearchMaps smaps = SearchMaps.createForMandatoryPath(SearchMaps.SearchMapsKind.WALKER);
+			final SearchMaps smaps = SearchMaps.createForMandatoryPath(level, SearchMaps.SearchMapsKind.WALKER);
 			smaps.initStarSearch(level);
 			astar = smaps.starSearch;
 			// By initStarSearch
@@ -150,19 +150,19 @@ public class LevelMapService implements ILevelMapService {
 		switch (smk) {
 		case FLYING:
 			if (flyersMap == null)
-				flyersMap = SearchMaps.createForMonstersAndPlayers(smk);
+				flyersMap = SearchMaps.createForMonstersAndPlayers(level, smk);
 			return flyersMap;
 		case WALKER:
 			if (groundMap == null)
-				groundMap = SearchMaps.createForMonstersAndPlayers(smk);
+				groundMap = SearchMaps.createForMonstersAndPlayers(level, smk);
 			return groundMap;
 		case WALKER_IN_DEEP_WATER:
 			if (groundPlusWaterbornMap == null)
-				groundPlusWaterbornMap = SearchMaps.createForMonstersAndPlayers(smk);
+				groundPlusWaterbornMap = SearchMaps.createForMonstersAndPlayers(level, smk);
 			return groundPlusWaterbornMap;
 		case WATERBORN:
 			if (waterbornMap == null)
-				waterbornMap = SearchMaps.createForMonstersAndPlayers(smk);
+				waterbornMap = SearchMaps.createForMonstersAndPlayers(level, smk);
 			return waterbornMap;
 		}
 		throw Exceptions.newUnmatchedISE(smk);

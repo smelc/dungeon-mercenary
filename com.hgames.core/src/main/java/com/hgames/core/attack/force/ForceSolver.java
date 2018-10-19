@@ -226,12 +226,10 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				switch (fa) {
 				case BARREL:
-					if (floor.hasAttribute(fa))
-						return Affected.get(floor.getBarrelKind());
+					if (floor.hasAttribute(fa)) return Affected.get(floor.getBarrelKind());
 					continue;
 				case ITEM:
-					if (floor.hasAttribute(fa))
-						return Affected.get((Item) floor.getOnFloor());
+					if (floor.hasAttribute(fa)) return Affected.get(floor.getItem());
 					continue;
 				case DOOR:
 				case ON_FIRE:

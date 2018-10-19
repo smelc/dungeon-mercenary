@@ -2,7 +2,6 @@ package com.hgames.core.gridelement;
 
 import java.util.Collection;
 
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
@@ -37,20 +36,10 @@ public class UnsafeMapCell {
 	}
 
 	public static /* @Nullable */ Item getItem(/* @Nullable */ IMapCell mc) {
-		final ItemOrTrap iot = getItemOrTrap(mc);
-		return iot != null && iot.isItem() ? (Item) iot : null;
-	}
-
-	public static /* @Nullable */ ItemOrTrap getItemOrTrap(/* @Nullable */ IMapCell mc) {
-		if (mc == null)
-			return null;
+		if (mc == null) return null;
 		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return null;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			return floor.getOnFloor();
+		case CHASM: case WALL: return null;
+		case FLOOR: return ((IMapCell.Floor) mc).getItem();
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

@@ -14,7 +14,7 @@ import squidpony.squidmath.AStarSearch;
  */
 public class Searchs {
 
-	public static AStarSearch aStarSearch(DungeonSymbol[][] dungeon, SearchMaps.SearchMapsKind smk,
+	public static AStarSearch aStarSearch(Level<?, ?> level, DungeonSymbol[][] dungeon, SearchMaps.SearchMapsKind smk,
 			AStarSearch.SearchType searchType) {
 		final int width = dungeon.length;
 		final int height = width == 0 ? 0 : dungeon[0].length;
@@ -28,28 +28,34 @@ public class Searchs {
 					continue;
 				}
 
-				weights[x][y] = aStarWeight(rms, smk);
+				weights[x][y] = aStarWeight(level, rms, smk, x, y);
 			}
 		}
 
 		return new AStarSearch(weights, searchType);
 	}
 
-	static double aStarWeight(DungeonSymbol rms, SearchMaps.SearchMapsKind smk) {
+	static double aStarWeight(Level<?, ?> level, DungeonSymbol rms, SearchMaps.SearchMapsKind smk, int x, int y) {
+		double result = 0;
 		switch (smk) {
 		case FLYING:
+			/* Not affected by traps */
 			return aStarFlyingWeight(rms);
 		case WALKER:
-			return aStarClassicalWeight(rms, false);
+			result = aStarClassicalWeight(rms, false);
+			break;
 		case WALKER_IN_DEEP_WATER:
-			return aStarClassicalWeight(rms, true);
+			result = aStarClassicalWeight(rms, true);
+			break;
 		case WATERBORN:
 			return aStarWaterbornWeight(rms);
 		}
-		throw Utils.newUnmatchedISE(smk);
+		if (level.isTrap(x, y))
+			result += 10f;
+		return result;
 	}
 
-	public static DijkstraMap dijkstraMap(DungeonSymbol[][] dungeon, SearchMaps.SearchMapsKind smk,
+	public static DijkstraMap dijkstraMap(Level<?, ?> level, DungeonSymbol[][] dungeon, SearchMaps.SearchMapsKind smk,
 			DijkstraMap.Measurement measurement) {
 		final int width = dungeon.length;
 		final int height = width == 0 ? 0 : dungeon[0].length;
@@ -63,25 +69,32 @@ public class Searchs {
 					continue;
 				}
 
-				weights[x][y] = dijsktraWeight(rms, smk);
+				weights[x][y] = dijsktraWeight(level, rms, smk, x, y);
 			}
 		}
 
 		return new DijkstraMap(weights, measurement);
 	}
 
-	static double dijsktraWeight(DungeonSymbol rms, SearchMaps.SearchMapsKind smk) {
+	static double dijsktraWeight(Level<?, ?> level, DungeonSymbol rms, SearchMaps.SearchMapsKind smk, int x, int y) {
+		double result = 0;
 		switch (smk) {
 		case FLYING:
+			/* Not affected by traps */
 			return dijkstraFlyingWeight(rms);
 		case WALKER:
-			return dijkstraClassicalWeight(rms, false);
+			result = dijkstraClassicalWeight(rms, false);
+			break;
 		case WALKER_IN_DEEP_WATER:
-			return dijkstraClassicalWeight(rms, true);
+			result = dijkstraClassicalWeight(rms, true);
+			break;
 		case WATERBORN:
-			return dijkstraWaterbornWeight(rms);
+			result = dijkstraWaterbornWeight(rms);
+			break;
 		}
-		throw Utils.newUnmatchedISE(smk);
+		if (level.isTrap(x, y))
+			result += 10f;
+		return result;
 	}
 
 	private static double aStarClassicalWeight(DungeonSymbol rms, boolean inDeepWater) {

@@ -42,7 +42,7 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 
 	@Override
 	public boolean areConnected(RVELevelIdentifier levelID1, RVELevelIdentifier levelID2) {
-		return levelID1.getLevelKind() == levelID2.getLevelKind() && Math.abs(levelID1.depth() - levelID2.depth()) <= 1;
+		return levelID1.getLevelKind() == levelID2.getLevelKind() && Math.abs(levelID1.depthInDungeon() - levelID2.depthInDungeon()) <= 1;
 	}
 
 	@Override
@@ -166,7 +166,7 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 		/** EVIL4 */
 		EVIL4;
 
-		public int depth() {
+		public int depthInDungeon() {
 			switch (this) {
 			case EVIL1:
 				return 1;

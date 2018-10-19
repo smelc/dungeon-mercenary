@@ -12,6 +12,7 @@ import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.gridelement.wall.Stair.StairKind;
@@ -208,6 +209,11 @@ public class TileMachine implements ITileMachine {
 			return;
 		}
 		throw Exceptions.newUnmatchedISE(stairKind);
+	}
+
+	@Override
+	public void pushTrap(Trap trap) {
+		push(Tile.TRAP);
 	}
 
 	public final void setCurrentStack(TileStack current) {

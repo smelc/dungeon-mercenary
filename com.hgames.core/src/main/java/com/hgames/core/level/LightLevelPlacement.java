@@ -9,7 +9,6 @@ import java.util.Queue;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
@@ -21,6 +20,8 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.floor.TrapImpl;
+import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
@@ -185,8 +186,6 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		switch (mc.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) mc;
-			if (stack.getOnFloor() != null || stack.hasWalker())
-				return PlacementResult.NOT_PLACED;
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (stack.hasAttribute(fa)) {
 					switch (fa) {
@@ -293,11 +292,11 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			return PlacementResult.NOT_PLACED;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (floor.getOnFloor() != null)
+			if (floor.getItem() != null)
 				return PlacementResult.NOT_PLACED;
 			if (isAcceptableForItemPlacement(floor.getLiquidOrPlant())) {
 				if (!dry) {
-					floor.add(null, item, null);
+					floor.addItem(item);
 					level.grid.update(c.x, c.y);
 					if (item instanceof Positioned) {
 						/* For activated bombs */
@@ -405,10 +404,9 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 				continue;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final ItemOrTrap iot = floor.getOnFloor();
-				if (iot != null && iot.isItem()) {
-					if (!dry)
-						floor.remove(false, true, false);
+				final Item item = floor.getItem();
+				if (item != null) {
+					if (!dry) floor.removeItem();
 					result++;
 				}
 				continue;
@@ -919,6 +917,39 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			throw Utils.newUnmatchedMapCellKind(mc_);
 		}
 		return false;
+	}
+
+	public boolean placeTrap(Coord coord, TrapKind trap, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(coord);
+		if (mc == null) { assert false; return false; }
+		switch (mc.getMapCellKind()) {
+		case CHASM: case WALL: return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasWalker()) return false;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (floor.hasAttribute(fa)) {
+					switch (fa) {
+					case BARREL:
+					case DOOR:
+					case ITEM:
+					case ON_FIRE:
+						/* Let's not look for problems */
+						return false;
+					case TRAP:
+						/* Do not put two traps */
+						return false;
+					case PASSIVE_TRAP:
+						/* OK with a trap */
+						continue;
+					}
+				}
+			}
+			if (!dry)
+				floor.addTrap(new TrapImpl(trap));
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	public Iterable<Coord> getVanillaWallPlacementIterable() {

@@ -182,6 +182,8 @@ public enum Tile {
 	TOMB,
 	/** A torch */
 	TORCH,
+	/** Traps */
+	TRAP,
 	/** A vanilla wall */
 	VANILLA_WALL,
 	/** Unthemed walls */

@@ -73,9 +73,22 @@ public class SpellPreview {
 				return false;
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				if (floor.getBarrelKind() != null || floor.getOnFloor() != null)
-					/* Because corpse isn't visible */
-					return false;
+				for (FloorAttribute fa : FloorAttribute.values()) {
+					if (floor.hasAttribute(fa)) {
+						switch (fa) {
+						case BARREL:
+						case DOOR:
+						case ITEM:
+						case ON_FIRE:
+							/* Because corpse isn't visible */
+							return false;
+						case TRAP:
+						case PASSIVE_TRAP:
+							continue;
+						}
+						throw Utils.newUnmatchedISE(fa);
+					}
+				}
 				if (floor.getBuried() != null)
 					return true;
 				return false;
@@ -160,7 +173,7 @@ public class SpellPreview {
 				return true;
 			if (barrel && floor.hasAttribute(FloorAttribute.BARREL))
 				return true;
-			if (item && floor.getOnFloor() != null && floor.getOnFloor().isItem())
+			if (item && floor.getItem() != null)
 				return true;
 			return false;
 		}

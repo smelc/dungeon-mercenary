@@ -55,21 +55,6 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	}
 
 	@Override
-	public boolean isItem() {
-		return true;
-	}
-
-	@Override
-	public boolean isTrap() {
-		return false;
-	}
-
-	@Override
-	public AITKind getAITKind() {
-		return AITKind.ITEM;
-	}
-
-	@Override
 	public BurntKind getBurntKind() {
 		return BurntKind.ITEM;
 	}

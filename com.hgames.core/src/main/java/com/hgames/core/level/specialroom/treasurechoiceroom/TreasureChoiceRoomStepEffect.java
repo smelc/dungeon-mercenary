@@ -135,7 +135,7 @@ final class TreasureChoiceRoomStepEffect<I extends ILevelIdentifier, T> extends 
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasAttribute(FloorAttribute.ITEM))
-					floor.remove(false, true, false);
+					floor.removeItem();
 				continue;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

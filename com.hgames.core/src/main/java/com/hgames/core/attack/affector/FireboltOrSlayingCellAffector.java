@@ -1,6 +1,5 @@
 package com.hgames.core.attack.affector;
 
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.FireboltOrSlayingOrBreathAnimateHitSpellSolver;
 import com.hgames.core.attack.IAttackSolver;
@@ -93,17 +92,11 @@ public class FireboltOrSlayingCellAffector<I extends ILevelIdentifier, T> extend
 					solver.burnStuffDown(level, coord, BurntKind.DOOR, writeAsap);
 				requiresRealtime |= true;
 			}
-			if (floor.hasAttribute(FloorAttribute.ITEM)) {
-				final ItemOrTrap onFloor = floor.getOnFloor();
-				if (onFloor != null && onFloor.isItem()) {
-					final Item item = (Item) onFloor;
-					if (item.canBurn()) {
-						if (!dry)
-							solver.burnStuffDown(level, coord, BurntKind.ITEM, writeAsap);
-						requiresRealtime |= true;
-					}
-				} else
-					assert false;
+			final Item item = floor.getItem();
+			if (item != null && item.canBurn()) {
+				if (!dry)
+					solver.burnStuffDown(level, coord, BurntKind.ITEM, writeAsap);
+				requiresRealtime |= true;
 			}
 			return;
 		}

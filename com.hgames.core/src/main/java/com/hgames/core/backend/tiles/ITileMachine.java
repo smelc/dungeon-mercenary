@@ -3,6 +3,7 @@ package com.hgames.core.backend.tiles;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Stair;
 import com.hgames.core.item.Item;
@@ -41,5 +42,7 @@ public interface ITileMachine {
 	public void pushItem(Item item);
 
 	public void pushStair(Stair stair);
+
+	public void pushTrap(Trap trap);
 
 }

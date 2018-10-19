@@ -1011,6 +1011,9 @@ public final class BriefMessages implements IMessages {
 		if (levelID instanceof IntegerLevelIdentifier) {
 			final IntegerLevelIdentifier intID = (IntegerLevelIdentifier) levelID;
 			return bundle.format("numerical_level", intID.getDepth().toString());
+		} else if (levelID instanceof RVELevelIdentifier) {
+			final RVELevelIdentifier rveID = (RVELevelIdentifier) levelID;
+			return bundle.format("numerical_level", String.valueOf(rveID.depthInDungeon()));
 		} else {
 			Global.errLog(Tags.MESSAGES, "Unhandled " + ILevelIdentifier.class.getSimpleName() + ": " + levelID);
 			return levelID.toString();

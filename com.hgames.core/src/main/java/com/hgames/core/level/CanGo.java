@@ -3,7 +3,6 @@ package com.hgames.core.level;
 import java.util.List;
 
 import com.hgames.core.Global;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.effect.EffectKind;
@@ -12,7 +11,6 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
-import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.wall.ItemOnWall;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -199,7 +197,6 @@ class CanGo {
 	private IMoveResolution noBlocker(IAnimate e, Direction dir, boolean pullOrPush, boolean dash) {
 		assert blocker == null;
 
-		ItemOrTrap picked = null;
 		IDoor unlock = null;
 		final IMapCell mc = level.getMapCellAt(dest);
 		switch (mc.getMapCellKind()) {
@@ -208,7 +205,6 @@ class CanGo {
 			break;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			picked = floor.getOnFloor();
 			final IDoor door = floor.getDoor();
 			if (door != null && door.requiresKey() && floor.hasKeyForLockedDoor(e.getInventory()))
 				unlock = door;
@@ -228,7 +224,7 @@ class CanGo {
 			dest = e.toCoord();
 			return new CannotMoveBarrelMoveResolution(pullOrPush);
 		} else
-			return new CanGoMoveResolution(picked, unlock, dest, dash, barrels);
+			return new CanGoMoveResolution(unlock, dest, dash, barrels);
 	}
 
 	/** Method called when {@link #blocker} is not null */
@@ -250,7 +246,7 @@ class CanGo {
 				final MoverKind movek = animate.getMonsterKind().toMoverKind();
 				switch (movek) {
 				case FLYER:
-					return new CanGoMoveResolution(null, unlock, dest, false);
+					return new CanGoMoveResolution(unlock, dest, false, null);
 				case WALKER:
 				case WATERBORN:
 					return player ? ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION
@@ -268,7 +264,7 @@ class CanGo {
 			if (dash) {
 				/* You do not attack at the end of a blocked dash! */
 				/* But you pickup the cell's item, if any */
-				return new CanGoMoveResolution(UnsafeMapCell.getItem(level.getMapCellAt(dest)), unlock, dest, true);
+				return new CanGoMoveResolution(unlock, dest, true, null);
 			} else {
 				/* No dash */
 				if (walking == null) {
@@ -290,8 +286,7 @@ class CanGo {
 							continue;
 						}
 					}
-					return new CanGoMoveResolution(UnsafeMapCell.getItem(level.getMapCellAt(dest)), unlock, dest,
-							false);
+					return new CanGoMoveResolution(unlock, dest, false, null);
 				} else {
 					/* A regular attack */
 					return new BumpAnimateMoveResolution(walking);
@@ -300,9 +295,8 @@ class CanGo {
 		case WALL:
 			final IMapCell.Wall w = (IMapCell.Wall) blocker;
 			if (dash) {
-				final IMapCell.ChasmOrFloor sdest = (IMapCell.ChasmOrFloor) level.getMapCellAt(dest);
 				/* You do not bump when a dash is stopped, but you pickup on the last cell */
-				return new CanGoMoveResolution(sdest.getOnFloor(), unlock, dest, true);
+				return new CanGoMoveResolution(unlock, dest, true, null);
 			} else {
 				/* No dash */
 				if (player && w.getWallKind() == Wall.WallKind.ITEM_ON_RACK)
@@ -317,8 +311,7 @@ class CanGo {
 						 * an impossible diagonal move.
 						 */
 						bumpedInto = mblocker == MoveBlocker.DIAGONAL ? null : w;
-					return new BumpInanimateMoveResolution(bumpedInto,
-							dest);
+					return new BumpInanimateMoveResolution(bumpedInto, dest);
 				}
 			}
 		}

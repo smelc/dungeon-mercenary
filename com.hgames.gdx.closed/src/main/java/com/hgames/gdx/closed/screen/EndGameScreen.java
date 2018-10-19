@@ -143,6 +143,9 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 			final IAnimate player = pservice.getFirstPlayer(false);
 			if (lossOrWin) {
 				assert nbLevels(pservice.getPlayers(false)) == 0;
+				final Save<I, Color> save = game.toSave();
+				/* Go back to world map. We could propose a quit button too. */
+				return new WorldMapScreen<>(toScreenInput(), save, save.wsave);
 			} else {
 				/* A win. Is it the whole game ? */
 				final Level<?, ?> level = player.getLevel();
@@ -154,11 +157,11 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 						/* Won the entire game. FIXME FIXME I should do something special. */
 						return new StartupScreen<I>(toScreenInput());
 				}
+				/* Not won the whole game, going to rewards */
+				final Save<I, Color> save = game.toSave();
+				assert save.wsave != null;
+				return new RewardsScreen<I>(toScreenInput(), save, player, game.getStableRNG());
 			}
-			/* Not won the whole game, going to rewards */
-			final Save<I, Color> save = game.toSave();
-			assert save.wsave != null;
-			return new RewardsScreen<I>(toScreenInput(), save, player, game.getStableRNG());
 		}
 		throw Exceptions.newUnmatchedISE(title.getKind());
 	}

@@ -1,10 +1,12 @@
 package com.hgames.core;
 
+import java.util.Collections;
 import java.util.List;
 
 import com.hgames.core.IRace.Intelligence;
 import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.game.Game;
+import com.hgames.core.game.GameSolvable;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
@@ -25,7 +27,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements ISkeletalSolver {
+public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements GameSolvable, ISkeletalSolver {
 
 	/* /!\ If a field is added, extend clear() */
 
@@ -116,6 +118,18 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 
 	public Game<I, T> getGame() {
 		return game;
+	}
+
+	@Override
+	public List<IColoredString<IColor>> getInfos() {
+		if (infos == null) return Collections.emptyList();
+		else return infos;
+	}
+
+	@Override
+	public List<PositionedColoredString<IColor>> getPInfos() {
+		if (pinfos == null) return Collections.emptyList();
+		else return pinfos;
 	}
 
 	@Override

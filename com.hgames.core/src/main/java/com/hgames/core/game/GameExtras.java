@@ -6,7 +6,6 @@ import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.Platform;
@@ -19,8 +18,8 @@ import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
-import com.hgames.core.input.IKeysInterpretation;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.input.IKeysInterpretation;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.level.Level;
@@ -393,9 +392,9 @@ public final class GameExtras<T> {
 						hcc.toIColor(current.getBackgroundColor(c.x, c.y)));
 			if (stack.getBarrelKind() != null)
 				return new InRightPartElement.BarrelRPE(stack.getBarrelKind(), c);
-			final ItemOrTrap onFloor = stack.getOnFloor();
-			if (onFloor != null && onFloor.isItem())
-				return (Item) onFloor;
+			final Item item = stack.getItem();
+			if (item != null)
+				return item;
 			return null;
 		}
 		throw Utils.newUnmatchedISE(sge.getMapCellKind());

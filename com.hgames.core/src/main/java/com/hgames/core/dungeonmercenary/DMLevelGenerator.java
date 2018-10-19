@@ -15,6 +15,7 @@ import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.grid.TextMapParser;
 import com.hgames.core.grid.TextMapParser.TextMapBuildingInstructions;
+import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
@@ -282,6 +283,11 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	@Override
 	public int getTaintingProbability(I depth) {
 		return 2;
+	}
+
+	@Override
+	public /*@Nullable*/ EnumMultiset<TrapKind> getTraps(IRNG stable, I depth) {
+		return null;
 	}
 
 	@Override

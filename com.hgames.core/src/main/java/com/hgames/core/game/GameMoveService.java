@@ -22,7 +22,6 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
-import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
@@ -340,8 +339,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			eventHandler.postPlacement(game, a1, c2, false);
 
 			/* If stuff is added here, Game::tryMove case CAN_GO must be completed too */
-			game.pickItemOrTriggerTrapIfAny(level, a2, UnsafeMapCell.getItemOrTrap(level.getMapCellAt(c1)), c1, false);
-			game.pickItemOrTriggerTrapIfAny(level, a1, UnsafeMapCell.getItemOrTrap(level.getMapCellAt(c2)), c2, false);
+			game.pickItemOrTriggerTrapIfAny(level, a2, c1, false);
+			game.pickItemOrTriggerTrapIfAny(level, a1, c2, false);
 
 			return true;
 		} finally {

@@ -1349,7 +1349,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return false;
 		}
 		/* Then remove the corpse */
-		((IMapCell.Floor) level.grid.map[taken.x][taken.y]).remove(false, false, true);
+		((IMapCell.Floor) level.grid.map[taken.x][taken.y]).removeBuried();
 		/* Enqueue the skeleton's turn */
 		game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, skeleton));
 		addToCasterGroup(skeleton);

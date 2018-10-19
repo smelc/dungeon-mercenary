@@ -73,8 +73,8 @@ public class DragonBreathCellAffector<I extends ILevelIdentifier, T> extends Ske
 					requiresRealtime |= true;
 					continue;
 				case ITEM:
-					final Item item = (Item) floor.getOnFloor();
-					if (item.canBurn()) {
+					final Item item = floor.getItem();
+					if (item != null && item.canBurn()) {
 						if (!dry) {
 							/* 'true': (SYNC) */
 							solver.burnStuffDown(level, c, BurntKind.ITEM, writeAsap);

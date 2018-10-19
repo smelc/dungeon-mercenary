@@ -135,11 +135,6 @@ public final class Animate implements IAnimate {
 	}
 
 	@Override
-	public final AITKind getAITKind() {
-		return AITKind.ANIMATE;
-	}
-
-	@Override
 	public short getAttack() {
 		return attack;
 	}

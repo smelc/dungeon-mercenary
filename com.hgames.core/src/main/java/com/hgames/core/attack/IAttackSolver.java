@@ -9,15 +9,16 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.ISkeletalSolver;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.SkeletalSolver;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.LightningSolver.LightningTrigger;
 import com.hgames.core.attack.attacker.AttackerKind;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.game.Game;
+import com.hgames.core.game.GameSolvable;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
@@ -69,7 +70,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public interface IAttackSolver extends ISkeletalSolver {
+public interface IAttackSolver extends GameSolvable, ISkeletalSolver {
 
 	public com.hgames.core.attack.attacker.IAttacker getAttacker();
 
@@ -77,41 +78,6 @@ public interface IAttackSolver extends ISkeletalSolver {
 	 * Resolves the attack.
 	 */
 	public void solve();
-
-	/**
-	 * This method MUST be called after {@link #solve()}.
-	 * 
-	 * @return The amount of blood spattered by this attack.
-	 */
-	public List<Spatter> getSpatter();
-
-	/**
-	 * This method MUST be called after {@link #solve()}.
-	 * 
-	 * @return The animations that must be done.
-	 */
-	public List<IAnimation> getAnimations();
-
-	/**
-	 * This method MUST be called after {@link #solve()}.
-	 * 
-	 * @return What to write on the info panel.
-	 */
-	public List<IColoredString<IColor>> getInfos();
-
-	/**
-	 * This method MUST be called after {@link #solve()}.
-	 * 
-	 * @return What to write on the info panel.
-	 */
-	public List<PositionedColoredString<IColor>> getPInfos();
-
-	/**
-	 * This method MUST be called after {@link #solve()}.
-	 * 
-	 * @return Elements killed during {@link #solve()}.
-	 */
-	public Set<IAnimate> getKills();
 
 	public void addSpatter(Spatter spatter);
 
@@ -213,6 +179,11 @@ public interface IAttackSolver extends ISkeletalSolver {
 		@Override
 		public final U getAttacker() {
 			return attacker;
+		}
+
+		@Override
+		public IAttacker getConcerned() {
+			return getAttacker();
 		}
 
 		@Override
@@ -690,10 +661,7 @@ public interface IAttackSolver extends ISkeletalSolver {
 			case FLOOR:
 				final IMapCell.Floor floor = (IMapCell.Floor) mc;
 				if (floor.hasAttribute(FloorAttribute.ITEM)) {
-					final ItemOrTrap onFloor = floor.getOnFloor();
-					if (onFloor == null || !onFloor.isItem())
-						return false;
-					final Item item = (Item) onFloor;
+					final Item item = floor.getItem();
 					floor.removeItem();
 					final ILevelFovService fov = level.getFovService();
 					if (fov.visibleByPlayersFOV(c)) {
@@ -706,7 +674,9 @@ public interface IAttackSolver extends ISkeletalSolver {
 							game.putMapsForPlayersOnScreen();
 					}
 					return true;
-				} else
+				} else if (floor.hasAttribute(FloorAttribute.TRAP))
+					throw Utils.newImplementMeISE("trap");
+				else
 					return false;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

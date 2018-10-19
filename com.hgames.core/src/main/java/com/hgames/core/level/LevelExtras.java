@@ -171,8 +171,8 @@ public class LevelExtras<I extends ILevelIdentifier, T> implements Serializable 
 					return false;
 			case ITEM:
 				final Item item = ((ItemNCoord) rmed).item;
-				if (floor.getOnFloor() == item) {
-					floor.remove(false, true, false);
+				if (floor.getItem() == item) {
+					floor.removeItem();
 					return true;
 				} else
 					return false;

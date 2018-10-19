@@ -11,7 +11,6 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.Global;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
 import com.hgames.core.PathChoosingSolver.ThrowableOrSpellTarget;
@@ -23,12 +22,14 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.MapCellKind;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.Union;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.item.Item;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -313,9 +314,13 @@ public class LevelUtils {
 			final IAnimate walker = floor.getWalker();
 			if (descriptible(walker))
 				return walker;
-			final ItemOrTrap onFloor = floor.getOnFloor();
-			if (onFloor != null && onFloor.isItem())
-				return onFloor;
+			final Item item = floor.getItem();
+			if (item != null)
+				return item;
+			final Trap trap = floor.getTrap();
+			if (trap != null)
+				// (TRAP)
+				Global.errLog(Tags.DESCS, "No description for trap");
 			return null;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;

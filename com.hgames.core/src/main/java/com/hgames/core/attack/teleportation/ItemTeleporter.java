@@ -1,6 +1,5 @@
 package com.hgames.core.attack.teleportation;
 
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
@@ -24,17 +23,13 @@ public final class ItemTeleporter<I extends ILevelIdentifier, T> extends ThingTe
 
 	@Override
 	protected Item extractFromSourceFloor(IMapCell.Floor floor) {
-		final ItemOrTrap iot = floor.getOnFloor();
-		if (iot == null)
-			return null;
-		else
-			return iot.isItem() ? (Item) iot : null;
+		return floor.getItem();
 	}
 
 	@Override
 	protected boolean solve0(Coord srcCoord, IMapCell.Floor src, Item t, Coord destCoord) {
 		if (placement.placeItem(destCoord, t, false)) {
-			src.remove(false, true, false);
+			src.removeItem();
 			return true;
 		} else
 			return false;

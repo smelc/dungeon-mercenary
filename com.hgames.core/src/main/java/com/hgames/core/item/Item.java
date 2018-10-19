@@ -1,5 +1,6 @@
 package com.hgames.core.item;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -7,7 +8,6 @@ import java.util.Comparator;
 import java.util.List;
 
 import com.hgames.core.InRightPartElement;
-import com.hgames.core.ItemOrTrap;
 import com.hgames.core.Utils;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.gridelement.fiddle.Fiddled;
@@ -35,7 +35,8 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
  * @author smelC
  */
 public interface Item
-		extends Burnable, Fiddled, IFGColorProvider, ItemOrTrap, InRightPartElement, com.hgames.rhogue.item.Item {
+		extends Burnable, Fiddled, IFGColorProvider, InRightPartElement,
+		com.hgames.rhogue.item.Item, Serializable {
 
 	/**
 	 * @return The character representing this item.
@@ -194,23 +195,8 @@ public interface Item
 		}
 
 		@Override
-		public final AITKind getAITKind() {
-			return AITKind.ITEM;
-		}
-
-		@Override
 		public final BurntKind getBurntKind() {
 			return BurntKind.ITEM;
-		}
-
-		@Override
-		public final boolean isItem() {
-			return true;
-		}
-
-		@Override
-		public final boolean isTrap() {
-			return false;
 		}
 
 		@Override

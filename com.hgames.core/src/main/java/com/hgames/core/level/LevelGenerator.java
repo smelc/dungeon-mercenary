@@ -8,6 +8,7 @@ import java.util.List;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.grid.IGridConfiguration;
+import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
@@ -122,6 +123,8 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	 *         against this value, if the value is > 0).
 	 */
 	public int getTaintingProbability(I depth);
+
+	public /*@Nullable*/ EnumMultiset<TrapKind> getTraps(IRNG stable, I depth);
 
 	/**
 	 * @param depth

@@ -4,12 +4,14 @@ import static squidpony.squidgrid.Direction.CARDINALS;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.core.SkeletalSolver;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimation.AnimationKind;
 import com.hgames.core.attack.IAttackSolver;
 import com.hgames.core.attack.IAttackSolver.Spatter;
+import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.attack.attacker.PoisonAttacker;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
@@ -32,14 +34,34 @@ import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
 /**
- * A spinoff of {@link Game}.
+ * A spinoff of {@link Game} only used through its package methods.
  * 
  * @author smelC
  */
-class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver<I, T> {
+final class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver<I, T> {
 
 	GameSolveService(Game<I, T> game) {
 		super(game, false);
+	}
+
+	@Override
+	public List<IAnimation> getAnimations() {
+		throw new IllegalStateException();
+	}
+
+	@Override
+	public IAttacker getConcerned() {
+		throw new IllegalStateException();
+	}
+
+	@Override
+	public Set<IAnimate> getKills() {
+		throw new IllegalStateException();
+	}
+
+	@Override
+	public List<Spatter> getSpatter() {
+		throw new IllegalStateException();
 	}
 
 	void solveDeathEffect(IAnimate killed) {

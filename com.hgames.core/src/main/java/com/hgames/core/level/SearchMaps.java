@@ -15,6 +15,8 @@ import squidpony.squidmath.AStarSearch;
  */
 public final class SearchMaps {
 
+	private final Level<?, ?> level;
+
 	/** For which monsters {@code this} is */
 	public final SearchMaps.SearchMapsKind kind;
 
@@ -27,23 +29,24 @@ public final class SearchMaps {
 	private final AStarSearch.SearchType searchType;
 	private final DijkstraMap.Measurement measurement;
 
-	private SearchMaps(SearchMaps.SearchMapsKind kind, AStarSearch.SearchType searchType,
+	private SearchMaps(Level<?, ?> level, SearchMaps.SearchMapsKind kind, AStarSearch.SearchType searchType,
 			DijkstraMap.Measurement measurement) {
+		this.level = level;
 		this.kind = kind;
 		this.searchType = searchType;
 		this.measurement = measurement;
 	}
 
-	protected static SearchMaps createForMonstersAndPlayers(SearchMaps.SearchMapsKind kind) {
-		return new SearchMaps(kind, AStarSearch.SearchType.CHEBYSHEV, DijkstraMap.Measurement.CHEBYSHEV);
+	protected static SearchMaps createForMonstersAndPlayers(Level<?, ?> level, SearchMaps.SearchMapsKind kind) {
+		return new SearchMaps(level, kind, AStarSearch.SearchType.CHEBYSHEV, DijkstraMap.Measurement.CHEBYSHEV);
 	}
 
-	protected static SearchMaps createForMandatoryPath(SearchMaps.SearchMapsKind kind) {
-		return new SearchMaps(kind, AStarSearch.SearchType.MANHATTAN, DijkstraMap.Measurement.MANHATTAN);
+	protected static SearchMaps createForMandatoryPath(Level<?, ?> level, SearchMaps.SearchMapsKind kind) {
+		return new SearchMaps(level, kind, AStarSearch.SearchType.MANHATTAN, DijkstraMap.Measurement.MANHATTAN);
 	}
 
 	void initStarSearch(Level<?, ?> encloser) {
-		starSearch = Searchs.aStarSearch(encloser.dungeon.getMap(), kind, searchType);
+		starSearch = Searchs.aStarSearch(level, encloser.dungeon.getMap(), kind, searchType);
 		if (Global.DEBUG) {
 			Global.infoLog(Tags.GAME, "Initialized A* map for " + kind);
 			// Global.infoLog(Tags.GAME, starSearch.toString());
@@ -51,7 +54,7 @@ public final class SearchMaps {
 	}
 
 	void initDijkstraSearch(Level<?, ?> encloser) {
-		dijsktraMap = Searchs.dijkstraMap(encloser.dungeon.getMap(), kind, measurement);
+		dijsktraMap = Searchs.dijkstraMap(level, encloser.dungeon.getMap(), kind, measurement);
 		if (Global.DEBUG) {
 			Global.infoLog(Tags.GAME, "Initialized Dijkstra map for " + kind);
 			// Global.infoLog(Tags.GAME, dijsktraMap.toString());
@@ -60,7 +63,7 @@ public final class SearchMaps {
 
 	protected void update(int x, int y, DungeonSymbol rms) {
 		if (starSearch != null) {
-			final double weight = Searchs.aStarWeight(rms, kind);
+			final double weight = Searchs.aStarWeight(level, rms, kind, x, y);
 			final int width = starSearch.getWidth();
 			final int height = starSearch.getHeight();
 			if (x < 0 || y < 0 || width <= x || height <= y)
@@ -69,7 +72,7 @@ public final class SearchMaps {
 				starSearch.changeCellWeight(x, y, weight);
 		}
 		if (dijsktraMap != null) {
-			final double weight = Searchs.dijsktraWeight(rms, kind);
+			final double weight = Searchs.dijsktraWeight(level, rms, kind, x, y);
 			final int width = dijsktraMap.width;
 			final int height = dijsktraMap.height;
 			if (x < 0 || y < 0 || width <= x || height <= y)

@@ -111,7 +111,7 @@ public class RaiseEngravedMonsterEvent<I extends ILevelIdentifier, T> extends IE
 			 */
 			assert below.toCoord().equals(done);
 			/* Remove element from underground */
-			floor.remove(false, false, true);
+			floor.removeBuried();
 			/* Schedule the monster */
 			game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, below));
 			/* Let's tell the player the raise of the monster, if he saws it */

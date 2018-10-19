@@ -20,6 +20,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.ForgeKind;
@@ -49,6 +50,7 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeons;
 import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -310,11 +312,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		switch (sge.getMapCellKind()) {
 		case FLOOR:
 			final IMapCell.Floor stack = (IMapCell.Floor) sge;
-			if (stack.getWalker() != null)
-				return false;
-			if (stack.getOnFloor() != null)
-				return false;
-			if (stack.hasAnyAttribute())
+			if (stack.getWalker() != null || stack.hasAnyAttribute())
 				return false;
 			final FloorTerrain lop = stack.getLiquidOrPlant();
 			if (lop != null) {
@@ -1479,21 +1477,64 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
-	private static boolean setPassivePoison(IMapCell mc, PoisonousAreaKind pak) {
-		if (mc == null) {
-			assert false;
-			return false;
+	/** @return Whether all traps could be placed */
+	boolean placeTraps(/*@Nullable*/ EnumMultiset<TrapKind> traps, DungeonPrepper gmap) {
+		if (traps == null) return true;
+
+		final Set<Zone> neighborz = new HashSet<Zone>();
+		final Dungeon dungeon = gmap.getDungeon();
+
+		final AvailableZones availables = gmap.getAvailables();
+		for (TrapKind kind : TrapKind.values()) {
+			int count = traps.count(kind);
+			nextTrap: while (0 < count) {
+				final List<Zone> rooms = availables.getAvailableRooms(stable, -1);
+				final int nbr = rooms.size();
+				for (int i = 0; i < nbr; i++) {
+					final Zone room = rooms.get(i);
+					if (gmap.isCloseToStart(room)) continue;
+					for (Coord c : room) {
+						if (!placeTrap(c, kind, true))
+							continue;
+						/* Trap can maybe be placed */
+						/* Is this cell a doorway between zones ? */
+						neighborz.clear();
+						Dungeons.getNeighborz(dungeon, c.x, c.y, false, neighborz);
+						assert !neighborz.isEmpty();
+						if (1 < neighborz.size())
+							continue;
+						/* Trap can be placed */
+						final boolean placed = placeTrap(c, kind, false);
+						assert placed;
+						if (level.traps == null) level.traps = Lists.newArrayList();
+						final boolean change = level.traps.add(c);
+						assert change;
+						count--;
+						continue nextTrap;
+					}
+				}
+				/* Failure */
+				break;
+			}
+			if (0 < count) {
+				/* No need to try next kinds */
+				Global.errLog(Tags.GENERATION, "Some traps cannot be placed");
+				return false;
+			}
 		}
+		return true;
+	}
+
+	private static boolean setPassivePoison(IMapCell mc, PoisonousAreaKind pak) {
+		if (mc == null) { assert false; return false; }
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 		case WALL:
-			assert false;
-			return false;
+			assert false; return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (floor.hasAttribute(FloorAttribute.PASSIVE_TRAP)) {
-				assert false;
-				return false;
+				assert false; return false;
 			}
 			floor.setPassivePoison(pak);
 			return true;

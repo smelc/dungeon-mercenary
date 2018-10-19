@@ -4,7 +4,6 @@ import com.hgames.core.IRace;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.color.IFGColorProvider;
-import com.hgames.core.gridelement.floor.AnimateOrItemOrTrap;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
@@ -25,7 +24,7 @@ import squidpony.squidmath.Coord;
  * 
  * @author smelC
  */
-public interface IAnimate extends InRightPartElement, IAttacker, AnimateOrItemOrTrap, IFGColorProvider,
+public interface IAnimate extends InRightPartElement, IAttacker, IFGColorProvider,
 		IGuardableProvider, Movable, com.hgames.rhogue.animate.IAnimate, HLightSource {
 
 	/**

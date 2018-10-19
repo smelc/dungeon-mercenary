@@ -3,6 +3,7 @@ package com.hgames.core.color;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Bookshelf;
 import com.hgames.core.gridelement.wall.Chest;
@@ -92,6 +93,8 @@ public interface IFGColorProvider {
 		TEXT_NOTE,
 		/** The kind identifying {@code Torch}. */
 		TORCH,
+		/** The kind identifying {@link Trap} */
+		TRAP,
 		/**
 		 * The kind identifying {@code Vanilla} AND OTHER CLASSES (to which
 		 * {@link VanillaWall#getForegroundColor()} must be defaulted to 0.
