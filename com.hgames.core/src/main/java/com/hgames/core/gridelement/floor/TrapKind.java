@@ -14,6 +14,7 @@ public enum TrapKind {
 	STUN,
 	TOXIC;
 
+	/* Should be consistent with #isSmall */
 	public static final TrapKind[] SMALL = { FIREBOLT, STUN, TOXIC };
 	public static final TrapKind[] LARGE = { FIREBALL, PARALYSIS, POISON };
 
@@ -49,6 +50,14 @@ public enum TrapKind {
 		switch (this) {
 		case FIREBOLT: case STUN: case TOXIC:       return 2;
 		case FIREBALL: case PARALYSIS: case POISON: return 4;
+		}
+		throw Exceptions.newUnmatchedISE(this);
+	}
+
+	public boolean isSmall() {
+		switch (this) {
+		case FIREBOLT: case STUN: case TOXIC: 		return true;
+		case FIREBALL: case PARALYSIS: case POISON: return false;
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}

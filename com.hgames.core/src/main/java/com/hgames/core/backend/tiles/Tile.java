@@ -183,7 +183,7 @@ public enum Tile {
 	/** A torch */
 	TORCH,
 	/** Traps */
-	TRAP,
+	TRAP_LARGE, TRAP_SMALL,
 	/** A vanilla wall */
 	VANILLA_WALL,
 	/** Unthemed walls */
