@@ -166,6 +166,28 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 	}
 
 	@Override
+	public int getTrapKnowledgeProbability(RVELevelIdentifier depth) {
+		switch (depth.toDungeonKind()) {
+		case EVIL:
+			return 0;
+		case GOBLINS:
+		case ORCS:
+			return 33;
+		case KOBOLDS:
+			return 50;
+		case UNDEAD_EASY:
+			return 40;
+		case OGRES_N_TROLLS:
+			return 25;
+		case RATS:
+			return 100;
+		case UNDEAD_HARD:
+			return 10;
+		}
+		throw Exceptions.newUnmatchedISE(depth.toDungeonKind());
+	}
+
+	@Override
 	public boolean isDangerous(RVELevelIdentifier depth, MKind mk) {
 		return false;
 	}

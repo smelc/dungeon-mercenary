@@ -919,7 +919,7 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		return false;
 	}
 
-	public boolean placeTrap(Coord coord, TrapKind trap, boolean dry) {
+	public boolean placeTrap(Coord coord, TrapKind trap, int knownProbability, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(coord);
 		if (mc == null) { assert false; return false; }
 		switch (mc.getMapCellKind()) {
@@ -945,8 +945,15 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 					}
 				}
 			}
-			if (!dry)
-				floor.addTrap(new TrapImpl(trap));
+			if (!dry) {
+				final boolean known;
+				switch (knownProbability) {
+					case 0 :  known = false; break;
+					case 100: known = true; break;
+					default:  known = stable.nextInt(101) <= knownProbability; break;
+				}
+				floor.addTrap(new TrapImpl(trap, known));
+			}
 			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

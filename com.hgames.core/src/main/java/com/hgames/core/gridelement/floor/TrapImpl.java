@@ -8,12 +8,13 @@ import squidpony.squidmath.Coord;
 public final class TrapImpl implements Trap {
 
 	protected final TrapKind kind;
-	protected boolean known = false;
+	protected boolean known;
 
 	private static final long serialVersionUID = -823238119723961375L;
 
-	public TrapImpl(TrapKind kind) {
+	public TrapImpl(TrapKind kind, boolean known) {
 		this.kind = kind;
+		this.known = known;
 	}
 
 	@Override

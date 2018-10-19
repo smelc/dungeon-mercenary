@@ -128,6 +128,12 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 
 	/**
 	 * @param depth
+	 * @return The probability (on 100) of a trap being initially revealed
+	 */
+	public int getTrapKnowledgeProbability(I depth);
+
+	/**
+	 * @param depth
 	 * @param mk
 	 * @return {@code true} if {@code mk} is considered dangerous at depth
 	 *         {@code depth}. In this case, it is placed on an optional path, with a

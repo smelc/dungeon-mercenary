@@ -291,6 +291,26 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	}
 
 	@Override
+	public int getTrapKnowledgeProbability(I depth) {
+		final IntegerLevelIdentifier levelID = (IntegerLevelIdentifier) depth;
+		final int i = levelID.getDepth().intValue();
+		if (levelID.isFirst()) {
+			assert i == 1;
+			return 100;
+		}
+		if (i == 2)
+			return 80;
+		else if (i == 3)
+			return 66;
+		else if (i == 4)
+			return 33;
+		else if (i < 8)
+			return 10;
+		else
+			return 0;
+	}
+
+	@Override
 	public double getTorchDistribution(I depth) {
 		assert title.getKind() == TitleKind.DM;
 		@SuppressWarnings("unchecked")

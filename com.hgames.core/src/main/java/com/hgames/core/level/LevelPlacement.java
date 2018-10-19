@@ -1478,7 +1478,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 	}
 
 	/** @return Whether all traps could be placed */
-	boolean placeTraps(/*@Nullable*/ EnumMultiset<TrapKind> traps, DungeonPrepper gmap) {
+	boolean placeTraps(/*@Nullable*/ EnumMultiset<TrapKind> traps, int knownProbability, DungeonPrepper gmap) {
 		if (traps == null) return true;
 
 		final Set<Zone> neighborz = new HashSet<Zone>();
@@ -1494,7 +1494,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 					final Zone room = rooms.get(i);
 					if (gmap.isCloseToStart(room)) continue;
 					for (Coord c : stable.getRandomStartIterable(room.getAll(false))) {
-						if (!placeTrap(c, kind, true))
+						if (!placeTrap(c, kind, knownProbability, true))
 							continue;
 						/* Trap can maybe be placed */
 						/* Is this cell a doorway between zones ? */
@@ -1504,7 +1504,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 						if (1 < neighborz.size())
 							continue;
 						/* Trap can be placed */
-						final boolean placed = placeTrap(c, kind, false);
+						final boolean placed = placeTrap(c, kind, knownProbability, false);
 						assert placed;
 						if (level.traps == null) level.traps = Lists.newArrayList();
 						final boolean change = level.traps.add(c);
