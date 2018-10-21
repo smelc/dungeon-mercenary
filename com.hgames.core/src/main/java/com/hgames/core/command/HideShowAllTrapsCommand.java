@@ -11,10 +11,13 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 /**
  * @author smelC
  */
-public class HideAllTrapsCommand extends AbstractCommand {
+public class HideShowAllTrapsCommand extends AbstractCommand {
 
-	public HideAllTrapsCommand(String text) {
-		super(CommandKind.HIDEALLTRAPS, true, text);
+	private final boolean hideOrShow;
+
+	public HideShowAllTrapsCommand(String text, boolean hideOrShow) {
+		super(CommandKind.HIDESHOWALLTRAPS, true, text);
+		this.hideOrShow = hideOrShow;
 	}
 
 	@Override
@@ -31,7 +34,7 @@ public class HideAllTrapsCommand extends AbstractCommand {
 				case FLOOR:
 					final IMapCell.Floor floor = (IMapCell.Floor) mc;
 					final Trap trap = floor.getTrap();
-					if (trap != null && trap.isKnown()) { trap.setKnown(false); hidden++; }
+					if (trap != null) { trap.setKnown(!hideOrShow); hidden++; }
 					continue;
 				}
 				throw Utils.newUnmatchedMapCellKind(mc);
@@ -39,7 +42,7 @@ public class HideAllTrapsCommand extends AbstractCommand {
 
 
 		}
-		game.getMessageService().write("hide X" + String.valueOf(hidden));
+		game.getMessageService().write((hideOrShow ? "hide" : "show") + " X" + String.valueOf(hidden));
 	}
 
 }

@@ -10,9 +10,12 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimation.AnimationKind;
 import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.attack.attacker.PoisonAttacker;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -22,6 +25,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -35,10 +39,64 @@ import squidpony.squidmath.IRNG;
  * 
  * @author smelC
  */
-final class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver<I, T> {
+public final class GameSolveService<I extends ILevelIdentifier, T> extends SkeletalSolver<I, T> {
 
 	GameSolveService(Game<I, T> game) {
 		super(game, false);
+	}
+
+	public void detectTraps(IAnimate animate) {
+		if (!animate.isPlayer()) return;
+		final Level<?, ?> level = animate.getLevel();
+		if (level == null) return;
+		final Coord base = animate.toCoord();
+		if (base == null) return;
+		if (level.traps == null) return;
+		final IRNG stable = game.getStableRNG();
+		final int sz = level.traps.size();
+		for (int i = 0; i < sz; i++) {
+			final Coord trapc = level.traps.get(i);
+			final double distance = base.distance(trapc);
+			final int proba;
+			if (distance <= 1)
+				proba = 75;
+			else if (distance <= 2)
+				proba = 50;
+			else if (distance <= 3)
+				proba = 25;
+			else if (distance <= 5)
+				proba = 15;
+			else if (distance <= 6)
+				proba = 5;
+			else
+				proba = 0;
+			assert 0 <= proba && proba <= 100;
+			if (proba == 0)
+				continue;
+			final IMapCell mc = level.getMapCellAt(trapc);
+			if (mc == null) { assert false; continue; }
+			final Trap trap = UnsafeMapCell.getTrap(mc);
+			if (trap == null) { assert false; continue; }
+			if (trap.isKnown()) continue;
+			final boolean discover = proba == 100 || stable.nextInt(101) <= proba;
+			if (discover) {
+				trap.setKnown(true);
+				final Boolean filterWalls = Boolean.FALSE;
+				final float duration = IAnimation.AtomicAnimation.FRAME_DURATION;
+				final HTitle<I> title = game.getTitle();
+				final IAnimation.Tint anim1 = new IAnimation.Tint(level, duration, trapc, Colors.WHITE, StandaloneTileMachine.create(title, Tile.POP_UP_0), filterWalls); 
+				final IAnimation anim2 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_1));
+				final IAnimation anim3 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_2));
+				final List<IAnimation> animations = Lists.newArrayListWithExpectedSize(3);
+				animations.add(anim1);
+				animations.add(anim2);
+				animations.add(anim3);
+				final IAnimation animation = IAnimation.Sequence.create(animations);
+				game.getAnimationsPerformer().enqueueAnimation(animation);
+				if (!game.useBriefs())
+					game.getMessageService().write(game.getMessages().bundle_get("you_notice_a_trap"));
+			}
+		}
 	}
 
 	void solveDeathEffect(IAnimate killed) {

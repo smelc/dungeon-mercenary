@@ -311,8 +311,9 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 	}
 
 	private void playerWait() {
-		final IAnimate player = game.getPlayerService().getPlayers(false).get(0);
+		final IAnimate player = game.getPlayerService().getFirstPlayer(true);
 		game.getMessageService().write(game.getMessages().youWait(player));
+		game.getSolveService().detectTraps(player);
 		game.rightAfterPlayerTurn(player);
 	}
 

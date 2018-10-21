@@ -1,19 +1,14 @@
 package com.hgames.core.gridelement;
 
 import java.util.Iterator;
-import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
-import com.hgames.core.animations.IAnimation;
-import com.hgames.core.backend.tiles.StandaloneTileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
-import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
@@ -23,8 +18,6 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.scheduling.RaiseEngravedMonsterEvent;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
-import com.hgames.lib.collection.list.Lists;
-import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -191,7 +184,7 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 		if (player) {
 			final Coord aec = ae.toCoord();
 
-			detectTraps(game, ae);
+			game.getSolveService().detectTraps(ae);
 
 			/* See if you can't wake up nearby monsters */
 			maybeWakeUpAdjacentMonsters(game, ae);
@@ -278,59 +271,6 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		return false;
-	}
-
-	private void detectTraps(Game<I, T> game, IAnimate animate) {
-		if (!animate.isPlayer()) return;
-		assert animate.getLevel() == level;
-		final Coord base = animate.toCoord();
-		if (base == null) return;
-		if (level.traps == null) return;
-		final IRNG stable = game.getStableRNG();
-		final int sz = level.traps.size();
-		for (int i = 0; i < sz; i++) {
-			final Coord trapc = level.traps.get(i);
-			final double distance = base.distance(trapc);
-			final int proba;
-			if (distance <= 1)
-				proba = 75;
-			else if (distance <= 2)
-				proba = 50;
-			else if (distance <= 3)
-				proba = 25;
-			else if (distance <= 5)
-				proba = 15;
-			else if (distance <= 6)
-				proba = 5;
-			else
-				proba = 0;
-			assert 0 <= proba && proba <= 100;
-			if (proba == 0)
-				continue;
-			final IMapCell mc = level.getMapCellAt(trapc);
-			if (mc == null) { assert false; continue; }
-			final Trap trap = UnsafeMapCell.getTrap(mc);
-			if (trap == null) { assert false; continue; }
-			if (trap.isKnown()) continue;
-			final boolean discover = proba == 100 || stable.nextInt(101) <= proba;
-			if (discover) {
-				trap.setKnown(true);
-				final Boolean filterWalls = Boolean.FALSE;
-				final float duration = IAnimation.AtomicAnimation.FRAME_DURATION;
-				final HTitle<I> title = game.getTitle();
-				final IAnimation.Tint anim1 = new IAnimation.Tint(level, duration, trapc, Colors.WHITE, StandaloneTileMachine.create(title, Tile.POP_UP_0), filterWalls); 
-				final IAnimation anim2 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_1));
-				final IAnimation anim3 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_2));
-				final List<IAnimation> animations = Lists.newArrayListWithExpectedSize(3);
-				animations.add(anim1);
-				animations.add(anim2);
-				animations.add(anim3);
-				final IAnimation animation = IAnimation.Sequence.create(animations);
-				game.getAnimationsPerformer().enqueueAnimation(animation);
-				if (!game.useBriefs())
-					game.getMessageService().write(game.getMessages().bundle_get("you_notice_a_trap"));
-			}
-		}
 	}
 
 	private void handlePossibleWaking(IGame<?, ?> game, IAnimate player, /* @Nullable */ IAnimate monster) {

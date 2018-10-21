@@ -315,6 +315,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	/** @return null if there's no binding */
 	public abstract /* @Nullable */ String getSpellCastingShortcut(Spell spell);
 
+	public GameSolveService<I, T> getSolveService() {
+		return solveService;
+	}
+
 	@Override
 	public IRNG getStableRNG() {
 		return stable;

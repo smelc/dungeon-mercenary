@@ -12,7 +12,7 @@ public enum CommandKind {
 	INVOKE,
 	/** Command to kill all enemies of players in the current level */
 	KILLALL,
-	HIDEALLTRAPS,
+	HIDESHOWALLTRAPS,
 	/** Command to remove the cooldown of all spells */
 	REJUVENATE;
 }

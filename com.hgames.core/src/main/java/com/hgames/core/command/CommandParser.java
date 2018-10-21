@@ -25,6 +25,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.choice.PriorityCell;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.sum.Sum;
 
 /**
@@ -54,8 +55,8 @@ public class CommandParser {
 	/** Parser for the :killall command, that kills all animates in the level */
 	protected final Parser killAllParser;
 
-	/** Parser for the :hidealltraps command, that hides all traps */
-	protected final Parser hideAllTrapsParser;
+	/** Parser for the :traps{hide,show} commands, that hides all traps */
+	protected final Parser hideShowAllTrapsParser;
 
 	public CommandParser(final Foundry foundry, final EnglishMessages emsgs, String text) {
 		this.foundry = foundry;
@@ -297,12 +298,20 @@ public class CommandParser {
 				return Sum.<Command, String>createLeft(new KillAllCommand(full));
 			}
 		};
-		this.hideAllTrapsParser = new KeywordParser("hidealltraps", "hide all traps in the level") {
+		{
+			final List<Parser> traps = Lists.newArrayListWithExpectedSize(2);
+			traps.add(new KeywordParser("hide", "hide all traps in the level") {
 			@Override
 			public Sum<Command, String> parseSuffix(String full, String tail) {
-				return Sum.<Command, String>createLeft(new HideAllTrapsCommand(full));
-			}
-		};
+				return Sum.<Command, String>createLeft(new HideShowAllTrapsCommand(full, true));
+			}});
+			traps.add(new KeywordParser("show", "show all traps in the level") {
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String>createLeft(new HideShowAllTrapsCommand(full, false));
+			}});
+			this.hideShowAllTrapsParser = new DisjunctiveParser(null, "traps", traps);
+		}
 	}
 
 	/**
@@ -325,7 +334,7 @@ public class CommandParser {
 		result.add(rejuvenateParser);
 		result.add(fallParser);
 		result.add(killAllParser);
-		result.add(hideAllTrapsParser);
+		result.add(hideShowAllTrapsParser);
 		return result;
 	}
 
