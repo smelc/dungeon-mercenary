@@ -213,7 +213,8 @@ public class TileMachine implements ITileMachine {
 
 	@Override
 	public void pushTrap(Trap trap) {
-		push(trap.getTrapKind().isSmall() ? Tile.TRAP_SMALL : Tile.TRAP_LARGE);
+		if (trap.isKnown())
+			push(trap.getTrapKind().isSmall() ? Tile.TRAP_SMALL : Tile.TRAP_LARGE);
 	}
 
 	public final void setCurrentStack(TileStack current) {

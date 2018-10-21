@@ -1120,8 +1120,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String yourHealthIncreasesFooPourcent(int pourcent);
 
-	public String yourItemRusts(Item item);
-
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk);
 
 	public String yourTeammateLikesThisCaress();
@@ -1132,7 +1130,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String youSeeFumesComingOutTheFloor(PoisonousAreaKind pak);
 
-	public String youStartSwimming(Coord where, boolean worriedAboutMetallicItems);
+	public String youStartSwimming(Coord where);
 
 	/**
 	 * @param high

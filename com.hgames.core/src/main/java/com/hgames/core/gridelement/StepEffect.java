@@ -2,7 +2,6 @@ package com.hgames.core.gridelement;
 
 import java.util.Iterator;
 
-import com.hgames.core.Colors;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
@@ -10,11 +9,6 @@ import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.FloorTerrain.Kind;
-import com.hgames.core.item.IRunic.RunicKind;
-import com.hgames.core.item.IRunics;
-import com.hgames.core.item.Item;
-import com.hgames.core.item.ItemWithRunics;
-import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
@@ -177,65 +171,22 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 		}
 
 		// XXX CH Introduce methods
+		crushGrass(game, ae, cdest);
 
-		final IMapCell[][] map = level.grid.map;
-		final IMapCell sge = map[cdest.x][cdest.y];
-		final boolean player = ae.isPlayer();
+		final IMapCell sge = level.getMapCellAt(cdest);
 		switch (sge.getMapCellKind()) {
-		case FLOOR:
-			final IMapCell.Floor f = (IMapCell.Floor) sge;
-			final FloorTerrain lop = f.getLiquidOrPlant();
-			if (lop != null) {
-				if (lop.kind == FloorTerrain.Kind.GRASS || lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
-					/* Handle walking on grass */
-					if (player)
-						game.getAchievementsCenter().recordAchievement(Achievement.PEASANT);
-					final FloorTerrain[] all = lop.kind == FloorTerrain.Kind.GRASS ? FloorTerrain.GRASSES
-							: FloorTerrain.HIGH_GRASSES;
-					if (lop.i < all.length - 1)
-						/* Increase */
-						f.setStackTerrain(all[lop.i + 1]);
-					else if (lop.i == all.length - 1 && lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
-						/* Turn high grass into grass */
-						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
-						if (player) {
-							game.getMessageService().write(game.getMessages().crunchFoliage());
-							level.updateRawMap(cdest.x, cdest.y, DungeonSymbol.HIGH_GRASS);
-						}
-					}
-				}
-			}
-			break;
-		case CHASM:
-			break;
-		case WALL:
-			/* Because cannot step on a wall */
-			assert false;
-			return;
+		case WALL: assert false; return; /* Because cannot step on a wall */
+		case CHASM: case FLOOR: break;
 		}
+
 		final IMapCell.ChasmOrFloor stack = (IMapCell.ChasmOrFloor) sge;
+		final boolean player = ae.isPlayer();
 
 		if (player) {
 			final Coord aec = ae.toCoord();
 
 			/* See if you can't wake up nearby monsters */
-			final int width = map.length;
-			final int height = width == 0 ? 0 : map[0].length;
-			final Iterator<Coord> nearby = new SquidIterators.CenteredSquare(width, height, aec, 2);
-			while (nearby.hasNext()) {
-				final Coord next = nearby.next();
-				assert DungeonUtility.inLevel(map, next);
-				final IMapCell nearbySge = map[next.x][next.y];
-				switch (nearbySge.getMapCellKind()) {
-				case WALL:
-					continue;
-				case CHASM:
-				case FLOOR:
-					final IMapCell.ChasmOrFloor nearbyCell = (IMapCell.ChasmOrFloor) nearbySge;
-					handlePossibleWaking(game, ae, nearbyCell.getWalker());
-					continue;
-				}
-			}
+			maybeWakeUpAdjacentMonsters(game, ae);
 
 			/* See if you can't wake up monsters engraved in cemetery */
 			/*
@@ -277,39 +228,10 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 					game.getMessageService().write(game.getMessages().youreInWaterUntilTheKnees());
 				break;
 			case DEEP_WATER:
-				if (player) {
-					boolean hasMetallic = false;
-					final IRNG stable = game.getStableRNG();
-					boolean rust = false;
+				if (player && !onWaterBefore) {
+					/* Not on water before and on water now */
 					final IMessages msgs = game.getMessages();
-					final IInventory inventory = ae.getInventory();
-					for (Item item : inventory.getAll(false)) {
-						if (!item.canRust())
-							continue;
-						assert item.isMetallic();
-						/* 1/15 chance to get rusty */
-						final IRunics runics = item.getRunics();
-						if (runics != null && 0 < runics.getLevel(RunicKind.VANILLA) && stable.nextInt(15) == 0) {
-							/*
-							 * Correct cast, because the item has a vanilla runic.
-							 */
-							final ItemWithRunics iwr = (ItemWithRunics) item;
-							final ItemWithRunics novel = iwr.addToRunicKindLevel(RunicKind.VANILLA, -1);
-							inventory.replace(iwr, novel);
-							rust |= true;
-							if (player) {
-								game.getMessageService().write(msgs.yourItemRusts(item), Colors.MESSAGES_REDISH);
-							}
-						}
-					}
-
-					if (!onWaterBefore) {
-						/* Not on water before and on water now */
-						/*
-						 * If 'rust' is set, an item rusted already; no need to tell the warning
-						 */
-						game.getMessageService().write(msgs.youStartSwimming(cdest, hasMetallic && !rust));
-					}
+					game.getMessageService().write(msgs.youStartSwimming(cdest));
 				}
 				break;
 			}
@@ -398,6 +320,70 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 			throw Utils.newUnmatchedISE(sge.getMapCellKind());
 		}
 		return false;
+	}
+
+	private void maybeWakeUpAdjacentMonsters(Game<I, T> game, IAnimate ae) {
+		if (!ae.isPlayer()) return;
+		if (!ae.hasCoord()) return;
+		final int width = level.getWidth();
+		final int height = level.getHeight();
+		final Iterator<Coord> nearby = new SquidIterators.CenteredSquare(width, height, ae.toCoord(), 2);
+		while (nearby.hasNext()) {
+			final Coord coord = nearby.next();
+			final IMapCell mc = level.getMapCellAt(coord);
+			if (mc == null) { assert false; continue; }
+			switch (mc.getMapCellKind()) {
+			case WALL:
+				continue;
+			case CHASM:
+			case FLOOR:
+				final IMapCell.ChasmOrFloor nearbyCell = (IMapCell.ChasmOrFloor) mc;
+				handlePossibleWaking(game, ae, nearbyCell.getWalker());
+				continue;
+			}
+		}
+	}
+
+	public void crushGrass(Game<I, T> game, IAnimate ae, Coord dest) {
+		if (!game.isBackendAsciiOrPixels())
+			/* All grasses are displayed the same in pixels backend, hence not doing it */
+			return;
+
+		final IMapCell[][] map = level.grid.map;
+		final IMapCell sge = map[dest.x][dest.y];
+		final boolean player = ae.isPlayer();
+		switch (sge.getMapCellKind()) {
+		case FLOOR:
+			final IMapCell.Floor f = (IMapCell.Floor) sge;
+			final FloorTerrain lop = f.getLiquidOrPlant();
+			if (lop != null) {
+				if (lop.kind == FloorTerrain.Kind.GRASS || lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
+					/* Handle walking on grass */
+					if (player)
+						game.getAchievementsCenter().recordAchievement(Achievement.PEASANT);
+					final FloorTerrain[] all = lop.kind == FloorTerrain.Kind.GRASS ? FloorTerrain.GRASSES
+							: FloorTerrain.HIGH_GRASSES;
+					if (lop.i < all.length - 1)
+						/* Increase */
+						f.setStackTerrain(all[lop.i + 1]);
+					else if (lop.i == all.length - 1 && lop.kind == FloorTerrain.Kind.HIGH_GRASS) {
+						/* Turn high grass into grass */
+						f.setStackTerrain(FloorTerrain.GRASSES[FloorTerrain.GRASSES.length - 1]);
+						if (player) {
+							game.getMessageService().write(game.getMessages().crunchFoliage());
+							level.updateRawMap(dest.x, dest.y, DungeonSymbol.HIGH_GRASS);
+						}
+					}
+				}
+			}
+			break;
+		case CHASM:
+			break;
+		case WALL:
+			/* Because cannot step on a wall */
+			assert false;
+			return;
+		}
 	}
 
 	/**

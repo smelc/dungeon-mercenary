@@ -119,11 +119,6 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
-	public final boolean useRust() {
-		return ascii;
-	}
-
-	@Override
 	public final boolean useVerticalStatusPanel() {
 		return !ascii;
 	}

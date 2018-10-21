@@ -482,11 +482,6 @@ public interface IRunic extends Item {
 		}
 
 		@Override
-		public boolean canRust() {
-			return false;
-		}
-
-		@Override
 		public boolean shouldAutoPick() {
 			/* So that the AddRunicsPanel can pop up (see Game::tryMove) */
 			return true;

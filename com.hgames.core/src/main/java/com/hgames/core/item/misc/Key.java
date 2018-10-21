@@ -61,12 +61,6 @@ public final class Key<I extends ILevelIdentifier> extends Item.SkeletonRunicsLe
 	}
 
 	@Override
-	public boolean canRust() {
-		/* Whatever */
-		return false;
-	}
-
-	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

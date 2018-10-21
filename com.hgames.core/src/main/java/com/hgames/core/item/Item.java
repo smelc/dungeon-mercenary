@@ -76,9 +76,6 @@ public interface Item
 
 	public boolean canBurn();
 
-	/** If this method returns {@code true}, {@link #isMetallic()} should hold */
-	public boolean canRust();
-
 	public boolean shouldAutoPick();
 
 	public/* @Nullable */IRunics getRunics();

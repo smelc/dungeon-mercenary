@@ -2147,11 +2147,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String yourItemRusts(Item item) {
-		return null;
-	}
-
-	@Override
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk) {
 		setColor(sk.getIColor(SpellColorClient.TEXT));
 		return IColoredString.Impl.create(bundle.format("spell_ready", presentSpellKind(sk)));
@@ -2178,7 +2173,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String youStartSwimming(Coord w, boolean worriedAboutMetallicItems) {
+	public String youStartSwimming(Coord w) {
 		setWhere(w);
 		return bundle.get("Swim");
 	}

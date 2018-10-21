@@ -257,11 +257,6 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 		}
 
 		@Override
-		public boolean canRust() {
-			return false;
-		}
-
-		@Override
 		public final BombKind getBombKind() {
 			return bk;
 		}

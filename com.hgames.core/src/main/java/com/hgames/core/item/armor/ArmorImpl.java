@@ -59,11 +59,6 @@ public final class ArmorImpl extends Item.SkeletonWithRunics implements Armor {
 	}
 
 	@Override
-	public boolean canRust() {
-		return isMetallic();
-	}
-
-	@Override
 	public final Armor curse() {
 		return new ArmorImpl(ak, reduction, runics, true);
 	}

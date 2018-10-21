@@ -3,7 +3,6 @@ package com.hgames.core.level.specialroom.dogsinaroom;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.floor.IDoor;
-import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.messages.IMessages;
 import com.hgames.rhogue.game.IMessageService;
@@ -17,7 +16,7 @@ import squidpony.squidmath.Coord;
  * @param <I>
  * @param <T>
  */
-class DogsRoomDoorStepHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> implements IEventHandler<I, T> {
+class DogsRoomDoorStepHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
 	/** Where the door unlocking the room is */
 	private final Coord door;

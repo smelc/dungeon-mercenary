@@ -127,11 +127,6 @@ public final class RingImpl extends SkeletonWithBoostRunics implements Ring {
 	}
 
 	@Override
-	public boolean canRust() {
-		return false;
-	}
-
-	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

@@ -333,7 +333,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		pool.freeALI(itemsToPlace);
 		pool.freeALZ(forbiddenZonesForItems);
 
-		placement.placeTraps(lg.getTraps(stable, identifier), dprepper);
+		placement.placeTraps(lg.getTraps(stable, identifier), lg.getTrapKnowledgeProbability(identifier), dprepper);
 
 		/*
 		 * Finally place monsters. Done last because #forbiddenPlacement must be filled

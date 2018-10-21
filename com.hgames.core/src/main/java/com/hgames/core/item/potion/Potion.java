@@ -116,11 +116,6 @@ public enum Potion implements Fiddled, Item, DistanceItem {
 	}
 
 	@Override
-	public boolean canRust() {
-		return false;
-	}
-
-	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

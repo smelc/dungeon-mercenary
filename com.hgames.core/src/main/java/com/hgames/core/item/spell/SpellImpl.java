@@ -95,11 +95,6 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 	}
 
 	@Override
-	public final boolean canRust() {
-		return false;
-	}
-
-	@Override
 	public boolean shouldAutoPick() {
 		return true;
 	}

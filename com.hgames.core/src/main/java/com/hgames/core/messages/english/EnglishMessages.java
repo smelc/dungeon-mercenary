@@ -3802,11 +3802,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String yourItemRusts(Item item) {
-		return "Your " + getSimpleNounPhrase(item) + " rusts!";
-	}
-
-	@Override
 	public IColoredString<IColor> yourSpellIsReady(SpellKind sk) {
 		final IColoredString<IColor> result = IColoredString.Impl.create();
 		result.append("Your spell of ", null);
@@ -3862,9 +3857,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youStartSwimming(Coord where, boolean worriedAboutMetallicItems) {
-		return "You start swimming"
-				+ (worriedAboutMetallicItems ? " and worrying about metallic items in your pack" : "") + ".";
+	public String youStartSwimming(Coord where) {
+		return "You start swimming";
 	}
 
 	@Override
