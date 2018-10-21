@@ -16,7 +16,10 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
+import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
+import com.hgames.rhogue.rng.ProbabilityTable;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidmath.IRNG;
@@ -39,7 +42,11 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(RVELevelIdentifier depth,
 			boolean exotic) {
 		switch (depth) {
-		case KOBOLDS1:
+		case KOBOLDS1: {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
+			table.add(MKind.KOBOLD, 1);
+			return MonstersGenerator.create(null, MGGBuilder.or(table));
+		}
 		case KOBOLDS2:
 		case KOBOLDS3:
 		case EVIL1:

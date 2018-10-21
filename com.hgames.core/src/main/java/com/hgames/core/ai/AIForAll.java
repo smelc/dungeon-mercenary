@@ -1609,72 +1609,10 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 
 		private static /* @Nullable */ SpecialPathKind of(MKind mk) {
 			switch (mk) {
-			case CHAOS_DANCER:
-				return SpecialPathKind.JUMP;
-			case KNIGHT:
-			case KNIGHT_BLUE:
-				return SpecialPathKind.CHESS_KNIGHT;
-			case PINK_ARCHER:
-			case CERBERUS:
-			case DRAGON_BLACK:
-			case DRAGON_BLUE_BABY:
-			case DRAGON_BLUE:
-			case CHAOS_DOG:
-			case CHAOS_DWARF_HANDGUNNER:
-			case CHAOS_FAIRY:
-			case DEATH_MAGE:
-			case FAIRY:
-			case GARGOYLE:
-			case GHOUL:
-			case GOBLIN:
-			case GOBLIN_ARCHER:
-			case GOBLIN_ASSASSIN:
-			case GOBLIN_KING:
-			case GOBLIN_MECHANIC:
-			case GOBLIN_NECROMANCER:
-			case GOBLIN_NINJA:
-			case GOBLIN_QUEEN:
-			case DRAGON_GOLD:
-			case DRAGON_GREEN_BABY:
-			case DRAGON_GREEN:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
-			case MOUNTAIN_TROLL:
-			case BOUNTY_HUNTRESS:
-			case LICH:
-			case MUD_GOLEM:
-			case OGRE:
-			case OGRE_ARTILLERYMAN:
-			case OGRE_SHAMAN:
-			case ORC:
-			case ORC_CROSSBOWMAN:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case PLAYER:
-			case RAT:
-			case MASTER_OF_RATS:
-			case DRAGON_RED:
-			case SKELETON:
-			case SPIDER_MOTHER:
-			case SPIDER_BLACK:
-			case SPIDER_GREEN:
-			case SPIDER_EGG:
-			case SPIDER_PINK:
-			case SPIDER_WHITE:
-			case TOTEM_FURY:
-			case TOTEM_REGENERATION:
-			case TOTEM_SLOWNESS:
-			case TOTEM_HASTE:
-			case TOTEM_TOUGHNESS:
-			case TROLL:
-			case UNICORN:
-			case ORC_WARRIOR:
-			case WHITE_GHOST:
-			case YOUNG_VAMPIRE:
-			case POISON_WORM:
-				return null;
+			case CHAOS_DANCER: return SpecialPathKind.JUMP;
+			case KNIGHT: case KNIGHT_BLUE: return SpecialPathKind.CHESS_KNIGHT;
+			default: return null;
 			}
-			throw Utils.newUnmatchedISE(mk);
 		}
 	}
 

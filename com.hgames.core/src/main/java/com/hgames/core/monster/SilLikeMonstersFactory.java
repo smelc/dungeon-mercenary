@@ -194,7 +194,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = 3;
 			health = KOBOLD_HEALTH;
 			race = IRace.KOBOLD;
-			spellBook = SpellBook.createKoboldWizardSpellBook();
+			if (mkind == MKind.KOBOLD_WIZARD)
+				spellBook = SpellBook.createKoboldWizardSpellBook();
 			break;
 		case LICH:
 			attack = 10;

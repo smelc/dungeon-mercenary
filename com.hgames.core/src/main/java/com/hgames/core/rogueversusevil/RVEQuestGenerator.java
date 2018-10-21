@@ -40,7 +40,7 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 			case KOBOLDS:
 			case RATS:
 			case UNDEAD_EASY:
-				return 1; // grandMix.contains(qk) ? 0 : 3;
+				return grandMix.contains(qk) ? 0 : 3;
 			case EVIL:
 			case OGRES_N_TROLLS:
 			case ORCS:

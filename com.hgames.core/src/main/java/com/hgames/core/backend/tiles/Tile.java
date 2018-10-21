@@ -207,8 +207,9 @@ public enum Tile {
 
 	public float alpha() {
 		switch (this) {
-		case FIRE_1:
-		case FIRE_2_SMALLER:
+		case FIRE_1: case FIRE_2_SMALLER: case FIRE_BLACK_1:
+		case FIRE_BLUE_1: case FIRE_GOLD_1: case FIRE_GREEN_1:
+		case FIRE_GREEN_2_SMALLER: case FIRE_PINK_1: case FIRE_PINK_2_SMALLER:
 		case TORCH:
 			return 0.65f;
 		case WATER_DEEP:
