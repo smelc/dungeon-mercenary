@@ -192,8 +192,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
 			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null);
-			final short evasion = getEvasion(attacked, rangedAttack, true, null);
-			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null);
+			final short evasion = getEvasion(attacked, rangedAttack, true, null); // Can be negative
+			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null); // Can be negative
 			assert noShieldEvasion <= evasion;
 			final short shieldContrib = (short) (evasion - noShieldEvasion);
 			assert 0 <= shieldContrib;
@@ -203,7 +203,6 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			final int defenseRoll = stable.nextInt(21);
 			final int defenseTotal = defenseRoll + evasion;
 			hits = attackTotal > defenseTotal;
-			assert 0 <= defenseTotal - shieldContrib;
 			final boolean lastHitBlockedByShield = !hits && (attackTotal > (defenseTotal - shieldContrib));
 			assert !(lastHitBlockedByShield && hits);
 			assert !lastHitBlockedByShield || shieldContrib > 0;

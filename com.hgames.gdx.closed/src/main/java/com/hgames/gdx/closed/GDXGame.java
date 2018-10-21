@@ -273,7 +273,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final float ipx = inventoryPanel.getX();
 		final float ipy = inventoryPanel.getY();
 
-		inventoryPanel.setPhantom(item, null, false);
+		// inventoryPanel.setPhantom(item, null, false);
 		current.phantom = item;
 
 		final FullMapBackend<Color> fullMapBackend = getMapBackend();
