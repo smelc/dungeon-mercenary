@@ -232,6 +232,7 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 				return 0;
 			/* 5% */
 			return 20;
+		case WIZARD_LIBRARY: return 0;
 		}
 		throw Utils.newUnmatchedISE(qk);
 	}

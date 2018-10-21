@@ -12,6 +12,7 @@ import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
+import com.hgames.core.level.specialroom.wizardlibrary.WizardLibraryRoomCreator;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -34,6 +35,8 @@ public enum SpecialRoomKind {
 	DOGS_IN_A_ROOM,
 	/** Cell that invokes a monster when stepped upon */
 	INVOKE_EVIL_CELL,
+	/** Room decorated like a library and a kobold wizard shows up after entering it */
+	WIZARD_LIBRARY,
 	TREASURE_CHOICE_ROOM, PRISONER_ROOM,
 	/** Room where 4 statues are around a special weapon */
 	STATUES_GUARDED_WEAPON, VAMPIRE_CROSS;
@@ -67,6 +70,8 @@ public enum SpecialRoomKind {
 			return new TreasureChoiceRoomCreator<I, T>();
 		case VAMPIRE_CROSS:
 			return new VampireCrossRoomCreator<I, T>();
+		case WIZARD_LIBRARY:
+			return new WizardLibraryRoomCreator<I, T>();
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}
@@ -91,6 +96,7 @@ public enum SpecialRoomKind {
 		case STATUES_GUARDED_WEAPON:
 		case TREASURE_CHOICE_ROOM:
 		case VAMPIRE_CROSS:
+		case WIZARD_LIBRARY:
 			return false;
 		}
 		throw Exceptions.newUnmatchedISE(this);

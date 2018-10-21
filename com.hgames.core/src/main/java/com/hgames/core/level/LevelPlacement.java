@@ -1395,52 +1395,17 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			for (int i = 0; i < bound; i++) {
 				final Coord center = shuffle.get(i);
 				final Coord dcenter = center.translate(dir);
-				if (placeBookshelfAround(dcenter, true, true, items, dry))
+				if (placeBookshelfAround(dcenter, true, true, items, null, dry))
 					return dcenter;
-				if (placeBookshelfAround(dcenter, false, true, items, dry))
+				if (placeBookshelfAround(dcenter, false, true, items, null, dry))
 					return dcenter;
-				if (placeBookshelfAround(dcenter, true, false, items, dry))
+				if (placeBookshelfAround(dcenter, true, false, items, null, dry))
 					return dcenter;
 			}
 			return null;
 		} finally {
 			pool.freeALC(buf);
 		}
-	}
-
-	private boolean placeBookshelfAround(Coord center, boolean left, boolean right,
-			/* @Nullable */ Iterator<Item> items, boolean dry) {
-		int ok = 0;
-		int expected = 1 + (left ? 1 : 0) + (right ? 1 : 0);
-		final boolean checkForbiddenPlacement = true;
-		if (placeBookshelfAt(center, checkForbiddenPlacement, null, true))
-			ok++;
-		else
-			return false;
-		if (left) {
-			if (placeBookshelfAt(center.translate(Direction.LEFT), checkForbiddenPlacement, null, true))
-				ok++;
-			else
-				return false;
-		}
-		if (right) {
-			if (placeBookshelfAt(center.translate(Direction.RIGHT), checkForbiddenPlacement, null, true))
-				ok++;
-			else
-				return false;
-		}
-		assert ok == expected;
-		if (!dry) {
-			placeBookshelfAt(center, checkForbiddenPlacement, items != null && items.hasNext() ? items.next() : null,
-					false);
-			if (left)
-				placeBookshelfAt(center.translate(Direction.LEFT), checkForbiddenPlacement,
-						items != null && items.hasNext() ? items.next() : null, false);
-			if (right)
-				placeBookshelfAt(center.translate(Direction.RIGHT), checkForbiddenPlacement,
-						items != null && items.hasNext() ? items.next() : null, false);
-		}
-		return true;
 	}
 
 	private boolean emptyBookshelfIfAnyAt(Coord c) {

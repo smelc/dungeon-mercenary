@@ -114,7 +114,7 @@ public class WallTeleporter<I extends ILevelIdentifier, T> extends ThingTeleport
 		}
 		case BOOKSHELF: {
 			final Bookshelf bs = (Bookshelf) src;
-			final boolean placed = placement.placeBookshelf(destCoord.x, destCoord.y, bs.getItem(), false);
+			final boolean placed = placement.placeBookshelfAt(destCoord.x, destCoord.y, bs.getItem(), false);
 			if (placed)
 				destroyWall(srcCoord);
 			return placed;

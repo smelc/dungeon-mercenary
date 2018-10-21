@@ -511,6 +511,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 			case SLAYER_WEAPON:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:
+			case WIZARD_LIBRARY:
 				/* No configuration */
 				continue;
 			}

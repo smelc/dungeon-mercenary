@@ -4,6 +4,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -542,12 +543,6 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 
 	public Iterable<Coord> getBookshelfPlacementIterable(final int bound) {
 		return getRandomStartMapIterator(bound);
-	}
-
-	public boolean placeBookshelf(int x, int y, /* @Nullable */ Item item, boolean dry) {
-		if (!isSafelyAccessibleVia(x, y, Direction.CARDINALS))
-			return false;
-		return placeBookshelfAt(x, y, item, dry);
 	}
 
 	public Iterable<Coord> getChestPlacementIterable(final int bound) {
@@ -1097,6 +1092,51 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		return placeAltar(center, pk, /* doesn't matter */ AltarKind.CHAOS, /* doesn't matter */ false, true);
 	}
 
+	/**
+	 * @param acc
+	 * 			Where to record cells used, or null.
+	 */
+	public boolean placeBookshelfAround(Coord center, boolean left, boolean right,
+			/* @Nullable */ Iterator<Item> items, /*@Nullable*/ List<Coord> acc, boolean dry) {
+		int ok = 0;
+		int expected = 1 + (left ? 1 : 0) + (right ? 1 : 0);
+		final boolean checkForbiddenPlacement = true;
+		if (placeBookshelfAt(center, checkForbiddenPlacement, null, true))
+			ok++;
+		else
+			return false;
+		if (left) {
+			if (placeBookshelfAt(center.translate(Direction.LEFT), checkForbiddenPlacement, null, true))
+				ok++;
+			else
+				return false;
+		}
+		if (right) {
+			if (placeBookshelfAt(center.translate(Direction.RIGHT), checkForbiddenPlacement, null, true))
+				ok++;
+			else
+				return false;
+		}
+		if (acc != null) {
+			acc.add(center);
+			if (left) acc.add(center.translate(Direction.LEFT));
+			if (right) acc.add(center.translate(Direction.RIGHT));
+		}
+		assert ok == expected;
+		if (!dry) {
+			placeBookshelfAt(center, checkForbiddenPlacement, items != null && items.hasNext() ? items.next() : null,
+					false);
+			if (left)
+				placeBookshelfAt(center.translate(Direction.LEFT), checkForbiddenPlacement,
+						items != null && items.hasNext() ? items.next() : null, false);
+			if (right)
+				placeBookshelfAt(center.translate(Direction.RIGHT), checkForbiddenPlacement,
+						items != null && items.hasNext() ? items.next() : null, false);
+		}
+		return true;
+	}
+
+
 	protected boolean placeBookshelfAt(Coord c, boolean checkForbiddenPlacement, /* @Nullable */ Item item,
 			boolean dry) {
 		if (checkForbiddenPlacement && Zones.anyContains(level.forbiddenPlacement, c))
@@ -1104,8 +1144,10 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		return placeBookshelfAt(c.x, c.y, item, dry);
 	}
 
-	protected boolean placeBookshelfAt(int x, int y, /* @Nullable */ Item item, boolean dry) {
+	public boolean placeBookshelfAt(int x, int y, /* @Nullable */ Item item, boolean dry) {
 		if (!DungeonUtility.inLevel(level.grid.map, x, y))
+			return false;
+		if (!isSafelyAccessibleVia(x, y, Direction.CARDINALS))
 			return false;
 
 		final IMapCell mc = level.grid.map[x][y];

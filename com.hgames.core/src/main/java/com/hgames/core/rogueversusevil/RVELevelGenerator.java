@@ -15,6 +15,7 @@ import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
@@ -195,6 +196,17 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 	@Override
 	public boolean isSaved() {
 		return true; // For the rewards
+	}
+
+	@Override
+	public void reinit(HTitle<RVELevelIdentifier> titre, ITextMapsInAssetsLoader assetLoaderToUse) {
+		super.reinit(titre, assetLoaderToUse);
+		assert this.title == titre;
+
+		if (this.quests != null)
+			this.quests.reinit(title);
+		else
+			assert false;
 	}
 
 	@Override

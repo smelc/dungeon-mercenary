@@ -43,6 +43,15 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 				return 0;
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		case ASSASSIN_CORRIDOR: {
+			switch (depth_.toDungeonKind()) {
+			case GOBLINS:
+				return grandMix.contains(qk) ? 0 : 3; /* 0 or 33% */
+			case EVIL: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case RATS: case UNDEAD_EASY: case UNDEAD_HARD:
+				return 0;
+			}
+			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
+		}
 		case DOGS_IN_A_ROOM: {
 			if (grandMix.contains(qk))
 				/* No more */
@@ -80,14 +89,20 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
 		}
-		case ASSASSIN_CORRIDOR: {
+		case WIZARD_LIBRARY: {
 			switch (depth_.toDungeonKind()) {
-			case GOBLINS:
-				return grandMix.contains(qk) ? 0 : 3; /* 0 or 33% */
-			case EVIL: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case RATS: case UNDEAD_EASY: case UNDEAD_HARD:
+			case KOBOLDS:
+				if (depth_.getLessDifficult() == depth_)
+					/* Not on the first level */
+					return 0;
+				if (grandMix.contains(qk))
+					/* Done already */
+					return 0;
+				return 1; // 3; /* 33% */
+			case EVIL: case RATS: case UNDEAD_EASY: case GOBLINS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:
 				return 0;
 			}
-			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
+			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
 		}
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:

@@ -233,6 +233,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			case SLAYER_WEAPON:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:
+			case WIZARD_LIBRARY:
 				/* No configuration */
 				continue;
 			}

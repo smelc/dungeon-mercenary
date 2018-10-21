@@ -1846,9 +1846,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	public String presentTrapKind(TrapKind trapKind) {
 		switch (trapKind) {
-		case FIREBALL: return "fire";
+		case FIREBALL: return "fireball";
+		case FIREBOLT: return "firebolt";
 		case PARALYSIS:  return presentRunicKind(RunicKind.PARALYSIS);
 		case POISON: return presentRunicKind(RunicKind.POISON);
+		case STUN: return "stune";
+		case TOXIC: return "toxic";
 		}
 		throw Exceptions.newUnmatchedISE(trapKind);
 	}

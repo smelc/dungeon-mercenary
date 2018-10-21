@@ -52,7 +52,9 @@ public enum QuestKind {
 	/** Cross triggering a vampire to appear when stepping on it */
 	VAMPIRE_CROSS,
 	/** Vampire weapon that makes 4 vampire statues crack when picking it up */
-	VAMPIRE_WEAPON;
+	VAMPIRE_WEAPON,
+	/** A cell decorated like a library, with a kobold wizard that shows up when entering it */
+	WIZARD_LIBRARY;
 
 	/** @return The maximum number of instances of this quest in a single level */
 	public int maxInLevel() {
@@ -71,6 +73,7 @@ public enum QuestKind {
 		case SLAYER_WEAPON:
 		case VAMPIRE_CROSS:
 		case VAMPIRE_WEAPON:
+		case WIZARD_LIBRARY:
 			return 1;
 		case CRACKING_STATUE:
 		case POISONOUS_AREA:
@@ -97,25 +100,17 @@ public enum QuestKind {
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
 			return SpecialRoomKind.CRACKING_STATUE;
-		case DEFENDED_REWARD:
-			return SpecialRoomKind.DEFENDED_REWARD;
-		case DOGS_IN_A_ROOM:
-			return SpecialRoomKind.DOGS_IN_A_ROOM;
-		case INVOKE_EVIL_CELL:
-			return SpecialRoomKind.INVOKE_EVIL_CELL;
-		case PRISONER_ROOM:
-			return SpecialRoomKind.PRISONER_ROOM;
-		case ASSASSIN_CORRIDOR:
-			return SpecialRoomKind.ASSASSIN_CORRIDOR;
-		case CLOSING_ROOM_TRAP:
-			return SpecialRoomKind.CLOSING_ROOM_TRAP;
+		case DEFENDED_REWARD:       return SpecialRoomKind.DEFENDED_REWARD;
+		case DOGS_IN_A_ROOM: 	    return SpecialRoomKind.DOGS_IN_A_ROOM;
+		case INVOKE_EVIL_CELL: 	    return SpecialRoomKind.INVOKE_EVIL_CELL;
+		case PRISONER_ROOM: 	    return SpecialRoomKind.PRISONER_ROOM;
+		case ASSASSIN_CORRIDOR:     return SpecialRoomKind.ASSASSIN_CORRIDOR;
+		case CLOSING_ROOM_TRAP:     return SpecialRoomKind.CLOSING_ROOM_TRAP;
 		case SLAYER_WEAPON:
-		case VAMPIRE_WEAPON:
-			return SpecialRoomKind.STATUES_GUARDED_WEAPON;
-		case TREASURE_CHOICE_ROOM:
-			return SpecialRoomKind.TREASURE_CHOICE_ROOM;
-		case VAMPIRE_CROSS:
-			return SpecialRoomKind.VAMPIRE_CROSS;
+		case VAMPIRE_WEAPON:	    return SpecialRoomKind.STATUES_GUARDED_WEAPON;
+		case TREASURE_CHOICE_ROOM:  return SpecialRoomKind.TREASURE_CHOICE_ROOM;
+		case VAMPIRE_CROSS: 		return SpecialRoomKind.VAMPIRE_CROSS;
+		case WIZARD_LIBRARY: 		return SpecialRoomKind.WIZARD_LIBRARY;
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}
