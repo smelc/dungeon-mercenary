@@ -135,7 +135,7 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 			final IAnimation addWall;
 			{
 				closedPoint = closest;
-				addWall = IAnimation.Tint.create(level, closest, Colors.WHITE, false);
+				addWall = IAnimation.Sequence.createHighlight(game, level, closest, Boolean.FALSE);
 				addWall.setPost(new MustRunnable() {
 					@Override
 					protected void run0() {

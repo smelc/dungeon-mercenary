@@ -11,10 +11,14 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
+import com.hgames.core.title.HTitle;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -455,6 +459,26 @@ public interface IAnimation {
 				now = counterClockWise ? now.counterClockwise() : now.clockwise();
 			}
 			return IAnimation.Sequence.create(atoms);
+		}
+
+		public static IAnimation createHighlight(IGame<?, ?> game, Level<?, ?> level, Coord coord,
+				Boolean filterWalls) {
+			final IColor color = Colors.WHITE;
+			if (game.isBackendAsciiOrPixels())
+				return new IAnimation.Tint(level, coord, color, filterWalls);
+			else {
+				final HTitle<?> title = game.getTitle();
+				final float duration = IAnimation.AtomicAnimation.FRAME_DURATION;
+				final IAnimation.Tint anim1 = new IAnimation.Tint(level, duration, coord, color,
+						StandaloneTileMachine.create(title, Tile.POP_UP_0), filterWalls);
+				final IAnimation anim2 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_1));
+				final IAnimation anim3 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_2));
+				final List<IAnimation> animations = Lists.newArrayListWithExpectedSize(3);
+				animations.add(anim1);
+				animations.add(anim2);
+				animations.add(anim3);
+				return IAnimation.Sequence.create(animations);
+			}
 		}
 
 		/**

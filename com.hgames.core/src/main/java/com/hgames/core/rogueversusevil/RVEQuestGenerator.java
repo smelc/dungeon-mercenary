@@ -5,6 +5,7 @@ import com.hgames.core.game.AbstractQuestsGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 
 import squidpony.squidmath.IRNG;
@@ -36,15 +37,9 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 		switch (qk) {
 		case ABANDONED_THRONE_ROOM:
 			switch (depth_.toDungeonKind()) {
-			case GOBLINS:
-			case KOBOLDS:
-			case RATS:
-			case UNDEAD_EASY:
+			case GOBLINS: case KOBOLDS: case RATS: case UNDEAD_EASY:
 				return grandMix.contains(qk) ? 0 : 3;
-			case EVIL:
-			case OGRES_N_TROLLS:
-			case ORCS:
-			case UNDEAD_HARD:
+			case EVIL: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:
 				return 0;
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
@@ -53,37 +48,47 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 				/* No more */
 				return 0;
 			switch (depth_.toDungeonKind()) {
-			case RATS:
-			case UNDEAD_EASY:
-				return 4; /* 33% */
-			case EVIL:
+			case RATS: case UNDEAD_EASY: return 4; /* 33% */
+			case EVIL: case GOBLINS: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:
+										 return 0;
+			}
+			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		}
+		case INVOKE_EVIL_CELL: {
+			switch (depth_.toDungeonKind()) {
+			case RATS: 		  return 1; /* 100% */
+			case UNDEAD_EASY: return 2; /* 50 */
+			case EVIL: case GOBLINS: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:
+							  return 4; /* 25% */
+			}
+			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
+		}
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN: {
+			switch (depth_.toDungeonKind()) {
 			case GOBLINS:
-			case KOBOLDS:
-			case OGRES_N_TROLLS:
-			case ORCS:
-			case UNDEAD_HARD:
+				if (depth_.getMoreDifficult() != depth_)
+					return 0;
+				/* The last goblins dungeon */
+				final QuestKind other = qk == QuestKind.GOBLIN_KING ? QuestKind.GOBLIN_QUEEN : QuestKind.GOBLIN_KING;
+				if (grandMix.contains(qk) || grandMix.contains(other))
+					/* Done already */
+					return 0;
+				return 2; /* 50% */
+			case EVIL: case RATS: case UNDEAD_EASY: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:
 				return 0;
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
 		}
-		case INVOKE_EVIL_CELL:
+		case ASSASSIN_CORRIDOR: {
 			switch (depth_.toDungeonKind()) {
-			case RATS:
-				return 1; /* 100% */
-			case UNDEAD_EASY:
-				return 2; /* 50 */
-			case EVIL:
 			case GOBLINS:
-			case KOBOLDS:
-			case OGRES_N_TROLLS:
-			case ORCS:
-			case UNDEAD_HARD:
-				return 4; /* 25 */
+				return grandMix.contains(qk) ? 0 : 3; /* 0 or 33% */
+			case EVIL: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case RATS: case UNDEAD_EASY: case UNDEAD_HARD:
+				return 0;
 			}
-			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
-		case GOBLIN_KING:
-		case GOBLIN_QUEEN:
-		case ASSASSIN_CORRIDOR:
+			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
+		}
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:

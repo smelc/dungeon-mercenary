@@ -10,8 +10,6 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.animations.IAnimation.AnimationKind;
 import com.hgames.core.attack.IAttackSolver.Spatter;
 import com.hgames.core.attack.attacker.PoisonAttacker;
-import com.hgames.core.backend.tiles.StandaloneTileMachine;
-import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
@@ -25,7 +23,6 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -82,16 +79,7 @@ public final class GameSolveService<I extends ILevelIdentifier, T> extends Skele
 			if (discover) {
 				trap.setKnown(true);
 				final Boolean filterWalls = Boolean.FALSE;
-				final float duration = IAnimation.AtomicAnimation.FRAME_DURATION;
-				final HTitle<I> title = game.getTitle();
-				final IAnimation.Tint anim1 = new IAnimation.Tint(level, duration, trapc, Colors.WHITE, StandaloneTileMachine.create(title, Tile.POP_UP_0), filterWalls); 
-				final IAnimation anim2 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_1));
-				final IAnimation anim3 = anim1.copyWith(StandaloneTileMachine.create(title, Tile.POP_UP_2));
-				final List<IAnimation> animations = Lists.newArrayListWithExpectedSize(3);
-				animations.add(anim1);
-				animations.add(anim2);
-				animations.add(anim3);
-				final IAnimation animation = IAnimation.Sequence.create(animations);
+				final IAnimation animation = IAnimation.Sequence.createHighlight(game, level, trapc, filterWalls);
 				game.getAnimationsPerformer().enqueueAnimation(animation);
 				if (!game.useBriefs())
 					game.getMessageService().write(game.getMessages().bundle_get("you_notice_a_trap"));
