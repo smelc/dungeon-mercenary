@@ -7,6 +7,7 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall.WallKind;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.rhogue.zone.Zone;
@@ -40,6 +41,20 @@ public class UnsafeMapCell {
 		switch (mc.getMapCellKind()) {
 		case CHASM: case WALL: return null;
 		case FLOOR: return ((IMapCell.Floor) mc).getItem();
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
+	}
+
+	public static /* @Nullable */ Trap getTrap(/* @Nullable */ IMapCell mc) {
+		if (mc == null)
+			return null;
+		switch (mc.getMapCellKind()) {
+		case CHASM:
+		case WALL:
+			return null;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			return floor.getTrap();
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}

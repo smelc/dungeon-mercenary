@@ -11,7 +11,7 @@ public interface Trap extends IAttacker, IFGColorProvider, Serializable {
 
 	public boolean isKnown();
 
-	public void setKnown();
+	public void setKnown(boolean value);
 
 	/** @return The ASCII character to draw */
 	public char toDraw();

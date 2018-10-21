@@ -51,8 +51,11 @@ public class CommandParser {
 	/** Parser for the :fall command, that makes you fall to the next level */
 	protected final Parser fallParser;
 
-	/** Parser for the :killall command, that makes you fall to the next level */
+	/** Parser for the :killall command, that kills all animates in the level */
 	protected final Parser killAllParser;
+
+	/** Parser for the :hidealltraps command, that hides all traps */
+	protected final Parser hideAllTrapsParser;
 
 	public CommandParser(final Foundry foundry, final EnglishMessages emsgs, String text) {
 		this.foundry = foundry;
@@ -294,6 +297,12 @@ public class CommandParser {
 				return Sum.<Command, String>createLeft(new KillAllCommand(full));
 			}
 		};
+		this.hideAllTrapsParser = new KeywordParser("hidealltraps", "hide all traps in the level") {
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String>createLeft(new HideAllTrapsCommand(full));
+			}
+		};
 	}
 
 	/**
@@ -316,6 +325,7 @@ public class CommandParser {
 		result.add(rejuvenateParser);
 		result.add(fallParser);
 		result.add(killAllParser);
+		result.add(hideAllTrapsParser);
 		return result;
 	}
 

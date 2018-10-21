@@ -43,8 +43,8 @@ public final class TrapImpl implements Trap {
 	}
 
 	@Override
-	public void setKnown() {
-		known |= true;
+	public void setKnown(boolean val) {
+		known = val;
 	}
 
 	@Override

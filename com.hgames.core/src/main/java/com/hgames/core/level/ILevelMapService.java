@@ -45,5 +45,4 @@ public interface ILevelMapService {
 
 	/** Don't go crazy on this method */
 	public /* @Nullable */ Set<Coord> getMandatoryPath();
-
 }

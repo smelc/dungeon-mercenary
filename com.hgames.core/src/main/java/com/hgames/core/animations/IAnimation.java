@@ -247,9 +247,10 @@ public interface IAnimation {
 	class AtomicAnimation extends Skeleton {
 
 		public static final float DEFAULT_DURATION = 0.5f;
+		public static final float FRAME_DURATION = DEFAULT_DURATION / 2f;
 
-		private final Level<?, ?> level;
-		private final float duration;
+		protected final Level<?, ?> level;
+		protected final float duration;
 		private boolean isLockingInput = false;
 		private boolean isIgnoringScheduling = false;
 
@@ -739,6 +740,10 @@ public interface IAnimation {
 
 		public Tint(Level<?, ?> level, Coord target, StandaloneTileMachine tile, Boolean filterWalls) {
 			this(level, -1, target, null, tile, filterWalls);
+		}
+
+		public Tint copyWith(StandaloneTileMachine otherMachine) {
+			return new Tint(this.level, this.duration, this.target, this.tint, otherMachine, this.filterWalls);
 		}
 
 		/**

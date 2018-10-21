@@ -163,7 +163,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 	/* @Nullable */ List<Zone> redCarpetZones = null;
 
 	/** Filled during level generation. It doesn't contain doublons. */
-	/* @Nullable */ List<Coord> traps = null;
+	public /* @Nullable */ List<Coord> traps = null;
 
 	protected transient List<Coord> chasms;
 
