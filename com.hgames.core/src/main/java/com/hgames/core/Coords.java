@@ -2,6 +2,7 @@ package com.hgames.core;
 
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.List;
 
 import com.hgames.rhogue.Tags;
 
@@ -26,6 +27,15 @@ public class Coords {
 		default:
 			return false;
 		}
+	}
+
+	/** @return Whether {@code c} is adjacent to a member of {@code coords} */
+	public static boolean isAdjacentToAny(Coord c, List<Coord> coords) {
+		if (coords == null) return false;
+		final int sz = coords.size();
+		for (int i = 0; i < sz; i++)
+			if(isAdjacent(c, coords.get(i))) return true;
+		return false;
 	}
 
 	public static boolean anyContains(Iterable<? extends Collection<Coord>> collections, Coord c) {

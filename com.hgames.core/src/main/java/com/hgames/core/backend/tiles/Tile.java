@@ -32,12 +32,16 @@ public enum Tile {
 	BOULDER, BOULDER_GREY,
 	/** Bullets */
 	BULLET1,
+	/** Candles */
+	CANDLES_0_4, CANDLES_1_3,
 	/** Carpets */
 	CARPET_RED_PRISTINE,
 	CARPET_RED_TAINTED_0,
 	CARPET_RED_TAINTED_1,
 	CARPET_RED_TAINTED_BIG_DECO,
 	CARPET_RED_TAINTED_SMALL_DECO,
+	/** Cauldrons */
+	CAULDRON,
 	/** Chasm */
 	CHASM,
 	/** Chests */

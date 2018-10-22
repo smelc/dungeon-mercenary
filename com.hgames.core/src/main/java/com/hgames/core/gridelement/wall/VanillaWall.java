@@ -21,6 +21,7 @@ public final class VanillaWall extends IMapCell.Wall {
 	protected short foregroundColor;
 	/** The tainting chosen or 0 for none */
 	protected short tainting;
+	public /*@Nullable*/ Tile alternateTile;
 
 	private static final long serialVersionUID = -2738408100720934907L;
 
@@ -74,8 +75,13 @@ public final class VanillaWall extends IMapCell.Wall {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		final Tile base = getWallTile();
-		stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
-		stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
+		if (alternateTile == null) {
+			stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
+			stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
+		} else {
+			stack.push(Tile.FLOOR);
+			stack.push(alternateTile);
+		}
 	}
 
 	@Override
@@ -120,7 +126,7 @@ public final class VanillaWall extends IMapCell.Wall {
 
 	@Override
 	protected boolean canBeOmittedFromSave() {
-		return bloodSpatter == 0 && foregroundColor == 0 && tainting == 0;
+		return bloodSpatter == 0 && foregroundColor == 0 && tainting == 0 && alternateTile == null;
 	}
 
 }

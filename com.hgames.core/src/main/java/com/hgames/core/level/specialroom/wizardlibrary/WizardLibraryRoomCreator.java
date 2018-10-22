@@ -3,8 +3,11 @@ package com.hgames.core.level.specialroom.wizardlibrary;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.Coords;
+import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -33,10 +36,13 @@ import squidpony.squidmath.IRNG;
 public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
 	/** The position of bookshelves, if they can be placed */
-	private List<Coord> bookshelves;
+	private /*@Nullable*/ List<Coord> bookshelves;
 
 	/** The position of the table if any. Of size 1, 2, or 3 */
-	private List<Coord> table;
+	private /*@Nullable*/ List<Coord> table;
+
+	/** The position of the cauldron if any */
+	private /*@Nullable*/ Coord cauldron;
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -84,17 +90,20 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		assert callIdx == 0;
 
 		/* Dry install */
-		if (!placeBookshelfs(input, candidate)) return null;
+		if (!placeBookshelfs(input, candidate)) return null; // Bookshelf is required
 		if (bookshelves == null || bookshelves.isEmpty()) { assert false; return null; }
 		System.out.println("bookshelves: " + bookshelves);
-		final boolean btable = placeTable(input, candidate);
-		if (!btable) return null;
+		if (!placeTable(input, candidate)) return null; // Table is required
+		assert !table.isEmpty();
 		System.out.println("table: " + table);
-		assert !btable || !table.isEmpty();
+		final boolean bcauldron = placeCauldron(input, candidate);
+		System.out.println("cauldron: " + cauldron);
+		assert !bcauldron || cauldron != null;
 
 		/* Perform install: Commit */
 		commitBookshelves(input);
 		commitTable(input);
+		commitCauldron(input);
 
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, true,
 				new WizardLibraryRoomEventHandler<I, T>(), null) {
@@ -117,6 +126,14 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 			if (placed && reward != null)
 				reward = null;
 		}
+	}
+
+	private void commitCauldron(SpecialRoomCreatorInput<I> input) {
+		if (cauldron == null) return;
+		final Level<I, ?> level = input.getLevel();
+		final VanillaWall wall = new VanillaWall((short) 0);
+		wall.alternateTile = Tile.CAULDRON;
+		level.set(cauldron.x, cauldron.y, wall);
 	}
 
 	private void commitTable(SpecialRoomCreatorInput<I> input) {
@@ -184,6 +201,33 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		final boolean left = !bookshelves.contains(center.translate(Direction.LEFT)) && stable.nextBoolean();
 		final boolean right = !bookshelves.contains(center.translate(Direction.RIGHT)) && stable.nextBoolean();
 		return placement.placeBookshelfAround(center, left, right, null, acc, dry);
+	}
+
+	private boolean placeCauldron(SpecialRoomCreatorInput<I> input, Zone candidate) {
+		cauldron = null;
+		final Level<I, ?> level = input.getLevel();
+		final IRNG stableRNG = input.getStableRNG();
+		nextCauldronPosition: for (Coord coord : stableRNG.getRandomStartIterable(candidate.shrink().getAll(false))) {
+			if (table != null && table.contains(coord)) continue;
+			if (Coords.isAdjacentToAny(coord, table)) continue;
+			for (Direction dir : Direction.OUTWARDS) {
+				final Coord adjacent = coord.translate(dir);
+				final IMapCell neighbor = level.getMapCellAt(adjacent);
+				if (neighbor == null) continue nextCauldronPosition;
+				switch (neighbor.getMapCellKind()) {
+				case CHASM: case WALL: continue nextCauldronPosition;
+				case FLOOR:
+					final IMapCell.Floor floor = (IMapCell.Floor) neighbor;
+					if (!floor.isSafe())  continue nextCauldronPosition;
+					continue;
+				}
+				throw Utils.newUnmatchedMapCellKind(neighbor);
+			}
+			/* Success: all neighbor cells are safe floors */
+			cauldron = coord;
+			return true;
+		}
+		return false;
 	}
 
 	private boolean placeTable(SpecialRoomCreatorInput<I> input, Zone candidate) {
