@@ -116,12 +116,9 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 
 	public boolean placeBench(Coord c, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(c);
-		if (mc == null)
-			return false;
+		if (mc == null) return false;
 		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return false;
+		case CHASM: case WALL: return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			final FloorTerrain lop = floor.getLiquidOrPlant();
@@ -142,8 +139,7 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 				}
 				throw Exceptions.newUnmatchedISE(fa);
 			}
-			if (!dry)
-				floor.setStackTerrain(FloorTerrain.BENCH);
+			if (!dry) floor.setStackTerrain(FloorTerrain.BENCH);
 			return true;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

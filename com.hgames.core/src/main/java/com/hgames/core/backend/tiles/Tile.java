@@ -180,6 +180,8 @@ public enum Tile {
 	STAIR_UP, STAIR_UP_GREY, STAIR_UP_MUD,
 	/** Statue */
 	STATUE_0, STATUE_1, STATUE_2,
+	/** Tables */
+	TABLE_LEFT_0, TABLE_LEFT_1, TABLE_MIDDLE_0, TABLE_MIDDLE_1, TABLE_RIGHT_0, TABLE_RIGHT_1, TABLE_STANDALONE, 
 	/** A tomb */
 	TOMB,
 	/** A torch */

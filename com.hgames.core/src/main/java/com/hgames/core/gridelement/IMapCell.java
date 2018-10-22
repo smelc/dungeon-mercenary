@@ -289,6 +289,9 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		/** A decal put after the floor but below all the rest (below items, monsters) */
 		public /*@Nullable*/ Tile decal;
 
+		/** Tile overriding the default terrain */
+		public /*@Nullable*/ Tile terrainOverride;
+
 		protected /* @Nullable */IAnimate buried;
 
 		protected /* @Nullable */ IFloorFeature feature;
@@ -575,22 +578,25 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			if (decal != null)
 				stack.push(decal);
 			if (lop != null) {
-				switch (lop.kind) {
-				case GRASS:
-					stack.pushGrassNeighbors(grassNeighborsBits);
-					break;
-				case BENCH:
-				case CHASM_NEIGHBOR:
-				case DEEP_WATER:
-				case GRAVAS:
-				case HIGH_GRASS:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-					lop.pushTiles(stack);
-					break;
-				}
+				if (terrainOverride == null) {
+					switch (lop.kind) {
+					case GRASS:
+						stack.pushGrassNeighbors(grassNeighborsBits);
+						break;
+					case BENCH:
+					case CHASM_NEIGHBOR:
+					case DEEP_WATER:
+					case GRAVAS:
+					case HIGH_GRASS:
+					case LAVA:
+					case MUD:
+					case SHALLOW_WATER:
+					case TOMB:
+						lop.pushTiles(stack);
+						break;
+					}
+				} else
+					stack.push(terrainOverride);
 			}
 			stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
 			if (trap != null)
@@ -838,6 +844,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		/*
 		 * If this enum is extended, all callers of 'hasAnyAttribute' should be checked.
 		 */
+		// FIXME CH Add DECAL
 		public static enum FloorAttribute {
 			BARREL, /*
 					 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).

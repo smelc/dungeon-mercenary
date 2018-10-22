@@ -16,6 +16,7 @@ import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.group.IGroup;
+import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -181,6 +182,14 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	@Override
 	public void reinit(HTitle<I> t, ITextMapsInAssetsLoader textMaploader) {
 		this.title = t;
+
+		final IItemGenerator<I> iig = getItemGenerator();
+		if (iig != null) iig.reinit(title);
+		else assert false;
+
+		final IQuestGenerator<I> qg = getQuestGenerator();
+		if (qg != null) qg.reinit(title);
+		else assert false;
 	}
 
 	protected void configureDungeonForDogsInARoomQuest(DungeonGenerator dgen) {
@@ -248,6 +257,8 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		/* Stable statue: no event handler to make it crack */
 		return Statue.createStableStatue(stable, animate);
 	}
+
+	protected abstract IItemGenerator<I> getItemGenerator();
 
 	protected abstract int getNumberStableStatues(IRNG stable, I depth);
 

@@ -3,6 +3,8 @@ package com.hgames.core.level.specialroom.wizardlibrary;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -32,6 +34,9 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 
 	/** The position of bookshelves, if they can be placed */
 	private List<Coord> bookshelves;
+
+	/** The position of the table if any. Of size 1, 2, or 3 */
+	private List<Coord> table;
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -77,12 +82,20 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 	public /* @Nullable */ SpecialRoomCreatorResult<I, T> create(SpecialRoomCreatorInput<I> input, Zone candidate,
 			int callIdx) {
 		assert callIdx == 0;
+
+		/* Dry install */
 		if (!placeBookshelfs(input, candidate)) return null;
 		if (bookshelves == null || bookshelves.isEmpty()) { assert false; return null; }
 		System.out.println("bookshelves: " + bookshelves);
-		/* Commit */
-		/* Place bookshelves */
+		final boolean btable = placeTable(input, candidate);
+		if (!btable) return null;
+		System.out.println("table: " + table);
+		assert !btable || !table.isEmpty();
+
+		/* Perform install: Commit */
 		commitBookshelves(input);
+		commitTable(input);
+
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, true,
 				new WizardLibraryRoomEventHandler<I, T>(), null) {
 			@Override
@@ -106,9 +119,37 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		}
 	}
 
+	private void commitTable(SpecialRoomCreatorInput<I> input) {
+		final int tsz = table.size();
+		if (tsz == 0) return;
+		assert 1 <= tsz && tsz <= 3;
+		final Level<I, ?> level = input.getLevel();
+		final LightLevelPlacement<I> placement = input.getPlacement();
+		final IRNG detail = input.getDetailRNG();
+		final boolean dry = false;
+		for (int i = 0; i < tsz; i++) {
+			final Coord coord = table.get(i);
+			final boolean placed = placement.placeBench(coord, dry);
+			assert placed;
+			final Tile terrain;
+			if (tsz == 1) terrain = Tile.TABLE_STANDALONE;
+			else if (tsz == 2) {
+				if (i == 0) terrain = detail.nextBoolean() ? Tile.TABLE_LEFT_0 : Tile.TABLE_LEFT_1;
+				else { assert i == 1; terrain = detail.nextBoolean() ? Tile.TABLE_RIGHT_0 : Tile.TABLE_RIGHT_1; }
+			} else {
+				assert tsz == 3;
+				if (i == 0)           terrain = detail.nextBoolean() ? Tile.TABLE_LEFT_0   : Tile.TABLE_LEFT_1;
+				else if (i == 1) 	  terrain = detail.nextBoolean() ? Tile.TABLE_MIDDLE_0 : Tile.TABLE_MIDDLE_1;
+				else { assert i == 2; terrain = detail.nextBoolean() ? Tile.TABLE_RIGHT_0  : Tile.TABLE_RIGHT_1; }
+			}
+			final IMapCell.Floor floor = (IMapCell.Floor) level.getMapCellAt(coord);
+			floor.terrainOverride = terrain;
+		}
+	}
+
 	private boolean placeBookshelfs(SpecialRoomCreatorInput<I> input, Zone candidate) {
 		if (bookshelves == null) bookshelves = Lists.newArrayList();
-		else assert bookshelves.isEmpty();
+		else { bookshelves.clear(); }
 		final HPool pool = input.getPool();
 		final IRNG stable = input.getStableRNG();
 		final int nb = 1 + (stable.nextBoolean() ? 1 : 0) + (stable.nextBoolean() ? 1 : 0);
@@ -143,6 +184,45 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		final boolean left = !bookshelves.contains(center.translate(Direction.LEFT)) && stable.nextBoolean();
 		final boolean right = !bookshelves.contains(center.translate(Direction.RIGHT)) && stable.nextBoolean();
 		return placement.placeBookshelfAround(center, left, right, null, acc, dry);
+	}
+
+	private boolean placeTable(SpecialRoomCreatorInput<I> input, Zone candidate) {
+		if (table == null) table = Lists.newArrayList();
+		else table.clear();
+		/* first shrink: To avoid being on the border of the room */
+		/* second shrink: To avoid having to check whether left/right of center is on border of room */
+		final List<Coord> shrink = candidate.shrink().shrink().getAll(true);
+		input.getStableRNG().shuffleInPlace(shrink);
+		/* Try size 2-3 table, then size 1 */
+		return placeTable0(input, shrink, false) || placeTable0(input, shrink, true);
+	}
+
+	/**
+	 * @param small Whether a table of size 1 must be put
+	 */
+	private boolean placeTable0(SpecialRoomCreatorInput<I> input, List<Coord> coords, boolean small) {
+		assert table.isEmpty();
+		final int sz = coords.size();
+		final LightLevelPlacement<I> placement = input.getPlacement();
+		final boolean dry = true;
+		for (int i = 0; i < sz; i++) {
+			final Coord c = coords.get(i);
+			if (!placement.placeBench(c, dry)) continue;
+			if (small) { /* Success */ table.add(c); return true; }
+			final Coord left = c.translate(Direction.LEFT);
+			final boolean lplaced = placement.placeBench(left, dry);
+			final Coord right = c.translate(Direction.RIGHT);
+			final boolean rplaced = placement.placeBench(right, dry);
+			if (lplaced || rplaced) {
+				/* Success */
+				if (lplaced) table.add(left);
+				table.add(c);
+				if (rplaced) table.add(right);
+				assert 2 <= table.size() && table.size() <= 3;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override

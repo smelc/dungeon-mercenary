@@ -89,7 +89,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 	 */
 	public DMLevelGenerator(HTitle<I> title, ITextMapsInAssetsLoader assetLoader, IRNG stable, boolean headless) {
 		super(title);
-		reinit(title, assetLoader);
+		this.assetLoader = assetLoader;
 		/* 1/8 chance */
 		this.mastersOfficeAtDepth3 = !headless && stable.nextInt(8) == 0;
 		/* 1/8 chance */
@@ -412,13 +412,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		this.assetLoader = assetLoaderToUse;
 		if (this.img != null)
 			this.img.reinit(title);
-		/* else called from the constructor, no reinit needed */
-		if (this.iig != null)
-			this.iig.reinit(title);
-		/* else called from the constructor, no reinit needed */
-		if (this.quests != null)
-			this.quests.reinit(title);
-		/* else called from the constructor, no reinit needed */
+		else assert false;
 	}
 
 	@Override
@@ -519,10 +513,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		}
 	}
 
-	@Override
-	protected MapGenerator<I> getMapGenerator() {
-		return new DMMapGenerator<I>(title);
-	}
+	@Override protected MapGenerator<I> getMapGenerator() { return new DMMapGenerator<I>(title); }
+	@Override protected IItemGenerator<I> getItemGenerator() { return iig; }
 
 	private LevelColorsBuilder getDMGridColors(IntegerLevelIdentifier depth_) {
 		final int depth = depth_.getDepth().intValue();
