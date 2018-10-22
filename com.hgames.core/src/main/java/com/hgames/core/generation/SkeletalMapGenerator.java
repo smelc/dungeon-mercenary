@@ -16,7 +16,7 @@ import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
-import com.hgames.rhogue.generation.map.lifetime.OneShot;
+import com.hgames.rhogue.generation.map.lifetime.SomeShots;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
@@ -90,7 +90,8 @@ public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implement
 
 		final int[] chasms = getChasms(stable, depth);
 		if (chasms != null)
-			dg.installRoomGenerator(new ShallowRoomGenerator(new RectangleRoomGenerator(), true), 1, new OneShot());
+			dg.installRoomGenerator(new ShallowRoomGenerator(new RectangleRoomGenerator(), true), 1,
+					new SomeShots(chasms.length));
 	}
 
 	/**

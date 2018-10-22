@@ -1,5 +1,6 @@
 package com.hgames.core.rogueversusevil;
 
+import com.hgames.core.Utils;
 import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
@@ -51,7 +52,25 @@ public final class RVEMapGenerator extends SkeletalMapGenerator<RVELevelIdentifi
 
 	@Override
 	protected int[] getChasms(IRNG stable, RVELevelIdentifier depth) {
-		return null;
+		switch (depth.toDungeonKind()) {
+		case GOBLINS:
+		case OGRES_N_TROLLS:
+		case ORCS:
+		case UNDEAD_HARD:
+			return null;
+		case EVIL:
+		case KOBOLDS:
+		case UNDEAD_EASY: {
+			final int length = stable.nextInt(4);
+			final int[] result = new int[length];
+			return result;
+		}
+		case RATS: {
+			final int[] result = { 1 };
+			return result;
+		}
+		}
+		throw Utils.newUnmatchedISE(depth.toDungeonKind());
 	}
 
 	@Override
