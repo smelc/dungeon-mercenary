@@ -172,12 +172,6 @@ public class SpecialRoomCreatorResult<I extends ILevelIdentifier, T> {
 	}
 
 	/**
-	 */
-	public void postInstall() {
-		/* Nothing done by default, subclassers should override */
-	}
-
-	/**
 	 * Sets the result of {@link #getNextCreator()}.
 	 * 
 	 * @param next

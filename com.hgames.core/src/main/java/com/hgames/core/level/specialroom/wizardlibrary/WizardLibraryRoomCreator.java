@@ -6,9 +6,12 @@ import java.util.List;
 import com.hgames.core.Coords;
 import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.wall.VanillaWall;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
@@ -17,9 +20,15 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersFactory;
+import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
+import com.hgames.core.team.Team;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
+import com.hgames.rhogue.zone.ListZone;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
@@ -43,6 +52,9 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 
 	/** The position of the cauldron if any */
 	private /*@Nullable*/ Coord cauldron;
+
+	/** The position of the candles if any */
+	private /*@Nullable*/ List<Coord> candles;
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -90,28 +102,40 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		assert callIdx == 0;
 
 		/* Dry install */
+		/*
+		 * Do not change the order: bookshelves, table, cauldron, candles. Methods may
+		 * assumptions about the order (to only check conflicts with stuff that can have
+		 * been put already)
+		 */
 		if (!placeBookshelfs(input, candidate)) return null; // Bookshelf is required
 		if (bookshelves == null || bookshelves.isEmpty()) { assert false; return null; }
-		System.out.println("bookshelves: " + bookshelves);
 		if (!placeTable(input, candidate)) return null; // Table is required
 		assert !table.isEmpty();
-		System.out.println("table: " + table);
 		final boolean bcauldron = placeCauldron(input, candidate);
-		System.out.println("cauldron: " + cauldron);
 		assert !bcauldron || cauldron != null;
+		final boolean bcandles = placeCandles(input, candidate);
+		assert !bcandles || !candles.isEmpty();
+		if (!(bcandles || bcauldron)) return null; /* cauldron||candles is required */
 
 		/* Perform install: Commit */
 		commitBookshelves(input);
 		commitTable(input);
-		commitCauldron(input);
+		commitCauldron(input); /* Note that this makes the Zone slightly invalid, since it consumes a floor */
+		commitCandles(input);
+
+		final Zone apparition;
+		if (cauldron == null)
+			apparition = candidate;
+		else {
+			final List<Coord> coords = new ArrayList<Coord>(candidate.getAll(false));
+			final boolean change = coords.remove(cauldron);
+			assert change;
+			apparition = new ListZone(coords);
+		}
 
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, true,
-				new WizardLibraryRoomEventHandler<I, T>(), null) {
-			@Override
-			public void postInstall() {
-				// TODO Auto-generated method stub
-			}
-		};
+				new KoboldWizardApparitionEventHandler<I, T>(apparition, Potion.TELEPATHY.getIColor()), null);
+
 		return result;
 	}
 
@@ -125,6 +149,16 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 			assert placed;
 			if (placed && reward != null)
 				reward = null;
+		}
+	}
+
+	private void commitCandles(SpecialRoomCreatorInput<I> input) {
+		if (candles == null) return;
+		final LightLevelPlacement<I> placement = input.getPlacement();
+		final int nbc = candles.size();
+		for (int i = 0; i < nbc; i++) {
+			final boolean placed = placement.placeCandle(candles.get(i), false);
+			assert placed;
 		}
 	}
 
@@ -203,13 +237,85 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		return placement.placeBookshelfAround(center, left, right, null, acc, dry);
 	}
 
+	private boolean placeCandles(SpecialRoomCreatorInput<I> input, Zone candidate) {
+		if (candles == null) candles = Lists.newArrayList();
+		else candles.clear();
+		int nbCandles = 4;
+		final List<Coord> shrink = candidate.shrink().getAll(false);
+		final IRNG stable = input.getStableRNG();
+		while (1 <= nbCandles) {
+			for (Coord coord : stable.getRandomStartIterable(shrink)) {
+				if (placeCandlesAround(input, candidate, coord, nbCandles)) {
+					assert !candles.isEmpty();
+					assert candles.size() == nbCandles;
+					return true;
+				}
+				assert candles.isEmpty();
+			}
+			nbCandles--;
+		}
+		return false;
+	}
+
+	private boolean placeCandlesAround(SpecialRoomCreatorInput<I> input, Zone candidate, Coord coord, int nbCandles) {
+		final boolean success = placeCandlesAround0(input, candidate, coord, nbCandles);
+		if (!success) return false;
+		/* Now check that candles aren't adjacent to bookshelves, table, and cauldron */
+		final int nbc = candles.size();
+		for (int i = 0; i < nbc; i++) {
+			final Coord candle = candles.get(i);
+			boolean valid = true;
+			if (Coords.isAdjacentToAny(candle, bookshelves)) valid = false;
+			else if (Coords.isAdjacentToAny(candle, table)) valid = false;
+			else if (cauldron != null && cauldron.isAdjacent(coord)) valid = false;
+			if (!valid) {
+				candles.clear();
+				return false;
+			}
+		}
+		assert success;
+		return true;
+	}
+
+	private boolean placeCandlesAround0(SpecialRoomCreatorInput<I> input, Zone candidate, Coord coord, int nbCandles) {
+		/*
+		 * When placing candles, we always try to go DOWN_LEFT. It doesn't matter not to
+		 * try other directions; because we try all cells of the zone.
+		 */
+		assert candles.isEmpty();
+		assert candidate.contains(coord);
+		final LightLevelPlacement<I> placement = input.getPlacement();
+		if (!placement.placeCandle(coord, true)) return false;
+		candles.add(coord);
+		if (nbCandles == 1) return true;
+		final Coord left = coord.translate(Direction.LEFT);
+		if (candidate.contains(left) && placement.placeCandle(left, true)) {
+			candles.add(left);
+			if (candles.size() == nbCandles) return true;
+		}
+		final Coord down = coord.translate(Direction.DOWN);
+		if (candidate.contains(down) && placement.placeCandle(down, true)) {
+			candles.add(down);
+			if (candles.size() == nbCandles) return true;
+		}
+		final Coord downLeft = coord.translate(Direction.DOWN_LEFT);
+		if (candidate.contains(downLeft) && placement.placeCandle(downLeft, true)) {
+			candles.add(downLeft);
+			if (candles.size() == nbCandles) return true;
+		}
+		assert candles.size() < nbCandles;
+		candles.clear();
+		return false;
+	}
+
 	private boolean placeCauldron(SpecialRoomCreatorInput<I> input, Zone candidate) {
 		cauldron = null;
 		final Level<I, ?> level = input.getLevel();
-		final IRNG stableRNG = input.getStableRNG();
-		nextCauldronPosition: for (Coord coord : stableRNG.getRandomStartIterable(candidate.shrink().getAll(false))) {
+		final IRNG stable = input.getStableRNG();
+		nextCauldronPosition: for (Coord coord : stable.getRandomStartIterable(candidate.shrink().getAll(false))) {
 			if (table != null && table.contains(coord)) continue;
 			if (Coords.isAdjacentToAny(coord, table)) continue;
+			assert candles == null || candles.isEmpty(); // cauldron is put before candles
 			for (Direction dir : Direction.OUTWARDS) {
 				final Coord adjacent = coord.translate(dir);
 				final IMapCell neighbor = level.getMapCellAt(adjacent);
@@ -274,6 +380,28 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 			SpecialRoomCreator<I, T> failingSuccessor) {
 		assert false;
 		return false;
+	}
+
+	private static final class KoboldWizardApparitionEventHandler<I extends ILevelIdentifier, T>
+			extends WizardLibraryRoomEventHandler<I, T> {
+
+		private static final long serialVersionUID = -7364222767961215357L;
+
+		private KoboldWizardApparitionEventHandler(Zone room, IColor tint) {
+			super(room, tint);
+		}
+
+		@Override
+		protected List<IAnimate> getMonsters(Game<I, T> game) {
+			final HMonstersFactory hatchery = game.getTitle().getHatchery();
+			final List<IAnimate> result = Lists.newArrayListWithExpectedSize(3);
+			final Team team = Team.MONSTERS;
+			final AIState ais = AIState.WANDERING;
+			result.add(hatchery.create(team, MKind.KOBOLD_WIZARD, ais));
+			result.add(hatchery.create(team, MKind.KOBOLD, ais));
+			result.add(hatchery.create(team, MKind.KOBOLD, ais));
+			return result;
+		}
 	}
 
 }

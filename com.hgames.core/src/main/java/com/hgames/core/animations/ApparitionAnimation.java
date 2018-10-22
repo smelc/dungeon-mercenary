@@ -78,8 +78,11 @@ public class ApparitionAnimation {
 			final IAnimate animate = animates.get(i);
 			final Coord where = animate.toCoord();
 			final boolean visible = fov.visibleByPlayersFOV(where);
-			final IAnimation sub = visible ? IAnimation.Tint.create(level, where, tint, false) : new IAnimation.Nop();
-			sub.setPost(new ApparitionRunnable<I, T>(game, level, animate, apparitionText));
+			final IAnimation sub = visible ? 
+				IAnimation.Sequence.createHighlight(game, level, where, tint, Boolean.FALSE) :
+				new IAnimation.Nop();
+			/* i == 0: put apparitionText only once */
+			sub.setPost(new ApparitionRunnable<I, T>(game, level, animate, i == 0 ? apparitionText : null));
 			subs.add(sub);
 		}
 		final IAnimation main = IAnimation.Parallel.create(subs);

@@ -23,6 +23,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -79,7 +80,7 @@ public final class GameSolveService<I extends ILevelIdentifier, T> extends Skele
 			if (discover) {
 				trap.setKnown(true);
 				final Boolean filterWalls = Boolean.FALSE;
-				final IAnimation animation = IAnimation.Sequence.createHighlight(game, level, trapc, filterWalls);
+				final IAnimation animation = IAnimation.Sequence.createHighlight(game, level, trapc, Colors.WHITE, filterWalls);
 				game.getAnimationsPerformer().enqueueAnimation(animation);
 				if (!game.useBriefs())
 					game.getMessageService().write(game.getMessages().bundle_get("you_notice_a_trap"));

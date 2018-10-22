@@ -1742,9 +1742,6 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 					assert list != null;
 					list.add(created);
 				}
-
-				/* Final installation callback */
-				created.postInstall();
 			}
 
 			/* Record creation */

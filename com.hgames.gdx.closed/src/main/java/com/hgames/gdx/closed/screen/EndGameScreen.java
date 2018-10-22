@@ -145,6 +145,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 				assert nbLevels(pservice.getPlayers(false)) == 0;
 				final Save<I, Color> save = game.toSave();
 				/* Go back to world map. We could propose a quit button too. */
+				RewardsScreen.alterStateForWorldMapScreen(player, save);
 				return new WorldMapScreen<>(toScreenInput(), save, save.wsave);
 			} else {
 				/* A win. Is it the whole game ? */

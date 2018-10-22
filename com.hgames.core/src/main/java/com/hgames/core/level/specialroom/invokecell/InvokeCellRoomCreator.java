@@ -70,26 +70,28 @@ public class InvokeCellRoomCreator<I extends ILevelIdentifier, T> extends Abstra
 		assert callIdx == 0;
 		final Level<I, ?> level = input.getLevel();
 		final Coord center = candidate.getCenter();
-		final IMapCell mc = level.getMapCellAt(center);
-		if (!AbstractSpecialRoomCreator.acceptableAnimateApparitionCell(mc, true))
+		/* Check */
+		if (!AbstractSpecialRoomCreator.acceptableAnimateApparitionCell(level.getMapCellAt(center), true))
 			return null;
+		/* Commit */
+		install(input, center);
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(candidate, true, true,
-				new InvokeEventHandler<I, T>(center), null) {
-			@Override
-			public void postInstall() {
-				final IMapCell cmc = level.getMapCellAt(center);
-				if (cmc == null) { assert false; return; }
-				switch (cmc.getMapCellKind()) {
-				case CHASM: case WALL: assert false; return;
-				case FLOOR:
-					final IMapCell.Floor floor = (IMapCell.Floor) cmc;
-					floor.decal = Tile.DECAL_0;
-					return;
-				}
-				throw Utils.newUnmatchedMapCellKind(cmc);
-			}
-		};
+				new InvokeEventHandler<I, T>(center), null);
 		return result;
+	}
+
+	private void install(SpecialRoomCreatorInput<I> input, Coord coord) {
+		final Level<I, ?> level = input.getLevel();
+		final IMapCell cmc = level.getMapCellAt(coord);
+		if (cmc == null) { assert false; return; }
+		switch (cmc.getMapCellKind()) {
+		case CHASM: case WALL: assert false; return;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) cmc;
+			floor.decal = Tile.DECAL_0;
+			return;
+		}
+		throw Utils.newUnmatchedMapCellKind(cmc);
 	}
 
 	@Override

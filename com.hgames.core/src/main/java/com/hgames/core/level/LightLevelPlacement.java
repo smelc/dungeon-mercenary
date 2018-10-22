@@ -11,6 +11,7 @@ import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
 import com.hgames.core.grid.Grid;
@@ -264,6 +265,21 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			return false;
 		}
 		throw Utils.newUnmatchedISE(lop.kind);
+	}
+
+	public boolean placeCandle(Coord c, boolean dry) {
+		if (c == null) { assert false; return false; }
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null) { assert false; return false; }
+		switch (mc.getMapCellKind()) {
+		case CHASM: case WALL: return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			if (floor.hasAnyAttribute() || floor.hasLiquidOrPlant()) return false;
+			if (!dry) floor.decal = detail.nextBoolean() ? Tile.CANDLES_0_4 : Tile.CANDLES_1_3;
+			return true;
+		}
+		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	/**

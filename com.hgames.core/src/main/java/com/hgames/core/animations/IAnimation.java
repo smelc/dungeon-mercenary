@@ -18,7 +18,6 @@ import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -461,9 +460,11 @@ public interface IAnimation {
 			return IAnimation.Sequence.create(atoms);
 		}
 
+		/**
+		 * @param filterWalls null to only consider walls
+		 */
 		public static IAnimation createHighlight(IGame<?, ?> game, Level<?, ?> level, Coord coord,
-				Boolean filterWalls) {
-			final IColor color = Colors.WHITE;
+				IColor color, Boolean filterWalls) {
 			if (game.isBackendAsciiOrPixels())
 				return new IAnimation.Tint(level, coord, color, filterWalls);
 			else {
