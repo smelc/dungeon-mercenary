@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.persistent.WorldSave;
@@ -94,6 +95,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			alloc = false;
 		}
 		assert isValidSave(save);
+		prepareSave(save);
 		assert this.wsave != null;
 		this.needSave = alloc; /* Because WorldMap will have filled wsave with initial data */
 	}
@@ -351,6 +353,14 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		if (save.scheduler != null && !save.scheduler.isEmpty())
 			return false;
 		return true;
+	}
+
+	private static void prepareSave(Save<?, ?> save) {
+		if (save == null) return;
+		if (save.pstates == null) return;
+		for (IAnimate player : save.pstates.keySet())
+			// Rejuvenate it if terminated a level, make it alive again if it failed
+			player.setHealth(player.getFullHealth());
 	}
 
 	private final /* non-static */ class WorldMapUIService extends MenusManager

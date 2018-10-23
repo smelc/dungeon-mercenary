@@ -421,6 +421,9 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		}
 	}
 
+	/** A debug only command */
+	public abstract void rebuildLevel();
+
 	@Override
 	public void resolve(IAttackSolver<I, T> ias, boolean putMaps) {
 		/* Pour 'ias' animations into {@code this} */

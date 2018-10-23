@@ -16,7 +16,7 @@ public class HideShowAllTrapsCommand extends AbstractCommand {
 	private final boolean hideOrShow;
 
 	public HideShowAllTrapsCommand(String text, boolean hideOrShow) {
-		super(CommandKind.HIDESHOWALLTRAPS, true, text);
+		super(true, text);
 		this.hideOrShow = hideOrShow;
 	}
 

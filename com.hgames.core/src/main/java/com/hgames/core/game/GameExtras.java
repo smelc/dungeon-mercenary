@@ -173,7 +173,7 @@ public final class GameExtras<T> {
 			Global.errLog(Tags.INPUT, "Trying to enter command mode, but it is ON already");
 			return;
 		}
-		command = new UnreadyCommand(null, "");
+		command = new UnreadyCommand("");
 		game.getMessageService().write(":");
 	}
 
@@ -211,7 +211,7 @@ public final class GameExtras<T> {
 			color = Colors.WHITE;
 		} else {
 			color = Colors.RED;
-			command = new UnreadyCommand(null, text);
+			command = new UnreadyCommand(text);
 			Global.infoLog(Tags.INPUT, parsed.getRight());
 		}
 		if (Global.DEBUG)

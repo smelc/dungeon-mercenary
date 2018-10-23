@@ -1,0 +1,18 @@
+package com.hgames.core.command;
+
+import com.hgames.core.game.Game;
+import com.hgames.core.gridelement.IAnimate;
+import com.hgames.rhogue.level.ILevelIdentifier;
+
+public class RebuildLevelCommand extends AbstractCommand {
+
+	public RebuildLevelCommand(String text) {
+		super(true, text);
+	}
+
+	@Override
+	protected <I extends ILevelIdentifier, T> void execute0(Game<I, T> game, IAnimate player) {
+		game.rebuildLevel();
+	}
+
+}

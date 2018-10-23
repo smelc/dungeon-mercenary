@@ -18,7 +18,7 @@ public final class PlayerState implements Serializable {
 
 	/** The class chosen at creation time */
 	private final com.hgames.core.player.Class clazz;
-	/** The stuff that killed the coresponding player, if dead */
+	/** The stuff that killed the corresponding player, if dead */
 	private /* @Nullable */ IAttacker killer;
 	private /* @NUllable */ EnumMultiset<MKind> killList;
 

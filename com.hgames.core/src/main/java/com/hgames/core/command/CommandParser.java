@@ -58,6 +58,9 @@ public class CommandParser {
 	/** Parser for the :traps{hide,show} commands, that hides all traps */
 	protected final Parser hideShowAllTrapsParser;
 
+	/** Parser for the :rebuildlevel command, that kills all animates in the level */
+	protected final Parser rebuildLevelParser;
+
 	public CommandParser(final Foundry foundry, final EnglishMessages emsgs, String text) {
 		this.foundry = foundry;
 		this.text = text;
@@ -241,7 +244,7 @@ public class CommandParser {
 					final boolean hord = rest.contains(" hord");
 					final int howMany = hord ? 6 : group ? 3 : 1;
 					return Sum.<Command, String>createLeft(
-							new InvokeCommand(CommandKind.INVOKE, true, full, match, ally, howMany));
+							new InvokeCommand(true, full, match, ally, howMany));
 				}
 			}
 
@@ -312,6 +315,12 @@ public class CommandParser {
 			}});
 			this.hideShowAllTrapsParser = new DisjunctiveParser(null, "traps", traps);
 		}
+		this.rebuildLevelParser = new KeywordParser("rebuildlevel", "rebuild the current level") {
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String>createLeft(new RebuildLevelCommand(full));
+			}
+		};
 	}
 
 	/**
@@ -335,6 +344,7 @@ public class CommandParser {
 		result.add(fallParser);
 		result.add(killAllParser);
 		result.add(hideShowAllTrapsParser);
+		result.add(rebuildLevelParser);
 		return result;
 	}
 

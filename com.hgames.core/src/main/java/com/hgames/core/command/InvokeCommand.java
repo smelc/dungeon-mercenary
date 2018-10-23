@@ -30,8 +30,8 @@ public class InvokeCommand extends AbstractCommand {
 	/** The number of monsters to generate */
 	private final int howMany;
 
-	InvokeCommand(CommandKind kind, boolean ready, String text, MKind mkind, boolean ally, int howMany) {
-		super(kind, ready, text);
+	InvokeCommand(boolean ready, String text, MKind mkind, boolean ally, int howMany) {
+		super(ready, text);
 		this.mkind = mkind;
 		this.ally = ally;
 		assert 0 < howMany;

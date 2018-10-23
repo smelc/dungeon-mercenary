@@ -13,7 +13,7 @@ public class GimmeCommand extends AbstractCommand {
 	protected final Item item;
 
 	public GimmeCommand(String text, /* @Nullable */ Item item) {
-		super(CommandKind.GIMME, item != null, text);
+		super(item != null, text);
 		this.item = item;
 	}
 

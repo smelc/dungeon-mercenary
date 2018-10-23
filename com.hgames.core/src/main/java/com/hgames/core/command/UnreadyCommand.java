@@ -11,17 +11,10 @@ import com.hgames.rhogue.level.ILevelIdentifier;
  */
 public final class UnreadyCommand implements Command {
 
-	private final /* @Nullable */ CommandKind commandKind;
 	private final String text;
 
-	public UnreadyCommand(/* @Nullable */ CommandKind commandKind, String text) {
-		this.commandKind = commandKind;
+	public UnreadyCommand(String text) {
 		this.text = text;
-	}
-
-	@Override
-	public CommandKind getCommandKind() {
-		return commandKind;
 	}
 
 	@Override

@@ -21,6 +21,7 @@ import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.rogueversusevil.RVELevelGenerator;
+import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
@@ -193,6 +194,15 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			next = AfterGameScreenKind.STARTUP;
 		}
 		switch (next) {
+		case GAME:
+			final Scheduler scheduler = game.getScheduler();
+			final Level<I, Color> level = game.getCurrentLevel();
+			final Save<I, Color> save = game.toSave();
+			for (IAnimate player : game.getPlayerService().getPlayers(true)) {
+				player.setLevel(null); // So that Game's constructor sees it's a reboot
+			}
+			scheduler.clear();
+			return new GameScreen<I>(toScreenInput(), level.getIdentifier(), save, save.wsave, null);
 		case LOSS:
 		case WIN:
 			final boolean loss = next == AfterGameScreenKind.LOSS;
@@ -337,6 +347,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	 * @author smelC
 	 */
 	public static enum AfterGameScreenKind {
+		/** To regenerate the current level (debug) */ GAME,
 		LOSS, OPTIONS, STARTUP, WIN;
 	}
 

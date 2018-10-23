@@ -11,19 +11,12 @@ import com.hgames.rhogue.level.ILevelIdentifier;
  */
 public abstract class AbstractCommand implements Command {
 
-	protected final CommandKind kind;
 	protected final boolean ready;
 	protected final String text;
 
-	public AbstractCommand(CommandKind kind, boolean ready, String text) {
-		this.kind = kind;
+	public AbstractCommand(boolean ready, String text) {
 		this.ready = ready;
 		this.text = text;
-	}
-
-	@Override
-	public final CommandKind getCommandKind() {
-		return kind;
 	}
 
 	@Override

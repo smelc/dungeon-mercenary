@@ -19,7 +19,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public class RejuvenateCommand extends AbstractCommand {
 
 	public RejuvenateCommand(String text) {
-		super(CommandKind.REJUVENATE, true, text);
+		super(true, text);
 	}
 
 	@Override

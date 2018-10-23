@@ -9,8 +9,6 @@ import com.hgames.rhogue.level.ILevelIdentifier;
  */
 public interface Command {
 
-	public CommandKind getCommandKind();
-
 	/** @return true if the command can be executed */
 	public boolean isReady();
 

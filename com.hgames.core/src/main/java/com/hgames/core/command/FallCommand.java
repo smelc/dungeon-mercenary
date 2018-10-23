@@ -11,7 +11,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public class FallCommand extends AbstractCommand {
 
 	public FallCommand(String text) {
-		super(CommandKind.FALL, true, text);
+		super(true, text);
 	}
 
 	@Override

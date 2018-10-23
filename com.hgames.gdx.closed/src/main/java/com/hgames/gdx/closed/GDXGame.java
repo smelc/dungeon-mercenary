@@ -696,6 +696,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			statusPanel.putRightPart(getToPutInStatusPanelRightPart(player));
 	}
 
+	@Override
+	public void rebuildLevel() {
+		gameScreen.next = GameScreen.AfterGameScreenKind.GAME;
+		gameScreen.dispose();
+	}
+
 	/**
 	 * @param delta
 	 *            The time in seconds since the last render.

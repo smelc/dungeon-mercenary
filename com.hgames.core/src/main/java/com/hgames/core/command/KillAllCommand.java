@@ -13,7 +13,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 public class KillAllCommand extends AbstractCommand {
 
 	public KillAllCommand(String text) {
-		super(CommandKind.KILLALL, true, text);
+		super(true, text);
 	}
 
 	@Override
