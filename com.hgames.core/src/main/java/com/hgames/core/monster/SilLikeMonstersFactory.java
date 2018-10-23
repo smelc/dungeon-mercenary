@@ -291,6 +291,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case TOTEM_TOUGHNESS:
 			attack = 0;
 			evasion = IMMOBILE_EVASION;
+			health = GOBLIN_HEALTH;
 			race = IRace.VANILLA_MONSTER;
 			break;
 		case MOUNTAIN_TROLL:

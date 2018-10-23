@@ -173,6 +173,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		this.itemPresenter = new ItemPresenter<T>(this);
 		this.stable = gi.stable;
 
+		// Corresponds to code in GameScreen::generateGame
 		final boolean booting = save == null || getCurrentLevel() == null;
 
 		final List<IAnimate> players = getPlayerService().getPlayers(false);

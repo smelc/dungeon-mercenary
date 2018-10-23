@@ -258,6 +258,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	private GDXGame<I> generateGame(GameInput<I, Color> gi, /* @Nullable */ Save<I, Color> save) {
 		int frustration = 0;
 		final int bound = 32;
+		// This code corresponds to code in Game's constructor
+		final boolean booting = save == null || save.depthToLevel == null || save.depthToLevel.isEmpty();
+		if (booting && save != null && save.scheduler != null) assert save.scheduler.isEmpty();
 		while (frustration < bound) {
 			try {
 				final GDXGame<I> result = new GDXGame<I>(this, gi, save);
@@ -265,6 +268,9 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 				return result;
 			} catch (UnbuildableLevel e) {
 				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(), false);
+				if (booting && save.scheduler != null)
+					/* To keep invariant that scheduler is empty upon booting */
+					save.scheduler.clear();
 				frustration++;
 			}
 		}

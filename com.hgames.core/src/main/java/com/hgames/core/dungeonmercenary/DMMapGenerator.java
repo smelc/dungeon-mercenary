@@ -9,6 +9,8 @@ import com.hgames.lib.choice.PriorityCell;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator.Complexity;
+import com.hgames.rhogue.generation.map.lifetime.SomeShots;
+import com.hgames.rhogue.generation.map.rgenerator.CaveRoomGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
 import com.hgames.rhogue.title.LinearTitle;
@@ -26,6 +28,13 @@ public final class DMMapGenerator<I extends ILevelIdentifier> extends SkeletalMa
 
 	public DMMapGenerator(HTitle<I> title) {
 		this.title = title;
+	}
+
+	@Override
+	protected void configureDungeonGenerator(IRNG stable, I depth, DungeonGenerator dg) {
+		super.configureDungeonGenerator(stable, depth, dg);
+		/* Caves */
+		dg.installRoomGenerator(new CaveRoomGenerator(), 1, new SomeShots(stable.nextInt(3) + 1));
 	}
 
 	@Override

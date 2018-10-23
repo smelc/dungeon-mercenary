@@ -16,7 +16,9 @@ import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
+import com.hgames.rhogue.generation.map.lifetime.OneShot;
 import com.hgames.rhogue.generation.map.lifetime.SomeShots;
+import com.hgames.rhogue.generation.map.rgenerator.CircularRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
@@ -77,8 +79,11 @@ public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implement
 
 	protected void configureDungeonGenerator(IRNG stable, I depth, DungeonGenerator dg) {
 		dg.setLogger(buildDGLogger());
-		// Install a default room generator.
-		dg.installRoomGenerator(new RectangleRoomGenerator(), 1, Eternity.INSTANCE);
+		if (installRectangleRoomGenerator(depth))
+			dg.installRoomGenerator(new RectangleRoomGenerator(), 1, Eternity.INSTANCE);
+
+		// Circular room
+		if (stable.nextBoolean()) dg.installRoomGenerator(new CircularRoomGenerator(), 1, new OneShot());
 
 		// Now go on with custom configuration
 
@@ -114,6 +119,10 @@ public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implement
 	protected abstract int getLevelSize(IRNG stable, I depth, boolean widthOrHeight);
 
 	protected abstract int getWaterPercentage(IRNG stable, I depth);
+
+	protected boolean installRectangleRoomGenerator(@SuppressWarnings("unused") I depth) {
+		return true;
+	}
 
 	private ILogger buildDGLogger() {
 		return new ILogger() {
