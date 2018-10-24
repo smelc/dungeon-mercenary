@@ -52,19 +52,18 @@ public final class UI {
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
 		case BRACKET_RIGHT_DISABLED:
+		case PANELBG:
 		case PIXMAP:
 			break;
 		case HSCROLL:
 		case HSCROLLKNOB:
+			/* XXX CH Is this still required ? */
 			drawable.setMinHeight(cellHeight / 2);
 			drawable.setMinWidth(cellWidth / 4);
 			break;
-		case PANELBG:
-			// FIXME CH Is this still needed ?
-			drawable.setRightWidth(0);
-			break;
 		case VSCROLL:
 		case VSCROLLKNOB:
+			/* XXX CH Is this still required ? */
 			drawable.setMinHeight(cellHeight / 4);
 			drawable.setMinWidth(cellWidth / 2);
 			break;

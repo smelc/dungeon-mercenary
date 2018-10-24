@@ -27,7 +27,6 @@ import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.Disposables;
-import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.messages.brief.BriefMessages;
 import com.hgames.rhogue.Tags;
@@ -186,9 +185,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		// switch should be consistent with textureKindToAssetName
 		switch (tk) {
 		case PANELBG:
-			if (panelbg == null)
-				panelbg = GDXUtils.createTexture(GDXUtils.newGreyColor(40));
-			return panelbg;
 		case BRACKET_LEFT:
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:

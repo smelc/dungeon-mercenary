@@ -51,8 +51,6 @@ import com.hgames.rhogue.Tags;
  */
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
-	/* For some unknown reason I could not get it to work with TextureKind.PIXMAP */
-	@Deprecated
 	protected final Texture pixmap;
 
 	protected boolean needScrollPane;
@@ -94,7 +92,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (game.isBackendAsciiOrPixels())
 			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the ascii backend");
 
-		this.pixmap = GDXUtils.createTexture(null);
+		this.pixmap = game.getScreen().getAssetManager().getTexture(TextureKind.PIXMAP);
 		this.tileMachine = new StandaloneTileMachine(game.getScreen().getTitle());
 		this.topLevelActor = this; /* the default */
 
@@ -172,7 +170,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	@Override
 	public void dispose() {
-		pixmap.dispose();
+		/* Nothing done */
 	}
 
 	@Override

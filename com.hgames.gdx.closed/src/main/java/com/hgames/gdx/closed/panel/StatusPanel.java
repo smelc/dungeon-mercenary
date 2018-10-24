@@ -67,6 +67,7 @@ import com.hgames.core.title.HTitle;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.lib.Exceptions;
@@ -192,7 +193,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		this.font = game.getPanelBuilder().getFontSafely(false, szm.cellPixelsWidth / (vertical ? 2 : 1));
 		this.font.getData().markupEnabled |= true;
-		this.texture = GDXUtils.createTexture(null);
+		this.texture = game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
 	}
 
 	public void addAnimation(StatusPanelAnimation animation) {
@@ -201,7 +202,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	}
 
 	public void dispose() {
-		texture.dispose();
 		clearColumns();
 		clearInternalHighlight();
 	}

@@ -1,7 +1,5 @@
 package com.hgames.gdx.closed.widget;
 
-import static com.hgames.gdx.GDXUtils.createTexture;
-
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -58,8 +56,11 @@ public class ZoomSpinner extends Table {
 
 	protected Label createButton(boolean plusOrMinus) {
 		final Label.LabelStyle style = new Label.LabelStyle(font, null);
-		style.background = new TextureRegionDrawable(
-				new TextureRegion(createTexture(new Color(0.25f, 0.25f, 0.25f, 1.f))));
+		{
+			final Texture texture = screen.getAssetManager().getTexture(TextureKind.PIXMAP);
+			final TextureRegion region = new TextureRegion(texture);
+			style.background = new TextureRegionDrawable(region).tint(new Color(0.25f, 0.25f, 0.25f, 1.f));
+		}
 		final Label label = new Label(plusOrMinus ? "+" : "-", style);
 		label.setAlignment(Align.center);
 		label.addListener(createButtonListener(plusOrMinus));
