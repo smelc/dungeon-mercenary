@@ -54,7 +54,7 @@ public final class RVEMapGenerator extends SkeletalMapGenerator<RVELevelIdentifi
 		case RATS:    dg.setComplexity(Complexity.KID); break;
 		case KOBOLDS: {
 			dg.installRoomGenerator(new CaveRoomGenerator(), 1, Eternity.INSTANCE);
-			dg.setComplexity(Complexity.KID); break;
+			break;
 		}
 		case EVIL: case GOBLINS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_EASY: case UNDEAD_HARD: break;
 		}
@@ -70,11 +70,10 @@ public final class RVEMapGenerator extends SkeletalMapGenerator<RVELevelIdentifi
 			return null;
 		case EVIL:
 		case KOBOLDS:
-		case UNDEAD_EASY: {
-			final int length = stable.nextInt(4);
-			final int[] result = new int[length];
-			return result;
-		}
+		case UNDEAD_EASY:
+			if (stable.nextBoolean())
+				return null;
+			//$FALL-THROUGH$
 		case RATS: {
 			final int[] result = { 1 };
 			return result;

@@ -178,7 +178,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 		final List<IAnimate> players = getPlayerService().getPlayers(false);
 		if (booting) {
-			assert scheduler.isEmpty();
+			if (!scheduler.isEmpty()) {
+				Global.errLog(Tags.SCHEDULING, "Scheduler is not empty when booting. This is a bug (but OK when :rebuildlevel). Circumventing it.");
+				scheduler.clear();
+			}
 			final int nbp = players.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate player = players.get(i);

@@ -17,9 +17,10 @@ import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.dungeon.DungeonSymbol;
 import com.hgames.rhogue.generation.map.lifetime.Eternity;
 import com.hgames.rhogue.generation.map.lifetime.OneShot;
-import com.hgames.rhogue.generation.map.lifetime.SomeShots;
+import com.hgames.rhogue.generation.map.rgenerator.CaveChasmRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.CircularRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
+import com.hgames.rhogue.generation.map.rgenerator.IRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.RectangleRoomGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.ShallowRoomGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -94,9 +95,14 @@ public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implement
 		dg.setDoorProbability(getDoorsPercentage(stable, depth));
 
 		final int[] chasms = getChasms(stable, depth);
-		if (chasms != null)
-			dg.installRoomGenerator(new ShallowRoomGenerator(new RectangleRoomGenerator(), true), 1,
-					new SomeShots(chasms.length));
+		if (chasms != null) {
+			for (int i = 0; i < chasms.length; i++) {
+				final IRoomGenerator generator = stable.nextBoolean() ?
+					new ShallowRoomGenerator(new RectangleRoomGenerator(), true) :
+					new CaveChasmRoomGenerator();
+				dg.installRoomGenerator(generator, 1, new OneShot());
+			}
+		}
 	}
 
 	/**
