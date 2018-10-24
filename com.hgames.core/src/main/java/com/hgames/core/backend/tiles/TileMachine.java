@@ -83,7 +83,13 @@ public class TileMachine implements ITileMachine {
 
 	@Override
 	public final void pushBarrel(BarrelKind barrelKind) {
-		push(Tile.BARREL);
+		switch (barrelKind) {
+		case DYNAMITE:  push(Tile.BARREL_DYNAMITE); return;
+		case PARALYSIS: push(Tile.BARREL_PARALYSIS); return;
+		case POISON:    push(Tile.BARREL_POISON); return;
+		case VANILLA:   push(Tile.BARREL_VANILLA); return;
+		}
+		throw Exceptions.newUnmatchedISE(barrelKind);
 	}
 
 	@Override

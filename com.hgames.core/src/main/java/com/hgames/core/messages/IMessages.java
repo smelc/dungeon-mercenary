@@ -530,17 +530,12 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	/**
 	 * @param you
-	 *            Whether to say {@code You pick up blah...} or
-	 *            {@code name pick up blah..}.
-	 * @param name
-	 *            The name of the player picking up. To use only if {@code you} is
-	 *            {@code false}.
 	 * @param item
 	 * @param rackOrBookshelf
-	 * @return The message telling that {@code you/name} picks up {@code item} on a
+	 * @return The message telling that {@code picker} picks up {@code item} on a
 	 *         rack/bookshelf.
 	 */
-	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf);
+	public String pickUpOnRackOrBookshelf(IAnimate picker, Item item, boolean rackOrBookshelf);
 
 	/**
 	 * @param monsterKind
@@ -1093,7 +1088,7 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	 */
 	public String youNeedToUnequip(boolean exactlyOne, ItemWithRunics toEquip);
 
-	public String youPickup(Coord w, Item item);
+	public String youPickup(IAnimate picker, Coord w, Item item);
 
 	public String youPullOrPushTheBarrels(IAnimate doer, boolean pullOrPush, int nbBarrels);
 

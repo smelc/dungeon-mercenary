@@ -43,7 +43,7 @@ public final class PlayerService implements IPlayerService<IAnimate> {
 		for (int i = 0; i < nbp; i++) {
 			final PlayerInput pi = players.get(i);
 			final com.hgames.core.player.Class clazz = pi.getClazz();
-			final IAnimate player = Players.createPlayer(foundry, IRace.HUMAN, "tchoubitchou", 0, 0,
+			final IAnimate player = Players.createPlayer(foundry, IRace.HUMAN, 0, 0,
 					clazz == null ? com.hgames.core.player.Class.getDefaultClass() : clazz);
 			this.players.add(player);
 			this.playersStates.put(player, new PlayerState(clazz));

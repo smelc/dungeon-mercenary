@@ -49,8 +49,8 @@ public class EnglishMessagesTests {
 		final Team pteam = Team.PLAYER;
 		final AI ai = new AI(AIState.WANDERING);
 		final short zero = 0;
-		final IAnimate p1 = new Animate(race, "célestin", MKind.PLAYER, 5, zero, zero, pteam, ai, null);
-		final IAnimate p2 = new Animate(race, "whoknows", MKind.PLAYER, 5, zero, zero, pteam, ai, null);
+		final IAnimate p1 = new Animate(race, MKind.PLAYER, 5, zero, zero, pteam, ai, null);
+		final IAnimate p2 = new Animate(race, MKind.PLAYER, 5, zero, zero, pteam, ai, null);
 		final HAssetManager assetManager = new HAssetManager(true);
 		final EnglishMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
 		System.out.println(msgs.wavesHisHandsAndAProtectiveHazeCoalesesAround(sk, rd));

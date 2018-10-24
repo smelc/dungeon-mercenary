@@ -266,9 +266,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 	public String afraidOfYourSwingTheFooMustBackAway(IAnimate pushed) {
 		final StringBuilder result = new StringBuilder();
 		result.append("To avoid your fierce attack, ");
-		if (pushed.isPlayer())
-			result.append(pushed.getName());
-		else {
+		if (pushed.isPlayer()) {
+			assert false;
+			result.append("you");
+		} else {
 			result.append("the ");
 			result.append(presentMonsterKind(pushed.getMonsterKind()));
 		}
@@ -511,8 +512,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 		if (pushed.isPlayer()) {
 			result.append("You are blown away by ");
 			if (pusher.isPlayer()) {
-				result.append(pusher.getName());
-				result.append("'s hit");
+				assert false;
+				result.append("your hit");
 			} else {
 				result.append("the ");
 				result.append(presentMonsterKind(pusher.getMonsterKind()));
@@ -636,7 +637,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String comesFromTheStair(IAnimate ae, boolean down) {
 		if (ae.isPlayer()) {
-			return ae.getName() + " comes " + (down ? "down" : "up") + " the stairs.";
+			return "You come " + (down ? "down" : "up") + " the stairs.";
 		} else {
 			final String prefix = aMonsterKind(true, ae.getMonsterKind());
 			return prefix + " comes " + (down ? "down" : "up") + " the stairs.";
@@ -1211,7 +1212,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		if (sucker.isPlayer()) {
 			result.append("You feel healthier as ");
 			if (sucked.isPlayer())
-				result.append(sucked.getName());
+				result.append("you");
 			else {
 				result.append("the ");
 				result.append(presentMonsterKind(sucked.getMonsterKind()));
@@ -1246,12 +1247,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 			result.append(presentWeaponKind(w.getWeaponKind()));
 			result.append(" sucks up ");
 			if (sucked.isPlayer())
-				result.append(sucked.getName());
+				result.append("your life");
 			else {
 				result.append("the ");
 				result.append(presentMonsterKind(sucked.getMonsterKind()));
+				result.append("'s life");
 			}
-			result.append("'s life");
 		} else {
 			result.append("The ");
 			final MKind mkind = sucker.getMonsterKind();
@@ -1693,12 +1694,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 		if (parrier.isPlayer()) {
 			final StringBuilder builder = new StringBuilder("You parry ");
 			if (attacker.isPlayer())
-				builder.append(attacker.getName());
+				builder.append("your blow");
 			else {
 				builder.append("the ");
 				builder.append(presentMonsterKind(attacker.getMonsterKind()));
+				builder.append("'s blow");
 			}
-			builder.append("'s blow");
 			if (w != null)
 				builder.append(" with your " + presentWeaponKind(w.getWeaponKind()) + ".");
 			return builder.toString();
@@ -1719,7 +1720,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
+	public String pickUpOnRackOrBookshelf(IAnimate animate, Item item, boolean rackOrBookshelf) {
 		final int nbRunics = Item.Util.nbBrandedRunics(item);
 		final String runics;
 		if (nbRunics == 0 || !item.eligibleToReceiveRunics())
@@ -1727,8 +1728,16 @@ public final class EnglishMessages extends MessagesSkeleton {
 		else {
 			runics = " (" + nbRunics + " runic" + (nbRunics == 1 ? "" : "s") + ")";
 		}
-		return (you ? "You" : name) + " pick" + (you ? "" : "s") + " up the " + getSimpleNounPhrase(item) + runics
-				+ " on the " + (rackOrBookshelf ? "rack" : "bookshelf") + ".";
+		final StringBuilder result = new StringBuilder();
+		if (animate.isPlayer())
+			result.append("You pick");
+		else {
+			result.append("The ");
+			result.append(presentMonsterKind(animate.getMonsterKind()));
+			result.append(" picks");
+		}
+		return result.toString() + " up the " + getSimpleNounPhrase(item) + runics + " on the "
+				+ (rackOrBookshelf ? "rack" : "bookshelf") + ".";
 	}
 
 	@Override
@@ -3142,7 +3151,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public String wakesUp(IAnimate ae) {
 		if (ae.isPlayer())
-			return ae.getName() + " wakes up.";
+			return "You wake up.";
 		else
 			return "The " + presentMonsterKind(ae.getMonsterKind()) + " wakes up.";
 	}
@@ -3720,8 +3729,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String youPickup(Coord w, Item item) {
-		final String result = pickUpOnRackOrBookshelf(true, "", item, true);
+	public String youPickup(IAnimate picker, Coord w, Item item) {
+		final String result = pickUpOnRackOrBookshelf(picker, item, true);
 		return result.replace(" on the rack", "");
 	}
 
@@ -3774,10 +3783,11 @@ public final class EnglishMessages extends MessagesSkeleton {
 		result.append(" glows as ");
 		if (hit.isPlayer()) {
 			if (dealer.isPlayer())
+				result.append("you hit");
+			else {
 				result.append(toSubjectPronoun(dealer.getMonsterKind(), false));
-			else
-				result.append(dealer.getName());
-			result.append(" hits you");
+				result.append(" hits");
+			}
 		} else {
 			result.append("you hit the ");
 			result.append(presentMonsterKind(hit.getMonsterKind()));
@@ -3823,7 +3833,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		final StringBuilder result = new StringBuilder();
 		result.append("You rush on ");
 		if (attacked.isPlayer())
-			result.append(attacked.getName());
+			{ assert false; result.append("you"); }
 		else
 			result.append("the " + presentMonsterKind(attacked.getMonsterKind()));
 		result.append(" and deal a devastating blow!");
@@ -4285,10 +4295,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	static String aFoo(boolean capitalizeFirst, IAnimate animate) {
-		if (animate.isPlayer())
-			return animate.getName();
-		else
-			return aMonsterKind(capitalizeFirst, animate.getMonsterKind());
+		if (animate.isPlayer()) { assert false; return "you"; }
+		else return aMonsterKind(capitalizeFirst, animate.getMonsterKind());
 	}
 
 	static String aMonsterKind(boolean capitalizeFirst, MKind mk) {

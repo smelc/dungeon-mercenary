@@ -329,7 +329,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		if (race == null)
 			throw Exceptions.newUnmatchedISE(mkind);
 
-		final Animate result = new Animate(race, null, mkind, health, attack, evasion, team, ai, attrs);
+		final Animate result = new Animate(race, mkind, health, attack, evasion, team, ai, attrs);
 		final InventoryBuilder ibuilder = new InventoryBuilder();
 		{
 			final Armor armor = kind2Armor.get(mkind);

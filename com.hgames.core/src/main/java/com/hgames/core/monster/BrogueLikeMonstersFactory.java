@@ -474,7 +474,7 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 
 	private IAnimate build(IRace race, Team team, MKind mkind, int health, AI mas, /* @Nullable */ Attributes attrs,
 			IInventory inventory) {
-		final IAnimate ae = new Animate(race, null, mkind, health, (short) 0, (short) 0, team, mas, attrs);
+		final IAnimate ae = new Animate(race, mkind, health, (short) 0, (short) 0, team, mas, attrs);
 		assert inventory != null;
 		ae.setInventory(inventory);
 		return ae;

@@ -101,9 +101,6 @@ public interface IAnimate extends InRightPartElement, IAttacker, IFGColorProvide
 
 	public MKind getMonsterKind();
 
-	@Deprecated
-	public String getName();
-
 	public int getPreferredAttackDistance();
 
 	/**

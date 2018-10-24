@@ -373,7 +373,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			if (writePickup)
 				getMessageService()
 						.write(iar.equipped() ? msgs.youEquip(element, item, iar.toHands(), title.useSpecialAttacks())
-								: msgs.youPickup(where, item));
+								: msgs.youPickup(element, where, item));
 			return true;
 		} else {
 			final boolean atMax = inventory.atMax(ik);

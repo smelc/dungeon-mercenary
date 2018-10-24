@@ -37,9 +37,8 @@ public interface IRace extends Serializable {
 	 */
 	public int getDashDistance();
 
-	/**
-	 * @return The accuracy to hit.
-	 */
+	/** @return The accuracy to hit. */
+	@Deprecated
 	public int getAccuracy();
 
 	/**

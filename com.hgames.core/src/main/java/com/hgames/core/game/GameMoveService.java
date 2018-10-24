@@ -561,7 +561,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						game.flyToInventory(current, chestc, item);
 						chestState.removeItemFromChest();
 						if (wasOpenedBefore && !game.useBriefs())
-							ms.write(msgs.youPickup(dest, item));
+							ms.write(msgs.youPickup(element, dest, item));
 					} else
 						ms.write(msgs.cannotPickup(element.getInventory().hasGlobalSizeBound() ? null : item, -1));
 				} else {
@@ -613,8 +613,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 								ms.write(msgs.youEquip(element, item, iar.toHands(),
 										game.getTitle().useSpecialAttacks()));
 							else {
-								ms.write(msgs.pickUpOnRackOrBookshelf(game.getPlayerService().players.size() == 1,
-										element.getName(), item, bookshelf));
+								ms.write(msgs.pickUpOnRackOrBookshelf(element, item, bookshelf));
 							}
 							if (iar.added())
 								/* Record animation */

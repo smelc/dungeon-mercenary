@@ -7,6 +7,7 @@ import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.floor.BombOrBarrel;
+import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.item.DistanceItem;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
@@ -87,10 +88,8 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 			switch (this) {
 			case DYNAMITE:
 				throw new IllegalStateException("The " + this + " bomb has no effect duration");
-			case PARALYSIS:
-				return 5;
-			case POISON:
-				return 10;
+			case PARALYSIS: return TrapKind.PARALYSIS.getLevel();
+			case POISON:    return TrapKind.POISON.getLevel();
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

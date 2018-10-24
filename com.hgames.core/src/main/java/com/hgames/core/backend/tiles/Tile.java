@@ -19,7 +19,7 @@ public enum Tile {
 	/** Balls */
 	BALL_RED,
 	/** Barrel */
-	BARREL,
+	BARREL_DYNAMITE, BARREL_PARALYSIS, BARREL_POISON, BARREL_VANILLA,
 	/** Bench */
 	BENCH,
 	/** Blood spatters */

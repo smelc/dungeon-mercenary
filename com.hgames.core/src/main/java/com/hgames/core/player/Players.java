@@ -31,11 +31,11 @@ public class Players {
 	 *            The player's initial location.
 	 * @return A player at (x,y) whose starting health is {@code health}.
 	 */
-	public static IAnimate createPlayer(Foundry foundry, IRace race, String name, int x, int y, Class clazz) {
+	public static IAnimate createPlayer(Foundry foundry, IRace race, int x, int y, Class clazz) {
 		final Team team = Team.PLAYER;
 		final short attack = 0;
 		final short evasion = 0;
-		final IAnimate result = new Animate(race, name, MKind.PLAYER, INITIAL_PLAYER_HEALTH, attack, evasion, team,
+		final IAnimate result = new Animate(race, MKind.PLAYER, INITIAL_PLAYER_HEALTH, attack, evasion, team,
 				new AI(AIState.WANDERING), null);
 		result.setXY(x, y);
 		final IInventory inventory = Players.createInitialPlayerInventory(foundry, clazz);

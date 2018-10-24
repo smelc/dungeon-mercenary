@@ -68,6 +68,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
+@SuppressWarnings("deprecation")
 public class EnglishDescriptions extends IDescriptions.Skeleton {
 
 	final EnglishMessages messages;
@@ -597,6 +598,9 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			break;
 		case LEATHER:
 			buf.append("provides very basic protection", null);
+			break;
+		case MONSTER_ONLY:
+			assert false;
 			break;
 		case PLATE_ARMOR:
 			buf.append("provides excellent protection", null);
@@ -1886,7 +1890,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	}
 
 	@Deprecated
-	private int getHitProbaReduction(int totalDefense) {
+	private int getHitProbaReduction(@SuppressWarnings("unused") int totalDefense) {
 		float hm = 0; // BinaryAttackSolver
 		// .getHitModifier(totalDefense *
 		// IAttackSolver.Skeleton.SHIELD_ARMOR_PARRY_MULTIPLIER);

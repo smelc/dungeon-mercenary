@@ -57,8 +57,6 @@ public final class Animate implements IAnimate {
 	/* Can be unfinalized for polymorphism */
 	protected final MKind mkind;
 
-	/* non-null iff a player */
-	protected String name;
 	protected final IRace race;
 
 	protected Team team;
@@ -79,11 +77,10 @@ public final class Animate implements IAnimate {
 	 * @param evasion
 	 *            The evasion value
 	 */
-	public Animate(IRace race, /* @Nullable */ String name, MKind mkind, int health, short attack, short evasion,
+	public Animate(IRace race, MKind mkind, int health, short attack, short evasion,
 			Team team,
 			AI ai, /* @Nullable */ Attributes attrs) {
 		this.race = race;
-		this.name = name;
 		this.mkind = mkind;
 		this.attack = attack;
 		this.evasion = evasion;
@@ -221,11 +218,6 @@ public final class Animate implements IAnimate {
 	@Override
 	public final MovableKind getMovableKind() {
 		return MovableKind.ANIMATE;
-	}
-
-	@Override
-	public String getName() {
-		return name;
 	}
 
 	@Override

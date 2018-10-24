@@ -929,7 +929,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String pickUpOnRackOrBookshelf(boolean you, String name, Item item, boolean rackOrBookshelf) {
+	public String pickUpOnRackOrBookshelf(IAnimate element, Item item, boolean rackOrBookshelf) {
 		return bundle.get("pick_up");
 	}
 
@@ -2094,7 +2094,7 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String youPickup(Coord w, Item item) {
+	public String youPickup(IAnimate picker, Coord w, Item item) {
 		// What happens is clear, thanks to the flying animation
 		// setWhere(w);
 		// return bundle.format("pickup_of", presentSimpleItemKind(item));
