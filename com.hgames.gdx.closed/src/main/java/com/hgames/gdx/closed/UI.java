@@ -52,7 +52,7 @@ public final class UI {
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
 		case BRACKET_RIGHT_DISABLED:
-		case FULLY_TRANSPARENT:
+		case PIXMAP:
 			break;
 		case HSCROLL:
 		case HSCROLLKNOB:

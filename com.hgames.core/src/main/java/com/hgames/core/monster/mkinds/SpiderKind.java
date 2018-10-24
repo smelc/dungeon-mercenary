@@ -29,6 +29,7 @@ public enum SpiderKind {
 		case SPIDER_MOTHER: return SpiderKind.MOTHER;
 		case SPIDER_PINK:   return SpiderKind.PINK;
 		case SPIDER_WHITE:  return SpiderKind.WHITE;
+			//$CASES-OMITTED$
 		default: 		    return null;
 		}
 	}

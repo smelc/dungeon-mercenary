@@ -55,6 +55,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.GwtIncompatible;
@@ -817,25 +818,24 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		}
 		final MoverKind mk = animate.getMonsterKind().toMoverKind();
 		final HTitle<I> title = game.getTitle();
-		Boolean down_ = null;
+		final I iLevelID = level.getIdentifier();
+		final I iTargetID = target.getIdentifier();
+		boolean down;
 		switch (title.getKind()) {
-		case DM:
-			final Integer levelID = ((IntegerLevelIdentifier) level.getIdentifier()).getDepth();
-			final Integer targetID = ((IntegerLevelIdentifier) target.getIdentifier()).getDepth();
-			final boolean b = levelID.intValue() < targetID.intValue();
-			down_ = Boolean.valueOf(b);
+		case DM: {
+			final Integer levelID = ((IntegerLevelIdentifier) iLevelID).getDepth();
+			final Integer targetID = ((IntegerLevelIdentifier) iTargetID).getDepth();
+			down = levelID.intValue() < targetID.intValue();
 			break;
-		case RVE:
-			/*
-			 * Because levels are not connected, at a a given time all the actions are
-			 * taking place in the same level.
-			 */
-			assert false;
-			return null;
 		}
-		if (down_ == null)
-			throw Utils.newUnmatchedTitle(title);
-		final boolean down = down_.booleanValue();
+		case RVE:
+			final RVELevelIdentifier levelID = (RVELevelIdentifier) iLevelID;
+			final RVELevelIdentifier targetID = (RVELevelIdentifier) iTargetID;
+			assert levelID.toDungeonKind() == targetID.toDungeonKind();
+			down = targetID.depthInDungeon() < levelID.depthInDungeon();
+			break;
+		default: assert false; down = true; break;
+		}
 
 		switch (mk) {
 		case WATERBORN:
@@ -849,10 +849,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 				 */
 				final HPool pool = game.getGlobal().getPool();
 				final Coord start = animate.toCoord();
-				if (start == null) {
-					assert false;
-					return null;
-				}
+				if (start == null) { assert false; return null; }
 				final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
 				try {
 					final Coord levelExit = level.exit;
@@ -1611,6 +1608,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			switch (mk) {
 			case CHAOS_DANCER: return SpecialPathKind.JUMP;
 			case KNIGHT: case KNIGHT_BLUE: return SpecialPathKind.CHESS_KNIGHT;
+				//$CASES-OMITTED$
 			default: return null;
 			}
 		}

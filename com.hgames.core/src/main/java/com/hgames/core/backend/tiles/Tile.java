@@ -221,6 +221,7 @@ public enum Tile {
 		case WATER_DEEP:
 		case WATER_SHALLOW:
 			return 0.6f;
+			//$CASES-OMITTED$
 		default:
 			/* Default clause, yes I take the risk */
 			/* Opaque */
@@ -299,6 +300,7 @@ public enum Tile {
 			return WALL_TAINTED_BORDER_SOUTH_NORTHWEST_EAST;
 		case WALL_BORDER_SOUTH_WEST:
 			return WALL_TAINTED_BORDER_SOUTH_WEST;
+			//$CASES-OMITTED$
 		default:
 			/* No change. Default clause, yes, I take the risk. */
 			return this;

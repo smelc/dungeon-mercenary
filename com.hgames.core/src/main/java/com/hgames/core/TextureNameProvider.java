@@ -17,9 +17,8 @@ public class TextureNameProvider {
 		return "fully_transparent.png";
 	}
 
-	public String getPixmap() {
-		return "pixmap.png";
-	}
+	public String getPanelBG() { return "panelbg.png"; }
+	public String getPixmap() { return "pixmap.png"; }
 
 	public String getScroll(ScrollBarKind k) {
 		switch (k) {

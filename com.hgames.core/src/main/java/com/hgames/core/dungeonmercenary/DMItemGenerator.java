@@ -416,6 +416,7 @@ final class DMItemGenerator<I extends ILevelIdentifier> extends IItemGenerator.S
 						for (Item item : igen.getTreasureRooms(stable, 2 + stable.nextInt(2), i))
 							System.out.println("  (" + item.toString() + ")");
 						continue;
+						//$CASES-OMITTED$
 					default:
 						continue;
 					}

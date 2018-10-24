@@ -193,7 +193,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
 		case BRACKET_RIGHT_DISABLED:
-		case FULLY_TRANSPARENT:
 		case HSCROLL:
 		case HSCROLLKNOB:
 		case PIXMAP:
@@ -272,21 +271,12 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT_DISABLED:
 			return tnp.getBracketDisabled(tk == TextureKind.BRACKET_LEFT_DISABLED);
-		case HSCROLL:
-			return tnp.getScroll(ScrollBarKind.HORIZONTAL);
-		case HSCROLLKNOB:
-			return tnp.getScrollKnob(ScrollBarKind.HORIZONTAL);
-		case FULLY_TRANSPARENT:
-			return tnp.getFullyTransparent();
-		case VSCROLL:
-			return tnp.getScroll(ScrollBarKind.VERTICAL);
-		case VSCROLLKNOB:
-			return tnp.getScrollKnob(ScrollBarKind.VERTICAL);
-		case PANELBG:
-			throw new IllegalStateException(
-					"Texture " + tk + " is generated dynamically, you shouldn't query its filename");
-		case PIXMAP:
-			return tnp.getPixmap();
+		case HSCROLL:     return tnp.getScroll(ScrollBarKind.HORIZONTAL);
+		case HSCROLLKNOB: return tnp.getScrollKnob(ScrollBarKind.HORIZONTAL);
+		case VSCROLL:     return tnp.getScroll(ScrollBarKind.VERTICAL);
+		case VSCROLLKNOB: return tnp.getScrollKnob(ScrollBarKind.VERTICAL);
+		case PANELBG:     return tnp.getPanelBG();
+		case PIXMAP:      return tnp.getPixmap();
 		}
 		throw Utils.newUnmatchedISE(tk);
 	}
@@ -315,10 +305,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 */
 	public static enum TextureKind {
 		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, 
-		@Deprecated
-		FULLY_TRANSPARENT,
 		HSCROLL, HSCROLLKNOB, 
-		@Deprecated
 		PANELBG, PIXMAP, VSCROLL, VSCROLLKNOB
 	}
 

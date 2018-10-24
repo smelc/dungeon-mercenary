@@ -195,7 +195,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
-		final Actor actor = new UniformActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight);
+		final Actor actor = new UniformActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight,
+				gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
 		actor.setColor(c);
 		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
 		stage.addActor(actor);

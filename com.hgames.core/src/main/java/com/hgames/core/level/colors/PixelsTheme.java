@@ -220,6 +220,7 @@ public final class PixelsTheme implements IPixelsTheme {
 		case WALL_TAINTED_BORDER_SOUTH_WEST:
 			if (theme == ColorTheme.MUD) return Tile.WALL_MUD_TAINTED_BORDER_SOUTH_WEST;
 			else return Tile.WALL_GREY_TAINTED_BORDER_SOUTH_WEST;
+			//$CASES-OMITTED$
 		default:
 			/* Default clause, yep I take the risk. */
 			/* Theme independent:identiy. */

@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.utils.Disposable;
-import com.hgames.gdx.GDXUtils;
 
 /**
  * An actor that draws a uniform Texture.
@@ -14,14 +13,9 @@ import com.hgames.gdx.GDXUtils;
  */
 public class UniformActor extends Actor implements Disposable {
 
-	protected Texture texture;
+	protected final Texture texture;
 
 	protected final boolean externallyManaged;
-
-	@Deprecated
-	public UniformActor(float width, float height) {
-		this(width, height, null);
-	}
 
 	/**
 	 * @param width
@@ -32,15 +26,11 @@ public class UniformActor extends Actor implements Disposable {
 	public UniformActor(float width, float height, Texture texture) {
 		this.texture = texture;
 		this.externallyManaged = texture != null;
-
 		setSize(width, height);
 	}
 
 	@Override
 	public void draw(Batch batch, float parentAlpha) {
-		if (texture == null)
-			texture = GDXUtils.createTexture(null);
-
 		final Color save = batch.getColor();
 		/* Required for tinting to work (ColorAction modifies the Actor's color) */
 		batch.setColor(getColor());

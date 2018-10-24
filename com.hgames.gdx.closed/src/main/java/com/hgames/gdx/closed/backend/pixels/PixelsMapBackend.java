@@ -254,7 +254,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				/* Build the actor */
 				final Actor tintedActor;
 				if (machine == null) {
-					tintedActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight);
+					tintedActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight,
+							game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
 					tintedActor.getColor().set(Color.CLEAR);
 					actions[i++] = GDXActions.tintAction(tintedActor, tinter, pixelsDuration);
 				} else {
