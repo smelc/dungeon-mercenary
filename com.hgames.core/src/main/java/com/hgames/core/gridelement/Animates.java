@@ -359,9 +359,9 @@ public class Animates {
 		final IInventory inventory = animate.getInventory();
 		if (inventory == null) return false;
 		final Weapon w1 = inventory.getFirstWieldedWeapon();
-		if (w1 != null && w1.getWeaponKind() == WeaponKind.LANCE) return true;
+		if (w1 != null && w1.getWeaponKind() == WeaponKind.SPEAR) return true;
 		final Weapon w2 = inventory.getSecondWieldedWeapon();
-		return w2 != null && w2.getWeaponKind() == WeaponKind.LANCE;
+		return w2 != null && w2.getWeaponKind() == WeaponKind.SPEAR;
 	}
 
 }

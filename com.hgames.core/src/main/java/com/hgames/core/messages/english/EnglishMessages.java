@@ -926,7 +926,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			else {
 				switch (w.getWeaponKind()) {
 				case BOW:
-				case LANCE:
+				case SPEAR:
 				case LONG_BOW:
 				case CROSSBOW:
 				case MUSKET:
@@ -3882,7 +3882,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case DAGGER:   return "You put your dagger in its sheath.";
 			case SWORD:    return "You put your sword in its scabbard.";
 			case FALCHION: return "You put your falchion in its sheath.";
-			case LANCE:    return "You strap your lance on your back.";
+			case SPEAR:    return "You strap your lance on your back.";
 			case MUSKET:   return "You strap your musket on your back.";
 			case BATTLE_AXE: case GREAT_AXE:
 				return "You put your " + en_presentItemUsingType(w) + " on you back.";

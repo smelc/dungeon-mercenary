@@ -1282,7 +1282,7 @@ public final class BriefMessages implements IMessages {
 	public String presentWeaponKind(WeaponKind wkind) {
 		switch (wkind) {
 		case BATTLE_AXE: case BATTLE_HAMMER: case BOW: case CANON: case CROSSBOW: case DAGGER:
-		case FALCHION: case GREAT_AXE: case LANCE: case LONG_BOW: case MONSTER_ONLY: case MUSKET:
+		case FALCHION: case GREAT_AXE: case SPEAR: case LONG_BOW: case MONSTER_ONLY: case MUSKET:
 		case SWORD: case WARHAMMER:
 			return bundle.get("weapon_kind_" + wkind.name());
 		}

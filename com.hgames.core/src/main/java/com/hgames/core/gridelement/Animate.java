@@ -263,8 +263,8 @@ public final class Animate implements IAnimate {
 			}
 		}
 
-		final boolean lance = (w1 != null && w1.getWeaponKind() == WeaponKind.LANCE) ||
-							  (w2 != null && w2.getWeaponKind() == WeaponKind.LANCE);
+		final boolean lance = (w1 != null && w1.getWeaponKind() == WeaponKind.SPEAR) ||
+							  (w2 != null && w2.getWeaponKind() == WeaponKind.SPEAR);
 
 		if (rangedAttacksArity == 0) return 1;
 		else return Math.max(1, rangedAttacksDistanceSum / rangedAttacksArity);

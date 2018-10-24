@@ -79,7 +79,7 @@ public class BrogueLikeWeapons {
 		case MUSKET: return MUSKET.deepClone();
 		case SWORD: return SWORD.deepClone();
 		case WARHAMMER: return WARHAMMER.deepClone();
-		case LANCE:
+		case SPEAR:
 		case MONSTER_ONLY:
 			Global.errLog(Tags.GAME, "Cannot obtain a " + k + " weapon");
 			return null;

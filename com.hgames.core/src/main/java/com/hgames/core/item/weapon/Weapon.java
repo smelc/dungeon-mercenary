@@ -100,7 +100,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		/** A one-handed hammer */
 		BATTLE_HAMMER,
 		/** Can hit one cell far away */
-		LANCE,
+		SPEAR,
 		/** The weapon of most monsters */
 		MONSTER_ONLY,
 		/** A ranged black powder weapon */
@@ -113,7 +113,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public boolean canBurn() {
 			switch (this) {
 			case BOW:
-			case LANCE:
+			case SPEAR:
 			case LONG_BOW:
 				return true;
 			case BATTLE_AXE:
@@ -137,7 +137,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case BOW:
 			case CROSSBOW:
 			case DAGGER:
-			case LANCE:
+			case SPEAR:
 			case SWORD:
 			case FALCHION:
 				return ItemCategory.LIGHT;
@@ -173,7 +173,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case MONSTER_ONLY:
 				return 0;
 			case FALCHION:
-			case LANCE:
+			case SPEAR:
 			case SWORD:
 				return 50;
 			}
@@ -197,7 +197,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case WARHAMMER:
 				return true;
 			case BOW:
-			case LANCE:
+			case SPEAR:
 			case LONG_BOW:
 			case CROSSBOW:
 			case MONSTER_ONLY:
@@ -214,7 +214,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public boolean isTwoHanded() {
 			switch (this) {
 			case BOW:
-			case LANCE:
+			case SPEAR:
 			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
@@ -240,7 +240,7 @@ public interface Weapon extends Item, ItemWithRunics {
 				return false;
 			case BATTLE_AXE:
 			case BOW:
-			case LANCE:
+			case SPEAR:
 			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
@@ -265,7 +265,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case CROSSBOW: return RangedWeaponKind.CROSSBOW;
 			case MUSKET:   return RangedWeaponKind.MUSKET;
 			case BATTLE_AXE: case BATTLE_HAMMER: case DAGGER: case FALCHION: case GREAT_AXE:
-			case LANCE: case MONSTER_ONLY: case SWORD: case WARHAMMER:
+			case SPEAR: case MONSTER_ONLY: case SWORD: case WARHAMMER:
 				return null;
 			}
 			throw Exceptions.newUnmatchedISE(this);
@@ -279,7 +279,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case FALCHION:   return SpecialAttackKind.FALCHION;
 			case SWORD:      return SpecialAttackKind.SWORD;
 			case BATTLE_HAMMER: case BOW: case LONG_BOW: case CANON: case CROSSBOW: case GREAT_AXE:
-			case LANCE: case MONSTER_ONLY: case MUSKET: case WARHAMMER:
+			case SPEAR: case MONSTER_ONLY: case MUSKET: case WARHAMMER:
 				return null;
 			}
 			throw Exceptions.newUnmatchedISE(this);

@@ -429,7 +429,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case KOBOLD: case KOBOLD_SPEARMAN:
 				armor = zero;
 				weapon = mkind == MKind.KOBOLD ? createWeapon(Dices.oneD4_plus((short) 1))
-						: createWeapon(WeaponKind.LANCE, foundry.getDamage(WeaponKind.LANCE));
+						: createWeapon(WeaponKind.SPEAR, foundry.getDamage(WeaponKind.SPEAR));
 				break;
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:

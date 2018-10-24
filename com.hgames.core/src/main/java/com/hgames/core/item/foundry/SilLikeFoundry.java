@@ -165,7 +165,7 @@ public class SilLikeFoundry implements Foundry {
 		case GREAT_AXE:     base = 0; dices = 4; faces = 4; break;
 		/* Doesn't exist in Sil, took inspiration from WARHAMMER */
 		case BATTLE_HAMMER: base = 0; dices = 2; faces = 3; break;
-		case LANCE:         base = 1; dices = 1; faces = 6; break;
+		case SPEAR:         base = 1; dices = 1; faces = 6; break;
 		case LONG_BOW:      base = 0; dices = 2; faces = 5; break;
 		case MONSTER_ONLY:
 			throw new IllegalStateException(kind + " should not receive a fixed damage");
@@ -192,7 +192,7 @@ public class SilLikeFoundry implements Foundry {
 		case FALCHION:   return -1;
 		case GREAT_AXE:  return -4;
 		case BATTLE_HAMMER: return -2;
-		case LANCE:      return -1;
+		case SPEAR:      return -1;
 		case LONG_BOW:   return -5;
 		case MONSTER_ONLY:
 			throw new IllegalStateException(kind + " should not receive a fixed damage");
