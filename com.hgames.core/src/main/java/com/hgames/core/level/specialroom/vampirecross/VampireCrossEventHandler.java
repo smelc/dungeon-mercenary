@@ -102,7 +102,7 @@ final class VampireCrossEventHandler<I extends ILevelIdentifier, T> extends NopE
 			final int nba_ = apparitions.size();
 			for (int i = 0; i < nba_; i++) {
 				final IAnimate put = apparitions.get(i);
-				assert put.getMonsterKind().toMoverKind() == movek;
+				assert put.getMonsterKind().moverKind == movek;
 				put.setGroup(group);
 			}
 		}

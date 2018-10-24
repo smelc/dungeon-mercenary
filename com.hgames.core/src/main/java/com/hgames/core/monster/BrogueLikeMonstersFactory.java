@@ -117,6 +117,7 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 		case MUD_GOLEM:
 			return newMudGolem(team, mas);
 		case KOBOLD:
+		case KOBOLD_SPEARMAN:
 			return newKobold(team, mas);
 		case KOBOLD_WIZARD:
 			return newKoboldWizard(team, mas);

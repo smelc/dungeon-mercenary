@@ -119,7 +119,7 @@ public final class Wandering {
 		final Global global = mte.getGame().getGlobal();
 		final List<Coord> possibleCells;
 		if (zone == null) {
-			possibleCells = current.getWalkables(monster.getMonsterKind().toMoverKind());
+			possibleCells = current.getWalkables(monster.getMonsterKind().moverKind);
 		} else {
 			/* Honor the zone */
 			possibleCells = zone.getAll(false);

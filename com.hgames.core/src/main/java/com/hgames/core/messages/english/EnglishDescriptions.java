@@ -245,12 +245,6 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	public List<IColoredString<IColor>> describe(IAnimate animate, IAnimate observer) {
 		final ColoredStringList<IColor> result = ColoredStringList.create();
 		final MKind mk = animate.getMonsterKind();
-		{
-			final String pitch = messages.getMonstersPitch().getPitch(mk);
-			if (pitch != null && !pitch.isEmpty()) {
-				result.addText(pitch);
-			}
-		}
 
 		final IInventory inventory = animate.getInventory();
 		final /* @Nullable */ Weapon fweapon = inventory.getFirstHand();
@@ -361,11 +355,11 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			// /spells
 		}
 
-		final boolean immobile = mk.isImmobile();
+		final boolean immobile = mk.isImmobile;
 		{
 			/* Rare stuff, that will all be on the same line */
 			boolean rareContentBefore = false;
-			if (mk.isAnimatedPurelyByMagic()) {
+			if (mk.isAnimatedPurelyByMagic) {
 				if (!result.isEmpty())
 					result.addEmptyLine();
 				result.addText("This monster is ");
@@ -374,12 +368,12 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				rareContentBefore |= true;
 			}
 
-			if (0 < mk.getRegeneration()) {
+			if (0 < mk.regeneration) {
 				if (rareContentBefore)
 					result.addText(" ");
 				else if (!result.isEmpty())
 					result.addEmptyLine();
-				final int regen = mk.getRegeneration();
+				final int regen = mk.regeneration;
 				assert 0 < regen;
 				result.addText("This monster ");
 				result.addColoredText("regenerates " + String.valueOf(regen), Colors.DESCRIPTION_POSITIVE);

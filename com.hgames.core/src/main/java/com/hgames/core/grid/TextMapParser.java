@@ -241,7 +241,7 @@ public class TextMapParser {
 			if (mk == null)
 				/* Should not happen */
 				continue;
-			switch (mk.toMoverKind()) {
+			switch (mk.moverKind) {
 			case FLYER:
 				final Coord c = entry.getKey();
 				for (Direction dir : Direction.OUTWARDS) {
@@ -258,7 +258,7 @@ public class TextMapParser {
 			case WATERBORN:
 				continue;
 			}
-			throw Exceptions.newUnmatchedISE(mk.toMoverKind());
+			throw Exceptions.newUnmatchedISE(mk.moverKind);
 		}
 	}
 
@@ -322,14 +322,11 @@ public class TextMapParser {
 		if (acc.animates != null) {
 			final MKind mk = acc.animates.get(Coord.get(x, y));
 			if (mk != null) {
-				switch (mk.toMoverKind()) {
-				case FLYER:
-					return true;
-				case WALKER:
-				case WATERBORN:
-					return false;
+				switch (mk.moverKind) {
+				case FLYER: return true;
+				case WALKER: case WATERBORN: return false;
 				}
-				throw Exceptions.newUnmatchedISE(mk.toMoverKind());
+				throw Exceptions.newUnmatchedISE(mk.moverKind);
 			}
 		}
 
@@ -604,6 +601,7 @@ public class TextMapParser {
 		case GARGOYLE:
 		case GHOUL:
 		case PINK_ARCHER:
+		case KOBOLD_SPEARMAN:
 		case KNIGHT_BLUE:
 		case DEATH_MAGE:
 		case GOBLIN_ARCHER:

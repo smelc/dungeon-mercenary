@@ -457,7 +457,7 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 	 * @param dry
 	 */
 	public boolean placeCorpse(/* @Nullable */ IAnimate living, /* @Nullable */ MoverKind movek, Coord c, boolean dry) {
-		assert living == null || movek == null || living.getMonsterKind().toMoverKind() == movek;
+		assert living == null || movek == null || living.getMonsterKind().moverKind == movek;
 		final IMapCell mc = level.getMapCellAt(c);
 		if (mc == null)
 			return false;

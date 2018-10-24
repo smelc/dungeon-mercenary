@@ -326,72 +326,13 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 		assert title.getKind() == TitleKind.DM;
 		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 		switch (mk) {
-		case DRAGON_BLUE_BABY:
-		case DRAGON_GREEN_BABY:
+		case DRAGON_BLUE_BABY: case DRAGON_GREEN_BABY:
 			return depth < 6;
-		case DRAGON_GREEN:
-		case DRAGON_BLUE:
-		case DRAGON_BLACK:
-		case DRAGON_RED:
-		case DRAGON_GOLD:
+		case DRAGON_GREEN: case DRAGON_BLUE: case DRAGON_BLACK: case DRAGON_RED: case DRAGON_GOLD:
 			return depth < 18;
-		case PINK_ARCHER:
-		case CERBERUS:
-		case WHITE_GHOST:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_DWARF_HANDGUNNER:
-		case CHAOS_FAIRY:
-		case DEATH_MAGE:
-		case FAIRY:
-		case GARGOYLE:
-		case GHOUL:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case KNIGHT:
-		case KNIGHT_BLUE:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case BOUNTY_HUNTRESS:
-		case LICH:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case PLAYER:
-		case RAT:
-		case MASTER_OF_RATS:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case SKELETON:
-		case UNICORN:
-		case ORC_WARRIOR:
-		case YOUNG_VAMPIRE:
-		case SPIDER_BLACK:
-		case SPIDER_EGG:
-		case SPIDER_GREEN:
-		case SPIDER_MOTHER:
-		case SPIDER_PINK:
-		case SPIDER_WHITE:
-		case POISON_WORM:
-			return false;
+			//$CASES-OMITTED$
+		default: return false;
 		}
-		throw Utils.newUnmatchedISE(mk);
 	}
 
 	@Override

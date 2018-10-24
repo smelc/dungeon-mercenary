@@ -816,7 +816,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 			assert false;
 			return null;
 		}
-		final MoverKind mk = animate.getMonsterKind().toMoverKind();
+		final MoverKind mk = animate.getMonsterKind().moverKind;
 		final HTitle<I> title = game.getTitle();
 		final I iLevelID = level.getIdentifier();
 		final I iTargetID = target.getIdentifier();
@@ -983,7 +983,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 	}
 
 	private /* @Nullable */ List<Coord> goSwoopToChasm(Zone chasm) {
-		assert animate.getMonsterKind().toMoverKind() == MoverKind.FLYER;
+		assert animate.getMonsterKind().moverKind == MoverKind.FLYER;
 		final Coord start = animate.toCoord();
 		final Level<?, ?> level = animate.getLevel();
 		final List<Coord> coords = chasm.getAll(false);
@@ -1320,7 +1320,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		final IMapCell mc = level.getMapCellAt(x, y);
 		if (mc == null)
 			return false;
-		final MoverKind movek = animate.getMonsterKind().toMoverKind();
+		final MoverKind movek = animate.getMonsterKind().moverKind;
 		switch (mc.getMapCellKind()) {
 		case CHASM:
 			switch (movek) {

@@ -111,7 +111,7 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		final ProbabilityTable<MKind> table = ProbabilityTable.create();
 
 		for (MKind mkind : may) {
-			final int weight = mkind.prisonerWeight();
+			final int weight = mkind.prisonerWeight;
 			if (0 < weight)
 				table.add(mkind, weight);
 		}

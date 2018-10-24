@@ -370,7 +370,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 	boolean placeDangerousMonster(IItemGenerator<I> iig, DungeonPrepper gmap, IAnimate dangerous,
 			Collection<IAnimate> acc) {
 		final MKind mkind = dangerous.getMonsterKind();
-		final MoverKind movek = mkind.toMoverKind();
+		final MoverKind movek = mkind.moverKind;
 		final boolean initial = true;
 		/* Place in a room that isn't on the mandatory path */
 		int inspected = 0;
@@ -437,7 +437,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			Coord candidate, Collection<IAnimate> result) {
 		final Set<IAnimate> members = group_.getMembers();
 		final MKind mkind = monster.getMonsterKind();
-		final MoverKind movek = mkind.toMoverKind();
+		final MoverKind movek = mkind.moverKind;
 
 		final boolean initial = true;
 
@@ -563,7 +563,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		while (monsters.hasNext() && possibles.hasNext()) {
 			final IAnimate monster = monsters.next();
 			final Coord c = possibles.next();
-			if (level.grid.map[c.x][c.y].canPutAnimate(initial, monster.getMonsterKind().toMoverKind(), false)) {
+			if (level.grid.map[c.x][c.y].canPutAnimate(initial, monster.getMonsterKind().moverKind, false)) {
 				assert !level.hasInCache(monster) : "Monster is being placed twice: " + monster;
 				final boolean placed = level.setWalkerOrEngraved(level.grid, c, monster, false, false);
 				assert placed;
@@ -688,7 +688,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 			possibleZones.clear();
 
 			final MKind mk = monster.getMonsterKind();
-			final MoverKind movek = mk.toMoverKind();
+			final MoverKind movek = mk.moverKind;
 			final boolean recordZone = fillPlacingZone(prepper, monster, possibleZones);
 			if (possibleZones.isEmpty()) {
 				assert false : "No zone to place " + monster;
@@ -770,7 +770,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		assert possibleZones.isEmpty();
 		final Zone placingZone = gmap.getPlacingZone(monster);
 		final MKind mk = monster.getMonsterKind();
-		final MoverKind movek = mk.toMoverKind();
+		final MoverKind movek = mk.moverKind;
 		if (placingZone == null) {
 			/* No zone specified by the prepper */
 			switch (movek) {
@@ -808,7 +808,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				continue;
 			}
 			final IMapCell mc = level.grid.map[c.x][c.y];
-			if (mc.canPutAnimate(true, mk.toMoverKind(), false)) {
+			if (mc.canPutAnimate(true, mk.moverKind, false)) {
 				final IAnimate animate = hatchery.create(Team.MONSTERS, mk, AIState.WANDERING);
 				final boolean added = level.setWalkerOrEngraved(level.grid, c, animate, false, false);
 				if (added)

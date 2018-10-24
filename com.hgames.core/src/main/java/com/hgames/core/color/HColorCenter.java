@@ -255,6 +255,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T knight;
 		protected final T mudGolem;
 		protected final T kobold;
+		protected final T spearman;
 		protected final T necromancer;
 		protected final T ninja;
 		protected final T ogre;
@@ -315,6 +316,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			this.knight = get(199, 199, 199);
 			this.mudGolem = get(Colors.MUD_GOLEM);
 			this.kobold = get(126, 85, 39);
+			this.spearman = get(255, 252, 30);
 			this.necromancer = get(61, 0, 39);
 			this.ninja = get(221, 46, 46);
 			this.ogre = get(150, 61, 61); // as in brogue
@@ -833,19 +835,16 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return get(RunicKind.LIGHTNING.getColor());
 			case MUD_GOLEM:
 				return mudGolem;
-			case KOBOLD:
-				return kobold;
+			case KOBOLD: return kobold;
+			case KOBOLD_SPEARMAN: return spearman;
 			case KOBOLD_WIZARD:
 			case LICH:
 			case OGRE_SHAMAN:
 			case ORC_SHAMAN:
 				return wizard;
-			case OGRE:
-				return ogre;
-			case ORC:
-				return orc;
-			case ORC_WITCH:
-				return necromancer;
+			case OGRE: return ogre;
+			case ORC: return orc;
+			case ORC_WITCH: return necromancer;
 			case PLAYER:
 				return getWhite();
 			case GHOUL:
@@ -856,14 +855,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GARGOYLE:
 			case RAT:
 				return rat;
-			case SKELETON:
-				return skeleton;
-			case SPIDER_BLACK:
-				return getBlack();
-			case SPIDER_PINK:
-				return get(RunicKind.PARALYSIS.getColor());
-			case SPIDER_WHITE:
-				return getWhite();
+			case SKELETON: return skeleton;
+			case SPIDER_BLACK: return getBlack();
+			case SPIDER_PINK: return get(RunicKind.PARALYSIS.getColor());
+			case SPIDER_WHITE: return getWhite();
 			case SPIDER_EGG:
 			case SPIDER_MOTHER:
 				return spiderMother;
@@ -873,18 +868,12 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case TOTEM_HASTE:
 			case TOTEM_TOUGHNESS:
 				return get(mk.toTotemKind().getIColor());
-			case TROLL:
-				return troll;
-			case MOUNTAIN_TROLL:
-				return moutainTroll;
-			case YOUNG_VAMPIRE:
-				return youngVampire;
-			case UNICORN:
-				return unicorn;
-			case ORC_WARRIOR:
-				return urukHai;
-			case WHITE_GHOST:
-				return getWhite();
+			case TROLL: return troll;
+			case MOUNTAIN_TROLL: return moutainTroll;
+			case YOUNG_VAMPIRE: return youngVampire;
+			case UNICORN: return unicorn;
+			case ORC_WARRIOR: return urukHai;
+			case WHITE_GHOST: return getWhite();
 			}
 			throw Utils.newUnmatchedISE(mk);
 		}

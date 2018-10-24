@@ -338,7 +338,7 @@ public class LevelMapService implements ILevelMapService {
 	}
 
 	private static SearchMapsKind searchMapKindFor(IAnimate animate) {
-		final MoverKind movek = animate.getMonsterKind().toMoverKind();
+		final MoverKind movek = animate.getMonsterKind().moverKind;
 		switch (movek) {
 		case FLYER:
 			return SearchMapsKind.FLYING;
@@ -359,7 +359,7 @@ public class LevelMapService implements ILevelMapService {
 	 *         through deep water.
 	 */
 	private static boolean mustEscapeDeepWater(IAnimate animate) {
-		assert animate.getMonsterKind().toMoverKind() == MoverKind.WALKER;
+		assert animate.getMonsterKind().moverKind == MoverKind.WALKER;
 		final Level<?, ?> level = animate.getLevel();
 		if (level == null)
 			return false;

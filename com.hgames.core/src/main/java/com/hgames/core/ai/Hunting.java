@@ -156,7 +156,7 @@ public class Hunting {
 					//$FALL-THROUGH$
 				case HUNTING_TO_ANOTHER_LEVEL:
 					final MKind mkind = monster.getMonsterKind();
-					final MoverKind moverk = mkind.toMoverKind();
+					final MoverKind moverk = mkind.moverKind;
 					switch (moverk) {
 					case WATERBORN:
 						assert false : "Waterborn monsters shouldn't try to leave a level";
@@ -179,7 +179,7 @@ public class Hunting {
 		}
 
 		{
-			if (monster.getMonsterKind().toMoverKind() != MoverKind.FLYER
+			if (monster.getMonsterKind().moverKind != MoverKind.FLYER
 					&& onMapCellKind(hunted, IMapCell.MapCellKind.CHASM)) {
 				final LinkedList<Coord> path = ai.getPath();
 				if (path != null && !path.isEmpty()
@@ -306,16 +306,14 @@ public class Hunting {
 		if (target == null || target.isDead() || !target.getTeam().adversaries(attacker.getTeam()))
 			return false;
 		final MKind mk = attacker.getMonsterKind();
-		final MoverKind movek = mk.toMoverKind();
+		final MoverKind movek = mk.moverKind;
 		switch (movek) {
-		case WALKER:
-		case WATERBORN:
+		case WALKER: case WATERBORN:
 			if (onMapCellKind(target, IMapCell.MapCellKind.CHASM))
 				/* Do not start hunting a flying target, as I don't fly */
 				return false;
 			//$FALL-THROUGH$
-		case FLYER:
-			return true;
+		case FLYER: return true;
 		}
 		throw Exceptions.newUnmatchedISE(movek);
 	}

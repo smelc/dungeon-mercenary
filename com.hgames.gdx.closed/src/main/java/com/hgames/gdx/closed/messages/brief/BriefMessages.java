@@ -66,7 +66,6 @@ import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.messages.ISuggestions;
 import com.hgames.core.messages.Language;
 import com.hgames.core.monster.ImpossibleSlithing;
@@ -689,12 +688,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public IMonstersPitch getMonstersPitch() {
-		// TODO
-		return null;
-	}
-
-	@Override
 	public ISuggestions getSuggestions() {
 		return suggestions;
 	}
@@ -1042,21 +1035,12 @@ public final class BriefMessages implements IMessages {
 		case FAIRY:
 		case GARGOYLE:
 		case GHOUL:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case DRAGON_GOLD:
-		case DRAGON_GREEN_BABY:
-		case DRAGON_GREEN:
-		case SPIDER_GREEN:
+		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN:
+		case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER:
+		case GOBLIN_NINJA: case GOBLIN_QUEEN: case DRAGON_GOLD:
+		case DRAGON_GREEN_BABY: case DRAGON_GREEN:
 		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
 		case LICH:
 		case MASTER_OF_RATS:
 		case SPIDER_MOTHER:
@@ -1065,11 +1049,9 @@ public final class BriefMessages implements IMessages {
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
+		case ORC: case ORC_CROSSBOWMAN: case ORC_SHAMAN: case ORC_WITCH:
 		case PINK_ARCHER:
+		case SPIDER_GREEN:
 		case SPIDER_PINK:
 		case PLAYER:
 		case POISON_WORM:

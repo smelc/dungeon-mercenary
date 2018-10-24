@@ -105,7 +105,7 @@ final class LevelAddService<I extends ILevelIdentifier, T> implements ILevelAddS
 	public /* @Nullable */ Coord addAnimateElementAtRandomLocation(
 			/* @Nullable */ Game<I, T> game, boolean initial,
 			IAnimate ae, IRNG detail, boolean dry) {
-		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().toMoverKind());
+		final List<Coord> possibles = level.getWalkables(ae.getMonsterKind().moverKind);
 		for (Coord c : detail.getRandomStartIterable(possibles)) {
 			if (isPlacementForbidden(c))
 				continue;
@@ -213,7 +213,7 @@ final class LevelAddService<I extends ILevelIdentifier, T> implements ILevelAddS
 		}
 		if (shuffle && around != null)
 			game.getStableRNG().shuffleInPlace(around);
-		final MoverKind movek = movek_ == null ? animates.get(0).getMonsterKind().toMoverKind() : movek_;
+		final MoverKind movek = movek_ == null ? animates.get(0).getMonsterKind().moverKind : movek_;
 		if (animates == null) {
 			if (tryAddAnimate(movek, initial, center)) {
 				result++;

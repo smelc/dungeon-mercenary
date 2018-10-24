@@ -169,22 +169,17 @@ public final class MonsterTurnEvent<I extends ILevelIdentifier, T> extends TurnE
 			final IMapCell mc = level.grid.map[finalPosition.x][finalPosition.y];
 			switch (mc.getMapCellKind()) {
 			case CHASM:
-				final MoverKind movek = animate.getMonsterKind().toMoverKind();
+				final MoverKind movek = animate.getMonsterKind().moverKind;
 				switch (movek) {
-				case FLYER:
-					return false;
-				case WALKER:
-				case WATERBORN:
+				case FLYER: return false;
+				case WALKER: case WATERBORN:
 					/* Make him fall */
 					game.getMoveService().makeMonsterFallToNextLevel(animate, false);
 					return true;
 				}
 				throw Exceptions.newUnmatchedISE(movek);
-			case FLOOR:
-				return false;
-			case WALL:
-				assert false;
-				return false;
+			case FLOOR: return false;
+			case WALL: assert false; return false;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else

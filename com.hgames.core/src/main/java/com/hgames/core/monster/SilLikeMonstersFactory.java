@@ -183,8 +183,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			health = ORC_HEALTH;
 			race = IRace.HUMAN_KNIGHT;
 			break;
-		case KOBOLD:
-		case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
 			attack = 1;
 			evasion = 3;
 			health = KOBOLD_HEALTH;
@@ -317,7 +316,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 
 		final Attributes attrs = spellBook == null ? null : Attributes.create(mkind, spellBook);
 
-		assert !mkind.isImmobile() || evasion == IMMOBILE_EVASION;
+		assert !mkind.isImmobile || evasion == IMMOBILE_EVASION;
 
 		if (attack == -128 || evasion == -128 || health == -128)
 			throw Exceptions.newUnmatchedISE(mkind);
@@ -341,7 +340,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		return result;
 	}
 
-	private void setArmorsAndWeapons(@SuppressWarnings("unused") Foundry foundry) {
+	private void setArmorsAndWeapons(Foundry foundry) {
 		/* To save allocations */
 		final Dices zero = Dices.zero();
 		final Dices oneD2 = Dices.oneD2();
@@ -427,9 +426,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				armor = zero;
 				weapon = createWeapon(oneD6);
 				break;
-			case KOBOLD:
+			case KOBOLD: case KOBOLD_SPEARMAN:
 				armor = zero;
-				weapon = createWeapon(Dices.oneD4_plus((short) 1));
+				weapon = mkind == MKind.KOBOLD ? createWeapon(Dices.oneD4_plus((short) 1))
+						: createWeapon(WeaponKind.LANCE, foundry.getDamage(WeaponKind.LANCE));
 				break;
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:

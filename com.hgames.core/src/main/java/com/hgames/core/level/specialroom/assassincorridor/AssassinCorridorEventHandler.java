@@ -126,7 +126,7 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 		if (!canClose(level, closest))
 			return false;
 		final MKind mkind = MKind.GOBLIN_ASSASSIN;
-		if (!canPutWalker(level, farthest, mkind.toMoverKind()))
+		if (!canPutWalker(level, farthest, mkind.moverKind))
 			return false;
 		if (!dry) {
 			/* Really do it */

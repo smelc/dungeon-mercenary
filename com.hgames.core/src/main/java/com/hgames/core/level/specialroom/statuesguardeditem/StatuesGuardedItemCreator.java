@@ -32,9 +32,9 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
-import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MoverKind;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.DMTitle;
@@ -282,7 +282,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 			/* Do not place corpse and parchment */
 			return;
 		final MKind mkind = MKind.SKELETON;
-		final MoverKind movek = mkind.toMoverKind();
+		final MoverKind movek = mkind.moverKind;
 		final boolean corpse = placement.placeCorpse(null, movek, tomb, true);
 		if (!corpse)
 			/* Do not place parchment either */
@@ -615,7 +615,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
-		case KOBOLD:
+		case KOBOLD: case KOBOLD_SPEARMAN:
 		case MASTER_OF_RATS:
 		case PLAYER:
 		case RAT:

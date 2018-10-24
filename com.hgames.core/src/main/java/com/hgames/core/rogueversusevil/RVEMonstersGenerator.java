@@ -44,10 +44,17 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		switch (depth) {
 		case KOBOLDS1: {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
-			table.add(MKind.KOBOLD, 1);
+			table.add(MKind.KOBOLD, 8);
+			table.add(MKind.RAT, 1);
 			return MonstersGenerator.create(null, MGGBuilder.or(table));
 		}
-		case KOBOLDS2:
+		case KOBOLDS2: {
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
+			table.add(MKind.KOBOLD, 8);
+			table.add(MKind.KOBOLD_SPEARMAN, 2);
+			table.add(MKind.RAT, 1);
+			return MonstersGenerator.create(null, MGGBuilder.or(table));
+		}
 		case KOBOLDS3:
 		case EVIL1:
 		case EVIL2:

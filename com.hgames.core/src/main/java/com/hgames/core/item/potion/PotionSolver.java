@@ -257,7 +257,7 @@ public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSo
 		final IMessages messages = game.getMessages();
 		final IMessageService ms = game.getMessageService();
 		final boolean drinkOrSpill = !solveSpill;
-		final boolean killedByNegation = item == Potion.NEGATION && ae.getMonsterKind().isAnimatedPurelyByMagic();
+		final boolean killedByNegation = item == Potion.NEGATION && ae.getMonsterKind().isAnimatedPurelyByMagic;
 		if (solveSpill) {
 			if (!killedByNegation)
 				ms.write(messages.thePotionSpillsOnTheFoo(ae, item));

@@ -428,8 +428,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/** @return The style of the last message */
 	public MessageStyle getMessageStyle();
 
-	public IMonstersPitch getMonstersPitch();
-
 	public ISuggestions getSuggestions();
 
 	/** @return Where to display the last message */

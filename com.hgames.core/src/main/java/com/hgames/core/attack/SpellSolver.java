@@ -531,7 +531,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final HPool pool = game.getPool();
 		final Direction[] dirs = Directions.OUTWARDS;
 		final MKind mkind = invocation.toMKind();
-		final MoverKind movek = mkind.toMoverKind();
+		final MoverKind movek = mkind.moverKind;
 		Coord chosen = null;
 		final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
 		assert pcell.get() == null;
@@ -1291,7 +1291,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			 */
 			final Iterator<Coord> it = new SquidIterators.CenteredSquare(width, height, attacker_c,
 					spell.getCastDistance(attacker));
-			final MoverKind movek = raise.toMoverKind();
+			final MoverKind movek = raise.moverKind;
 			/* Search where to cast the spell */
 			while (it.hasNext()) {
 				final Coord c = it.next();
@@ -1441,13 +1441,10 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			}
 			final HPool pool = game.getGlobal().getPool();
 
-			final MoverKind movek = attacker.getMonsterKind().toMoverKind();
+			final MoverKind movek = attacker.getMonsterKind().moverKind;
 
 			final Level<?, ?> level = attacker.getLevel();
-			if (level == null) {
-				assert false;
-				return false;
-			}
+			if (level == null) { assert false; return false; }
 
 			final ArrayList<Coord> circle = pool.obtainALC();
 			/* Cannot be replaced with a DoublePriorityCell */
@@ -1525,7 +1522,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return true;
 		} else {
 			/* Should be a flyer going to swoop */
-			assert attacker.getMonsterKind().toMoverKind() == MoverKind.FLYER;
+			assert attacker.getMonsterKind().moverKind == MoverKind.FLYER;
 			buf.add(last);
 			return true;
 		}
@@ -1595,7 +1592,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
 		} else {
-			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().toMoverKind());
+			final List<Coord> walkables = level.getWalkables(teleported.getMonsterKind().moverKind);
 			final IRNG stableRNG = game.getStableRNG();
 			for (Coord dest : stableRNG.getRandomStartIterable(walkables)) {
 				if (teleport(teleported, dest))

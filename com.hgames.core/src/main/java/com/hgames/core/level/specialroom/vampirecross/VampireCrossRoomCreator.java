@@ -109,7 +109,7 @@ public class VampireCrossRoomCreator<I extends ILevelIdentifier, T> extends Abst
 				if (stable.nextBoolean()) {
 					final Coord c = Coord.get(x, y);
 					final MKind mkind = MKind.SKELETON;
-					final MoverKind movek = mkind.toMoverKind();
+					final MoverKind movek = mkind.moverKind;
 					if (placement.placeCorpse(null, movek, c, true)) {
 						placement.placeCorpse(mf.create(Team.MONSTERS, MKind.SKELETON, AIState.WANDERING), movek, c,
 								false);

@@ -353,12 +353,12 @@ public final class Animate implements IAnimate {
 		case POISON:
 			if (considerDynamics && attrs != null && attrs.hasEffect(EffectKind.POISON_IMMUNE))
 				return true;
-			if (mkind.isAnimatedPurelyByMagic())
+			if (mkind.isAnimatedPurelyByMagic)
 				return true;
 			break;
 		case QUIETUS:
 		case VAMPIRISM:
-			if (mkind.isAnimatedPurelyByMagic())
+			if (mkind.isAnimatedPurelyByMagic)
 				return true;
 			break;
 		case DRAGON_SLAYING:
@@ -426,46 +426,25 @@ public final class Animate implements IAnimate {
 		case FAIRY:
 		case GARGOYLE:
 		case GHOUL:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
+		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN: case GOBLIN_KING:
+		case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
 		case KNIGHT:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
 		case MASTER_OF_RATS:
 		case LICH:
 		case MOUNTAIN_TROLL:
 		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
+		case OGRE: case OGRE_ARTILLERYMAN: case OGRE_SHAMAN:
+		case ORC: case ORC_CROSSBOWMAN: case ORC_SHAMAN: case ORC_WITCH: case ORC_WARRIOR:
 		case PLAYER:
 		case POISON_WORM:
 		case RAT:
 		case SKELETON:
-		case TOTEM_FURY:
-		case TOTEM_HASTE:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_TOUGHNESS:
+		case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS:
 		case TROLL:
 		case UNICORN:
-		case ORC_WARRIOR:
 		case WHITE_GHOST:
-		case SPIDER_BLACK:
-		case SPIDER_EGG:
-		case SPIDER_GREEN:
-		case SPIDER_PINK:
-		case SPIDER_WHITE:
+		case SPIDER_BLACK: case SPIDER_EGG: case SPIDER_GREEN: case SPIDER_PINK: case SPIDER_WHITE:
 			/*
 			 * The default, if 'true' should be returned; it should have been handled
 			 * before.

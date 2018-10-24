@@ -199,76 +199,17 @@ public enum Achievement {
 
 	public static /* @Nullable */ Achievement ofKill(MKind mk) {
 		switch (mk) {
-		case SPIDER_BLACK:
-		case SPIDER_GREEN:
-		case SPIDER_MOTHER:
-		case SPIDER_PINK:
-		case SPIDER_WHITE:
+		case SPIDER_BLACK: case SPIDER_GREEN: case SPIDER_MOTHER: case SPIDER_PINK: case SPIDER_WHITE:
 			return Achievement.FRODO;
-		case ORC_WARRIOR:
-			return Achievement.GIMLI;
-		case GOBLIN_KING:
-			return Achievement.GKING_SLAYER;
-		case GOBLIN_QUEEN:
-			return Achievement.GQUEEN_SLAYER;
-		case DRAGON_GREEN:
-		case DRAGON_BLUE:
-		case DRAGON_BLACK:
-		case DRAGON_RED:
-		case DRAGON_GOLD:
+		case ORC_WARRIOR: return Achievement.GIMLI;
+		case GOBLIN_KING: return Achievement.GKING_SLAYER;
+		case GOBLIN_QUEEN: return Achievement.GQUEEN_SLAYER;
+		case DRAGON_GREEN: case DRAGON_BLUE: case DRAGON_BLACK: case DRAGON_RED: case DRAGON_GOLD:
 			return Achievement.DRAGON_SLAYER;
-		case LICH:
-			return Achievement.PURIFIER;
-		case PINK_ARCHER:
-		case CERBERUS:
-		case CHAOS_DANCER:
-		case CHAOS_DWARF_HANDGUNNER:
-		case CHAOS_FAIRY:
-		case DEATH_MAGE:
-		case CHAOS_DOG:
-		case FAIRY:
-		case GARGOYLE:
-		case GHOUL:
-		case WHITE_GHOST:
-		case DRAGON_BLUE_BABY:
-		case DRAGON_GREEN_BABY:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case KNIGHT:
-		case KNIGHT_BLUE:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
-		case BOUNTY_HUNTRESS:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case RAT:
-		case MASTER_OF_RATS:
-		case SKELETON:
-		case SPIDER_EGG:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case UNICORN:
-		case YOUNG_VAMPIRE:
-		case POISON_WORM:
-			return null;
+		case LICH: return Achievement.PURIFIER;
+			//$CASES-OMITTED$
+		default: return null;
 		}
-		throw Utils.newUnmatchedISE(mk);
 	}
 
 	public static List<Achievement> byDifficulty(/* @Nullable */ HTitle<?> title) {

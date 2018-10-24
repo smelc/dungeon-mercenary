@@ -115,7 +115,7 @@ public class QuestsInstaller<I extends ILevelIdentifier> extends LevelPlacement<
 		int nbm = 0;
 
 		final MKind mkind = MKind.SKELETON;
-		final MoverKind movek = mkind.toMoverKind();
+		final MoverKind movek = mkind.moverKind;
 
 		int remaining = nbMonsters;
 		/* Place monsters */

@@ -320,9 +320,8 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 			final IMapCell dmc = flevel.grid.getCellAt(dest);
 			switch (dmc.getMapCellKind()) {
 			case CHASM:
-				switch (flyer.getMonsterKind().toMoverKind()) {
-				case WALKER:
-				case WATERBORN:
+				switch (flyer.getMonsterKind().moverKind) {
+				case WALKER: case WATERBORN:
 					/* Make it fall to the next level */
 					try {
 						game.getMoveService().makeFallToNextLevel(flevel, flyer, dest, flyer.toCoord());
@@ -332,8 +331,7 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 						game.enqueueChangeLevelRunnable(e.addPlayer);
 					}
 					return;
-				case FLYER:
-					break;
+				case FLYER: break;
 				}
 				//$FALL-THROUGH$
 			case FLOOR:

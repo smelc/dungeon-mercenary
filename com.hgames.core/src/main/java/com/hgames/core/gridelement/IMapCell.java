@@ -628,7 +628,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			// lhs: monsters animated purely by magic do not leave a corpse
 			// Note that this means that raised skeletons cannot be raised after being
 			// killed
-			if (canBeEntombed && present && kill && !ae.getMonsterKind().isAnimatedPurelyByMagic())
+			if (canBeEntombed && present && kill && !ae.getMonsterKind().isAnimatedPurelyByMagic)
 				addBuried(ae);
 		}
 

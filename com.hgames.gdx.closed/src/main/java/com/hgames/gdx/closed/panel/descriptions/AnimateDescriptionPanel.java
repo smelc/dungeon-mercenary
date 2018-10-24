@@ -144,9 +144,9 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 
 		addHealths(root);
 
-		final boolean animatePurelyByMagic = other != null && other.getMonsterKind().isAnimatedPurelyByMagic();
+		final boolean animatePurelyByMagic = other != null && other.getMonsterKind().isAnimatedPurelyByMagic;
 		final boolean laysEggs = Animates.layEggs(other);
-		final boolean regenerates = other != null && 0 < other.getMonsterKind().getRegeneration();
+		final boolean regenerates = other != null && 0 < other.getMonsterKind().regeneration;
 		final boolean immunities = other != null && Animates.isImmuneToSomething(other, true);
 		final boolean weakness = other != null && other.getRace().getWeakness() != null;
 		final boolean more = orunics || animatePurelyByMagic || laysEggs || regenerates

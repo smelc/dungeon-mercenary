@@ -243,12 +243,11 @@ class CanGo {
 			/* We don't care about dashs */
 			if (walking == null) {
 				/* Can go if flying */
-				final MoverKind movek = animate.getMonsterKind().toMoverKind();
+				final MoverKind movek = animate.getMonsterKind().moverKind;
 				switch (movek) {
-				case FLYER:
+				case FLYER: 
 					return new CanGoMoveResolution(unlock, dest, false, null);
-				case WALKER:
-				case WATERBORN:
+				case WALKER: case WATERBORN:
 					return player ? ContentLessMoveResolution.DIVE_INTO_DEPTHS_QUESTION
 							: ContentLessMoveResolution.CANNOT_GO;
 				}
@@ -331,7 +330,7 @@ class CanGo {
 		switch (sge.getMapCellKind()) {
 		case CHASM: {
 			final IMapCell.Chasm chasm = (IMapCell.Chasm) sge;
-			final MoverKind movek = goer.getMonsterKind().toMoverKind();
+			final MoverKind movek = goer.getMonsterKind().moverKind;
 			switch (movek) {
 			case WATERBORN:
 			case WALKER:

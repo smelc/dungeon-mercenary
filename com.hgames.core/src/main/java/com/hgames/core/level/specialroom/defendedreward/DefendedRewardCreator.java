@@ -85,20 +85,13 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			case FAIRY:
 			case GARGOYLE:
 			case GHOUL:
-			case GOBLIN:
-			case GOBLIN_ASSASSIN:
-			case GOBLIN_KING:
-			case GOBLIN_MECHANIC:
-			case GOBLIN_NECROMANCER:
-			case GOBLIN_NINJA:
+			case GOBLIN: case GOBLIN_ASSASSIN: case GOBLIN_KING:
+			case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA:
 			case GOBLIN_QUEEN:
-			case DRAGON_GOLD:
-			case DRAGON_GREEN_BABY:
-			case DRAGON_GREEN:
+			case DRAGON_GOLD: case DRAGON_GREEN_BABY: case DRAGON_GREEN:
 			case SPIDER_GREEN:
 			case KNIGHT:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
+			case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
 			case BOUNTY_HUNTRESS:
 			case LICH:
 			case MASTER_OF_RATS:
@@ -118,11 +111,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			case DRAGON_RED:
 			case SKELETON:
 			case SPIDER_EGG:
-			case TOTEM_FURY:
-			case TOTEM_HASTE:
-			case TOTEM_REGENERATION:
-			case TOTEM_SLOWNESS:
-			case TOTEM_TOUGHNESS:
+			case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS:
 			case TROLL:
 			case UNICORN:
 			case ORC_WARRIOR:

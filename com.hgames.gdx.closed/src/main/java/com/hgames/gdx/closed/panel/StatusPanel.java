@@ -479,7 +479,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				addEffect(msgs.sleeping(), null);
 		}
 
-		if (0 < ae.getMonsterKind().getRegeneration() && !vertical) {
+		if (0 < ae.getMonsterKind().regeneration && !vertical) {
 			/*
 			 * Not showing when vertical, coz takes too much space and written in
 			 * descriptions anyway.

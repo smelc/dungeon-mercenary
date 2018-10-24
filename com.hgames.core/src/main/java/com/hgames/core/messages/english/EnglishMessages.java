@@ -76,7 +76,6 @@ import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.messages.IDescriptions;
 import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.messages.IMonstersPitch;
 import com.hgames.core.messages.ISuggestions;
 import com.hgames.core.messages.ITextNotesDescriptions;
 import com.hgames.core.messages.Language;
@@ -113,7 +112,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	private final IDescriptions descs;
 	private final IHelp help;
-	private final IMonstersPitch mPitchs;
 	private final ISuggestions suggestions;
 	private final ITextNotesDescriptions tnDescs;
 
@@ -125,7 +123,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 		this.suggestions = new EnglishSuggestions(this);
 		this.help = new EnglishHelp(this);
 		this.classesDescs = new EnglishClassesDescriptions();
-		this.mPitchs = new EnglishMonstersPitch();
 		this.tnDescs = new EnglishTextNotesDescriptions();
 
 		this.lastMessageStyle = DEFAULT_MESSAGE_STYLE;
@@ -1005,22 +1002,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 			case MUD_GOLEM:
 				result.append("punches");
 				break;
-			case PINK_ARCHER:
-			case CHAOS_DWARF_HANDGUNNER:
-			case GOBLIN_ARCHER:
-			case KOBOLD:
-			case KOBOLD_WIZARD:
-			case BOUNTY_HUNTRESS:
-			case MASTER_OF_RATS:
-			case OGRE_ARTILLERYMAN:
-			case ORC:
-			case ORC_CROSSBOWMAN:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case YOUNG_VAMPIRE:
-			case PLAYER:
-				result.append("hits");
-				break;
 			case CHAOS_FAIRY:
 			case FAIRY:
 				result.append("slaps");
@@ -1046,17 +1027,17 @@ public final class EnglishMessages extends MessagesSkeleton {
 				break;
 			case OGRE:
 			case OGRE_SHAMAN:
-				result.append("batters");
-				break;
+				result.append("batters"); break;
 			case GOBLIN_KING:
 			case TROLL:
 			case MOUNTAIN_TROLL:
 			case ORC_WARRIOR:
-				result.append("slams");
-				break;
+				result.append("slams"); break;
 			case UNICORN:
-				result.append("stomps on");
-				break;
+				result.append("stomps on"); break;
+				//$CASES-OMITTED$
+			default:
+				result.append("hits"); break;
 			}
 			if (attacked.isPlayer())
 				result.append(" you");
@@ -1425,11 +1406,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	@Override
 	public MessageStyle getMessageStyle() {
 		return lastMessageStyle;
-	}
-
-	@Override
-	public IMonstersPitch getMonstersPitch() {
-		return mPitchs;
 	}
 
 	@Override
@@ -4356,10 +4332,9 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "bounty huntress";
 		case MUD_GOLEM:
 			return "mud golem";
-		case KOBOLD:
-			return "kobold";
-		case KOBOLD_WIZARD:
-			return "kobold wizard";
+		case KOBOLD: return "kobold";
+		case KOBOLD_SPEARMAN: return "kobold spearman";
+		case KOBOLD_WIZARD: return "kobold wizard";
 		case LICH:
 			return "lich";
 		case OGRE:
@@ -4497,8 +4472,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case KNIGHT:
 		case KNIGHT_BLUE:
 		case MUD_GOLEM:
-		case KOBOLD:
-		case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
 		case ORC:
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:

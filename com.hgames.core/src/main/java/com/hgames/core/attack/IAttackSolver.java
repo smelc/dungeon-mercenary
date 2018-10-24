@@ -239,7 +239,7 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 			final int after = before - damage;
 			wounded.setHealth(after);
 			final Coord c = wounded.toCoord();
-			if (!quietus && wounded.getMonsterKind().canBleed()) {
+			if (!quietus && wounded.getMonsterKind().canBleed) {
 				final Coord attackerc = attacker_.toCoord();
 				if (attackerc != null)
 					contributeSpatter(c, damage, Direction.toGoTo(attackerc, c));

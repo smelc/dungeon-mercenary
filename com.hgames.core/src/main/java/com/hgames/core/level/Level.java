@@ -1315,7 +1315,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 		if (width <= c.x || height <= c.y)
 			return false;
 
-		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().toMoverKind(), false)) {
+		if (map[c.x][c.y].canPutAnimate(initial, ae.getMonsterKind().moverKind, false)) {
 			setWalkerOrEngraved(grid, c, ae, false, dry);
 			if (!ae.isPlayer() && !dry)
 				monsters.add(ae);

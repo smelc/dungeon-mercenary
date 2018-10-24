@@ -104,7 +104,7 @@ public class Animates {
 	public static boolean canMove(IAnimate animate) {
 		if (isParalyzed(animate))
 			return false;
-		if (animate.getMonsterKind().isImmobile())
+		if (animate.getMonsterKind().isImmobile)
 			return false;
 		if (isLayingEgg(animate))
 			return false;
@@ -202,10 +202,10 @@ public class Animates {
 
 	public static int getRegeneration(IAnimate ae) {
 		int result = 0;
-		result += ae.getMonsterKind().getRegeneration();
+		result += ae.getMonsterKind().regeneration;
 		final Attributes attrs = ae.getAttributes();
 		if (attrs != null && attrs.hasEffect(EffectKind.TOTEM_REGENERATION))
-			result += MKind.MOUNTAIN_TROLL.getRegeneration();
+			result += MKind.MOUNTAIN_TROLL.regeneration;
 		return result;
 	}
 

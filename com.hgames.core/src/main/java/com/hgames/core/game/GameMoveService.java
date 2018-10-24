@@ -283,10 +283,10 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 		}
 
 		/* Whether 'a1' would fall */
-		final boolean fall1 = a1.getMonsterKind().toMoverKind() != MoverKind.FLYER
+		final boolean fall1 = a1.getMonsterKind().moverKind != MoverKind.FLYER
 				&& level.extras.getMapCellKindAt(c2.x, c2.y) == MapCellKind.CHASM;
 		/* Whether 'a2' would fall */
-		final boolean fall2 = a2.getMonsterKind().toMoverKind() != MoverKind.FLYER
+		final boolean fall2 = a2.getMonsterKind().moverKind != MoverKind.FLYER
 				&& level.extras.getMapCellKindAt(c1.x, c1.y) == MapCellKind.CHASM;
 
 		if ((fall1 && a1.isPlayer()) || (fall2 && a2.isPlayer())) {

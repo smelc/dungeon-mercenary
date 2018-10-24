@@ -46,7 +46,7 @@ public class SilLikeFoundry implements Foundry {
 
 		for (WeaponKind wkind : WeaponKind.values()) {
 			if (wkind != WeaponKind.MONSTER_ONLY)
-				kind2Weapon.put(wkind, new WeaponImpl(wkind, getDamage(wkind), getEvasion(wkind), null, false));
+				kind2Weapon.put(wkind, new WeaponImpl(wkind, staticGetDamage(wkind), getEvasion(wkind), null, false));
 		}
 	}
 
@@ -54,6 +54,12 @@ public class SilLikeFoundry implements Foundry {
 	public Armor getArmor(ArmorKind kind, boolean clone) {
 		final Armor result = kind2Armor.get(kind);
 		return clone ? result.deepClone() : result;
+	}
+
+	@Override
+	public IDamage getDamage(WeaponKind wkind) {
+		assert wkind != WeaponKind.MONSTER_ONLY;
+		return kind2Weapon.get(wkind).getDamage();
 	}
 
 	/**
@@ -142,7 +148,7 @@ public class SilLikeFoundry implements Foundry {
 		return Collections.unmodifiableList(result);
 	}
 
-	private static IDamage getDamage(WeaponKind kind) {
+	private static IDamage staticGetDamage(WeaponKind kind) {
 		/* Data mostly taken from Sil */
 
 		int base = -128;
