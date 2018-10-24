@@ -325,7 +325,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			/* Reuse actor */
 			actor = (InventoryBarSlotActor) children.items[childIndex];
 		} else {
-			actor = new InventoryBarSlotActor(game.getPixelsBackend(), tileMachine);
+			actor = new InventoryBarSlotActor(caller.getPixelsBackend(), tileMachine);
 			actor.setPosition(childIndex * getSlotWidth(), 0);
 			if (DEBUG)
 				Global.infoLog(Tags.UI, "Creating " + actor.getClass().getSimpleName() + " at index " + childIndex);
@@ -342,7 +342,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 
 	/** This method may set {@link #phantomPosition} */
 	private void addStackableItems(final int childIndex, Item item, boolean equipped, int count) {
-		final boolean stackItems = game.getScreen().getTitle().stackItemsInInventoryBar();
+		final boolean stackItems = caller.getScreen().getTitle().stackItemsInInventoryBar();
 		if (stackItems) {
 			addItem(childIndex, item, equipped, count);
 		} else {
@@ -460,11 +460,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	private float getSlotHeight() {
-		return game.getCellPixelsHeight() + yoffset;
+		return caller.getCellPixelsHeight() + yoffset;
 	}
 
 	private float getSlotWidth() {
-		return game.getCellPixelsWidth() + xoffset;
+		return caller.getCellPixelsWidth() + xoffset;
 	}
 
 	private float getXBase() {
@@ -522,16 +522,16 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			super.draw(batch, parentAlpha);
 			tileMachine.clear();
 			if (1 < toDraw.count) {
-				final BitmapFont font = game.getSubscriptFont();
+				final BitmapFont font = caller.getSubscriptFont();
 				final String str = String.valueOf(toDraw.count);
 				writeSubscript(batch, font, str, null, Align.bottomRight);
 			}
 			final /* @Nuullable */ Character binding = shortcutsSubscripts == null || toDraw.item == null ? null
 					: shortcutsSubscripts.get(toDraw.item);
 			if (binding != null) {
-				final BitmapFont font = game.getSubscriptFont();
+				final BitmapFont font = caller.getSubscriptFont();
 				final String str = String.valueOf(binding);
-				final HColorCenter<Color> hcc = game.getScreen().getColorCenter();
+				final HColorCenter<Color> hcc = caller.getScreen().getColorCenter();
 				writeSubscript(batch, font, str, hcc.getShortcutColor(), Align.bottomLeft);
 			}
 			if (highlight != null) {
@@ -546,7 +546,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					 * Either an element that is not highlighted or the element to highlight was
 					 * shown already and all next ones should be downlighted.
 					 */
-					final AbstractScreen<?,Color> screen = game.getScreen();
+					final AbstractScreen<?,Color> screen = caller.getScreen();
 					GDXUtils.drawRectangle(batch, screen.getAssetManager().getTexture(TextureKind.PIXMAP),
 							screen.getColorCenter().get(150, 150, 150, 150), getX(), getY(), getSlotWidth(),
 							getSlotHeight());

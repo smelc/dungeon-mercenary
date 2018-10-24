@@ -27,7 +27,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	/** The font with which to draw items */
 	public final BitmapFont itemFont;
 
-	protected final IInventoryPanelCaller game;
+	protected final IInventoryPanelCaller caller;
 
 	protected /* @Nullable */ Item highlight;
 	protected /* @Nullable */ Map<Item, Character> shortcutsSubscripts;
@@ -65,7 +65,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	}
 
 	protected AbstractInventoryPanel(IInventoryPanelCaller game, IAnimate animate) {
-		this.game = game;
+		this.caller = game;
 		this.animate = animate;
 		this.itemFont = game.getScreen().getPanelBuilder().serifFontForCellSize(game.getCellPixelsWidth());
 	}
@@ -132,7 +132,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 
 	protected void clickedItem(/* @Nullable */ Item item) {
 		if (item != null)
-			game.openPanel(item);
+			caller.openPanel(item);
 	}
 
 	/**

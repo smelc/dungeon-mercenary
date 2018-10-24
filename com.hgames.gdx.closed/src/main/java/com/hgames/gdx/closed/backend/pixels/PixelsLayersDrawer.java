@@ -29,7 +29,7 @@ public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 	private final TileMachine tileMachine;
 
 	/**
-	 * @param game
+	 * @param caller
 	 */
 	public PixelsLayersDrawer(HTitle<?> title) {
 		this.tileMachine = new TileMachine(title);

@@ -1,11 +1,13 @@
 package com.hgames.core.item.shield;
 
+import com.hgames.core.Global;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
+import com.hgames.rhogue.Tags;
 
 /**
  * @author smelC
@@ -61,18 +63,9 @@ public class ShieldImpl extends Item.SkeletonWithRunics implements Shield {
 	}
 
 	@Override
-	public float getRangedDefense() {
-		return shieldKind.getRangedDefense();
-	}
-
-	@Override
-	public int getRangedDefensePercent() {
-		return (int) Math.floor(getRangedDefense() * 100);
-	}
-
-	@Override
 	public float getTotalRangedDefense() {
-		final float base = getRangedDefense();
+		Global.errLog(Tags.GAME, "getTotalRangedDefense should not be called");
+		final float base = 0;
 		final float bonus = 0.05f * getVanillaLevel();
 		return base + bonus;
 	}

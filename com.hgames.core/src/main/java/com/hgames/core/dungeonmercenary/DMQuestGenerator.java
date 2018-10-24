@@ -284,6 +284,8 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 			return downwardDepth <= VC_MAX_DEPTH;
 		case VAMPIRE_WEAPON:
 			return true;
+		case WIZARD_LIBRARY:
+			return true;
 		}
 		throw Exceptions.newUnmatchedISE(qk);
 	}

@@ -346,7 +346,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		return result;
 	}
 
-	private void setArmorsAndWeapons(Foundry foundry) {
+	private void setArmorsAndWeapons(@SuppressWarnings("unused") Foundry foundry) {
 		/* To save allocations */
 		final Dices zero = Dices.zero();
 		final Dices oneD2 = Dices.oneD2();

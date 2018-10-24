@@ -13,13 +13,6 @@ public interface Shield extends Item, ItemWithRunics, ArmorOrShield {
 
 	public ShieldKind getShieldKind();
 
-	@Deprecated
-	public float getRangedDefense();
-
-	/** @return {@link #getRangedDefense()} as an integer in base 100. */
-	@Deprecated
-	public int getRangedDefensePercent();
-
 	/**
 	 * @return {@link #getRangedDefense()} + the part coming from the vanilla boost.
 	 */
