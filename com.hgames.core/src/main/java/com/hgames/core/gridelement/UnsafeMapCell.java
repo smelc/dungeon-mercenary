@@ -60,26 +60,20 @@ public class UnsafeMapCell {
 	}
 
 	public static /* @Nullable */ IAnimate getWalker(/* @Nullable */ IMapCell mc) {
-		if (mc == null)
-			return null;
+		if (mc == null) return null;
 		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
+		case CHASM: case FLOOR:
 			final IMapCell.ChasmOrFloor cof = (IMapCell.ChasmOrFloor) mc;
 			return cof.getWalker();
-		case WALL:
-			return null;
+		case WALL: return null;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
 	public static boolean hasBarrel(/* @Nullable */ IMapCell mc) {
-		if (mc == null)
-			return false;
+		if (mc == null) return false;
 		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return false;
+		case CHASM: case WALL: return false;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			return floor.hasAttribute(FloorAttribute.BARREL);

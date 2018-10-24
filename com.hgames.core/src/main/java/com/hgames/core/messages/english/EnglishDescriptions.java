@@ -1103,6 +1103,8 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 		case FALCHION:
 			buf.append(" is a curved sword, that is usually wielded by warriors of southern tribes.", null);
 			break;
+		case LANCE:
+			throw Utils.newImplementMeISE();
 		case BOW:
 		case LONG_BOW:
 		case CANON:

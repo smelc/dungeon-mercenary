@@ -156,9 +156,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		final IRNG stable = game.getStableRNG();
 		final IMessages msgs = game.getMessages();
 
-		final /* @Nullable */ ContactSpecialAttackSolver<I, T> special = game.getTitle().useSpecialAttacks()
-				? getSpecialSolver()
-				: null;
+		final /* @Nullable */ ContactSpecialAttackSolver<I, T> special = getSpecialSolver();
+		assert special == null || game.getTitle().useSpecialAttacks();
 
 		final boolean autoHits;
 		final boolean hits;

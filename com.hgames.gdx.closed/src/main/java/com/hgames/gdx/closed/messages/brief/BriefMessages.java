@@ -1299,19 +1299,9 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String presentWeaponKind(WeaponKind wkind) {
 		switch (wkind) {
-		case BATTLE_AXE:
-		case BOW:
-		case CANON:
-		case CROSSBOW:
-		case DAGGER:
-		case FALCHION:
-		case GREAT_AXE:
-		case BATTLE_HAMMER:
-		case LONG_BOW:
-		case MONSTER_ONLY:
-		case MUSKET:
-		case SWORD:
-		case WARHAMMER:
+		case BATTLE_AXE: case BATTLE_HAMMER: case BOW: case CANON: case CROSSBOW: case DAGGER:
+		case FALCHION: case GREAT_AXE: case LANCE: case LONG_BOW: case MONSTER_ONLY: case MUSKET:
+		case SWORD: case WARHAMMER:
 			return bundle.get("weapon_kind_" + wkind.name());
 		}
 		throw Exceptions.newUnmatchedISE(wkind);
@@ -1320,12 +1310,9 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String presentWeaponOrShieldActionKind(WeaponOrShieldActionKind wak, boolean weaponOrShield) {
 		switch (wak) {
-		case DROP:
-			return bundle.get("Drop");
-		case UNEQUIP:
-			return bundle.get("Unequip");
-		case WIELD:
-			return bundle.get(weaponOrShield ? "Wield" : "Equip");
+		case DROP:    return bundle.get("Drop");
+		case UNEQUIP: return bundle.get("Unequip");
+		case WIELD:   return bundle.get(weaponOrShield ? "Wield" : "Equip");
 		}
 		throw Utils.newUnmatchedISE(wak);
 	}

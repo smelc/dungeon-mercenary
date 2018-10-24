@@ -339,8 +339,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			eventHandler.postPlacement(game, a1, c2, false);
 
 			/* If stuff is added here, Game::tryMove case CAN_GO must be completed too */
-			game.pickItemOrTriggerTrapIfAny(level, a2, c1, false);
-			game.pickItemOrTriggerTrapIfAny(level, a1, c2, false);
+			game.pickItemOrTriggerTrapIfAny(level, a2, c1);
+			game.pickItemOrTriggerTrapIfAny(level, a1, c2);
 
 			return true;
 		} finally {

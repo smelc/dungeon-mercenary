@@ -458,36 +458,28 @@ public class TileMachine implements ITileMachine {
 
 	private static Tile getWeaponTile(Weapon weapon) {
 		switch (weapon.getWeaponKind()) {
-		case BATTLE_AXE:
-			return Tile.WEAPON_BATTLE_AXE;
-		case BOW:
-			return Tile.WEAPON_BOW;
+		case BATTLE_AXE: return Tile.WEAPON_BATTLE_AXE;
+		case BOW: return Tile.WEAPON_BOW;
 		case CANON:
-			// (MISSING-TILE)
+			// (MISSING-TILE) but harmless (should not be shown)
 			return Tile.BALL_RED;
 		case CROSSBOW:
-			// (MISSING-TILE)
+			// (MISSING-TILE) but harmless (should not be shown)
 			return Tile.WEAPON_CROSSBOW;
-		case DAGGER:
-			return Tile.WEAPON_DAGGER;
-		case FALCHION:
-			return Tile.WEAPON_FALCHION;
-		case GREAT_AXE:
-			return Tile.WEAPON_GREAT_AXE;
-		case BATTLE_HAMMER:
-			return Tile.WEAPON_HAMMER;
-		case LONG_BOW:
-			return Tile.WEAPON_BOW_FANCIER;
+		case DAGGER: return Tile.WEAPON_DAGGER;
+		case FALCHION: return Tile.WEAPON_FALCHION;
+		case GREAT_AXE: return Tile.WEAPON_GREAT_AXE;
+		case BATTLE_HAMMER: return Tile.WEAPON_HAMMER;
+		case LANCE: return Tile.WEAPON_LANCE;
+		case LONG_BOW: return Tile.WEAPON_BOW_FANCIER;
 		case MONSTER_ONLY:
 			// (MISSING-TILE) but harmless (should not be shown)
 			return Tile.BALL_RED;
 		case MUSKET:
-			// (MISSING-TILE)
+			// (MISSING-TILE) but harmless (should not be shown)
 			return Tile.WEAPON_CROSSBOW_METAL;
-		case SWORD:
-			return Tile.WEAPON_SWORD;
-		case WARHAMMER:
-			return Tile.WEAPON_WARHAMMER;
+		case SWORD:     return Tile.WEAPON_SWORD;
+		case WARHAMMER: return Tile.WEAPON_WARHAMMER;
 		}
 		throw Exceptions.newUnmatchedISE(weapon.getWeaponKind());
 	}

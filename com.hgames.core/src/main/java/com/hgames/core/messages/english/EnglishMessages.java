@@ -929,6 +929,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			else {
 				switch (w.getWeaponKind()) {
 				case BOW:
+				case LANCE:
 				case LONG_BOW:
 				case CROSSBOW:
 				case MUSKET:
@@ -1866,36 +1867,8 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String presentWeaponKind(Weapon.WeaponKind wkind) {
-		switch (wkind) {
-		case BATTLE_AXE:
-			return "small axe";
-		case BOW:
-			return "bow";
-		case LONG_BOW:
-			return "long bow";
-		case CANON:
-			return "canon";
-		case CROSSBOW:
-			return "crossbow";
-		case DAGGER:
-			return "dagger";
-		case FALCHION:
-			return "falchion";
-		case GREAT_AXE:
-			return "great axe";
-		case BATTLE_HAMMER:
-			return "hammer";
-		case MUSKET:
-			return "musket";
-		case WARHAMMER:
-			return "warhammer";
-		case MONSTER_ONLY:
-			return "weird weapon";
-		case SWORD:
-			return "sword";
-		}
-		throw Utils.newUnmatchedISE(wkind);
+	public final String presentWeaponKind(Weapon.WeaponKind wkind) {
+		return briefs.presentWeaponKind(wkind);
 	}
 
 	@Override
@@ -3926,27 +3899,18 @@ public final class EnglishMessages extends MessagesSkeleton {
 			final Weapon w = (Weapon) item;
 			final WeaponKind wk = w.getWeaponKind();
 			switch (wk) {
-			case BOW:
-				return "You strap your bow on your back.";
-			case LONG_BOW:
-				return "You strap your long bow on your back.";
-			case CANON:
-				return "You strap your canon on your back.";
-			case CROSSBOW:
-				return "You strap your crossbow on your lap.";
-			case DAGGER:
-				return "You put your dagger in its sheath.";
-			case SWORD:
-				return "You put your sword in its scabbard.";
-			case FALCHION:
-				return "You put your falchion in its sheath.";
-			case MUSKET:
-				return "You strap your musket on your back.";
-			case BATTLE_AXE:
-			case GREAT_AXE:
+			case BOW:      return "You strap your bow on your back.";
+			case LONG_BOW: return "You strap your long bow on your back.";
+			case CANON:    return "You strap your canon on your back.";
+			case CROSSBOW: return "You strap your crossbow on your lap.";
+			case DAGGER:   return "You put your dagger in its sheath.";
+			case SWORD:    return "You put your sword in its scabbard.";
+			case FALCHION: return "You put your falchion in its sheath.";
+			case LANCE:    return "You strap your lance on your back.";
+			case MUSKET:   return "You strap your musket on your back.";
+			case BATTLE_AXE: case GREAT_AXE:
 				return "You put your " + en_presentItemUsingType(w) + " on you back.";
-			case BATTLE_HAMMER:
-			case WARHAMMER:
+			case BATTLE_HAMMER: case WARHAMMER:
 				return "You strap your " + en_presentItemUsingType(w) + " to your side.";
 			case MONSTER_ONLY:
 				/* Should not happen */

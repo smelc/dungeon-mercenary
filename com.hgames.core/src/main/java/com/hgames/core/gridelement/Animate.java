@@ -17,6 +17,7 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.lighting.LightSourceKind;
 import com.hgames.core.monster.AI;
@@ -262,7 +263,11 @@ public final class Animate implements IAnimate {
 			}
 		}
 
-		return rangedAttacksArity == 0 ? 1 : Math.max(1, rangedAttacksDistanceSum / rangedAttacksArity);
+		final boolean lance = (w1 != null && w1.getWeaponKind() == WeaponKind.LANCE) ||
+							  (w2 != null && w2.getWeaponKind() == WeaponKind.LANCE);
+
+		if (rangedAttacksArity == 0) return 1;
+		else return Math.max(1, rangedAttacksDistanceSum / rangedAttacksArity);
 	}
 
 	@Override

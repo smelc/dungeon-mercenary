@@ -18,6 +18,8 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
@@ -350,6 +352,16 @@ public class Animates {
 				ae.setHealth(Math.min(fh, h + regen));
 		}
 		return change;
+	}
+
+	public static boolean wieldsLance(IAnimate animate) {
+		if (animate == null) return false;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null) return false;
+		final Weapon w1 = inventory.getFirstWieldedWeapon();
+		if (w1 != null && w1.getWeaponKind() == WeaponKind.LANCE) return true;
+		final Weapon w2 = inventory.getSecondWieldedWeapon();
+		return w2 != null && w2.getWeaponKind() == WeaponKind.LANCE;
 	}
 
 }

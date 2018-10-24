@@ -67,30 +67,19 @@ public class BrogueLikeWeapons {
 
 	public static /* @Nullable */ Weapon getFreshClone(WeaponKind k) {
 		switch (k) {
-		case BATTLE_AXE:
-			return AXE.deepClone();
-		case BOW:
-			return BOW.deepClone();
-		case LONG_BOW:
-			return LONG_BOW.deepClone();
-		case CANON:
-			return CANON.deepClone();
-		case CROSSBOW:
-			return CROSSBOW.deepClone();
-		case DAGGER:
-			return DAGGER.deepClone();
-		case FALCHION:
-			return FALCHION.deepClone();
-		case GREAT_AXE:
-			return GREAT_AXE.deepClone();
-		case BATTLE_HAMMER:
-			return HAMMER.deepClone();
-		case MUSKET:
-			return MUSKET.deepClone();
-		case SWORD:
-			return SWORD.deepClone();
-		case WARHAMMER:
-			return WARHAMMER.deepClone();
+		case BATTLE_AXE: return AXE.deepClone();
+		case BOW: return BOW.deepClone();
+		case LONG_BOW: return LONG_BOW.deepClone();
+		case CANON: return CANON.deepClone();
+		case CROSSBOW: return CROSSBOW.deepClone();
+		case DAGGER: return DAGGER.deepClone();
+		case FALCHION: return FALCHION.deepClone();
+		case GREAT_AXE: return GREAT_AXE.deepClone();
+		case BATTLE_HAMMER: return HAMMER.deepClone();
+		case MUSKET: return MUSKET.deepClone();
+		case SWORD: return SWORD.deepClone();
+		case WARHAMMER: return WARHAMMER.deepClone();
+		case LANCE:
 		case MONSTER_ONLY:
 			Global.errLog(Tags.GAME, "Cannot obtain a " + k + " weapon");
 			return null;

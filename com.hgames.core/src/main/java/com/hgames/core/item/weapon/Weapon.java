@@ -99,6 +99,8 @@ public interface Weapon extends Item, ItemWithRunics {
 		GREAT_AXE,
 		/** A one-handed hammer */
 		BATTLE_HAMMER,
+		/** Can hit one cell far away */
+		LANCE,
 		/** The weapon of most monsters */
 		MONSTER_ONLY,
 		/** A ranged black powder weapon */
@@ -111,6 +113,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public boolean canBurn() {
 			switch (this) {
 			case BOW:
+			case LANCE:
 			case LONG_BOW:
 				return true;
 			case BATTLE_AXE:
@@ -134,6 +137,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case BOW:
 			case CROSSBOW:
 			case DAGGER:
+			case LANCE:
 			case SWORD:
 			case FALCHION:
 				return ItemCategory.LIGHT;
@@ -149,12 +153,6 @@ public interface Weapon extends Item, ItemWithRunics {
 				return ItemCategory.HEAVY;
 			}
 			throw Utils.newUnmatchedISE(this);
-		}
-
-		/** @return The preferred distance to use this weapon. */
-		public int getPreferredDistance() {
-			final RangedWeaponKind rwk = toRangedWeaponKind();
-			return rwk == null ? 1 : rwk.getMaxDistance();
 		}
 
 		public int getRunicsLikeliness() {
@@ -174,8 +172,9 @@ public interface Weapon extends Item, ItemWithRunics {
 			case CANON:
 			case MONSTER_ONLY:
 				return 0;
-			case SWORD:
 			case FALCHION:
+			case LANCE:
+			case SWORD:
 				return 50;
 			}
 			throw Utils.newUnmatchedISE(this);
@@ -198,6 +197,7 @@ public interface Weapon extends Item, ItemWithRunics {
 			case WARHAMMER:
 				return true;
 			case BOW:
+			case LANCE:
 			case LONG_BOW:
 			case CROSSBOW:
 			case MONSTER_ONLY:
@@ -214,6 +214,7 @@ public interface Weapon extends Item, ItemWithRunics {
 		public boolean isTwoHanded() {
 			switch (this) {
 			case BOW:
+			case LANCE:
 			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
@@ -232,12 +233,14 @@ public interface Weapon extends Item, ItemWithRunics {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		@Deprecated
 		public boolean shouldBeDescribedOnMonsters() {
 			switch (this) {
 			case MONSTER_ONLY:
 				return false;
 			case BATTLE_AXE:
 			case BOW:
+			case LANCE:
 			case LONG_BOW:
 			case CANON:
 			case CROSSBOW:
@@ -256,24 +259,13 @@ public interface Weapon extends Item, ItemWithRunics {
 		/** @return The corresponding {@link RangedWeaponKind} or null */
 		public /* @Nullable */ RangedWeaponKind toRangedWeaponKind() {
 			switch (this) {
-			case BOW:
-				return RangedWeaponKind.BOW;
-			case LONG_BOW:
-				return RangedWeaponKind.LONG_BOW;
-			case CANON:
-				return RangedWeaponKind.CANON;
-			case CROSSBOW:
-				return RangedWeaponKind.CROSSBOW;
-			case MUSKET:
-				return RangedWeaponKind.MUSKET;
-			case BATTLE_AXE:
-			case DAGGER:
-			case FALCHION:
-			case GREAT_AXE:
-			case BATTLE_HAMMER:
-			case MONSTER_ONLY:
-			case SWORD:
-			case WARHAMMER:
+			case BOW:      return RangedWeaponKind.BOW;
+			case LONG_BOW: return RangedWeaponKind.LONG_BOW;
+			case CANON:    return RangedWeaponKind.CANON;
+			case CROSSBOW: return RangedWeaponKind.CROSSBOW;
+			case MUSKET:   return RangedWeaponKind.MUSKET;
+			case BATTLE_AXE: case BATTLE_HAMMER: case DAGGER: case FALCHION: case GREAT_AXE:
+			case LANCE: case MONSTER_ONLY: case SWORD: case WARHAMMER:
 				return null;
 			}
 			throw Exceptions.newUnmatchedISE(this);
@@ -282,23 +274,12 @@ public interface Weapon extends Item, ItemWithRunics {
 		/** @return The corresponding {@link SpecialAttackKind} or null */
 		public /* @Nullable */ SpecialAttackKind toSpecialAttackKind() {
 			switch (this) {
-			case BATTLE_AXE:
-				return SpecialAttackKind.AXE;
-			case DAGGER:
-				return SpecialAttackKind.DAGGER;
-			case FALCHION:
-				return SpecialAttackKind.FALCHION;
-			case SWORD:
-				return SpecialAttackKind.SWORD;
-			case BOW:
-			case LONG_BOW:
-			case CANON:
-			case CROSSBOW:
-			case GREAT_AXE:
-			case BATTLE_HAMMER:
-			case MONSTER_ONLY:
-			case MUSKET:
-			case WARHAMMER:
+			case BATTLE_AXE: return SpecialAttackKind.AXE;
+			case DAGGER:     return SpecialAttackKind.DAGGER;
+			case FALCHION:   return SpecialAttackKind.FALCHION;
+			case SWORD:      return SpecialAttackKind.SWORD;
+			case BATTLE_HAMMER: case BOW: case LONG_BOW: case CANON: case CROSSBOW: case GREAT_AXE:
+			case LANCE: case MONSTER_ONLY: case MUSKET: case WARHAMMER:
 				return null;
 			}
 			throw Exceptions.newUnmatchedISE(this);

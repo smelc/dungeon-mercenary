@@ -30,10 +30,12 @@ import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.gridelement.floor.Trap;
 import com.hgames.core.item.Item;
@@ -611,8 +613,23 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			@SuppressWarnings("unchecked")
 			final Level<I, T> current = (Level<I, T>) element.getLevel();
 			/* If stuff is added here, GameMoveService::swap must be completed too */
-			pickItemOrTriggerTrapIfAny(current, element, dest, dry);
-			openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest, dry);
+			if (!dry) {
+				pickItemOrTriggerTrapIfAny(current, element, dest);
+				openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest);
+			}
+			if (!dry && Animates.wieldsLance(element)) {
+				/* Handle lance */
+				final Coord enemyPosition = dest.translate(d);
+				final IMapCell enemyCell = current.getMapCellAt(enemyPosition);
+				final IAnimate enemy = UnsafeMapCell.getWalker(enemyCell);
+				if (enemy != null && enemy.getTeam().adversaries(element.getTeam())) {
+					/* It fires */
+					final ContactAttackSolver<I, T> solver =
+							new ContactAttackSolver<I, T>(this, element, enemy, null);
+					solver.solve(); resolve(solver, false);
+					return TryMoveResult.CONSUMED;
+				}
+			}
 			/* Do the move */
 			final Coord src = element.toCoord();
 			final boolean pullOrPush = cgmr.pullOrPush != null && !cgmr.pullOrPush.isEmpty();
@@ -644,10 +661,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				 * opponent (which ContactAttackSolver needs).
 				 */
 				final IAttackSolver<I, T> cac = SwordSpecialAttackSolver.build(this, element, d, moption);
-				if (cac != null) {
-					cac.solve();
-					resolve(cac, false);
-				}
+				if (cac != null) { cac.solve(); resolve(cac, false); }
 			}
 			return TryMoveResult.CONSUMED;
 		}
@@ -680,9 +694,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 * @param coord
 	 *            Where to pick up/trigger
 	 */
-	void pickItemOrTriggerTrapIfAny(Level<I, T> level, IAnimate animate, Coord coord, boolean dry) {
-		if (dry)
-			return;
+	void pickItemOrTriggerTrapIfAny(Level<I, T> level, IAnimate animate, Coord coord) {
 		final IMapCell mc = level.getMapCellAt(coord);
 		Item item = null;
 		Trap trap = null;
@@ -843,27 +855,23 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 	 *            yet)
 	 * @param dry
 	 */
-	private void openLockedDoorIfAny(Level<I, T> current, IMapCell mc, IAnimate element, Coord coord, boolean dry) {
+	private void openLockedDoorIfAny(Level<I, T> current, IMapCell mc, IAnimate element, Coord coord) {
 		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			return;
+		case CHASM: case WALL: return;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (!floor.hasKeyForLockedDoor(element.getInventory()))
 				return;
-			if (!dry) {
-				final IDoor door = floor.getDoor();
-				final Key<?> key = door.getKey();
-				element.getInventory().removeNonStackable(key);
-				assert current.equals(element.getLevel());
-				if (current.getFovService().visibleByPlayersFOV(element.toCoord()))
-					getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
-				/* Unlock the door */
-				door.setKey(null);
-				current.getEventHandler().unlocked(this, element, coord, door);
-				current.fillBGColor(DungeonSymbol.DOOR, coord.x, coord.y, floor, stable, colorCenter.getLevelColors());
-			}
+			final IDoor door = floor.getDoor();
+			final Key<?> key = door.getKey();
+			element.getInventory().removeNonStackable(key);
+			assert current.equals(element.getLevel());
+			if (current.getFovService().visibleByPlayersFOV(element.toCoord()))
+				getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
+			/* Unlock the door */
+			door.setKey(null);
+			current.getEventHandler().unlocked(this, element, coord, door);
+			current.fillBGColor(DungeonSymbol.DOOR, coord.x, coord.y, floor, stable, colorCenter.getLevelColors());
 			return;
 		}
 		throw Utils.newUnmatchedMapCellKind(mc);

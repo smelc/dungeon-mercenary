@@ -36,7 +36,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 	 */
 	protected final boolean root;
 
-	private final ContactSpecialAttackSolver<I, T> special;
+	private final /*@Nullable*/ ContactSpecialAttackSolver<I, T> special;
 
 	/**
 	 * A fresh solver.
@@ -56,7 +56,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		assert attacker.getLevel() == attacked.getLevel();
 		this.moption = moption;
 		this.root = root;
-		this.special = new ContactSpecialAttackSolver<I, T>(this);
+		this.special = game.getTitle().useSpecialAttacks() ? new ContactSpecialAttackSolver<I, T>(this) : null;
 		this.doFirstHand = doFirstHand;
 		this.doSecondHand = doSecondHand;
 	}
@@ -121,6 +121,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		case DAGGER:
 		case FALCHION:
 		case BATTLE_HAMMER:
+		case LANCE:
 		case MONSTER_ONLY:
 		case MUSKET:
 		case SWORD:

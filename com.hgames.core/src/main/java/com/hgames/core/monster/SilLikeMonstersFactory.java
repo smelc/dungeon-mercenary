@@ -74,19 +74,14 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		SpellBook spellBook = null;
 
 		switch (mkind) {
-		case DRAGON_BLACK:
-		case DRAGON_GOLD:
-		case DRAGON_GREEN:
-		case DRAGON_BLUE:
-		case DRAGON_RED:
+		case DRAGON_BLACK: case DRAGON_GOLD: case DRAGON_GREEN: case DRAGON_BLUE: case DRAGON_RED:
 			attack = 20;
 			evasion = 20;
 			health = OGRE_HEALTH + TROLL_HEALTH;
 			race = IRace.DRAGON;
 			spellBook = SpellBook.createDragonSpellBook(mkind.toDragonColor(), false);
 			break;
-		case DRAGON_BLUE_BABY:
-		case DRAGON_GREEN_BABY:
+		case DRAGON_BLUE_BABY: case DRAGON_GREEN_BABY:
 			attack = 5;
 			evasion = 5;
 			health = 20;
