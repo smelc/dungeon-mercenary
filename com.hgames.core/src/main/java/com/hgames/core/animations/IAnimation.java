@@ -367,10 +367,8 @@ public interface IAnimation {
 		/** Some callers uses the null filtering! Do not change it. */
 		public static /* @Nullable */ IAnimation create(/* @Nullable */ IAnimation first,
 				/* @Nullable */ IAnimation second) {
-			if (first == null)
-				return second;
-			if (second == null)
-				return first;
+			if (first == null) return second;
+			if (second == null) return first;
 			final List<IAnimation> list = new ArrayList<IAnimation>(2);
 			list.add(first);
 			list.add(second);
@@ -380,12 +378,19 @@ public interface IAnimation {
 		public static IAnimation create(/* @Nullable */ IAnimation first, /* @Nullable */ IAnimation second,
 				/* @Nullable */ IAnimation thd) {
 			final List<IAnimation> list = new ArrayList<IAnimation>(3);
-			if (first != null)
-				list.add(first);
-			if (second != null)
-				list.add(second);
-			if (thd != null)
-				list.add(thd);
+			if (first != null)  list.add(first);
+			if (second != null) list.add(second);
+			if (thd != null)    list.add(thd);
+			return create(list);
+		}
+
+		public static IAnimation create(/* @Nullable */ IAnimation first, /* @Nullable */ IAnimation second,
+				/* @Nullable */ IAnimation thd, /*@Nullable*/ IAnimation fth) {
+			final List<IAnimation> list = new ArrayList<IAnimation>(4);
+			if (first != null)  list.add(first);
+			if (second != null) list.add(second);
+			if (thd != null)    list.add(thd);
+			if (fth != null)    list.add(fth);
 			return create(list);
 		}
 
@@ -768,6 +773,11 @@ public interface IAnimation {
 		}
 
 		public Tint copyWith(StandaloneTileMachine otherMachine) {
+			return new Tint(this.level, this.duration, this.target, this.tint, otherMachine, this.filterWalls);
+		}
+
+		public Tint copyWith(Tile tile) {
+			final StandaloneTileMachine otherMachine = machine.copyWith(tile);
 			return new Tint(this.level, this.duration, this.target, this.tint, otherMachine, this.filterWalls);
 		}
 

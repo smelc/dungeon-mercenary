@@ -41,6 +41,7 @@ public class TileMachine implements ITileMachine {
 
 	protected final HTitle<?> title;
 
+	public float rotation;
 	private TileStack current;
 
 	public TileMachine(HTitle<?> title) {
@@ -470,7 +471,7 @@ public class TileMachine implements ITileMachine {
 		case FALCHION: return Tile.WEAPON_FALCHION;
 		case GREAT_AXE: return Tile.WEAPON_GREAT_AXE;
 		case BATTLE_HAMMER: return Tile.WEAPON_HAMMER;
-		case SPEAR: return Tile.WEAPON_LANCE;
+		case SPEAR: return Tile.WEAPON_SPEAR;
 		case LONG_BOW: return Tile.WEAPON_BOW_FANCIER;
 		case MONSTER_ONLY:
 			// (MISSING-TILE) but harmless (should not be shown)

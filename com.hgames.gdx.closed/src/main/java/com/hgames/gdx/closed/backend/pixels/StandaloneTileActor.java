@@ -26,6 +26,7 @@ public class StandaloneTileActor extends Actor {
 	public StandaloneTileActor(IPixelsBackend pixelsMapBackend, StandaloneTileMachine tileMachine) {
 		this.pixelsBackend = pixelsMapBackend;
 		this.tileMachine = tileMachine;
+		setRotation(tileMachine.rotation); // setOrigin(Align.center);
 	}
 
 	/**
@@ -37,6 +38,7 @@ public class StandaloneTileActor extends Actor {
 	public StandaloneTileActor(HTitle<?> title, IPixelsBackend pixelsMapBackend, Tile tile) {
 		this.pixelsBackend = pixelsMapBackend;
 		this.tileMachine = StandaloneTileMachine.create(title, tile);
+		assert tileMachine.rotation == 0;
 	}
 
 	@Override

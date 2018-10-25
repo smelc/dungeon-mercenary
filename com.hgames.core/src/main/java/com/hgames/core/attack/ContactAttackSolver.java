@@ -1,6 +1,9 @@
 package com.hgames.core.attack;
 
 import com.hgames.core.Utils;
+import com.hgames.core.animations.IAnimation;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Attributes;
@@ -11,6 +14,8 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.move.MoveOption;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
@@ -74,15 +79,15 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		}
 
 		/* Test adjacency, in case pushed by force */
+		final Weapon sndw = getSecondWeapon(attacker);
+		final boolean sndspear = sndw != null && sndw.getWeaponKind() == WeaponKind.SPEAR;
 		/* Test deadness, in case it got killed by the first attack */
-		if (doSecondHand && attacked.toCoord().isAdjacent(attacker.toCoord()) && !attacked.isDead()) {
-			final Weapon weapon = getSecondWeapon(attacker);
-			if (weapon != null) {
-				final boolean sndHit = hits(weapon, false);
-				if (sndHit) {
-					dealDamage(weapon, true);
-					nbHits++;
-				}
+		if (doSecondHand && !attacked.isDead() && sndw != null &&
+				(attacked.toCoord().isAdjacent(attacker.toCoord()) || sndspear)) {
+			final boolean sndHit = hits(sndw, false);
+			if (sndHit) {
+				dealDamage(sndw, true);
+				nbHits++;
 			}
 		}
 
@@ -93,43 +98,63 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 
 		addPlayerDeathInfoIfAny();
 
-		if (doFirstHand)
-			solveAxeSwing(true);
-		if (doSecondHand)
-			solveAxeSwing(false);
+		if (doFirstHand) solveAxeSwing(true);
+		if (doSecondHand) solveAxeSwing(false);
 	}
 
+	@Override protected ContactSpecialAttackSolver<I, T> getSpecialSolver() { return special; }
+
 	@Override
-	protected ContactSpecialAttackSolver<I, T> getSpecialSolver() {
-		return special;
+	protected boolean hits(Weapon weapon, boolean first) {
+		final boolean result = super.hits(weapon, first);
+		if (weapon != null && weapon.getWeaponKind() == WeaponKind.SPEAR) {
+			/* Add spear animation, if applicable */
+			final Coord src = attacker.toCoord();
+			final Coord dest = attacked.toCoord();
+			if (src != null && dest != null && attacker.hasLevel() && !src.isAdjacent(dest)) {
+				final Direction dir = Direction.toGoTo(src, dest);
+				final Coord middle = src.translate(dir);
+				final Level<?, ?> level = attacker.getLevel();
+				final IColor c = Colors.WHITE;
+				final IAnimation anim;
+				final Boolean filterWalls = Boolean.FALSE;
+				if (game.isBackendAsciiOrPixels()) {
+					final IAnimation.Tint fst = new IAnimation.Tint(level, middle, c, filterWalls);
+					final IAnimation.Tint snd = new IAnimation.Tint(level, dest, c, filterWalls);
+					anim = IAnimation.Sequence.create(fst, snd);
+							
+				} else {
+					final float rotation = -((float) Coord.degrees(src, dest) - 90);
+					final StandaloneTileMachine machine = StandaloneTileMachine.create(game.getTitle(),
+							Tile.ANIMATION_SPEAR_0);
+					machine.rotation = rotation;
+					final IAnimation.Tint fst = new IAnimation.Tint(level,
+							IAnimation.AtomicAnimation.FRAME_DURATION / 2f, middle, c, machine, filterWalls);
+					anim = IAnimation.Sequence.create(fst,
+							fst.copyWith(Tile.ANIMATION_SPEAR_1),
+							fst.copyWith(Tile.ANIMATION_SPEAR_2),
+							fst.copyWith(Tile.ANIMATION_SPEAR_3));
+				}
+				game.getAnimationsPerformer().enqueueAnimation(anim);
+			}
+		}
+		return result;
 	}
 
 	private void solveAxeSwing(boolean firstHand) {
-		if (!root)
-			/* Avoids infinite recursion */
-			return;
+		if (!root) /* Avoids infinite recursion */ return;
 
 		final Weapon w = firstHand ? getFirstWeapon(attacker) : getSecondWeapon(attacker);
 		if (w == null)
 			return;
 
 		switch (w.getWeaponKind()) {
-		case BOW:
-		case LONG_BOW:
-		case CANON:
-		case CROSSBOW:
-		case DAGGER:
-		case FALCHION:
-		case BATTLE_HAMMER:
-		case SPEAR:
-		case MONSTER_ONLY:
-		case MUSKET:
-		case SWORD:
+		case BOW: case LONG_BOW: case CANON: case CROSSBOW: case DAGGER: case FALCHION:
+		case BATTLE_HAMMER: case SPEAR: case MONSTER_ONLY: case MUSKET: case SWORD:
 		case WARHAMMER:
 			/* Not an axe */
 			return;
-		case BATTLE_AXE:
-		case GREAT_AXE:
+		case BATTLE_AXE: case GREAT_AXE:
 			break;
 		}
 
@@ -193,5 +218,4 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 			return true;
 		return false;
 	}
-
 }

@@ -5,7 +5,7 @@ import com.hgames.core.title.HTitle;
 /**
  * @author smelC
  */
-public class StandaloneTileMachine extends TileMachine {
+public final class StandaloneTileMachine extends TileMachine {
 
 	private final TileStack stack;
 
@@ -25,6 +25,13 @@ public class StandaloneTileMachine extends TileMachine {
 
 	public TileStack getStack() {
 		return stack;
+	}
+
+	public StandaloneTileMachine copyWith(Tile tile) {
+		final StandaloneTileMachine result = new StandaloneTileMachine(title);
+		result.rotation = this.rotation;
+		result.push(tile);
+		return result;
 	}
 
 	public static StandaloneTileMachine create(HTitle<?> title, Tile tile) {

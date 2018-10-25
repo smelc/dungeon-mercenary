@@ -546,13 +546,6 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 	 * @param forceLevel
 	 * @return The distance to which a monster can be pushed back by force.
 	 */
-	public static int getForceFlyingDistance(HTitle<?> title, int forceLevel) {
-		switch (title.getKind()) {
-		case DM:
-			return forceLevel;
-		case RVE:
-			return forceLevel * 2;
-		}
-		throw Utils.newUnmatchedTitle(title);
-	}
+	public static int getForceFlyingDistance(@SuppressWarnings("unused") HTitle<?> title, int forceLevel)
+		{ return forceLevel; }
 }
