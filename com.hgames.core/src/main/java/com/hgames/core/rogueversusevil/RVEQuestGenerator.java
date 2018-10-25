@@ -104,6 +104,15 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 			}
 			throw Utils.newUnmatchedISE(depth_.toDungeonKind());
 		}
+		case PRIESTS_INVOKING: {
+			switch (depth_.toDungeonKind()) {
+			case KOBOLDS: return 1; // return grandMix.contains(qk) ? 0 : /* 33% */ 3;
+			case EVIL: case GOBLINS: case OGRES_N_TROLLS: case ORCS:
+			case RATS: case UNDEAD_EASY: case UNDEAD_HARD:
+				return 0;
+			default: return 0;
+			}
+		}
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:

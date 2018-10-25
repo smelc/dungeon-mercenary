@@ -7,6 +7,7 @@ import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.dogsinaroom.DogsInARoomCreator;
 import com.hgames.core.level.specialroom.invokecell.InvokeCellRoomCreator;
+import com.hgames.core.level.specialroom.priestsinvoking.PriestsInvokingRoomCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.statues.CrackingStatueRoomCreator;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
@@ -35,6 +36,7 @@ public enum SpecialRoomKind {
 	DOGS_IN_A_ROOM,
 	/** Cell that invokes a monster when stepped upon */
 	INVOKE_EVIL_CELL,
+	PRIESTS_INVOKING,
 	/** Room decorated like a library and a kobold wizard shows up after entering it */
 	WIZARD_LIBRARY,
 	TREASURE_CHOICE_ROOM, PRISONER_ROOM,
@@ -44,12 +46,9 @@ public enum SpecialRoomKind {
 	public <I extends ILevelIdentifier, T> /* @Nullable */ SpecialRoomCreator<I, T> toSpecialRoomCreator(HTitle<I> title,
 			QuestKind quest, I depth) {
 		switch (this) {
-		case ASSASSIN_CORRIDOR:
-			return new AssassinCorridorCreator<I, T>();
-		case CRACKING_STATUE:
-			return CrackingStatueRoomCreator.<I, T>create(quest);
-		case CLOSING_ROOM_TRAP:
-			return new ClosingRoomTrapCreator<I, T>();
+		case ASSASSIN_CORRIDOR: return new AssassinCorridorCreator<I, T>();
+		case CRACKING_STATUE: return CrackingStatueRoomCreator.<I, T>create(quest);
+		case CLOSING_ROOM_TRAP: return new ClosingRoomTrapCreator<I, T>();
 		case DEFENDED_REWARD:
 			switch (title.getKind()) {
 			case DM:
@@ -58,20 +57,14 @@ public enum SpecialRoomKind {
 				return new DefendedRewardCreator<I, T>();
 			}
 			throw Utils.newUnmatchedTitle(title);
-		case DOGS_IN_A_ROOM:
-			return new DogsInARoomCreator<I, T>();
-		case INVOKE_EVIL_CELL:
-			return new InvokeCellRoomCreator<I, T>();
-		case PRISONER_ROOM:
-			return new PrisonerRoomCreator<I, T>();
-		case STATUES_GUARDED_WEAPON:
-			return StatuesGuardedItemCreator.<I, T>create(quest);
-		case TREASURE_CHOICE_ROOM:
-			return new TreasureChoiceRoomCreator<I, T>();
-		case VAMPIRE_CROSS:
-			return new VampireCrossRoomCreator<I, T>();
-		case WIZARD_LIBRARY:
-			return new WizardLibraryRoomCreator<I, T>();
+		case DOGS_IN_A_ROOM: return new DogsInARoomCreator<I, T>();
+		case INVOKE_EVIL_CELL: return new InvokeCellRoomCreator<I, T>();
+		case PRIESTS_INVOKING: return new PriestsInvokingRoomCreator<I, T>();
+		case PRISONER_ROOM: return new PrisonerRoomCreator<I, T>();
+		case STATUES_GUARDED_WEAPON: return StatuesGuardedItemCreator.<I, T>create(quest);
+		case TREASURE_CHOICE_ROOM: return new TreasureChoiceRoomCreator<I, T>();
+		case VAMPIRE_CROSS: return new VampireCrossRoomCreator<I, T>();
+		case WIZARD_LIBRARY: return new WizardLibraryRoomCreator<I, T>();
 		}
 		throw Exceptions.newUnmatchedISE(this);
 	}
@@ -87,16 +80,10 @@ public enum SpecialRoomKind {
 		switch (this) {
 		case PRISONER_ROOM:
 			return true;
-		case ASSASSIN_CORRIDOR:
-		case CLOSING_ROOM_TRAP:
-		case CRACKING_STATUE:
-		case DEFENDED_REWARD:
-		case DOGS_IN_A_ROOM:
-		case INVOKE_EVIL_CELL:
-		case STATUES_GUARDED_WEAPON:
-		case TREASURE_CHOICE_ROOM:
-		case VAMPIRE_CROSS:
-		case WIZARD_LIBRARY:
+		case ASSASSIN_CORRIDOR: case CLOSING_ROOM_TRAP: case CRACKING_STATUE:
+		case DEFENDED_REWARD: case DOGS_IN_A_ROOM: case INVOKE_EVIL_CELL:
+		case PRIESTS_INVOKING: case STATUES_GUARDED_WEAPON: case TREASURE_CHOICE_ROOM:
+		case VAMPIRE_CROSS: case WIZARD_LIBRARY:
 			return false;
 		}
 		throw Exceptions.newUnmatchedISE(this);

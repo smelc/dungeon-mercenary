@@ -43,6 +43,7 @@ public enum QuestKind {
 	 */
 	PETRIFIED_GARGOYLES,
 	POISONOUS_AREA,
+	PRIESTS_INVOKING,
 	/** Room in which an ally can be obtained */
 	PRISONER_ROOM,
 	/** Slayer weapon that makes 4 monsters statues crack when picking it up */
@@ -70,6 +71,7 @@ public enum QuestKind {
 		case INVOKE_EVIL_CELL:
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
+		case PRIESTS_INVOKING:
 		case SLAYER_WEAPON:
 		case VAMPIRE_CROSS:
 		case VAMPIRE_WEAPON:
@@ -106,6 +108,7 @@ public enum QuestKind {
 		case PRISONER_ROOM: 	    return SpecialRoomKind.PRISONER_ROOM;
 		case ASSASSIN_CORRIDOR:     return SpecialRoomKind.ASSASSIN_CORRIDOR;
 		case CLOSING_ROOM_TRAP:     return SpecialRoomKind.CLOSING_ROOM_TRAP;
+		case PRIESTS_INVOKING:      return SpecialRoomKind.PRIESTS_INVOKING;
 		case SLAYER_WEAPON:
 		case VAMPIRE_WEAPON:	    return SpecialRoomKind.STATUES_GUARDED_WEAPON;
 		case TREASURE_CHOICE_ROOM:  return SpecialRoomKind.TREASURE_CHOICE_ROOM;

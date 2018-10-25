@@ -443,6 +443,7 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 			case PETRIFIED_ALLY:
 			case PETRIFIED_GARGOYLES:
 			case POISONOUS_AREA:
+			case PRIESTS_INVOKING:
 			case SLAYER_WEAPON:
 			case VAMPIRE_CROSS:
 			case VAMPIRE_WEAPON:

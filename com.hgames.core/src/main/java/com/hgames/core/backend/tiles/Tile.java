@@ -52,7 +52,8 @@ public enum Tile {
 	/** Chests */
 	CHEST_CLOSED, CHEST_EMPTY, CHEST_FILLED,
 	/** Decals */
-	DECAL_0, /* Redish in tiny dungeon */
+	/** Redish in tiny dungeon */ DECAL_0,
+	/** Whiteish in tiny dungeon */ DECAL_1,
 	/** Doors */
 	DOOR_LOCKED,
 	DOOR_OPENABLE,

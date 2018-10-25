@@ -11,7 +11,6 @@ import com.hgames.core.game.AbstractQuestsGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -197,6 +196,7 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 			/* 20% */
 			return 6;
 		}
+		case PRIESTS_INVOKING: return 0;
 		case SLAYER_WEAPON:
 			if (depth <= UndeadDesolationGridColors.END_DEPTH || grandMix.contains(QuestKind.SLAYER_WEAPON))
 				return 0;
@@ -249,45 +249,27 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 	protected boolean missShouldBePropagatedDownward(QuestKind qk, I downwardDepth_) {
 		int downwardDepth = ((IntegerLevelIdentifier) downwardDepth_).getDepth().intValue();
 		switch (qk) {
-		case ABANDONED_THRONE_ROOM:
-			return false;
-		case ASSASSIN_CORRIDOR:
-			return downwardDepth <= AC_MAX_DEPTH;
-		case CEMETERY:
-			return false;
-		case CLOSING_ROOM_TRAP:
-		case CRACKING_STATUE:
-			return true;
-		case DEFENDED_REWARD:
-			return downwardDepth <= DR_MAX_DEPTH;
-		case DOGS_IN_A_ROOM:
-			return downwardDepth < UndeadDesolationGridColors.STARTING_DEPTH;
-		case GOBLIN_KING:
-			return downwardDepth <= GK_MAX_DEPTH;
-		case GOBLIN_QUEEN:
-			return downwardDepth <= GQ_MAX_DEPTH;
-		case INVOKE_EVIL_CELL:
-			return false;
-		case PETRIFIED_ALLY:
-			return downwardDepth <= DMTitle.MAX_DEPTH - 2;
-		case PETRIFIED_GARGOYLES:
-			return downwardDepth <= PG_MAX_DEPTH;
-		case PRISONER_ROOM:
-			return downwardDepth <= DMTitle.MAX_DEPTH - 1;
-		case POISONOUS_AREA:
-			return true;
-		case SLAYER_WEAPON:
-			return downwardDepth <= SW_MAX_DEPTH;
-		case TREASURE_CHOICE_ROOM:
-			return false;
-		case VAMPIRE_CROSS:
-			return downwardDepth <= VC_MAX_DEPTH;
-		case VAMPIRE_WEAPON:
-			return true;
-		case WIZARD_LIBRARY:
-			return true;
+		case ABANDONED_THRONE_ROOM: return false;
+		case ASSASSIN_CORRIDOR: return downwardDepth <= AC_MAX_DEPTH;
+		case CEMETERY: return false;
+		case CLOSING_ROOM_TRAP: case CRACKING_STATUE: return true;
+		case DEFENDED_REWARD: return downwardDepth <= DR_MAX_DEPTH;
+		case DOGS_IN_A_ROOM: return downwardDepth < UndeadDesolationGridColors.STARTING_DEPTH;
+		case GOBLIN_KING: return downwardDepth <= GK_MAX_DEPTH;
+		case GOBLIN_QUEEN: return downwardDepth <= GQ_MAX_DEPTH;
+		case INVOKE_EVIL_CELL: return true;
+		case PETRIFIED_ALLY: return downwardDepth <= DMTitle.MAX_DEPTH - 2;
+		case PETRIFIED_GARGOYLES: return downwardDepth <= PG_MAX_DEPTH;
+		case PRIESTS_INVOKING: return true;
+		case PRISONER_ROOM: return downwardDepth <= DMTitle.MAX_DEPTH - 1;
+		case POISONOUS_AREA: return true;
+		case SLAYER_WEAPON: return downwardDepth <= SW_MAX_DEPTH;
+		case TREASURE_CHOICE_ROOM: return false;
+		case VAMPIRE_CROSS: return downwardDepth <= VC_MAX_DEPTH;
+		case VAMPIRE_WEAPON: return true;
+		case WIZARD_LIBRARY: return true;
+		default: return true;
 		}
-		throw Exceptions.newUnmatchedISE(qk);
 	}
 
 	private static final int AC_MAX_DEPTH = UndeadDesolationGridColors.STARTING_DEPTH - 1;
