@@ -5,11 +5,12 @@ import static com.hgames.gdx.actions.GDXActions.TINT_GO_RATIO;
 
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -47,8 +48,6 @@ import com.hgames.gdx.closed.color.Vector2AndColor;
 import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
-import com.hgames.lib.color.Colors;
-import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -71,8 +70,9 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private Group mapGroup;
 	private final IPixelsBackend core;
 
-	/** Where to draw the stair up, if should be highlighted (otherwise negative coordinates are set) */
-	private Vector2 stairUp; private Vector2 stairDown;
+	private final List<HAnimation<TextureRegion>> animations;
+
+	private float stateTime = 0;
 
 	public static final float DEFAULT_ALPHA = -1f;
 
@@ -81,9 +81,16 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	public PixelsMapBackend(final GDXGame<?> game) {
 		super(game);
+		this.animations = Lists.newArrayList();
 		final HTitle<?> title = game.getTitle();
 
-		this.ldrawer = new PixelsLayersDrawer<Color>(title);
+		this.ldrawer = new PixelsLayersDrawer<Color>(title) { 
+			@Override
+			protected void notifyOfLevelChange() {
+				super.notifyOfLevelChange();
+				animations.clear();
+			}
+		};
 
 		final SizeManager szm = game.getSizeManager();
 		this.core = new PixelsBackend(game.gameScreen.getAssetManager(), title) {
@@ -123,10 +130,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	public void dispose() {
 		ldrawer.dispose();
-		if (highlights != null) {
-			highlights.clear();
-			highlights = null;
-		}
+		if (animations != null) { animations.clear(); }
+		if (highlights != null) { highlights.clear(); highlights = null; }
 	}
 
 	public IPixelsBackend getCore() {
@@ -149,6 +154,10 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			return false;
 		if (0 < actor.getActions().size)
 			return true;
+		final int nba = animations.size();
+		for (int i = 0; i < nba; i++) {
+			if (animations.get(i).on) return true;
+		}
 		final SnapshotArray<Actor> children = actor.getChildren();
 		children.begin();
 		try {
@@ -183,12 +192,25 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				@Override
 				public void draw(Batch batch, float parentAlpha) {
 					final TileStack[][] layers = ldrawer.getLayers();
-					if (layers == null)
-						Global.errLog(Tags.RENDER,
-								PixelsMapBackend.class.getSimpleName() + ": layers should not be null at this point");
-					else {
-						PixelsMapBackend.this.drawStack2DArray(batch, parentAlpha, layers);
+					if (layers == null) Global.errLog(Tags.RENDER, PixelsMapBackend.class.getSimpleName() + ": layers should not be null at this point");
+					else PixelsMapBackend.this.drawStack2DArray(batch, parentAlpha, layers);
+
+					{
+						batch.setColor(1, 1, 1, 0.75f);
+						final int nba = animations.size();
+						stateTime += Gdx.graphics.getDeltaTime();
+						boolean any = false;
+						for (int i = 0; i < nba; i++) {
+							final HAnimation<TextureRegion> anim = animations.get(i);
+							if (!anim.on) continue;
+							final TextureRegion frame = anim.getKeyFrame(stateTime);
+							core.drawTextureRegion(batch, frame, anim.x, anim.y, 0);
+							any |= true;
+						}
+						if (any) Gdx.graphics.requestRendering();
+						batch.setColor(1, 1, 1, 1);
 					}
+
 					// super.draw after, coz children are on top
 					super.draw(batch, parentAlpha);
 				}
@@ -205,29 +227,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		}
 		assert mapGroup.getChildren().contains(actor, true);
 
-		/* Highlight exits */
-		final List<Coord> exits = level.getExits();
-		final ILevelFovService fov = level.getFovService();
-		final int nbe = exits.size();
-		for (int i = 0; i < nbe; i++) {
-			final Coord exit = exits.get(i);
-			if (!fov.visibleByPlayersFOV(exit)) continue;
-			final IMapCell mc = level.getMapCellAt(exit);
-			if (mc == null || mc.getMapCellKind() != MapCellKind.WALL) { assert false; continue; }
-			final Wall wall = (Wall) mc;
-			if (!(wall instanceof Stair)) { assert false; continue; }
-			final StairKind sk = ((Stair) wall).getStairKind();
-			IColor highlight = null;
-			switch (sk) {
-			case ARCH: continue; /* No highlighting */
-			case DOWN: case UP: highlight = com.hgames.core.Colors.PROTECTION; break;
-			case ESCAPE: highlight = Colors.GREEN; break;
-			}
-			assert highlight != null;
-			if (ldrawer.isVisible(exit))
-				putHighlight(exit, game.getColorCenter().get(highlight));
-		}
-
+		updateAnimations(level);
 		highlighter.highlight(game, level);
 	}
 
@@ -349,6 +349,41 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	@Override
 	protected /* @Nullable */ Group getSupport() {
 		return actor;
+	}
+
+	protected void updateAnimations(Level<?, ?> level) {
+		final SizeManager szm = game.getSizeManager();
+		final List<Coord> exits = level.getExits();
+		final ILevelFovService fov = level.getFovService();
+		final int nbe = exits.size();
+		for (int i = 0; i < nbe; i++) {
+			final Coord exit = exits.get(i);
+			final IMapCell mc = level.getMapCellAt(exit);
+			final boolean visible = fov.visibleByPlayersFOV(exit);
+			if (!visible) {
+				final HAnimation<TextureRegion> animation = findAnimation(exit);
+				if (animation != null) { animation.on = false; }
+				continue;
+			}
+			if (mc == null || mc.getMapCellKind() != MapCellKind.WALL) { assert false; continue; }
+			final Wall wall = (Wall) mc;
+			if (!(wall instanceof Stair)) { assert false; continue; }
+			final StairKind sk = ((Stair) wall).getStairKind();
+			switch (sk) {
+			case ARCH: continue; /* No highlighting */
+			case DOWN: case UP: case ESCAPE: 
+				break;
+			}
+			HAnimation<TextureRegion> animation = findAnimation(exit);
+			if (animation == null) { animation = HAnimation.create(game, exit);
+			                         animations.add(animation); }
+			else animation.on |= true;
+			assert animation.on == true;
+			final Coord abs = ldrawer.absoluteToGdxViewPort(szm, exit, false);
+			if (abs == null) { animation.on = false; continue; }
+			animation.x = abs.x;
+			animation.y = abs.y;
+		}
 	}
 
 	private void addPost(float delay, /* @Nullable */ Runnable post) {
@@ -480,6 +515,15 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		drawHighlights(batch);
 	}
 
+	private HAnimation<TextureRegion> findAnimation(Coord coord) {
+		final int nba = animations.size();
+		for (int i = 0; i < nba; i++) {
+			final HAnimation<TextureRegion> animation = animations.get(i);
+			if (animation.where.equals(coord)) return animation;
+		}
+		return null;
+	}
+
 	private /* @Nullable */ IPixelsTheme getPixelsTheme() {
 		final ILevelColors<Color> colors = game.getColorCenter().getLevelColors();
 		if (colors == null) {
@@ -496,8 +540,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private void putHighlight(Coord coord, Color color) {
 		final SizeManager szm = game.getSizeManager();
 		final Coord map = ldrawer.absoluteToGdxViewPort(szm, coord, true);
-		if (map == null)
-			return;
+		if (map == null) return;
 		if (highlights == null)
 			highlights = Lists.newArrayList();
 		final GamePool<?, Color> gpool = game.getGamePool();

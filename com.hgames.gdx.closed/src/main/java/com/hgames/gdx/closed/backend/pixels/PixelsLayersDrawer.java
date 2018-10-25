@@ -22,7 +22,7 @@ import squidpony.squidmath.Coord;
  * 
  * @see PixelsMapBackend
  */
-public final class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
+public class PixelsLayersDrawer<T> extends AbstractLayersDrawer<T> {
 
 	private TileStack[][] layers;
 

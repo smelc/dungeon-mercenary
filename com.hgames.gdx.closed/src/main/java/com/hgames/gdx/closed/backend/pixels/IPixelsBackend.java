@@ -1,6 +1,7 @@
 package com.hgames.gdx.closed.backend.pixels;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
@@ -35,6 +36,17 @@ public interface IPixelsBackend {
 	public Actor createStandaloneActor(Item item);
 
 	public void drawStack(Batch batch, TileStack stack, float x, float y, float rotation);
+
+	/**
+	 * Draw a region the size of a cell
+	 * 
+	 * @param batch
+	 * @param region
+	 * @param xdrawn
+	 * @param ydrawn
+	 * @param rotation
+	 */
+	public void drawTextureRegion(Batch batch, TextureRegion region, float xdrawn, float ydrawn, float rotation);
 
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn);
 

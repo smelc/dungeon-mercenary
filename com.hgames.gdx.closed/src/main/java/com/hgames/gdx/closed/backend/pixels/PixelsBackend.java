@@ -59,6 +59,20 @@ public abstract class PixelsBackend implements IPixelsBackend {
 	}
 
 	@Override
+	public void drawTextureRegion(Batch batch, TextureRegion region, float xdrawn, float ydrawn, float rotation) {
+		final int width = getCellPixelsWidth();
+		final int height = getCellPixelsHeight();
+		final float originx = width / 2;
+		final float originy = height / 2;
+		final float scaleX = 1f;
+		final float scaleY = 1f;
+		// public void draw (TextureRegion region, float x, float y, float originX,
+		// float originY, float width, float height,
+		// float scaleX, float scaleY, float rotation);
+		batch.draw(region, xdrawn, ydrawn, originx, originy, width, height, scaleX, scaleY, rotation);
+	}
+
+	@Override
 	public void drawTile(Batch batch, Tile tile_, /* @Nullable */ IPixelsTheme theme_, float xdrawn, float ydrawn) {
 		drawTile(batch, tile_, theme_, xdrawn, ydrawn, /* no rotation */ 0f);
 	}
@@ -80,16 +94,7 @@ public abstract class PixelsBackend implements IPixelsBackend {
 		final Color bcolor = batch.getColor();
 		batch.setColor(bcolor.r, bcolor.g, bcolor.b, bcolor.a * tile.alpha());
 		final TextureRegion region = tile2TextureRegion.getTextureRegion(tile);
-		final int width = getCellPixelsWidth();
-		final int height = getCellPixelsHeight();
-		final float originx = width / 2;
-		final float originy = height / 2;
-		final float scaleX = 1f;
-		final float scaleY = 1f;
-		// public void draw (TextureRegion region, float x, float y, float originX,
-		// float originY, float width, float height,
-		// float scaleX, float scaleY, float rotation);
-		batch.draw(region, xdrawn, ydrawn, originx, originy, width, height, scaleX, scaleY, rotation);
+		drawTextureRegion(batch, region, xdrawn, ydrawn, rotation);
 		/* Restore */
 		batch.setColor(1, 1, 1, 1);
 	}

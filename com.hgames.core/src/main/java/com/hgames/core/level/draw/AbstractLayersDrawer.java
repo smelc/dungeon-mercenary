@@ -374,6 +374,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	@Override
 	public void setLevelAndViewport(Level<?, T> level, int horizontalVisibleCells, int verticalVisibleCells) {
+		if (this.level != level) notifyOfLevelChange();
 		this.level = level;
 		this.horizontalVisibleCells = horizontalVisibleCells;
 		this.verticalVisibleCells = verticalVisibleCells;
@@ -393,6 +394,11 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 				allyAwareColor = level.getColorCenter().get(95, 195, 0, 100);
 			return allyAwareColor;
 		}
+	}
+
+	/** Method called when the level changes */
+	protected void notifyOfLevelChange() {
+		/* Subclassers may do something */
 	}
 
 	protected void notifyOfMapViewPortChange(Game<?, T> game, int deltax, int deltay) {
