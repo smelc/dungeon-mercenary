@@ -14,7 +14,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.title.HTitle;
-import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -112,7 +112,7 @@ public final class AchievementsScreen<I extends ILevelIdentifier> extends Abstra
 
 	private void addLine(Table all, Color color, float width, float padTop) {
 		final Texture texture = getAssetManager().getTexture(TextureKind.PIXMAP);
-		final Actor topLine = new UniformActor(width, 1, texture);
+		final Actor topLine = new TextureActor(width, 1, texture);
 		topLine.setColor(color);
 		topLine.setWidth(width);
 		all.add(topLine).align(Align.left).padTop(padTop);

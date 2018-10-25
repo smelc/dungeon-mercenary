@@ -68,7 +68,7 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.gdx.GDXUtils;
-import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.FullMapBackend;
@@ -195,7 +195,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
-		final Actor actor = new UniformActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight,
+		final Actor actor = new TextureActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight,
 				gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
 		actor.setColor(c);
 		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");

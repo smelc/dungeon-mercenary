@@ -4,18 +4,15 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.utils.Disposable;
 
 /**
- * An actor that draws a uniform Texture.
+ * An actor that draws a Texture.
  * 
  * @author smelC
  */
-public class UniformActor extends Actor implements Disposable {
+public class TextureActor extends Actor {
 
 	protected final Texture texture;
-
-	protected final boolean externallyManaged;
 
 	/**
 	 * @param width
@@ -23,9 +20,8 @@ public class UniformActor extends Actor implements Disposable {
 	 * @param texture
 	 *            The texture to use. Should not be null.
 	 */
-	public UniformActor(float width, float height, Texture texture) {
+	public TextureActor(float width, float height, Texture texture) {
 		this.texture = texture;
-		this.externallyManaged = texture != null;
 		setSize(width, height);
 	}
 
@@ -36,12 +32,6 @@ public class UniformActor extends Actor implements Disposable {
 		batch.setColor(getColor());
 		batch.draw(texture, getX(), getY(), getWidth(), getHeight());
 		batch.setColor(save);
-	}
-
-	@Override
-	public void dispose() {
-		if (!externallyManaged && texture != null)
-			texture.dispose();
 	}
 
 }

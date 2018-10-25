@@ -13,9 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
-import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.utils.Disposable;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
 import com.hgames.core.SizeManager;
@@ -32,11 +30,10 @@ import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.core.title.HTitle;
-import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
@@ -219,9 +216,9 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 					final Actor sactor = new StandaloneTileActor(core, tiles);
 					/* Set initial position */
 					GDXUtils.setPosition(sactor, gdxStart);
-					/* Add action to move */
 					sactor.addAction(
-							Actions.sequence(Actions.moveTo(gdxEnd.x, gdxEnd.y, duration), new RecallAction(sactor)));
+							Actions.sequence(Actions.moveTo(gdxEnd.x, gdxEnd.y, duration),
+											 Actions.removeActor(sactor)));
 					/* Set origin, required for the rotation */
 					sactor.setOrigin(Align.center);
 					/* Set rotation */
@@ -254,7 +251,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				/* Build the actor */
 				final Actor tintedActor;
 				if (machine == null) {
-					tintedActor = new UniformActor(szm.cellPixelsWidth, szm.cellPixelsHeight,
+					tintedActor = new TextureActor(szm.cellPixelsWidth, szm.cellPixelsHeight,
 							game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
 					tintedActor.getColor().set(Color.CLEAR);
 					actions[i++] = GDXActions.tintAction(tintedActor, tinter, pixelsDuration);
@@ -266,7 +263,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				}
 
 				/* Finish actions */
-				actions[i++] = new RecallAction(tintedActor);
+				actions[i++] = Actions.removeActor(tintedActor);
 				tintedActor.addAction(Actions.sequence(actions));
 
 				/* Prepare display */
@@ -475,30 +472,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		vec2c.set(map.x, map.y);
 		vec2c.setColor(color);
 		highlights.add(vec2c);
-	}
-
-	/**
-	 * @author smelC
-	 */
-	private class RecallAction extends RunnableAction {
-
-		private final Actor concerned;
-
-		protected RecallAction(Actor a) {
-			this.concerned = a;
-		}
-
-		@Override
-		public void run() {
-			final Group g = PixelsMapBackend.this.actor;
-			if (g != null)
-				g.removeActor(concerned);
-			if (concerned instanceof Disposable) {
-				final Disposable disposable = (Disposable) concerned;
-				Disposables.safeDispose(disposable);
-			}
-		}
-
 	}
 
 }

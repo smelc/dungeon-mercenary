@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Colors;
+import com.hgames.core.Utils;
 import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
@@ -27,6 +28,7 @@ import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.GDXGame;
@@ -180,20 +182,13 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 		protected void add(ItemWithRunics item) {
 			switch (item.getIWRKind()) {
-			case ARMOR:
-				addArmor((Armor) item);
-				return;
-			case RING:
-				return;
-			case SHIELD:
-				addShield((Shield) item);
-				return;
-			case SPELL:
-				return;
-			case WEAPON:
-				addWeapon((Weapon) item);
-				return;
+			case ARMOR: addArmor((Armor) item); return;
+			case RING: return;
+			case SHIELD: addShield((Shield) item); return;
+			case SPELL: return;
+			case WEAPON: addWeapon((Weapon) item); return;
 			}
+			throw Utils.newUnmatchedISE(item.getIWRKind());
 		}
 
 		private void addArmor(Armor item) {
@@ -280,11 +275,16 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 
 			{
 				/* Specials */
+				final Color propColor = Descriptions.getPropertyColor(hcc);
 				if (item.getWeaponKind().isTwoHanded()) {
 					table.row();
-					final Label label = Descriptions.newLabel(sty, msgs.twoHanded(true));
-					label.setColor(Descriptions.getPropertyColor(hcc));
-					table.add(label).colspan(colspan);
+					table.add(Descriptions.newLabel(sty, msgs.twoHanded(true), propColor))
+						.colspan(colspan).align(Align.left);
+				}
+				if (item.getWeaponKind() == WeaponKind.SPEAR) {
+					table.row();
+					table.add(Descriptions.newLabel(sty, msgs.bundle_get("weapon_SPEAR_special"), propColor))
+						.colspan(colspan).align(Align.left);
 				}
 			}
 		}

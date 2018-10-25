@@ -112,8 +112,14 @@ public final class UI {
 	}
 
 	public static Label newLabel(BitmapFont font, String string) {
+		return newLabel(font, string, null);
+	}
+
+	public static Label newLabel(BitmapFont font, String string, /*@Nullable*/ Color color) {
 		final LabelStyle lsty = new LabelStyle(font, null);
-		return new Label(string, lsty);
+		final Label result = new Label(string, lsty);
+		if (color != null) result.setColor(color);
+		return result;
 	}
 
 	public static Label newLabel(BitmapFont font, IMarkup<? super Color> markup, String string,

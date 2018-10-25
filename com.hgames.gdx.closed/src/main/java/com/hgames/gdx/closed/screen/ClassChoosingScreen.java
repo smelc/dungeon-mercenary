@@ -33,7 +33,7 @@ import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.UI;
-import com.hgames.gdx.closed.actor.UniformActor;
+import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.widget.TextPanel;
@@ -173,12 +173,12 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	private static class ClassActors {
 
-		private UniformActor topLine;
+		private TextureActor topLine;
 		private Table goContainer;
 		private Label goButton;
 		private Label classTitle;
 		private Label classDesc;
-		private UniformActor botLine;
+		private TextureActor botLine;
 
 		protected void setColor(Color color) {
 			topLine.setColor(color);
@@ -195,12 +195,12 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		result.defaults().align(Align.left);
 		result.setWidth(width);
 		final Texture texture = getAssetManager().getTexture(TextureKind.PIXMAP);
-		actors.topLine = new UniformActor(width, 1, texture);
+		actors.topLine = new TextureActor(width, 1, texture);
 		result.add(actors.topLine);
 		result.row();
 		result.add(buildClassActor0(clazz, width, actors));
 		result.row();
-		actors.botLine = new UniformActor(width, 1, texture);
+		actors.botLine = new TextureActor(width, 1, texture);
 		result.add(actors.botLine);
 		return result;
 	}
