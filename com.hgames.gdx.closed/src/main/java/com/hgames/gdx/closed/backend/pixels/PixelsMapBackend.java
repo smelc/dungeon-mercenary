@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -24,7 +25,12 @@ import com.hgames.core.backend.tiles.TileStack;
 import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.MapCellKind;
+import com.hgames.core.gridelement.IMapCell.Wall;
+import com.hgames.core.gridelement.wall.Stair;
+import com.hgames.core.gridelement.wall.Stair.StairKind;
 import com.hgames.core.item.Item;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.level.colors.IPixelsTheme;
@@ -41,6 +47,8 @@ import com.hgames.gdx.closed.color.Vector2AndColor;
 import com.hgames.gdx.closed.pool.GamePool;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.color.Colors;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidmath.Coord;
@@ -62,6 +70,9 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 
 	private Group mapGroup;
 	private final IPixelsBackend core;
+
+	/** Where to draw the stair up, if should be highlighted (otherwise negative coordinates are set) */
+	private Vector2 stairUp; private Vector2 stairDown;
 
 	public static final float DEFAULT_ALPHA = -1f;
 
@@ -193,6 +204,29 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			// actor.setDebug(true);
 		}
 		assert mapGroup.getChildren().contains(actor, true);
+
+		/* Highlight exits */
+		final List<Coord> exits = level.getExits();
+		final ILevelFovService fov = level.getFovService();
+		final int nbe = exits.size();
+		for (int i = 0; i < nbe; i++) {
+			final Coord exit = exits.get(i);
+			if (!fov.visibleByPlayersFOV(exit)) continue;
+			final IMapCell mc = level.getMapCellAt(exit);
+			if (mc == null || mc.getMapCellKind() != MapCellKind.WALL) { assert false; continue; }
+			final Wall wall = (Wall) mc;
+			if (!(wall instanceof Stair)) { assert false; continue; }
+			final StairKind sk = ((Stair) wall).getStairKind();
+			IColor highlight = null;
+			switch (sk) {
+			case ARCH: continue; /* No highlighting */
+			case DOWN: case UP: highlight = com.hgames.core.Colors.PROTECTION; break;
+			case ESCAPE: highlight = Colors.GREEN; break;
+			}
+			assert highlight != null;
+			if (ldrawer.isVisible(exit))
+				putHighlight(exit, game.getColorCenter().get(highlight));
+		}
 
 		highlighter.highlight(game, level);
 	}

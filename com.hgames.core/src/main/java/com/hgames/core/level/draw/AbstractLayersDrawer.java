@@ -363,6 +363,15 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	/** @return Whether this is the ascii or tiles backend */
 	public abstract boolean isAsciiOrTile();
 
+	/** @param absolute A map coordinate
+	 *  @return Whether it is shown now
+	 */
+	public boolean isVisible(Coord absolute) {
+		final Coord vp = absoluteToSquidMapViewPort(absolute);
+		return 0 <= vp.x && vp.x < horizontalVisibleCells
+		    && 0 <= vp.y && vp.y < verticalVisibleCells;
+	}
+
 	@Override
 	public void setLevelAndViewport(Level<?, T> level, int horizontalVisibleCells, int verticalVisibleCells) {
 		this.level = level;
