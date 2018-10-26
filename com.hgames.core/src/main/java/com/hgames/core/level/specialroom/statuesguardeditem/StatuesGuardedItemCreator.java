@@ -9,7 +9,7 @@ import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
-import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
 import com.hgames.core.gridelement.npc.NPCKind;
 import com.hgames.core.gridelement.wall.Statue;
@@ -326,53 +326,25 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		return false;
 	}
 
+	/** @param center Where the item will be placed */
 	private boolean acceptableCenter(SpecialRoomCreatorInput<I> input, Coord center) {
 		final Level<?, ?> level = input.getLevel();
 		final IMapCell mc = level.getMapCellAt(center);
-		if (mc == null)
-			return false;
-		switch (mc.getMapCellKind()) {
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			for (FloorAttribute fa : FloorAttribute.values()) {
-				if (floor.hasAttribute(fa)) {
-					switch (fa) {
-					case BARREL:
-					case DOOR:
-					case ITEM:
-					case ON_FIRE:
-					case PASSIVE_TRAP:
-					case TRAP:
-						/* Not a valid center */
-						return false;
-					}
-				}
+		if (!UnsafeMapCell.isFloor(mc)) return false;
+		final IMapCell.Floor floor = (IMapCell.Floor) mc;
+		if (floor.hasAnyAttribute()) return false; /* Don't mix things up */
+		final FloorTerrain terrain = floor.getLiquidOrPlant();
+		if (terrain != null) {
+			switch (terrain.kind) {
+			case CHASM_NEIGHBOR: case GRASS: case GRAVAS: case HIGH_GRASS:
+				/* Those are okay */
+				break;
+			case BENCH: case DEEP_WATER: case LAVA: case MUD: case SHALLOW_WATER: case TOMB:
+				/* Not a valid center */
+				return false;
 			}
-			final FloorTerrain terrain = floor.getLiquidOrPlant();
-			if (terrain != null) {
-				switch (terrain.kind) {
-				case CHASM_NEIGHBOR:
-				case GRASS:
-				case GRAVAS:
-				case HIGH_GRASS:
-					/* Those are okay */
-					break;
-				case BENCH:
-				case DEEP_WATER:
-				case LAVA:
-				case MUD:
-				case SHALLOW_WATER:
-				case TOMB:
-					/* Not a valid center */
-					return false;
-				}
-			}
-			return true;
-		case CHASM:
-		case WALL:
-			return false;
 		}
-		throw Utils.newUnmatchedMapCellKind(mc);
+		return true;
 	}
 
 	/**

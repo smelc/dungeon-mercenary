@@ -468,14 +468,10 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 					if (!floor.hasAttribute(fa))
 						continue;
 					switch (fa) {
-					case BARREL:
-					case DOOR:
-					case ITEM:
-					case ON_FIRE:
+					case BARREL: case DOOR: case ITEM: case ON_FIRE:
 						/* Disallowed on cell that is a reward neighbor */
 						return false;
-					case PASSIVE_TRAP:
-					case TRAP:
+					case DECAL: case PASSIVE_TRAP: case TRAP:
 						/* Authorized on cell that is a reward neighbor */
 						continue;
 					}

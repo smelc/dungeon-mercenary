@@ -2,9 +2,9 @@ package com.hgames.core.level.specialroom.assassincorridor;
 
 import java.util.Set;
 
-import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
+import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
@@ -99,37 +99,21 @@ public final class AssassinCorridorCreator<I extends ILevelIdentifier, T> extend
 
 	private boolean isMemberOfCorridorAcceptable(Level<?, ?> level, Coord c) {
 		final IMapCell mc = level.getMapCellAt(c);
-		if (mc == null) {
-			assert false;
-			return false;
-		}
-		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case WALL:
-			assert false;
-			return false;
-		case FLOOR:
-			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			for (FloorAttribute fa : FloorAttribute.values()) {
-				if (floor.hasAttribute(fa)) {
-					switch (fa) {
-					case BARREL:
-					case DOOR:
-					case ON_FIRE:
-					case TRAP:
-						/* Don't mix things up */
-						return false;
-					case ITEM:
-					case PASSIVE_TRAP:
-						/* Those are okay */
-						continue;
-					}
-					throw Utils.newUnmatchedISE(fa);
+		if (!UnsafeMapCell.isFloor(mc)) return false;
+		final IMapCell.Floor floor = (IMapCell.Floor) mc;
+		for (FloorAttribute fa : FloorAttribute.values()) {
+			if (floor.hasAttribute(fa)) {
+				switch (fa) {
+				case BARREL: case DOOR: case ON_FIRE: case TRAP:
+					/* Don't mix things up */
+					return false;
+				case DECAL: case ITEM: case PASSIVE_TRAP:
+					/* Those are okay */
+					continue;
 				}
 			}
-			return true;
 		}
-		throw Utils.newUnmatchedMapCellKind(mc);
+		return true;
 	}
 
 }

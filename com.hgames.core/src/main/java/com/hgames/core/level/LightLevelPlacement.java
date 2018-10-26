@@ -128,17 +128,14 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				switch (fa) {
 				case ITEM:
+				default:
+					/* Acceptable */
 					continue;
-				case BARREL:
-				case DOOR:
-				case ON_FIRE:
-				case PASSIVE_TRAP:
-				case TRAP:
-					if (floor.hasAttribute(fa))
-						return false;
+				case BARREL: case DECAL: case DOOR: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+					/* Not acceptable */
+					if (floor.hasAttribute(fa)) return false;
 					continue;
 				}
-				throw Exceptions.newUnmatchedISE(fa);
 			}
 			if (!dry) floor.setStackTerrain(FloorTerrain.BENCH);
 			return true;
@@ -187,16 +184,13 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (stack.hasAttribute(fa)) {
 					switch (fa) {
-					case BARREL:
-					case DOOR:
-					case ITEM:
-					case ON_FIRE:
+					case BARREL: case DOOR: case ITEM: case ON_FIRE:
+						/* Forbidden for barrel */
 						return PlacementResult.NOT_PLACED;
-					case PASSIVE_TRAP:
-					case TRAP:
+					case DECAL: case PASSIVE_TRAP: case TRAP: default:
+						/* Allowed for barrel */
 						continue;
 					}
-					throw Utils.newUnmatchedISE(fa);
 				}
 			}
 			return placeBarrelAt(stack, c, bk, dry) ? PlacementResult.PLACED : PlacementResult.NOT_PLACED;
@@ -937,11 +931,8 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (floor.hasAttribute(fa)) {
 					switch (fa) {
-					case BARREL:
-					case DOOR:
-					case ITEM:
-					case ON_FIRE:
-						/* Let's not look for problems */
+					case BARREL: case DECAL: case DOOR: case ITEM: case ON_FIRE:
+						/* Do not mix things up */
 						return false;
 					case TRAP:
 						/* Do not put two traps */

@@ -122,13 +122,20 @@ public class UnsafeMapCell {
 		return getWalker(mc) != null;
 	}
 
-	public static boolean isWall(/* @Nullable */ IMapCell mc, WallKind wallk) {
-		if (mc == null)
-			return false;
+	/* If the type of cells is extended, all callers must be checked */
+	public static boolean isFloor(/* @Nullable */ IMapCell mc) {
+		if (mc == null) return false;
 		switch (mc.getMapCellKind()) {
-		case CHASM:
-		case FLOOR:
-			return false;
+		case FLOOR: return true;
+		case CHASM: case WALL: return false;
+		default: return false;
+		}
+	}
+
+	public static boolean isWall(/* @Nullable */ IMapCell mc, WallKind wallk) {
+		if (mc == null) return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM: case FLOOR: return false;
 		case WALL:
 			final IMapCell.Wall wall = (IMapCell.Wall) mc;
 			return wall.getWallKind().equals(wallk);

@@ -400,15 +400,12 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				switch (fa) {
-				case BARREL:
-				case ITEM:
-				case PASSIVE_TRAP:
+				case BARREL: case DECAL: case ITEM: case PASSIVE_TRAP:
 					/* Acceptable */
 					break;
-				case DOOR:
-				case ON_FIRE:
-				case TRAP:
+				case DOOR: case ON_FIRE: case TRAP:
 					if (floor.hasAttribute(fa))
+						/* Unacceptable */
 						return false;
 					break;
 				}

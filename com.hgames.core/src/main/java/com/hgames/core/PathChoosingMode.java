@@ -255,16 +255,11 @@ public final class PathChoosingMode {
 			for (FloorAttribute fa : IMapCell.Floor.FloorAttribute.values()) {
 				if (stack.hasAttribute(fa)) {
 					switch (fa) {
-					case BARREL:
-					case DOOR:
-						return true;
-					case ITEM:
-					case ON_FIRE:
-					case PASSIVE_TRAP:
-					case TRAP:
-						continue;
+					case BARREL: case DOOR: /* Blocker */     return true;
+					case DECAL: case ITEM: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+						                    /* Not blocker */ continue;
+					default: continue;
 					}
-					throw Utils.newUnmatchedISE(fa);
 				}
 			}
 			if (considerWalker && isBeamBlocker(throwerTeam, stack.getWalker(), forPreview))

@@ -194,10 +194,8 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 								continue;
 							}
 							throw Exceptions.newUnmatchedISE(bk);
-						case ITEM:
-						case ON_FIRE:
-						case PASSIVE_TRAP:
-						case TRAP:
+						case DECAL: case ITEM: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+							/* Unaffected by bomb or barrel blow up */
 							continue;
 						}
 						throw Utils.newUnmatchedISE(fa);

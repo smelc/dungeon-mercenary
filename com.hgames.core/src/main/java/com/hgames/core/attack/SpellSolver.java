@@ -949,13 +949,11 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 					final boolean effect = fsolver.fsolve();
 					fsolver.pourInto(this);
 					return effect;
-				case DOOR:
-				case ON_FIRE:
-				case PASSIVE_TRAP:
-				case TRAP:
+				case DECAL: case DOOR: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+					/* Not force affected */
 					continue;
+				default: continue;
 				}
-				throw Utils.newUnmatchedISE(fa);
 			}
 			return false;
 		}
@@ -1559,33 +1557,19 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			case FLOOR: {
 				final IMapCell.Floor src = (IMapCell.Floor) mc;
 				for (FloorAttribute fa : FloorAttributeTeleportOrder) {
-					if (!src.hasAttribute(fa))
-						continue;
+					if (!src.hasAttribute(fa)) continue;
 					ThingTeleporter.FloorTeleporter<?, T, ?> teleporter = null;
 					switch (fa) {
-					case BARREL:
-						teleporter = new BarrelTeleporter<I, T>(game, level, this);
-						break;
-					case DOOR:
-						teleporter = new DoorTeleporter<I, T>(game, level, this);
-						break;
-					case ITEM:
-						teleporter = new ItemTeleporter<I, T>(game, level, this);
-						break;
-					case ON_FIRE:
-					case TRAP:
-					case PASSIVE_TRAP:
+					case BARREL: teleporter = new BarrelTeleporter<I, T>(game, level, this); break;
+					case DOOR: teleporter = new DoorTeleporter<I, T>(game, level, this); break;
+					case ITEM: teleporter = new ItemTeleporter<I, T>(game, level, this); break;
+					case DECAL: case ON_FIRE: case TRAP: case PASSIVE_TRAP:
+						/* Not teleported */
 						continue;
 					}
-					if (teleporter == null) {
-						assert false;
-						continue;
-					}
+					if (teleporter == null) { assert false; continue; }
 					final boolean done = teleporter.teleport(target) != null;
-					if (done) {
-						addTeleportationAnimation(target);
-						return true;
-					}
+					if (done) { addTeleportationAnimation(target); return true; }
 				}
 				return false;
 			}

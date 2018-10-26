@@ -853,11 +853,8 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 				}
 				for (FloorAttribute fa : FloorAttribute.values()) {
 					switch (fa) {
-					case BARREL:
-					case ITEM:
-					case ON_FIRE:
-					case TRAP:
-					case PASSIVE_TRAP:
+					case BARREL: case DECAL: case ITEM: case ON_FIRE: case TRAP: case PASSIVE_TRAP:
+						/* Allowed */
 						continue;
 					case DOOR:
 						if (floor.hasAttribute(fa)) {

@@ -225,32 +225,23 @@ public class LevelUtils {
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (stack.hasAttribute(fa)) {
 					switch (fa) {
-					case BARREL:
-					case DOOR:
+					case BARREL: case DOOR:
+						/* Doesn't accept barrel */
 						return false;
-					case ITEM:
-					case PASSIVE_TRAP:
-					case TRAP:
-					case ON_FIRE:
+					case DECAL: case ITEM: case PASSIVE_TRAP: case TRAP: case ON_FIRE:
+						/* Accepts barrel */
 						continue;
 					}
 				}
 			}
 			final FloorTerrain st = stack.getLiquidOrPlant();
-			if (st == null)
-				return true;
+			if (st == null) return true;
 			switch (st.kind) {
-			case HIGH_GRASS:
-			case GRASS:
-			case CHASM_NEIGHBOR:
+			case HIGH_GRASS: case GRASS: case CHASM_NEIGHBOR:
+				/* Accepts barrel */
 				return true;
-			case BENCH:
-			case GRAVAS:
-			case LAVA:
-			case MUD:
-			case SHALLOW_WATER:
-			case TOMB:
-			case DEEP_WATER:
+			case BENCH: case GRAVAS: case LAVA: case MUD: case SHALLOW_WATER: case TOMB: case DEEP_WATER:
+				/* Doesn't accept barrel */
 				return false;
 			}
 			throw Utils.newUnmatchedISE(st.kind);

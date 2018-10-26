@@ -53,7 +53,6 @@ public final class PriestsInvokingRoomCreator<I extends ILevelIdentifier, T> ext
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
 			if (floor.hasAnyAttribute()) return false;
 			if (floor.hasWalker())       return false;
-			if (floor.decal != null)     return false;
 			final FloorTerrain terrain = floor.getLiquidOrPlant();
 			if (terrain != null) {
 				switch (terrain.kind) {

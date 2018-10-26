@@ -76,21 +76,16 @@ public class SpellPreview {
 				for (FloorAttribute fa : FloorAttribute.values()) {
 					if (floor.hasAttribute(fa)) {
 						switch (fa) {
-						case BARREL:
-						case DOOR:
-						case ITEM:
-						case ON_FIRE:
+						case BARREL: case DOOR: case ITEM: case ON_FIRE:
 							/* Because corpse isn't visible */
 							return false;
-						case TRAP:
-						case PASSIVE_TRAP:
-							continue;
+						case DECAL: case TRAP: case PASSIVE_TRAP:
+							/* Corpse is visible */
+							break;
 						}
-						throw Utils.newUnmatchedISE(fa);
 					}
 				}
-				if (floor.getBuried() != null)
-					return true;
+				if (floor.getBuried() != null) return true;
 				return false;
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);

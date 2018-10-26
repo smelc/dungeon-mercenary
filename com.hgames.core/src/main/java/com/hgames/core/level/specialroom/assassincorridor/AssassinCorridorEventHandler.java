@@ -238,14 +238,12 @@ final class AssassinCorridorEventHandler<I extends ILevelIdentifier, T> extends 
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (floor.hasAttribute(fa)) {
 					switch (fa) {
-					case ITEM:
-						break;
+					case DECAL: case ITEM: continue;
 					case DOOR: /* Door could be acceptable */
-					case BARREL:
-					case ON_FIRE:
+					case BARREL: case ON_FIRE:
 					case PASSIVE_TRAP: /* Passive trap could be acceptable */
 					case TRAP:
-						return false;
+										   return false;
 					}
 				}
 			}

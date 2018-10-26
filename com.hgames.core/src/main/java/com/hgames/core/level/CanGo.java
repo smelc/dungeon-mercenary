@@ -278,10 +278,8 @@ class CanGo {
 							continue;
 						case BARREL:
 							return new BumpBarrelMoveResolution(stack.getBarrelKind());
-						case ITEM:
-						case ON_FIRE:
-						case PASSIVE_TRAP:
-						case TRAP:
+						case DECAL: case ITEM: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+							/* Not blocking */
 							continue;
 						}
 					}
@@ -365,13 +363,12 @@ class CanGo {
 							return MoveBlocker.OTHER;
 					}
 					continue;
-				case ITEM:
-				case ON_FIRE:
-				case PASSIVE_TRAP:
-				case TRAP:
+				case DECAL: case ITEM: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+					/* Not blocking */
 					continue;
 				}
 			}
+			/* No blocker */
 			return MoveBlocker.NONE;
 		case WALL:
 			return MoveBlocker.OTHER;

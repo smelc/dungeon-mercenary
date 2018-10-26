@@ -582,15 +582,12 @@ public final class Grid<T> extends SkeletalGrid {
 				if (f.hasAttribute(fa)) {
 					switch (fa) {
 					case BARREL:
-						/* Use for beam-passness */
-						result += 0.5;
-						continue;
-					case DOOR:
-						return 1.0;
-					case ITEM:
-					case ON_FIRE:
-					case PASSIVE_TRAP:
-					case TRAP:
+							   /* Use for beam-passness */
+						       result += 0.5;
+						       continue;
+					case DOOR: return 1.0;
+					case DECAL: case ITEM: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+						/* Doesn't contribute resistance */
 						continue;
 					}
 					throw Utils.newUnmatchedISE(fa);
@@ -613,16 +610,13 @@ public final class Grid<T> extends SkeletalGrid {
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (floor.hasAttribute(fa)) {
 					switch (fa) {
-					case DOOR:
-					case ITEM:
+					case DECAL: case DOOR: case ITEM:
 						/* Always acceptable */
 						continue;
-					case BARREL:
-					case ON_FIRE:
+					case BARREL: case ON_FIRE:
 						/* Never acceptable */
 						continue;
-					case PASSIVE_TRAP:
-					case TRAP:
+					case PASSIVE_TRAP: case TRAP:
 						if (ensureSafety)
 							return false;
 						/* Acceptable if safety isn't being checked */

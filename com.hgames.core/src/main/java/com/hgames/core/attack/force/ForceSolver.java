@@ -231,10 +231,8 @@ public abstract class ForceSolver<I extends ILevelIdentifier, T> extends IAttack
 				case ITEM:
 					if (floor.hasAttribute(fa)) return Affected.get(floor.getItem());
 					continue;
-				case DOOR:
-				case ON_FIRE:
-				case PASSIVE_TRAP:
-				case TRAP:
+				case DECAL: case DOOR: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+					/* Unaffected by force */
 					continue;
 				}
 			}

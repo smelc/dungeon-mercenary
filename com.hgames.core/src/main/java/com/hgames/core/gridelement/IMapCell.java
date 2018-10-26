@@ -407,17 +407,11 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			for (FloorAttribute fa : FloorAttribute.values()) {
 				if (hasAttribute(fa)) {
 					switch (fa) {
-					case DOOR:
-					case PASSIVE_TRAP:
-					case TRAP:
-						if (initial)
-							return false;
-						continue;
-					case BARREL:
-						return false;
-					case ITEM:
-					case ON_FIRE:
-						continue;
+					case DECAL: case DOOR: case PASSIVE_TRAP: case ON_FIRE: case TRAP:
+						if (initial) return false;
+						else         continue;
+					case BARREL:     return false;
+					case ITEM:       continue;
 					}
 					throw Utils.newUnmatchedISE(fa);
 				}
@@ -532,19 +526,18 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			return false;
 		}
 
-		/**
-		 * <b>To use within a loop on {@code FloorAttribute#getValues()}.</b>
-		 */
+		/** <b>To use within a loop on {@code FloorAttribute#getValues()}.</b> */
 		public boolean hasAttribute(FloorAttribute attr) {
 			switch (attr) {
 			case BARREL: return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.BARREL;
+			case DECAL: return decal != null;
 			case DOOR: return feature != null && feature.getFloorFeatureKind() == FloorFeatureKind.DOOR;
 			case ITEM: return item != null;
 			case ON_FIRE: return fireStatus != null;
 			case PASSIVE_TRAP: return passiveTrap != null;
 			case TRAP: return trap != null;
+			default: return false;
 			}
-			throw Utils.newUnmatchedISE(attr);
 		}
 
 		public boolean hasKeyForLockedDoor(/* @Nullable */ IInventory inventory) {
@@ -846,9 +839,8 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		 */
 		// FIXME CH Add DECAL
 		public static enum FloorAttribute {
-			BARREL, /*
-					 * Don't change the order, we rely on Barrel being before Item (see FA-ORDER).
-					 */
+			BARREL, DECAL,
+			/* Don't change the order, we rely on Barrel being before Item (see FA-ORDER). */
 			DOOR, ITEM, ON_FIRE, PASSIVE_TRAP, TRAP
 		}
 

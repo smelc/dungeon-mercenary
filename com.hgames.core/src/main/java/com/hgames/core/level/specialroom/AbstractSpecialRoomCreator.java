@@ -58,13 +58,11 @@ public abstract class AbstractSpecialRoomCreator<I extends ILevelIdentifier, T> 
 					case ITEM:
 						assert false : "There should be no barrel nor item yet in an available room";
 						/* Those are okay */
-						break;
+						continue;
 					case PASSIVE_TRAP:
 						/* Those are okay */
-						break;
-					case DOOR:
-					case ON_FIRE:
-					case TRAP:
+						continue;
+					case DECAL: case DOOR: case ON_FIRE: case TRAP:
 						/* Don't mix things up */
 						return false;
 					}

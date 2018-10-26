@@ -82,9 +82,8 @@ public class DragonBreathCellAffector<I extends ILevelIdentifier, T> extends Ske
 						requiresRealtime |= true;
 					}
 					continue;
-				case ON_FIRE:
-				case PASSIVE_TRAP:
-				case TRAP:
+				case DECAL: case ON_FIRE: case PASSIVE_TRAP: case TRAP:
+					/* Unaffected */
 					continue;
 				}
 				throw Utils.newUnmatchedISE(fa);
