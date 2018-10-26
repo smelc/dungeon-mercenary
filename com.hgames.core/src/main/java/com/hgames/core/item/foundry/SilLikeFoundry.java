@@ -156,24 +156,22 @@ public class SilLikeFoundry implements Foundry {
 		int faces = -128;
 
 		switch (kind) {
-		case BATTLE_AXE:    base = 0; dices = 3; faces = 4; break;
-		case BOW:           base = 0; dices = 1; faces = 7; break;
-		case CANON:         base = 0; dices = 4; faces = 6; break;
-		case CROSSBOW:      base = 0; dices = 2; faces = 5; break;
-		case DAGGER:        base = 0; dices = 1; faces = 5; break;
-		case FALCHION:      base = 0; dices = 2; faces = 5; break;
-		case GREAT_AXE:     base = 0; dices = 4; faces = 4; break;
-		/* Doesn't exist in Sil, took inspiration from WARHAMMER */
-		case BATTLE_HAMMER: base = 0; dices = 2; faces = 3; break;
-		case SPEAR:         base = 1; dices = 1; faces = 6; break;
-		case LONG_BOW:      base = 0; dices = 2; faces = 5; break;
+		case BATTLE_AXE:    base = 0; dices = 3; faces = 5; break; /* 3->15 */
+		case BOW:           base = 0; dices = 1; faces = 7; break; /* 1->6  */
+		case CANON:         base = 0; dices = 4; faces = 6; break; /* 4->24 */
+		case CROSSBOW:      base = 0; dices = 2; faces = 5; break; /* 2->10 */
+		case DAGGER:        base = 0; dices = 1; faces = 5; break; /* 1->5  */
+		case FALCHION:      base = 0; dices = 2; faces = 5; break; /* 2->10 */
+		case GREAT_AXE:     base = 0; dices = 5; faces = 4; break; /* 5->20 */
+		case BATTLE_HAMMER: base = 0; dices = 3; faces = 5; break; /* 3->15  */
+		case SPEAR:         base = 1; dices = 1; faces = 6; break; /* 1->6  */
+		case LONG_BOW:      base = 0; dices = 2; faces = 5; break; /* 2->10 */
 		case MONSTER_ONLY:
 			throw new IllegalStateException(kind + " should not receive a fixed damage");
-		case MUSKET:        base = 0; dices = 2; faces = 6; break;
+		case MUSKET:        base = 0; dices = 2; faces = 6; break; /* 2->12 */
 		/* Sil's long sword */
-		case SWORD:         base = 0; dices = 2; faces = 5; break;
-		/* Sil values seemed too low, I've tuned them up */
-		case WARHAMMER:     base = 0; dices = 3; faces = 3; break;
+		case SWORD:         base = 0; dices = 2; faces = 5; break; /* 2->10 */
+		case WARHAMMER:     base = 0; dices = 5; faces = 5; break; /* 5->25  */
 		}
 
 		if (base == -128 || dices == -128 || faces == -128)

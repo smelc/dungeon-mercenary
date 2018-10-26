@@ -62,7 +62,9 @@ public interface IEvent extends Serializable {
 		/** The kind corresponding to {@link PoisonousAreaAvent}. */
 		POISONOUS_AREA,
 		/** The kind corresponding to {@link PotionSpillEvent} */
-		POTION_SPILL, RAISE_ENGRAVED_MONSTER, NOP
+		POTION_SPILL,
+		PRIESTS_INVOCATION,
+		RAISE_ENGRAVED_MONSTER, NOP
 	}
 
 	/**

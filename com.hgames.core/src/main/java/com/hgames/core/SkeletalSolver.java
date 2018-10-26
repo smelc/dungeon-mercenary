@@ -280,9 +280,10 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 
 	@Override
 	public void wakeUp(IAnimate animate, IAttacker cause) {
-		if (animate.isPlayer())
-			return;
+		if (animate.isPlayer()) return;
 		final AI woundedAI = animate.getAI();
+		final boolean praying = woundedAI.getState() == AI.AIState.PRAYING;
+		if (praying) return; /* Praying monsters never got disturbed */
 		final boolean sleeping = woundedAI.getState() == AI.AIState.SLEEPING;
 		if (sleeping && visibleByPlayersFOV(animate))
 			addInfo(game.getMessages().wakesUp(animate));

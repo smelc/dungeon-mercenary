@@ -63,6 +63,7 @@ public final class AlliesAI<I extends ILevelIdentifier, T> extends AIForAll<I, T
 					}
 					continue;
 				case GUARDING:
+				case PRAYING:
 				case SLEEPING:
 				case WANDERING_TO_ANOTHER_LEVEL:
 					assert false;
@@ -112,7 +113,8 @@ public final class AlliesAI<I extends ILevelIdentifier, T> extends AIForAll<I, T
 
 		switch (ai.getState()) {
 		case GUARDING:
-			/* Allies never guard, hence fallbacking */
+		case PRAYING:
+			/* Allies never guard/pray, hence fallbacking */
 		case HUNTING:
 		case HUNTING_TO_ANOTHER_LEVEL: {
 			final HuntResult hr = hunt(true);

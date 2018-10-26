@@ -59,7 +59,7 @@ public final class GameLevelService<I extends ILevelIdentifier, T> implements IL
 		return result;
 	}
 
-	/* @Nullable */ Level<I, T> getLevelAtDepth(I depth) {
+	public /* @Nullable */ Level<I, T> getLevelAtDepth(I depth) {
 		return levelIDToLevel.get(depth);
 	}
 

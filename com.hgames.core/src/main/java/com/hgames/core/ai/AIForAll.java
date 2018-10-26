@@ -786,6 +786,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		}
 		switch (ais) {
 		case GUARDING:
+		case PRAYING:
 		case SLEEPING:
 		case WANDERING:
 		case WANDERING_TO_ANOTHER_LEVEL:
@@ -1022,18 +1023,13 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 
 	private boolean isFollowingPlayerToAnotherLevel() {
 		switch (animate.getTeam()) {
-		case MONSTERS:
-		case NEUTRAL:
-		case PLAYER:
+		case MONSTERS: case NEUTRAL: case PLAYER:
 			return false;
 		case PLAYER_ALLIES:
 			final AI ai = animate.getAI();
 			final AIState state = ai.getState();
 			switch (state) {
-			case GUARDING:
-			case HUNTING:
-			case HUNTING_TO_ANOTHER_LEVEL:
-			case SLEEPING:
+			case GUARDING: case HUNTING: case HUNTING_TO_ANOTHER_LEVEL: case PRAYING: case SLEEPING:
 				return false;
 			case WANDERING:
 				final Coord end = ai.getPathEnd();

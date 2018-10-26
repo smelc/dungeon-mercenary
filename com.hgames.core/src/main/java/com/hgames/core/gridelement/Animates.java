@@ -21,6 +21,8 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.monster.AI;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.color.IColor;
@@ -248,6 +250,11 @@ public class Animates {
 	public static boolean isParalyzed(IAnimate ae) {
 		final Attributes attrs = ae.getAttributes();
 		return attrs != null && attrs.hasEffect(EffectKind.PARALYSIS);
+	}
+
+	public static boolean isPraying(IAnimate ae) {
+		final AI ai = ae.getAI();
+		return ai != null && ai.getState() == AIState.PRAYING;
 	}
 
 	public static boolean isPoisonedToDeath(IAnimate animate) {

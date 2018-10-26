@@ -127,7 +127,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 	private static final long serialVersionUID = -4253567678037546576L;
 
 	static {
-		FloorAttribute[] array = { FloorAttribute.BARREL, FloorAttribute.DOOR, FloorAttribute.ITEM,
+		FloorAttribute[] array = { FloorAttribute.BARREL, FloorAttribute.DECAL, FloorAttribute.DOOR, FloorAttribute.ITEM,
 				FloorAttribute.ON_FIRE, FloorAttribute.PASSIVE_TRAP, FloorAttribute.TRAP };
 		FloorAttributeTeleportOrder = array;
 		assert FloorAttributeTeleportOrder.length == FloorAttribute.values().length;
@@ -1388,9 +1388,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		final AI ai = attacker.getAI();
 		final AIState aiState = ai.getState();
 		switch (aiState) {
-		case GUARDING:
-		case SLEEPING:
-		case WANDERING:
+		case GUARDING: case PRAYING: case SLEEPING: case WANDERING:
+			/* No need to teleport */
 			return false;
 		case WANDERING_TO_ANOTHER_LEVEL: {
 			final Coord dest = ai.getPathEnd();

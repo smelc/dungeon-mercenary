@@ -54,6 +54,7 @@ import com.hgames.core.item.weapon.Weapon.RangedWeaponKind;
 import com.hgames.core.item.weapon.Weapon.SpecialAttackKind;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IDescriptions;
+import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.DeathEffectKind;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
@@ -452,11 +453,13 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 				result.addColoredText("hunting", Colors.DESCRIPTION_NEGATIVE);
 				result.addText(" you.");
 				break;
+			case PRAYING:
 			case SLEEPING:
 				if (!result.isEmpty())
 					result.addEmptyLine();
 				result.addText("This monster is ");
-				result.addColoredText("sleeping", Colors.DESCRIPTION_POSITIVE);
+				result.addColoredText(animate.getAI().getState() == AIState.PRAYING
+						? "praying" : "sleeping", Colors.DESCRIPTION_POSITIVE);
 				result.addText(".");
 				break;
 			}

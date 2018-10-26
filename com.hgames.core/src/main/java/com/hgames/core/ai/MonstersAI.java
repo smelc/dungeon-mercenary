@@ -50,6 +50,7 @@ public final class MonstersAI<I extends ILevelIdentifier, T> extends AIForAll<I,
 				Global.errLog(Tags.AI, "A neutral monster is " + state + ". Recovering.");
 				Wandering.startWander(this);
 				return;
+			case PRAYING:
 			case SLEEPING:
 			case WANDERING:
 			case WANDERING_TO_ANOTHER_LEVEL:
@@ -67,6 +68,13 @@ public final class MonstersAI<I extends ILevelIdentifier, T> extends AIForAll<I,
 		final Level<?, ?> level = animate.getLevel();
 
 		switch (ai.getState()) {
+		case PRAYING:
+			if (game.getDetailRNG().nextBoolean()) {
+				final Coord coord = animate.toCoord();
+				if (level != null && level.getFovService().visibleByPlayersFOV(coord))
+					game.getMessageService().write(coord, game.getMessages().bundle_get("Praying"), null);
+			}
+			//$FALL-THROUGH$
 		case SLEEPING:
 			/* Nothing to do */
 			return;

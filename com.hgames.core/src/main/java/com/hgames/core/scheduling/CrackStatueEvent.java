@@ -1,6 +1,5 @@
 package com.hgames.core.scheduling;
 
-import com.hgames.core.IRace;
 import com.hgames.core.Utils;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IMapCell;
@@ -25,10 +24,7 @@ import squidpony.squidmath.Coord;
  * @param <T>
  *            The parameter of {@link Game}, i.e. the type of colors.
  */
-public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEvent.Skeleton<I, T> {
-
-	/** 4, 3, 2, 1; or 3, 2, 1; or 2, 1. */
-	private final int delay;
+public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends AbstractTickingEvent<I, T> {
 
 	private final Level<I, T> level;
 	private final Statue statue;
@@ -37,8 +33,6 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 
 	/** The number of crack messages written so far */
 	private int crackMessagesSoFar;
-
-	private static final int MIN_DELAY = 1;
 
 	private static final long serialVersionUID = 5341123223076996593L;
 
@@ -52,9 +46,7 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 
 	private CrackStatueEvent(Game<I, T> game, Level<I, T> level, Statue statue, Coord coord, int delay,
 			CrackStatueTrigger trigger, int crackMessagesSoFar) {
-		super(game);
-		assert MIN_DELAY <= delay;
-		this.delay = Math.max(MIN_DELAY, delay); // Math.max is a defense
+		super(game, delay);
 		this.level = level;
 		this.statue = statue;
 		this.coord = coord;
@@ -68,25 +60,14 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 	}
 
 	@Override
-	public /* @Nullable */ IEvent next() {
-		return (!isValid() || doItNow()) ? null
-				: new CrackStatueEvent<I, T>(game, level, statue, coord, delay - 1, trigger, crackMessagesSoFar);
+	protected AbstractTickingEvent<I, T> withNewDelay(int d) {
+		return new CrackStatueEvent<I, T>(game, level, statue, coord, d, trigger, crackMessagesSoFar);
 	}
 
 	@Override
-	public int getDelay() {
-		return IRace.BASE_DELAY;
-	}
-
-	@Override
-	public void run() {
-		if (!isValid())
-			/* Map changed, it's okay */
-			return;
-
+	public void run0(boolean last) {
 		/* We do not need to check if the level is being scheduled */
-
-		if (doItNow()) {
+		if (last) {
 			level.destroy(game.getDetailRNG(), DestroyKind.WALL, coord.x, coord.y, FloorTerrain.GRAVAS);
 			Statue.crackStatue(game, level, statue, coord, null);
 		} else if (level.getFovService().visibleByPlayersFOV(coord)) {
@@ -94,12 +75,8 @@ public final class CrackStatueEvent<I extends ILevelIdentifier, T> extends IEven
 		}
 	}
 
-	private boolean doItNow() {
-		/* Not using 0, Scheduler doens't like a 0 delay */
-		return delay == MIN_DELAY;
-	}
-
-	private boolean isValid() {
+	@Override
+	protected boolean continues() {
 		final IMapCell mc = level.getMapCellAt(coord);
 		if (mc == null) {
 			/* Levels don't change size */

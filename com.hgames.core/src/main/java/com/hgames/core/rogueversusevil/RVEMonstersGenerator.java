@@ -46,6 +46,7 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
 			table.add(MKind.KOBOLD, 8);
 			table.add(MKind.RAT, 1);
+			table.add(MKind.SKELETON, 1);
 			return MonstersGenerator.create(null, MGGBuilder.or(table));
 		}
 		case KOBOLDS2: {
@@ -53,6 +54,7 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			table.add(MKind.KOBOLD, 8);
 			table.add(MKind.KOBOLD_SPEARMAN, 2);
 			table.add(MKind.RAT, 1);
+			table.add(MKind.SKELETON, 1);
 			return MonstersGenerator.create(null, MGGBuilder.or(table));
 		}
 		case KOBOLDS3:

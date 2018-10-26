@@ -5,6 +5,7 @@ import java.io.Serializable;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.IGame;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
@@ -95,6 +96,10 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 	 */
 	public void removeAnimate(Game<I, T> game, IAnimate animate, boolean kill);
 
+	/** Callback done when cell {@code mc} at {@code (mapx, mapy)} becomes known to the player.
+	 * Beware that this is called while drawing the level so don't go crazy in there */
+	public void revealed(Game<I, T> game, IMapCell mc, int mapx, int mapy);
+
 	/**
 	 * This method is caller after every other method.
 	 * 
@@ -150,6 +155,11 @@ public interface IEventHandler<I extends ILevelIdentifier, T> extends Serializab
 
 		@Override
 		public void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
+			/* Nothing done */
+		}
+
+		@Override
+		public void revealed(Game<I, T> game, IMapCell mc, int mapx, int mapy) {
 			/* Nothing done */
 		}
 

@@ -137,7 +137,7 @@ public class Hunting {
 				final AIState aistate = ai.getState();
 				switch (aistate) {
 				case GUARDING:
-				case SLEEPING:
+				case PRAYING: case SLEEPING:
 				case WANDERING:
 				case WANDERING_TO_ANOTHER_LEVEL:
 					assert false;
@@ -463,10 +463,7 @@ public class Hunting {
 			if (mass == null)
 				continue;
 			switch (mass) {
-			case GUARDING:
-			case SLEEPING:
-			case WANDERING:
-			case WANDERING_TO_ANOTHER_LEVEL:
+			case GUARDING: case SLEEPING: case PRAYING: case WANDERING: case WANDERING_TO_ANOTHER_LEVEL:
 				continue;
 			case HUNTING:
 			case HUNTING_TO_ANOTHER_LEVEL:

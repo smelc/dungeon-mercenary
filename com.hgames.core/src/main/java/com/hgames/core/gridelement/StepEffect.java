@@ -290,11 +290,8 @@ public final class StepEffect<I extends ILevelIdentifier, T> extends NopEventHan
 	
 		final AI ais = monster.getAI();
 		switch (ais.getState()) {
-		case GUARDING:
-		case HUNTING:
-		case HUNTING_TO_ANOTHER_LEVEL:
-		case WANDERING:
-		case WANDERING_TO_ANOTHER_LEVEL:
+		case GUARDING: case HUNTING: case HUNTING_TO_ANOTHER_LEVEL:
+		case PRAYING: case WANDERING: case WANDERING_TO_ANOTHER_LEVEL:
 			wakesUp = Boolean.FALSE;
 			break;
 		case SLEEPING:

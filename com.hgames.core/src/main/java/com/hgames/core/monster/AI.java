@@ -100,10 +100,7 @@ public class AI implements Serializable {
 	/** @return The monster being followed or {@code null} if none. */
 	public/* @Nullable */IAnimate getFollowed() {
 		switch (state) {
-		case HUNTING:
-		case HUNTING_TO_ANOTHER_LEVEL:
-		case GUARDING:
-		case SLEEPING:
+		case HUNTING: case HUNTING_TO_ANOTHER_LEVEL: case GUARDING: case PRAYING: case SLEEPING:
 			assert false;
 			return null;
 		case WANDERING:
@@ -419,7 +416,7 @@ public class AI implements Serializable {
 		case HUNTING:
 		case HUNTING_TO_ANOTHER_LEVEL:
 			return this_.getRace().getIntelligence().getMemory() < huntingFrustration;
-		case SLEEPING:
+		case PRAYING: case SLEEPING:
 			return false;
 		}
 		throw com.hgames.core.Utils.newUnmatchedISE(state);
@@ -441,7 +438,7 @@ public class AI implements Serializable {
 				buf.append(" " + coord.x + "," + coord.y);
 			}
 			break;
-		case SLEEPING:
+		case PRAYING: case SLEEPING:
 			break;
 		case WANDERING:
 		case WANDERING_TO_ANOTHER_LEVEL:
@@ -468,7 +465,9 @@ public class AI implements Serializable {
 		/** There should be a target */
 		HUNTING,
 		/** Following a path to reach a target in a different level */
-		HUNTING_TO_ANOTHER_LEVEL, SLEEPING, WANDERING,
+		HUNTING_TO_ANOTHER_LEVEL, SLEEPING,
+		PRAYING,
+		WANDERING,
 		/**
 		 * Following a path to go to a different level (only allies use that for now). A
 		 * target is set (the player being followed).

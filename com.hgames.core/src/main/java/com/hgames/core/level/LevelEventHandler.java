@@ -6,6 +6,7 @@ import java.util.List;
 
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.floor.IDoor;
@@ -136,14 +137,30 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 			return;
 		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
-		if (toRemove != null)
-			toRemove.clear();
+		if (toRemove != null) toRemove.clear();
 		for (int i = 0; i < nbh; i++) {
 			final IEventHandler<I, T> handler = handlers.get(i);
 			handler.removeAnimate(game, ae, kill);
 			if (handler.shouldBeRemoved()) {
-				if (toRemove == null)
-					toRemove = new BitSet();
+				if (toRemove == null) toRemove = new BitSet();
+				toRemove.set(i);
+			}
+		}
+		if (toRemove != null && !toRemove.isEmpty())
+			Lists.removeByIndexes(handlers, toRemove);
+	}
+
+	@Override
+	public void revealed(Game<I, T> game, IMapCell mc, int mapx, int mapy) {
+		if (!on) return;
+		final List<IEventHandler<I, T>> handlers = delegates;
+		final int nbh = handlers.size();
+		if (toRemove != null) toRemove.clear();
+		for (int i = 0; i < nbh; i++) {
+			final IEventHandler<I, T> handler = handlers.get(i);
+			handler.revealed(game, mc, mapx, mapy);
+			if (handler.shouldBeRemoved()) {
+				if (toRemove == null) toRemove = new BitSet();
 				toRemove.set(i);
 			}
 		}

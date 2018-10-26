@@ -435,11 +435,7 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 
 		protected final boolean isAttackerInDanger() {
 			switch (attacker.getAttackerKind()) {
-			case BARREL:
-			case BOMB:
-			case POISON:
-			case POISONOUS_AREA:
-			case TRAP:
+			case BARREL: case BOMB: case POISON: case POISONOUS_AREA: case TRAP:
 				return false;
 			case ANIMATE_ELEMENT:
 				break;
@@ -452,20 +448,14 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 				return true;
 			final AI ai = animate.getAI();
 			switch (ai.getState()) {
-			case GUARDING:
-			case SLEEPING:
-			case WANDERING:
-			case WANDERING_TO_ANOTHER_LEVEL:
-				return true;
-			case HUNTING:
-			case HUNTING_TO_ANOTHER_LEVEL:
+			case GUARDING: case PRAYING: case SLEEPING: case WANDERING: case WANDERING_TO_ANOTHER_LEVEL:
+				return false;
+			case HUNTING: case HUNTING_TO_ANOTHER_LEVEL:
 				/* Is my target too strong for me ? */
 				final IAnimate hunted = ai.getHunted();
-				if (hunted == null)
-					return false;
+				if (hunted == null) return false;
 				final IInventory inventory = hunted.getInventory();
-				if (inventory == null)
-					return false;
+				if (inventory == null) return false;
 				if (canDoAtLeast(inventory, inventory.getFirstWieldedWeapon(), health))
 					return true;
 				if (canDoAtLeast(inventory, inventory.getSecondHand(), health))

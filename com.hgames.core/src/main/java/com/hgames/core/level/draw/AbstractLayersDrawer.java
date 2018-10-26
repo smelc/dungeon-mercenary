@@ -164,6 +164,7 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 		return level != null;
 	}
 
+	@SuppressWarnings("unchecked")
 	@Override
 	public final boolean draw(Game<?, T> game, DrawOptions opts, double perlinCounter) {
 		if (level == null)
@@ -312,8 +313,12 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 					}
 					if (!omniscient && visible || known || telepathyVisible) {
 						final boolean beforehand = stackedElements[mapx][mapy].recordSeenByPlayer();
-						if (!beforehand)
+						if (!beforehand) {
 							game.getExtras().incrementScore(1);
+							@SuppressWarnings("rawtypes")
+							final Game g = game;
+							level.getEventHandler().revealed(g, mc, mapx, mapy);
+						}
 					}
 				} else {
 					/* neither known nor seen element */
