@@ -7,6 +7,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
@@ -93,6 +94,9 @@ public final class PriestsInvokingRoomCreator<I extends ILevelIdentifier, T> ext
 		if (invoked == null) {
 			final MKind mkind = input.getStableRNG().getRandomElement(MKind.BABY_DRAGON_KINDS);
 			invoked = input.getTitle().getHatchery().create(Team.MONSTERS, mkind, AIState.WANDERING);
+			final Item drop =
+					input.getItemGenerator().getReward(input.getStableRNG(), input.getLevel().getIdentifier());
+			if (drop != null) invoked.setDrop(drop);
 		}
 		invoked.setCoord(center);
 		return invoked;

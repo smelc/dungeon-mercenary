@@ -392,12 +392,16 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		}
 
 		@Override
-		protected List<IAnimate> getMonsters(Game<I, T> game) {
+		protected List<IAnimate> getMonsters(Game<I, T> game, Level<I, T> level) {
 			final HMonstersFactory hatchery = game.getTitle().getHatchery();
 			final List<IAnimate> result = Lists.newArrayListWithExpectedSize(3);
 			final Team team = Team.MONSTERS;
 			final AIState ais = AIState.WANDERING;
-			result.add(hatchery.create(team, MKind.KOBOLD_WIZARD, ais));
+			final IAnimate wizard = hatchery.create(team, MKind.KOBOLD_WIZARD, ais);
+			final I levelID = level.getIdentifier();
+			final Item drop = game.lg.getItemGenerator(levelID).getReward(game.getStableRNG(), levelID);
+			if (drop != null) wizard.setDrop(drop);
+			result.add(wizard);
 			result.add(hatchery.create(team, MKind.KOBOLD, ais));
 			result.add(hatchery.create(team, MKind.KOBOLD, ais));
 			return result;

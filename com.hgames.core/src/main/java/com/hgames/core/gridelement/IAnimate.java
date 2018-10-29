@@ -6,6 +6,7 @@ import com.hgames.core.attack.attacker.IAttacker;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.Level;
@@ -62,6 +63,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, IFGColorProvide
 	 *         faster player.
 	 */
 	public int getDelay();
+
+	/** @return What the animate drops when dying */
+	public /*@Nullable*/ Item getDrop();
 
 	/** @return The monster's evasion value */
 	public short getEvasion();
@@ -153,6 +157,8 @@ public interface IAnimate extends InRightPartElement, IAttacker, IFGColorProvide
 	 * Sets this element's health to {@code 0}.
 	 */
 	public void kill();
+
+	public void setDrop(Item item);
 
 	/**
 	 * @param fh

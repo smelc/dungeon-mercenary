@@ -440,7 +440,8 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		{
 			final I levelDepth = input.getLevel().getIdentifier();
 			final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
-			final IMonstersGenerator<MKind, IAnimate> generator = hmg.getDepthSpecificGenerator(levelDepth, true);
+			final IMonstersGenerator<MKind, IAnimate> generator = hmg
+					.getDepthSpecificGenerator(input.getItemGenerator(), levelDepth, true);
 
 			final EnumSet<MKind> possibleMKinds = EnumSet.noneOf(MKind.class);
 			generator.addMay(possibleMKinds);
@@ -482,7 +483,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 					final IntegerLevelIdentifier levelID = IntegerLevelIdentifier.get(Integer.valueOf(depth));
 					@SuppressWarnings("unchecked")
 					final I iLevelID = (I) levelID;
-					generators.add(hmg.getDepthSpecificGenerator(iLevelID, exotic));
+					generators.add(hmg.getDepthSpecificGenerator(input.getItemGenerator(), stable, iLevelID, exotic));
 				}
 				break;
 			}
@@ -492,7 +493,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 				final RVELevelIdentifier moreDifficult = levelDepth.getMoreDifficult();
 				@SuppressWarnings("unchecked")
 				final I moreDifficult_ = (I) moreDifficult;
-				generators = Lists.newSingletonArrayList(hmg.getDepthSpecificGenerator(moreDifficult_, exotic));
+				generators = Lists.newSingletonArrayList(hmg.getDepthSpecificGenerator(input.getItemGenerator(), stable, moreDifficult_, exotic));
 				break;
 			}
 			if (generators == null)

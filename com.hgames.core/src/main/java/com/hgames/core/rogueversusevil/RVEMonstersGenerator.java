@@ -1,6 +1,7 @@
 package com.hgames.core.rogueversusevil;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -9,14 +10,17 @@ import java.util.Set;
 import com.hgames.core.Global;
 import com.hgames.core.generation.SkeletalMonstersGenerator;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.generation.monsters.generator.MonstersGenerator;
+import com.hgames.rhogue.generation.monsters.group.IMonstersFactory;
 import com.hgames.rhogue.generation.monsters.group.IMonstersGroupGenerator;
 import com.hgames.rhogue.generation.monsters.group.MGGBuilder;
 import com.hgames.rhogue.rng.ProbabilityTable;
@@ -39,18 +43,32 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 	private static final long serialVersionUID = -5680549991855270142L;
 
 	@Override
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(RVELevelIdentifier depth,
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(
+			final IItemGenerator<RVELevelIdentifier> ig,
+			final IRNG stable,
+			final RVELevelIdentifier depth,
 			boolean exotic) {
 		switch (depth) {
 		case KOBOLDS1: {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
+			table.add(MKind.CHAOS_DANCER, 1);
+			table.add(MKind.CHAOS_DOG, 1);
 			table.add(MKind.KOBOLD, 8);
 			table.add(MKind.RAT, 1);
 			table.add(MKind.SKELETON, 1);
-			return MonstersGenerator.create(null, MGGBuilder.or(table));
+			final IMonstersGenerator<MKind, IAnimate> base = MonstersGenerator.create(null, MGGBuilder.or(table));
+			return new Interceptor(base) {
+				@Override
+				protected void intercept(IAnimate animate) {
+					if (animate.getMonsterKind() == MKind.SKELETON && ig != null)
+						animate.setDrop(ig.getReward(stable, depth));
+				}
+			};
 		}
 		case KOBOLDS2: {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
+			table.add(MKind.CHAOS_DANCER, 1);
+			table.add(MKind.CHAOS_DOG, 1);
 			table.add(MKind.KOBOLD, 8);
 			table.add(MKind.KOBOLD_SPEARMAN, 2);
 			table.add(MKind.RAT, 1);
@@ -110,4 +128,38 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		return null;
 	}
 
+	private static abstract class Interceptor implements IMonstersGenerator<MKind, IAnimate> {
+
+		private final IMonstersGenerator<MKind, IAnimate> delegate;
+
+		protected Interceptor(IMonstersGenerator<MKind, IAnimate> delegate) {
+			this.delegate = delegate;
+		}
+
+		@Override
+		public void generate(IMonstersFactory<MKind, IAnimate> factory, IRNG rng, Collection<IAnimate> acc, int size) {
+			final List<IAnimate> buf = Lists.newArrayList();
+			delegate.generate(factory, rng, buf, size);
+			intercept(buf);
+			acc.addAll(buf);
+		}
+
+		@Override
+		public void addMay(Collection<MKind> acc) {
+			delegate.addMay(acc);
+		}
+
+		@Override
+		public boolean may(MKind u) {
+			return delegate.may(u);
+		}
+
+		protected void intercept(List<IAnimate> buf) {
+			final int sz = buf.size();
+			for (int i = 0; i < sz; i++) intercept(buf.get(i));
+		}
+
+		protected abstract void intercept(IAnimate animate);
+		
+	}
 }

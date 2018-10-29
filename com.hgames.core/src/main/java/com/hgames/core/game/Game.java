@@ -121,7 +121,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 
 	protected transient GameLevelService<I, T> levelService;
 
-	protected final LevelGenerator<I, T> lg;
+	public final LevelGenerator<I, T> lg;
 
 	protected /* @Nullable */ IMapBackend<T> mapBackend;
 

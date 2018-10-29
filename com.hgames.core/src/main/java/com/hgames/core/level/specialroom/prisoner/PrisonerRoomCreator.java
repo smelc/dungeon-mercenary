@@ -103,8 +103,9 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 			return null;
 		}
 
+		final IRNG stable = input.getStableRNG();
 		final IMonstersGenerator<MKind, IAnimate> mgen = input.getMonstersGenerator()
-				.getDepthSpecificGenerator(level.getIdentifier(), true);
+				.getDepthSpecificGenerator(input.getItemGenerator(), stable, level.getIdentifier(), true);
 		final EnumSet<MKind> may = EnumSet.noneOf(MKind.class);
 		mgen.addMay(may);
 
@@ -119,7 +120,6 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		if (table.isEmpty())
 			return null;
 
-		final IRNG stable = input.getStableRNG();
 		final MKind prisonerKind = table.get(stable);
 		final HMonstersFactory hatchery = input.getMonstersFactory();
 		final IAnimate prisoner = hatchery.create(Team.PLAYER_ALLIES, prisonerKind, AIState.WANDERING);

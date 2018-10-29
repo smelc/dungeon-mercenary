@@ -542,7 +542,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		switch (this) {
 		case CERBERUS:
 		case CHAOS_DANCER:
-		case DRAGON_BLUE_BABY:
 		case GARGOYLE:
 		case GHOUL:
 		case GOBLIN_MECHANIC:
@@ -563,8 +562,10 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DEATH_MAGE: return Tile.MONSTER_DEATH_MAGE;
 		case DRAGON_BLACK: return Tile.MONSTER_DRAGON_BLACK;
 		case DRAGON_BLUE: return Tile.MONSTER_DRAGON_BLUE;
+		case DRAGON_BLUE_BABY: return Tile.MONSTER_DRAGON_BLUE_BABY;
 		case DRAGON_GOLD: return Tile.MONSTER_DRAGON_GOLD;
 		case DRAGON_GREEN: return Tile.MONSTER_DRAGON_GREEN;
+		case DRAGON_GREEN_BABY: return Tile.MONSTER_DRAGON_GREEN_BABY;
 		case DRAGON_RED: return Tile.MONSTER_DRAGON_RED;
 		case FAIRY: return Tile.MONSTER_FAIRY;
 		case CHAOS_FAIRY: return Tile.MONSTER_FAIRY_CHAOS;
@@ -575,7 +576,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_NECROMANCER: return Tile.MONSTER_GOBLIN_NECROMANCER;
 		case GOBLIN_NINJA: return Tile.MONSTER_GOBLIN_NINJA;
 		case GOBLIN_QUEEN: return Tile.MONSTER_GOBLIN_QUEEN;
-		case DRAGON_GREEN_BABY: return Tile.MONSTER_DRAGON_GREEN_BABY;
 		case KNIGHT: return Tile.MONSTER_KNIGHT;
 		case KNIGHT_BLUE: return Tile.MONSTER_KNIGHT_BLUE;
 		case KOBOLD: return Tile.MONSTER_KOBOLD;

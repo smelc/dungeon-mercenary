@@ -77,7 +77,8 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		final HMonstersGenerator<I> hmg = getMonsterGenerator();
 		final ArrayList<IAnimate> monsters;
 		{
-			final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, false);
+			final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(
+					getItemGenerator(), stable, depth, false);
 			final int mnum = getNumberOfMonsters(stable, depth);
 			monsters = Lists.newArrayListWithExpectedSize(mnum);
 			mgen.generate(title.getHatchery(), stable, monsters, mnum);

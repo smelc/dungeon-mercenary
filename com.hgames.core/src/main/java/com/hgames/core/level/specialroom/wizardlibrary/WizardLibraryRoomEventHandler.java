@@ -42,7 +42,6 @@ abstract class WizardLibraryRoomEventHandler<I extends ILevelIdentifier, T> exte
 	public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
 		if (!ae.isPlayer() || placementOrMove || !ae.hasLevel()) return;
 		if (!room.contains(cdest)) return;
-		System.out.println("probability: " + probability);
 		final IRNG stable = game.getStableRNG();
 		assert 0 <= probability;
 		final boolean doIt = probability <= 1 || stable.nextInt(probability) == 0;
@@ -54,7 +53,7 @@ abstract class WizardLibraryRoomEventHandler<I extends ILevelIdentifier, T> exte
 		final Level<I, T> level = (Level<I, T>) rawLevel;
 
 		if (monsters == null)
-			monsters = getMonsters(game);
+			monsters = getMonsters(game, level);
 		assert monsters.size() <= 10;
 		if (!findSpot(game, level))
 			return;
@@ -74,7 +73,7 @@ abstract class WizardLibraryRoomEventHandler<I extends ILevelIdentifier, T> exte
 		return shouldBeRemoved;
 	}
 
-	protected abstract List<IAnimate> getMonsters(Game<I, T> game);
+	protected abstract List<IAnimate> getMonsters(Game<I, T> game, Level<I, T> level);
 
 	private boolean findSpot(Game<I, T> game, Level<I, T> level) {
 		assert monsters != null;

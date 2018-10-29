@@ -9,6 +9,7 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.IEventHandler.NopEventHandler;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
@@ -31,6 +32,8 @@ final class InvokeEventHandler<I extends ILevelIdentifier, T> extends NopEventHa
 
 	/** The cell triggering invokation */
 	private final Coord trigger;
+
+	private int nbInvokations = 0;
 
 	private static final long serialVersionUID = -6407397690214314540L;
 
@@ -57,6 +60,7 @@ final class InvokeEventHandler<I extends ILevelIdentifier, T> extends NopEventHa
 		final List<IAnimate> apparitions = new ArrayList<IAnimate>(1);
 		{
 			monster = hatchery.create(Team.MONSTERS, getApparitionKind(level.getIdentifier(), game.getStableRNG()), AIState.WANDERING);
+			intercept(game, level, monster);
 			apparitions.add(monster);
 			monster.setCoord(coord);
 		}
@@ -67,6 +71,7 @@ final class InvokeEventHandler<I extends ILevelIdentifier, T> extends NopEventHa
 		final IMessages msgs = game.getMessages();
 		game.getMessageService().write(msgs.aFooAppears(monster));
 		game.getAnimationsPerformer().enqueueAnimation(apparition);
+		nbInvokations++;
 	}
 
 	@Override
@@ -105,6 +110,17 @@ final class InvokeEventHandler<I extends ILevelIdentifier, T> extends NopEventHa
 		} else {
 			assert false;
 			return MKind.SKELETON;
+		}
+	}
+
+	private void intercept(Game<I, T> game, Level<I, T> level, IAnimate monster) {
+		switch (game.getTitle().getKind()) {
+		case DM: return;
+		case RVE:
+			final RVELevelIdentifier rveID = (RVELevelIdentifier) level.getIdentifier();
+			if (rveID == RVELevelIdentifier.RATS1 && nbInvokations == 0)
+				monster.setDrop(Potion.HEALTH);
+			return;
 		}
 	}
 

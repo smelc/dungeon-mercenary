@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
@@ -23,6 +24,8 @@ import squidpony.squidmath.IRNG;
 public interface HMonstersGenerator<I extends ILevelIdentifier> extends Serializable {
 
 	/**
+	 * @param iig
+	 *            The items generator or null if unavailable
 	 * @param depth
 	 * @param exotic
 	 *            Whether the generator will be used for something exotic (like
@@ -30,7 +33,8 @@ public interface HMonstersGenerator<I extends ILevelIdentifier> extends Serializ
 	 *            functionalities are disabled.
 	 * @return The generator to use.
 	 */
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(I depth, boolean exotic);
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(/* @Nullable */ IItemGenerator<I> iig,
+			IRNG stable, I depth, boolean exotic);
 
 	/**
 	 * @return Monsters that should be generated at most once. For debug only.

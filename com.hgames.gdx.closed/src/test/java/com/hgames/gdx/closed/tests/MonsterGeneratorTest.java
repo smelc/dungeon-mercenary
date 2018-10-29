@@ -51,7 +51,7 @@ public class MonsterGeneratorTest {
 		final HMonstersFactory hatchery = title.getHatchery();
 
 		final IMonstersGenerator<MKind, IAnimate> gen = new DMMonstersGenerator<IntegerLevelIdentifier>(title, rng)
-				.getDepthSpecificGenerator(IntegerLevelIdentifier.get(Integer.valueOf(depth)), false);
+				.getDepthSpecificGenerator(null, rng, IntegerLevelIdentifier.get(Integer.valueOf(depth)), false);
 		final List<IAnimate> acc = new ArrayList<IAnimate>(NB_MONSTERS);
 		gen.generate(hatchery, rng, acc, NB_MONSTERS);
 		print(indent, gen.getClass(), msgs, acc, depth);

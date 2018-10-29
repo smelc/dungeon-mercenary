@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 
+import com.hgames.core.animations.ApparitionAnimation;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.Animates;
@@ -16,7 +17,6 @@ import com.hgames.core.scheduling.AbstractTickingEvent;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
-import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -61,8 +61,6 @@ public class PriestInvokingEventHandler<I extends ILevelIdentifier, T> extends N
 
 		final Coord viewed = Coord.get(mapx, mapy);
 		if (!Animates.anyIsAt(priests, viewed)) return;
-
-		System.out.println("Starting the prayer");
 
 		final Coord viewer = player.toCoord();
 
@@ -113,15 +111,9 @@ public class PriestInvokingEventHandler<I extends ILevelIdentifier, T> extends N
 			if (!last)
 				return;
 			final Level<I, T> lvl = game.getLevelService().getLevelAtDepth(levelID);
-			if (lvl == null) {
-				assert false;
-				return;
-			}
-			final Coord where = lvl.getAddService().addAnimateElementAt(game, false, spawned, spawned.toCoord(), Direction.OUTWARDS, false);
-			if (where != null) {
-				final IAnimation hl = IAnimation.Sequence.createHighlight(game, lvl, where, Colors.WHITE, Boolean.FALSE);
-				game.getAnimationsPerformer().enqueueAnimation(hl);
-			}
+			if (lvl == null) { assert false; return; }
+			final IAnimation hl = ApparitionAnimation.create(game, lvl, spawned, Colors.WHITE, null);
+			game.getAnimationsPerformer().enqueueAnimation(hl);
 			final int nbp = priests.size();
 			for (int i = 0; i < nbp; i++) {
 				final IAnimate priest = priests.get(i);

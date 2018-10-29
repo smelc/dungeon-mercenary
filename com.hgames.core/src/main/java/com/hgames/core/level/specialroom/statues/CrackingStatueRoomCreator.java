@@ -443,7 +443,8 @@ public class CrackingStatueRoomCreator<I extends ILevelIdentifier, T> extends Ab
 				final Level<I, ?> level = input.getLevel();
 				final I depth = getDepthToPickMonsterFrom(input.getTitle(), input.getStableRNG(),
 						level.getIdentifier());
-				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(depth, true);
+				final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(
+						input.getItemGenerator(), stable, depth, true);
 				final int nbm = 12; // To have some variance, and avoid the "must" monsters at the beginning
 				final HPool pool = input.getPool();
 				final ArrayList<IAnimate> monsters = pool.obtainALA();

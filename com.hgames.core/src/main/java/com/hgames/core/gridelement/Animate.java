@@ -12,6 +12,7 @@ import com.hgames.core.effect.ProtectionEffect;
 import com.hgames.core.grid.Constants;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IRunic.RunicKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
@@ -42,6 +43,7 @@ public final class Animate implements IAnimate {
 	protected final /* @Nullable */Attributes attrs;
 
 	protected int delayModifier = 0;
+	protected /*@Nullable*/ Item drop;
 	protected final short evasion;
 
 	// FIXME CH use a short
@@ -146,10 +148,8 @@ public final class Animate implements IAnimate {
 		return attrs;
 	}
 
-	@Override
-	public int getDelay() {
-		return race.getDelay() + delayModifier;
-	}
+	@Override public int getDelay() { return race.getDelay() + delayModifier; }
+	@Override public Item getDrop() { return drop; }
 
 	@Override
 	public short getEvasion() {
@@ -464,6 +464,11 @@ public final class Animate implements IAnimate {
 	public final boolean setCoord(Coord c) {
 		setXY(c.x, c.y);
 		return true;
+	}
+
+	@Override
+	public void setDrop(Item item) {
+		this.drop = item;
 	}
 
 	@Override

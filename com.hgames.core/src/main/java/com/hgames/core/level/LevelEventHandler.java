@@ -15,6 +15,7 @@ import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
 
 /**
  * Dispatcher to a list of handlers.
@@ -135,6 +136,7 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 	public void removeAnimate(Game<I, T> game, IAnimate ae, boolean kill) {
 		if (!on)
 			return;
+		Item drop = kill ? ae.getDrop() : null;
 		final List<IEventHandler<I, T>> handlers = delegates;
 		final int nbh = handlers.size();
 		if (toRemove != null) toRemove.clear();
@@ -148,6 +150,12 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 		}
 		if (toRemove != null && !toRemove.isEmpty())
 			Lists.removeByIndexes(handlers, toRemove);
+		if (drop != null && ae.hasLevel()) {
+			final Level<?, ?> level = ae.getLevel();
+			final IRNG stable = game.getStableRNG();
+			final IRNG detail = game.getDetailRNG();
+			level.getAddService().addItemCloseTo(stable, detail, drop, ae.toCoord(), false);
+		}
 	}
 
 	@Override

@@ -168,6 +168,7 @@ public interface ILevelAddService<I extends ILevelIdentifier, T> {
 	public int addItems(/* @Nullable */ HPool pool, IRNG stable, IRNG detail, List<? extends ItemNCoord> items,
 			boolean checkForbiddenPlacement, /* @Nullable */ PlacementFallbackStrategy strategy, boolean dry);
 
+	/** Place item at {@code destination} or around it */
 	public boolean addItemCloseTo(IRNG stable, IRNG detail, Item item, Coord destination, boolean dry);
 
 	/**

@@ -56,6 +56,7 @@ import com.hgames.core.generation.SkeletalMonstersGenerator;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.group.IGroup;
+import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
@@ -152,7 +153,8 @@ public class DMMonstersGenerator<I extends ILevelIdentifier> extends SkeletalMon
 	}
 
 	@Override
-	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(I depth, boolean exotic) {
+	public IMonstersGenerator<MKind, IAnimate> getDepthSpecificGenerator(
+			IItemGenerator<I> ig, IRNG stable, I depth, boolean exotic) {
 		if (sleepers == null) {
 			/* this has been deserialized */
 			sleepers = EnumMultiset.noneOf(MKind.class);

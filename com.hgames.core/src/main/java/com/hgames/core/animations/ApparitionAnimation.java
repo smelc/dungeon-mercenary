@@ -49,7 +49,9 @@ public class ApparitionAnimation {
 		assert level.getMapCellAt(animate.toCoord()) != null : "Invalid animate position: " + animate.toCoord();
 		final Coord where = animate.toCoord();
 		final boolean visible = level.getFovService().visibleByPlayersFOV(where);
-		final IAnimation main = visible ? IAnimation.Tint.create(level, where, tint, false) : new IAnimation.Nop();
+		final IAnimation main = visible ?
+				IAnimation.Sequence.createHighlight(game, level, where, tint, Boolean.FALSE)
+				: new IAnimation.Nop();
 		main.setPost(new ApparitionRunnable<I, T>(game, level, animate, apparitionText));
 		main.setLockInputAndIgnoreScheduling();
 		return main;
