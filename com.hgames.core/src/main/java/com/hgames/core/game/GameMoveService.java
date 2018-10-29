@@ -50,6 +50,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.move.IMoveResolution;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.player.IWinOrLose;
+import com.hgames.core.sound.Sounds;
 import com.hgames.core.title.DMTitle;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
@@ -556,6 +557,8 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 						ms.write(msgs.slowlyOpenTheChestAndFind(item));
 						/* Opening a chest contributes to the score */
 						game.extras.incrementScore(32);
+						assert element.isPlayer();
+						game.getScreen().playSound(Sounds.spell3);
 					}
 					if (pickedUp) {
 						game.flyToInventory(current, chestc, item);

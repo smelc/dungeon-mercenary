@@ -5,6 +5,7 @@ import static com.hgames.gdx.closed.assets.HAssetManager.NPD_BORDER_SIZE;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -36,6 +37,7 @@ import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.widget.ZoomSpinner;
+import com.hgames.gdx.sound.RecordStore;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -61,6 +63,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	protected IMessages msgs;
 	private final HAssetManager assetManager;
 	private final HColorCenter<T> hcc;
+	protected final RecordStore records;
 
 	private final IPlatformDependent<I> ipd;
 	private /*@Nullable*/ PixelsBackend pixelsBackend;
@@ -69,6 +72,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.keys = si.keys;
+		this.records = si.records;
 		@SuppressWarnings("unchecked")
 		final IMarkup<T> markup_ = (IMarkup<T>) new GDXMarkup();
 		this.markup = markup_;
@@ -83,6 +87,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
 		this.keys = si.keys;
+		this.records = si.records;
 		@SuppressWarnings("unchecked")
 		final IMarkup<T> markup_ = (IMarkup<T>) new GDXMarkup();
 		this.markup = markup_;
@@ -246,6 +251,15 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		return true;
 	}
 
+	@Override
+	public long playSound(String identifier) {
+		final Sound sound = records.get(identifier);
+		if (sound == null) {
+			Global.errLog(Tags.SOUND, "Unknown sound: " + identifier);
+			return -1;
+		} else return sound.play();
+	}
+
 	/**
 	 * @param delta
 	 *            the time span between the current frame and the last frame in
@@ -288,7 +302,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	public final ScreenInput<I, T> toScreenInput() {
-		return new ScreenInput<I, T>(ipb, ipd, keys, assetManager, sizeManager.toScreenSize(), hcc, ipb);
+		return new ScreenInput<I, T>(ipb, ipd, keys, assetManager, sizeManager.toScreenSize(), hcc, ipb, records);
 	}
 
 	/**
@@ -413,6 +427,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 		public final HAssetManager assetManager;
 		public final HColorCenter<T> colorCenter;
+		public final RecordStore records;
 
 		public final IPanelBuilder hpb;
 		public final IPlatformDependent<I> ipd;
@@ -423,13 +438,14 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 		public ScreenInput(IPanelBuilder ipb, IPlatformDependent<I> ipd, IKeysInterpretation keys,
 				HAssetManager assetManager, Coord screenSize,
-				HColorCenter<T> colorCenter, IPanelBuilder hpb) {
+				HColorCenter<T> colorCenter, IPanelBuilder hpb, RecordStore records) {
 			this.ipd = ipd;
 			this.keys = keys;
 			this.assetManager = assetManager;
 			this.screenSize = screenSize;
 			this.mapCellSize = getCellSize(ipb, ipd, screenSize.x, screenSize.y);
 			this.colorCenter = colorCenter;
+			this.records = records;
 			this.hpb = hpb;
 		}
 

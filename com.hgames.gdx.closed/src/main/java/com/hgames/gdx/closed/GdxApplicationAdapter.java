@@ -21,6 +21,8 @@ import com.hgames.gdx.closed.screen.StartupScreen;
 import com.hgames.gdx.gamejolt.requests.AuthRequest;
 import com.hgames.gdx.gamejolt.requests.OpenSessionRequest;
 import com.hgames.gdx.gamejolt.requests.PingSessionRequest;
+import com.hgames.gdx.sound.RecordStore;
+import com.hgames.gdx.sound.RecordStoreImpl;
 import com.hgames.rhogue.Tags;
 
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
@@ -206,9 +208,10 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 			final int h = Gdx.graphics.getHeight();
 			screenSize = Coord.get(w, h);
 			final IKeysInterpretation keys = new GdxKeysInterpretation();
+			final RecordStore records = recordStore();
 			@SuppressWarnings({ "rawtypes", "unchecked" })
 			final ScreenInput si = new ScreenInput(ipb, ipd, keys, assetManager, screenSize, colorCenter,
-					ipb);
+					ipb, records);
 			@SuppressWarnings({ "rawtypes", "unchecked" })
 			final StartupScreen startupScreen = new StartupScreen(si);
 			screen = startupScreen;
@@ -235,6 +238,13 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESUME event");
 		if (screen != null)
 			screen.resume();
+	}
+
+	private static RecordStore recordStore() {
+		return new RecordStoreImpl() {
+			@Override protected void log(String string) { Global.infoLog(Tags.SOUND, string); }
+			@Override protected String path(String identifier) { return "sounds/" + identifier; }
+		};
 	}
 
 	private static long readSeed(String[] commandLine) {

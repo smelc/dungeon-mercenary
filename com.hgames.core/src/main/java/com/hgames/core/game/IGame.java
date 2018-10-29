@@ -9,6 +9,7 @@ import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
+import com.hgames.core.Screen;
 import com.hgames.core.SizeManager;
 import com.hgames.core.TryMoveResult;
 import com.hgames.core.Utils;
@@ -100,6 +101,8 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public HPool getPool();
 
 	public Scheduler getScheduler();
+
+	public Screen<I, T> getScreen();
 
 	public SizeManager getSizeManager();
 

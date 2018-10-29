@@ -33,6 +33,7 @@ import com.hgames.core.InRightPartElement;
 import com.hgames.core.MustRunnable;
 import com.hgames.core.PathChoosingMode;
 import com.hgames.core.PathChoosingSolver;
+import com.hgames.core.Screen;
 import com.hgames.core.SerifFontUser;
 import com.hgames.core.SizeManager;
 import com.hgames.core.TryMoveResult;
@@ -419,10 +420,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			return gameScreen.getPanelBuilder();
 	}
 
-	@Override
-	public IPlatformHandler getPlatformHandler() {
-		return gameScreen.getIPlatformDependent();
-	}
+	@Override public IPlatformHandler getPlatformHandler() { return gameScreen.getIPlatformDependent(); }
 
 	public float getPosition(UIElement ui, boolean xOrY) {
 		switch (ui) {
@@ -435,6 +433,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		}
 		throw Utils.newUnmatchedISE(ui);
 	}
+
+	@Override public Screen<I, Color> getScreen() { return gameScreen; }
 
 	public BitmapFont getSerifFont(SerifFontUser sfu) {
 		final int cellHeight = sizeManager.cellPixelsHeight;

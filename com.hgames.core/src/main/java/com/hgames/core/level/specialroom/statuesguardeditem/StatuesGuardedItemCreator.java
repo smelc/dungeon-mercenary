@@ -441,7 +441,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 			final I levelDepth = input.getLevel().getIdentifier();
 			final HMonstersGenerator<I> hmg = input.getMonstersGenerator();
 			final IMonstersGenerator<MKind, IAnimate> generator = hmg
-					.getDepthSpecificGenerator(input.getItemGenerator(), levelDepth, true);
+					.getDepthSpecificGenerator(input.getItemGenerator(), stable, levelDepth, true);
 
 			final EnumSet<MKind> possibleMKinds = EnumSet.noneOf(MKind.class);
 			generator.addMay(possibleMKinds);

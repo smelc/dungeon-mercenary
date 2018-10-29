@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.StepEffect;
 import com.hgames.core.gridelement.fiddle.Fiddled;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
+import com.hgames.core.sound.Sounds;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -155,6 +156,7 @@ public final class LevelEventHandler<I extends ILevelIdentifier, T> implements I
 			final IRNG stable = game.getStableRNG();
 			final IRNG detail = game.getDetailRNG();
 			level.getAddService().addItemCloseTo(stable, detail, drop, ae.toCoord(), false);
+			game.getScreen().playSound(Sounds.completetask_0);
 		}
 	}
 
