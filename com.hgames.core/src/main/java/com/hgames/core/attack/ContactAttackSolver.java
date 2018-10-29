@@ -20,6 +20,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
 
 /**
  * What happens when a player/monster hits another player/monster.
@@ -107,6 +108,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 	@Override
 	protected boolean hits(Weapon weapon, boolean first) {
 		final boolean result = super.hits(weapon, first);
+
 		if (weapon != null && weapon.getWeaponKind() == WeaponKind.SPEAR) {
 			/* Add spear animation, if applicable */
 			final Coord src = attacker.toCoord();
@@ -139,6 +141,21 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 			}
 		}
 		return result;
+	}
+
+	@Override
+	protected void playHitSound() {
+		final IRNG detail = game.getDetailRNG();
+		String sound = null;
+		if (attacker.isPlayer()) {
+			switch (detail.nextInt(2)) {
+			case 0: sound = "sfx100v2_metal_01.mp3"; break;
+			case 1: sound = "sfx100v2_metal_04.mp3"; break;
+			}
+		} else {
+			sound = "sfx100v2_misc_03.mp3";
+		}
+		game.getScreen().playSound(sound);
 	}
 
 	private void solveAxeSwing(boolean firstHand) {

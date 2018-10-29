@@ -219,6 +219,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				}
 			}
 		}
+		if (hits) playHitSound();
 		return hits;
 	}
 
@@ -595,6 +596,10 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		if (effect == null)
 			return;
 		handlePoison(POISONOUS_LEVEL, trigger);
+	}
+
+	protected void playHitSound() {
+		/* Do nothing */
 	}
 
 	protected void addPlayerDeathInfoIfAny() {
