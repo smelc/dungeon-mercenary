@@ -278,7 +278,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 				return result;
 			} catch (UnbuildableLevel e) {
 				Global.log(Tags.GENERATION, "Skipping an unbuildable level: " + e.getLocalizedMessage(), false);
-				if (booting && save.scheduler != null)
+				if (booting && save != null && save.scheduler != null)
 					/* To keep invariant that scheduler is empty upon booting */
 					save.scheduler.clear();
 				frustration++;

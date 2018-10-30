@@ -1,6 +1,7 @@
 package com.hgames.core.dungeonmercenary;
 
 import java.util.EnumMap;
+import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -20,6 +21,7 @@ import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.ILevelBuildingInstructions;
 import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.MapGenerator;
@@ -161,6 +163,8 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 			return super.getBuildingInstructions(pool, stable, depth);
 		}
 	}
+
+	@Override public List<Item> getDrops(IRNG stable, I depth) { return null; }
 
 	@Override
 	public EnumMap<ForgeKind, Integer> getForges(IRNG stable, I depth) {

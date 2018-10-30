@@ -14,6 +14,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.move.MoveOption;
+import com.hgames.core.sound.Sounds;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -149,11 +150,15 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		String sound = null;
 		if (attacker.isPlayer()) {
 			switch (detail.nextInt(2)) {
-			case 0: sound = "sfx100v2_metal_01.mp3"; break;
-			case 1: sound = "sfx100v2_metal_04.mp3"; break;
+			case 0: sound = Sounds.sfx100v2_metal_01; break;
+			case 1: sound = Sounds.sfx100v2_metal_04; break;
 			}
 		} else {
-			sound = "sfx100v2_misc_03.mp3";
+			switch (detail.nextInt(3)) {
+			case 0: sound = Sounds.sfx100v2_wood_hit_01; break;
+			case 2: sound = Sounds.sfx100v2_wood_hit_02; break;
+			case 3: sound = Sounds.sfx100v2_wood_hit_03; break;
+			}
 		}
 		game.getScreen().playSound(sound);
 	}

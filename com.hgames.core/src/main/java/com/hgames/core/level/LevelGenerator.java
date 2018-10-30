@@ -13,6 +13,7 @@ import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.item.IItemGenerator;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -41,6 +42,13 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 	public /* @Nullable */ EnumMultiset<Altar.AltarKind> getAltars(IRNG stable);
 
 	public ILevelBuildingInstructions getBuildingInstructions(HPool pool, IRNG stable, I depth) throws UnbuildableLevel;
+
+	/**
+	 * @return The item to put in monsters (that get dropped when killed) at depth
+	 *         {@code I} or null If the monsters cannot be placed the items are put
+	 *         randomly in the level.
+	 */
+	public /*@Nullable*/ List<Item> getDrops(IRNG stable, I depth);
 
 	/** @return The forges to put, or null */
 	public EnumMap<ForgeKind, Integer> getForges(IRNG stable, I depth);

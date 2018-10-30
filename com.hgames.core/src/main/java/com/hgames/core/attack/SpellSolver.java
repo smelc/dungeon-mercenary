@@ -68,6 +68,7 @@ import com.hgames.core.monster.MoverKind;
 import com.hgames.core.monster.mkinds.DragonColor;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.MonsterTurnEvent;
+import com.hgames.core.sound.Sounds;
 import com.hgames.core.team.Team;
 import com.hgames.lib.Arrays;
 import com.hgames.lib.choice.DoublePriorityCell;
@@ -1549,8 +1550,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			case WALL: {
 				final WallTeleporter<I, T> wallTeleporter = new WallTeleporter<I, T>(game, level, this);
 				final boolean done = wallTeleporter.teleport(target) != null;
-				if (done)
-					addTeleportationAnimation(target);
+				if (done) addStuffTeleportationAnimation(target);
 				return done;
 			}
 			case FLOOR: {
@@ -1568,7 +1568,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 					}
 					if (teleporter == null) { assert false; continue; }
 					final boolean done = teleporter.teleport(target) != null;
-					if (done) { addTeleportationAnimation(target); return true; }
+					if (done) { addStuffTeleportationAnimation(target); return true; }
 				}
 				return false;
 			}
@@ -1585,12 +1585,14 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		}
 	}
 
-	private void addTeleportationAnimation(Coord c) {
-		if (attacker.hasLevel())
-			addAnimation(new IAnimation.Tint(attacker, c,
-					SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT), Boolean.FALSE));
-		else
-			assert false;
+	/** Animation for teleportation something (as opposed to an animate) */
+	private void addStuffTeleportationAnimation(Coord c) {
+		if (!attacker.hasLevel()) { assert false; return; }
+		if (!visibleByPlayersFOV(attacker.getLevel(), c)) return;
+
+		addAnimation(new IAnimation.Tint(attacker, c,
+				SpellKind.TELEPORTATION.getIColor(SpellColorClient.BEAM_OR_TINT), Boolean.FALSE));
+		game.getScreen().playSound(Sounds.teleport);
 	}
 
 	protected boolean solveSlowness() {
@@ -1781,8 +1783,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 						if (added) {
 							if (game.getExtras().visibleFromAPlayer(levelAtStart, dest))
 								game.getMessageService().write(
-										messages.theFooTeleportsInABlueHaze(teleported, false, disappearanceVisible),
-										textColor);
+										messages.theFooTeleportsInABlueHaze(
+												teleported, false, disappearanceVisible), textColor);
 							/* Reschedule */
 							if (!teleported.isPlayer())
 								game.getScheduler().schedule(new MonsterTurnEvent<I, T>(game, teleported));
@@ -1811,14 +1813,13 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 					reappearition.run();
 				} else {
 					if (reappearitionVisibleFromPlayer) {
-						final IAnimation reappear = reappearitionVisibleFromPlayer
-								? IAnimation.Sequence.createNineCircleGradient(levelAtStart, dest, tintColor, white,
-										false)
-								: new IAnimation.Nop(0f);
+						final IAnimation reappear = IAnimation.Sequence.createNineCircleGradient(levelAtStart, dest, tintColor, white,
+										false);
 						reappear.setPost(reappearition);
 						final boolean set = reappear.setLockInputAndIgnoreScheduling();
 						assert set;
 						game.getAnimationsPerformer().enqueueAnimation(reappear);
+						game.getScreen().playSound(Sounds.teleport); // (SYNC-SOUND)
 					} else {
 						reappearition.run();
 					}
@@ -1832,6 +1833,8 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			final boolean set = disappear.setLockInputAndIgnoreScheduling();
 			assert set;
 			game.getAnimationsPerformer().enqueueAnimation(disappear);
+			/* Sound done synchronously, otherwise it would wait for the animation's end (weird)(SYNC-SOUND) */
+			game.getScreen().playSound(Sounds.teleport);
 		} else
 			/*
 			 * Execute synchronously. Possible as input/scheduling doesn't have to be

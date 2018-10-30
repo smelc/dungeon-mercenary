@@ -1,6 +1,7 @@
 package com.hgames.core.rogueversusevil;
 
 import java.util.EnumMap;
+import java.util.List;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
@@ -11,6 +12,8 @@ import com.hgames.core.gridelement.floor.TrapKind;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
+import com.hgames.core.item.Item;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -18,6 +21,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
@@ -39,9 +43,16 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 		this.items = new RVEItemGenerator(title.getFoundry());
 	}
 
-	@Override
-	public EnumMultiset<AltarKind> getAltars(IRNG stable) {
-		return null;
+	@Override public EnumMultiset<AltarKind> getAltars(IRNG stable) { return null; }
+
+	@Override public List<Item> getDrops(IRNG stable, RVELevelIdentifier depth) {
+		final List<Item> result = Lists.newArrayList();
+		result.add(Potion.HEALTH);
+		final int bound = 1 + stable.nextInt(2);
+		final IItemGenerator<RVELevelIdentifier> gen = getItemGenerator(depth);
+		for (int i = 0; i < bound; i++)
+			result.add(gen.getRandom(stable, depth));
+		return result;
 	}
 
 	@Override

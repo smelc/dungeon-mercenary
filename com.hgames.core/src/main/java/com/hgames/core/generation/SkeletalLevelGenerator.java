@@ -17,6 +17,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.group.IGroup;
 import com.hgames.core.item.IItemGenerator;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.ILevelBuildingInstructions;
@@ -82,6 +83,21 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			final int mnum = getNumberOfMonsters(stable, depth);
 			monsters = Lists.newArrayListWithExpectedSize(mnum);
 			mgen.generate(title.getHatchery(), stable, monsters, mnum);
+			final List<Item> drops = getDrops(stable, depth);
+			nextDrop: while (drops != null && !drops.isEmpty()) {
+				// Likely an ArrayList, remove from the end
+				final Item last = drops.get(drops.size() - 1);
+				int trials = monsters.size();
+				while (0 < trials) {
+					final IAnimate monster = stable.getRandomElement(monsters);
+					if (monster.getDrop() == null) {
+						monster.setDrop(last);
+						drops.remove(drops.size() - 1);
+						continue nextDrop;
+					}
+					trials--;
+				}
+			}
 			assert isUniquenessCorrect(monsters, hmg.getUniques());
 			switch (title.getKind()) {
 			case DM:

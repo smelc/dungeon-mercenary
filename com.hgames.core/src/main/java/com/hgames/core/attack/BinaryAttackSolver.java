@@ -219,7 +219,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				}
 			}
 		}
-		if (hits) playHitSound();
+		if (hits && isAnyVisible()) playHitSound();
 		return hits;
 	}
 

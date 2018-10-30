@@ -97,16 +97,11 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 	public Item getReward(IRNG stable, RVELevelIdentifier depth) {
 		final int i = stable.nextInt(5);
 		switch (i) {
-		case 0:
-			return getWeapon(stable, depth);
-		case 1:
-			return getShield(stable, depth);
-		case 2:
-			return getArmor(stable, depth);
-		case 3:
-			return getPotion(stable, depth);
-		case 4:
-			return getSpell(stable, depth);
+		case 0: return getWeapon(stable, depth);
+		case 1: return getShield(stable, depth);
+		case 2: return getArmor(stable, depth);
+		case 3: return getPotion(stable, depth);
+		case 4: return getSpell(stable, depth);
 		}
 		Global.errLog(Tags.GENERATION, "Unmatched index in " + getClass().getSimpleName() + "::getReward");
 		return null;
@@ -148,14 +143,59 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 
 	@Override
 	protected ItemKind getNextItemKind(IRNG stable, RVELevelIdentifier depth) {
-		// TODO Auto-generated method stub
-		return null;
+		while (true) {
+			final ItemKind result = stable.getRandomElement(ItemKind.values());
+			switch (result) {
+			case MISC: case RUNIC:
+				/* Do not generate MISC (usual) and neither runics */
+				continue;
+			case ARMOR: case BOMB: case POTION:
+			case RING: case SHIELD: case SPELL: case WEAPON:
+				return result;
+			}
+		}
 	}
 
 	@Override
 	protected int getProbability(RVELevelIdentifier depth_, ItemCategory category) {
-		// TODO Auto-generated method stub
-		return 0;
+		switch (depth_.toDungeonKind()) {
+		case EVIL:
+			switch (category) {
+			case HEAVY: return 40;
+			case MIDDLE: return 100 - (40 + 10);
+			case LIGHT: default: return 10;
+			}
+		case KOBOLDS:
+		case RATS:
+			switch (category) {
+			case HEAVY: case MIDDLE: default: return 0;
+			case LIGHT: return 100;
+			}
+		case OGRES_N_TROLLS:
+			switch (category) {
+			case HEAVY: case LIGHT: case MIDDLE: default: return 33;
+			}
+		case ORCS:
+			switch (category) {
+			case HEAVY: default:  return 0;
+			case LIGHT:  return 66;
+			case MIDDLE: return 33;
+			}
+		case GOBLINS:
+		case UNDEAD_EASY:
+			switch (category) {
+			case HEAVY: default:  return 0;
+			case LIGHT:  return 80;
+			case MIDDLE: return 20;
+			}
+		case UNDEAD_HARD:
+			switch (category) {
+			case HEAVY: default:  return 0;
+			case LIGHT:  return 80;
+			case MIDDLE: return 20;
+			}
+		}
+		throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
 	}
 
 	@Override
