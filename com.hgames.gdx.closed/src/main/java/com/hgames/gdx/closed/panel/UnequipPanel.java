@@ -56,6 +56,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 		final List<IColoredString<Color>> text = new ArrayList<IColoredString<Color>>(3);
 		final List<Item> toUnequip = new ArrayList<Item>();
 		final HColorCenter<Color> hcc = game.getColorCenter();
+		final boolean showSymbol = game.getTitle().showItemCharacter();
 
 		final IInventory inventory = doer.getInventory();
 		final IMessages msgs = game.getMessages();
@@ -77,7 +78,7 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 				for (int i = 0; i < nbr; i++) {
 					final Ring wornRing = wornRings.get(i);
 					if (wornRing != null) {
-						text.add(ip.present(wornRing, 1, true));
+						text.add(ip.present(wornRing, 1, showSymbol));
 						toUnequip.add(wornRing);
 					}
 				}
@@ -88,14 +89,14 @@ public class UnequipPanel<I extends ILevelIdentifier> extends InGameMenu<I> {
 			final Item firstHand = inventory.getFirstHand();
 			final ItemPresenter<Color> ip = game.getItemPresenter();
 			if (firstHand != null) {
-				text.add(ip.present(firstHand, 1, true));
+				text.add(ip.present(firstHand, 1, showSymbol));
 				toUnequip.add(firstHand);
 			}
 			/* else weird */
 			final Item secondHand = inventory.getSecondHand();
 			/* rhs: avoid proposing to unequip two-handed weapon twice */
 			if (secondHand != null && (firstHand == null || secondHand != firstHand)) {
-				text.add(ip.present(secondHand, 1, true));
+				text.add(ip.present(secondHand, 1, showSymbol));
 				toUnequip.add(secondHand);
 			}
 			break;

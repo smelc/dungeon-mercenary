@@ -56,6 +56,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 	protected /* @Nullable */ MoveOption moption;
 
+	protected boolean useCritics = false;
+
 	private boolean lastWeaponDamageUsedSlaying = false;
 
 	public static final float SLAYING_DEFENSE_MULTIPLIER = 0.33f;
@@ -114,7 +116,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		assert 0 <= slayingBonus;
 		/* strength bonus */
 		final IInventory inventory = attacker.getInventory();
-		final int strengthBonus = (inventory == null || !strength) ? 0 : inventory.getStrength();
+		final int strengthBonus = (inventory == null || !strength) ?
+				0 : inventory.getSumOfWornRings(RingKind.STRENGTH);
 		return base + slayingBonus + strengthBonus;
 	}
 
@@ -344,11 +347,17 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final IMessages msgs = game.getMessages();
 
-		final int damageToDeal = getWeaponDamage(w);
+		final boolean critical = useCritics &&
+				game.getStableRNG().roll(Animates.critical(attacker, w, false), 20);
+		final int damageToDeal = getWeaponDamage(w) * (
+				critical ? (2 + (w == null ? 0 : w.getWeaponKind().critical()))
+				         : 1);
 		final int damageDealt;
 
 		if (0 < damageToDeal) {
 			damageDealt = doDamages(attacker, attacked, damageToDeal, false);
+			if (critical)
+				addPInfo(attacker.toCoord(), game.getMessages().bundle_get("Critical"), Colors.MESSAGES_REDISH);
 			if (lastDamagesWereReducedByArmor())
 				handleArmorOrShieldRunics(w, damageDealt, true);
 			final boolean kill = attacked.isDead();

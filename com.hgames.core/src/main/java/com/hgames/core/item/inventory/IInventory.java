@@ -183,16 +183,10 @@ public interface IInventory extends Serializable {
 
 	public /* @Nullable */ List<Shield> getShields();
 
-	/** @return The sum of the levels of worn {@link RingKind#SIGHT} rings */
-	public int getSight();
-
 	public /* @Nullable */ List<Spell> getSpells();
 
-	/** @return The sum of the levels of worn {@link RingKind#STRENGTH} rings */
-	public int getStrength();
-
-	/** @return The sum of the levels of worn {@link RingKind#TOUGHNESS} rings */
-	public int getToughness();
+	/** @return The sum of vanilla level of worn rings of type {@code k} */
+	public int getSumOfWornRings(RingKind k);
 
 	/**
 	 * @return All weapons in {@code this}. Can contain null. This may be a

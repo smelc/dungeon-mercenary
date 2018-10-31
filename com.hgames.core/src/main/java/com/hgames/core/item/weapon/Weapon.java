@@ -132,6 +132,14 @@ public interface Weapon extends Item, ItemWithRunics {
 			throw Exceptions.newUnmatchedISE(this);
 		}
 
+		public int critical() {
+			switch (this) {
+			case DAGGER: return 1;
+				//$CASES-OMITTED$
+			default: return 0;
+			}
+		}
+
 		public ItemCategory getItemCategory() {
 			switch (this) {
 			case BOW:

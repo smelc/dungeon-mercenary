@@ -16,6 +16,7 @@ import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
@@ -244,7 +245,7 @@ public class PrePlayerTurn<I extends ILevelIdentifier, T> {
 		final IInventory oinventory = other.getInventory();
 		if (oinventory == null)
 			return false;
-		final int ostrength = oinventory.getStrength();
+		final int ostrength = oinventory.getSumOfWornRings(RingKind.STRENGTH);
 		int max = 0;
 		final Weapon fst = oinventory.getFirstWieldedWeapon();
 		max += (fst == null ? 1 : fst.getMaxDamage(ostrength));

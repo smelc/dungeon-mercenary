@@ -279,7 +279,9 @@ public final class Animate implements IAnimate {
 	@Override
 	public double getSightDistance() {
 		final double base = race.getSightDistance();
-		return base + (inventory == null ? 0 : (inventory.getSight() * RingKind.SIGHT_MULTIPLIER));
+		return base +
+				(inventory == null ? 0 :
+					(inventory.getSumOfWornRings(RingKind.SIGHT) * RingKind.SIGHT_MULTIPLIER));
 	}
 
 	@Override

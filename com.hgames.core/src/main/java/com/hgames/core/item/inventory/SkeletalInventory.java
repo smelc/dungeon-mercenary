@@ -436,18 +436,17 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	@Override
-	public final int getSight() {
-		return getSumOfWornRings(RingKind.SIGHT);
-	}
-
-	@Override
-	public final int getStrength() {
-		return getSumOfWornRings(RingKind.STRENGTH);
-	}
-
-	@Override
-	public final int getToughness() {
-		return getSumOfWornRings(RingKind.TOUGHNESS);
+	public final int getSumOfWornRings(RingKind k) {
+		if (wornRings == null)
+			return 0;
+		else {
+			int result = 0;
+			for (Ring ring : wornRings) {
+				if (ring != null && ring.getRingKind() == k)
+					result += ring.getVanillaLevel();
+			}
+			return result;
+		}
 	}
 
 	@Override
@@ -906,19 +905,6 @@ public abstract class SkeletalInventory implements IInventory {
 	}
 
 	protected abstract /* @Nullable */ EnumMultiset<?> getMultiset(IInventory.StackableItem si);
-
-	protected final int getSumOfWornRings(RingKind k) {
-		if (wornRings == null)
-			return 0;
-		else {
-			int result = 0;
-			for (Ring ring : wornRings) {
-				if (ring != null && ring.getRingKind() == k)
-					result += ring.getVanillaLevel();
-			}
-			return result;
-		}
-	}
 
 	private int autoEquip(List<? extends Item> items) {
 		int result = 0;

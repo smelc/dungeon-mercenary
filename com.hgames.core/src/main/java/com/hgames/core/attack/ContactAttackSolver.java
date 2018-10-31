@@ -66,6 +66,8 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 		this.special = game.getTitle().useSpecialAttacks() ? new ContactSpecialAttackSolver<I, T>(this) : null;
 		this.doFirstHand = doFirstHand;
 		this.doSecondHand = doSecondHand;
+
+		this.useCritics = true;
 	}
 
 	@Override

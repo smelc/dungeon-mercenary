@@ -18,6 +18,7 @@ import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
@@ -38,6 +39,7 @@ import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.text.IColoredStrings;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -178,14 +180,13 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		}
 
 		void addDamage(/*@Nullable*/ IAnimate wielder, /*@Nullable*/ Weapon weapon, boolean addDamageLabel) {
-			if (weapon == null) return;
+			if (weapon == null) { /* Add empty cell */ table.add(); return; }
 			final HColorCenter<Color> hcc = game.getColorCenter();
 			final IMessages msgs = game.getMessages();
 			final int vanillaLevel = weapon.getVanillaLevel();
 
 			/* Damage */
-			if (addDamageLabel)
-				addLineFirstCell(newLabel(sty, msgs.bundle_get("Damage")));
+			if (addDamageLabel) addLineFirstCell(newLabel(sty, msgs.bundle_get("Damage")));
 			final IDamage damage = weapon.getDamage();
 			final IColoredString<Color> text = textOfDamage(damage);
 			final IInventory inventory = wielder == null ? null : wielder.getInventory();
@@ -286,16 +287,21 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			switch (ringKind) {
 			case AWARENESS:
 				break;
-			case DEXTERITY:
+			case DEXTERITY: {
+				final Color green = hcc.get(getLevelColor(1, true));
+				final String min = IColoredStrings.typeset(String.valueOf(20 - level), markup, green);
+				final String max = IColoredStrings.typeset(String.valueOf(20), markup, green);
+				final String text = msgs.bundle_format(key, min, max, max);
+				table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(Align.left);
 				break;
+			}
 			case SIGHT:
 				break;
 			case STRENGTH:
+			case TOUGHNESS:
 				final IColoredString<Color> boost = getLevelString(hcc, false, level, true);
 				final String text = msgs.bundle_format(key, boost.presentWithMarkup(markup));
 				table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(Align.left);
-				break;
-			case TOUGHNESS:
 				break;
 			}
 		}
@@ -310,6 +316,22 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			final HColorCenter<Color> hcc = game.getColorCenter();
 
 			addDamage(wielder, item, true);
+
+			final int align = Align.left;
+
+			{
+				/* Critical, right after damage */
+				final int critical = Animates.critical(wielder, item, true);
+				if (0 <= critical && critical < 20) {
+					final Color green = hcc.get(getLevelColor(1, true));
+					final String min = IColoredStrings.typeset(String.valueOf(critical), markup, green);
+					final String twenty = String.valueOf(20);
+					final String max = IColoredStrings.typeset(twenty, markup, green);
+					final String text = msgs.bundle_format("weapon_critical_desc", min, max, twenty);
+					table.row();
+					table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(align);
+				}
+			}
 
 			{
 				/* Evasion */
@@ -327,24 +349,8 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				}
 			}
 
-			final IInventory inventory = wielder == null ? null : wielder.getInventory();
-			if (inventory != null) {
-				final List<Ring> rings = inventory.getWornRings(RingKind.STRENGTH);
-				if (rings != null) {
-					final int nbr = rings.size();
-					for (int i = 0; i < nbr; i++) {
-						final Ring ring = rings.get(i);
-						if (ring == null) { assert false; continue; }
-						final int level = ring.getVanillaLevel();
-						final IColoredString<Color> bonus = getLevelString(hcc, true, level, true);
-						final String text = msgs.bundle_format(
-								"ring_" + ring.getRingKind().name() + "_contributes",
-								bonus.presentWithMarkup(markup));
-						table.row();
-						table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(Align.left);
-					}
-				}
-			}
+			ringContribution(wielder, RingKind.DEXTERITY, align);
+			ringContribution(wielder, RingKind.STRENGTH, align);
 
 			{
 				/* Specials */
@@ -352,12 +358,19 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 				if (item.getWeaponKind().isTwoHanded()) {
 					table.row();
 					table.add(Descriptions.newLabel(sty, msgs.twoHanded(true), propColor))
-						.colspan(colspan).align(Align.left);
+						.colspan(colspan).align(align);
 				}
 				if (item.getWeaponKind() == WeaponKind.SPEAR) {
 					table.row();
 					table.add(Descriptions.newLabel(sty, msgs.bundle_get("weapon_SPEAR_special"), propColor))
-						.colspan(colspan).align(Align.left);
+						.colspan(colspan).align(align);
+				}
+				final int critical = item.getWeaponKind().critical();
+				if (0 < critical) {
+					assert critical == 1;
+					table.row();
+					table.add(Descriptions.newLabel(sty, msgs.bundle_get("weapon_critical_triple"), propColor))
+						.colspan(colspan).align(align);
 				}
 			}
 		}
@@ -369,6 +382,31 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			final Color color = hcc.get(getLevelColor(level, colorize));
 			builder.append(level < 0 ? "-" : "+", color);
 			builder.append(String.valueOf(Math.abs(level)), color);
+		}
+
+		private void ringContribution(IAnimate wielder, RingKind ringKind, int align) {
+			final IInventory inventory = wielder == null ? null : wielder.getInventory();
+			if (inventory == null) return;
+
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final IMessages msgs = game.getMessages();
+
+			final List<Ring> rings = inventory.getWornRings(ringKind);
+			if (rings == null) return;
+
+			final int nbr = rings.size();
+			for (int i = 0; i < nbr; i++) {
+				final Ring ring = rings.get(i);
+				if (ring == null) { assert false; continue; }
+				final int level = ring.getVanillaLevel();
+				final IColoredString<Color> bonus = getLevelString(hcc, true, level, true);
+				final String text = msgs.bundle_get("ring_" + ringKind.name()) + 
+						 			": " +
+								    msgs.bundle_format("ring_" + ring.getRingKind().name() + "_contributes",
+								    				   bonus.presentWithMarkup(markup));
+				table.row();
+				table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(align);
+			}
 		}
 
 		private static /* @Nullable */ IColor getLevelColor(int level, boolean colorize) {

@@ -512,7 +512,7 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 			final IInventory inventory = wounded.getInventory();
 			if (inventory == null)
 				return damage;
-			final int inventoryLevel = inventory.getToughness();
+			final int inventoryLevel = inventory.getSumOfWornRings(RingKind.TOUGHNESS);
 			final int totemLevel = wounded.getAttributes().hasEffect(EffectKind.TOTEM_TOUGHNESS) ? 3 : 0;
 			int reduction = (inventoryLevel + totemLevel) * RingKind.TOUGHNESS_MULTIPLIER;
 			if (damage <= reduction)
@@ -568,7 +568,7 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 			case WEAPON:
 				final Weapon w = (Weapon) iwr;
 				/* Can I be killed in one swing of this weapon ? */
-				return w.getMinDamage(wielder.getStrength()) >= health;
+				return w.getMinDamage(wielder.getSumOfWornRings(RingKind.STRENGTH)) >= health;
 			}
 			throw Utils.newUnmatchedISE(iwr.getIWRKind());
 		}

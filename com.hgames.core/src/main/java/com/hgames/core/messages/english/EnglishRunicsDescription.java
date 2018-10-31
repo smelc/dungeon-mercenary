@@ -17,6 +17,7 @@ import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
+import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.lib.color.IColor;
@@ -260,7 +261,7 @@ public class EnglishRunicsDescription {
 			case WEAPON:
 				buf.append("deals ", null);
 				final Weapon w = (Weapon) iwr;
-				final int strength = inventory.getStrength();
+				final int strength = inventory.getSumOfWornRings(RingKind.STRENGTH);
 				final int min = w.getMinDamage(strength);
 				final int max = w.getMaxDamage(strength);
 				encloser.addRange(buf, min, max);

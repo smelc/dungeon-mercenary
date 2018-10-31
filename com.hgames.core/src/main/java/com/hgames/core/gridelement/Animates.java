@@ -16,6 +16,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
@@ -113,6 +114,16 @@ public class Animates {
 		if (isReloading(animate))
 			return false;
 		return true;
+	}
+
+	public static int critical(IAnimate animate, /*@Nullable*/ Weapon w, boolean presentation) {
+		if (w == null) return presentation ? 21 : -1; /* No critical */
+		final IInventory inventory = animate.getInventory();
+		final int mod = inventory == null ? 0 : inventory.getSumOfWornRings(RingKind.DEXTERITY);
+		assert 0 <= mod;
+		final int result = presentation ? Math.max(0, 20 - mod) : 0 + mod;
+		assert 0 <= result;
+		return result;
 	}
 
 	/**

@@ -275,7 +275,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			result.addText(" has ");
 			result.addColoredText(String.valueOf(hp) + "%", Colors.DESCRIPTION_NEGATIVE);
 			result.addText(" chance to hit you.");
-			final int strength = inventory.getStrength();
+			final int strength = inventory.getSumOfWornRings(RingKind.STRENGTH);
 			final float fmin = fweapon == null ? 0 : fweapon.getMinDamage(strength);
 			final float fmax = fweapon == null ? 0 : fweapon.getMaxDamage(strength);
 			final float smin = sweapon == null ? 0 : sweapon.getMinDamage(strength);
@@ -1131,7 +1131,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 			final int bonus = w.getVanillaLevel();
 			buf.append(" It deals ", null);
 			final IInventory inventory = ae.getInventory();
-			final int strength = inventory.getStrength();
+			final int strength = inventory.getSumOfWornRings(RingKind.STRENGTH);
 			final int min = w.getMinDamage(strength);
 			describeDamage(buf, min, w.getMaxDamage(strength));
 			if (0 != vanillaLevel || 0 < strength) {
@@ -1386,7 +1386,7 @@ public class EnglishDescriptions extends IDescriptions.Skeleton {
 	void describeWeaponVanillaBoost(IInventory inventory, String prefix, Weapon w, String verb,
 			IColoredString<IColor> buf) {
 		final int totalDefense = w.getTotalDefense();
-		final int strength = inventory.getStrength();
+		final int strength = inventory.getSumOfWornRings(RingKind.STRENGTH);
 		final int nextMin;
 		{
 			final Weapon clone = w.deepClone().addToRunicKindLevel(RunicKind.VANILLA, 1);

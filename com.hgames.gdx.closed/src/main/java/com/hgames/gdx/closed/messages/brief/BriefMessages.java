@@ -2214,7 +2214,8 @@ public final class BriefMessages implements IMessages {
 	}
 
 	private String Appears() {
-		return bundle.get("Appears");
+		// return bundle.get("Appears");
+		return null;
 	}
 
 	private String Boom() {
@@ -2230,8 +2231,9 @@ public final class BriefMessages implements IMessages {
 	}
 
 	private String Dies() {
-		setColor(Colors.MESSAGES_REDISH);
-		return bundle.get("Dies");
+		// setColor(Colors.MESSAGES_REDISH);
+		// return bundle.get("Dies");
+		return null;
 	}
 
 	private String Drips() {
