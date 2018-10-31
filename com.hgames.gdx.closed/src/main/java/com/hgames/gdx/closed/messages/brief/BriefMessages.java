@@ -1119,19 +1119,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String presentRingKind(RingKind k) {
-		switch (k) {
-		case AWARENESS:
-		case DEXTERITY:
-		case SIGHT:
-		case STRENGTH:
-		case TOUGHNESS:
-			return bundle.get("ring_kind_" + k.name());
-		}
-		throw Exceptions.newUnmatchedISE(k);
-	}
-
-	@Override
 	public String presentRunicActionKind(RunicActionKind rak) {
 		switch (rak) {
 		case APPLY:
@@ -1399,7 +1386,7 @@ public final class BriefMessages implements IMessages {
 		addLevel(result, level, true);
 		if (0 < level)
 			result.append(' ');
-		result.append(presentRingKind(k));
+		result.append(bundle.get("ring_" + k.name()));
 		return result;
 	}
 

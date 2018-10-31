@@ -340,19 +340,14 @@ public class TileMachine implements ITileMachine {
 
 	private static Tile getArmorTile(Armor armor) {
 		switch (armor.getArmorKind()) {
-		case CHAIN_MAIL:
-			return Tile.ARMOR_CHAIN_MAIL;
-		case LEATHER:
-			return Tile.ARMOR_LEATHER;
+		case CHAIN_MAIL: 	  return Tile.ARMOR_CHAIN_MAIL;
+		case LEATHER: 		  return Tile.ARMOR_LEATHER;
 		case MONSTER_ONLY:
 			Global.errLog(Tags.RENDER, "Tile of monsters' armor should not be requested");
 			return Tile.ARMOR_LEATHER;
-		case PLATE_ARMOR:
-			return Tile.ARMOR_PLATE;
-		case HAUBERK:
-			return Tile.ARMOR_HAUBERK;
-		case STUDDED_LEATHER:
-			return Tile.ARMOR_STUDDED_LEATHER;
+		case PLATE_ARMOR: 	  return Tile.ARMOR_PLATE;
+		case HAUBERK: 		  return Tile.ARMOR_HAUBERK;
+		case STUDDED_LEATHER: return Tile.ARMOR_STUDDED_LEATHER;
 		}
 		throw Exceptions.newUnmatchedISE(armor.getArmorKind());
 	}
@@ -372,76 +367,50 @@ public class TileMachine implements ITileMachine {
 
 	private static Tile getPotionTile(Potion potion) {
 		switch (potion) {
-		case FURY:
-			return Tile.POTION_FURY;
-		case HEALTH:
-			return Tile.POTION_HEALTH;
-		case LIFE:
-			return Tile.POTION_LIFE;
-		case MANY_COLORS:
-			return Tile.POTION_MANY_COLORS;
-		case NEGATION:
-			return Tile.POTION_NEGATION;
-		case POISON_IMMUNITY:
-			return Tile.POTION_POISON_IMMUNITY;
-		case STONE_HEART:
-			return Tile.POTION_STONE_HEART;
-		case TELEPATHY:
-			return Tile.POTION_TELEPATHY;
+		case FURY:        return Tile.POTION_FURY;
+		case HEALTH:      return Tile.POTION_HEALTH;
+		case LIFE: 		  return Tile.POTION_LIFE;
+		case MANY_COLORS: return Tile.POTION_MANY_COLORS;
+		case NEGATION: 	  return Tile.POTION_NEGATION;
+		case POISON_IMMUNITY: return Tile.POTION_POISON_IMMUNITY;
+		case STONE_HEART: return Tile.POTION_STONE_HEART;
+		case TELEPATHY:   return Tile.POTION_TELEPATHY;
 		}
 		throw newUnmatchedISE(potion);
 	}
 
 	private static Tile getRingTile(Ring ring) {
 		switch (ring.getRingKind()) {
-		case AWARENESS:
-			return Tile.RING_CIRCLE_PURPLE;
-		case DEXTERITY:
-			return Tile.RING_GOLD;
-		case SIGHT:
-			return Tile.RING_CIRCLE_BLUE;
-		case STRENGTH:
-			return Tile.RING_SQUARE_RED;
-		case TOUGHNESS:
-			return Tile.RING_BRONZE;
+		case AWARENESS: return Tile.RING_AWARENESS;
+		case DEXTERITY: return Tile.RING_DEXTERITY;
+		case SIGHT:     return Tile.RING_SIGHT;
+		case STRENGTH:  return Tile.RING_STRENGTH;
+		case TOUGHNESS: return Tile.RING_TOUGHNESS;
 		}
 		throw newUnmatchedISE(ring.getRingKind());
 	}
 
 	private static Tile getRunicTile(IRunic runic) {
 		switch (runic.getRunicKind()) {
-		case DRAGON_SLAYING:
-			return Tile.RUNIC_DRAGON_SLAYING;
-		case FORCE:
-			return Tile.RUNIC_FORCE;
-		case LIGHTNING:
-			return Tile.RUNIC_LIGHTNING;
-		case ORC_N_GOBS_N_TROLLS_SLAYING:
-			return Tile.RUNIC_ORC_N_GOBS_N_TROLLS_SLAYING;
-		case PARALYSIS:
-			return Tile.RUNIC_PARALYSIS;
-		case POISON:
-			return Tile.RUNIC_POISON;
-		case QUIETUS:
-			return Tile.RUNIC_QUIETUS;
-		case UNDEAD_SLAYING:
-			return Tile.RUNIC_UNDEAD_SLAYING;
-		case VAMPIRISM:
-			return Tile.RUNIC_VAMPIRISM;
-		case VANILLA:
-			return Tile.RUNIC_VANILLA;
+		case DRAGON_SLAYING: return Tile.RUNIC_DRAGON_SLAYING;
+		case FORCE: 		 return Tile.RUNIC_FORCE;
+		case LIGHTNING:      return Tile.RUNIC_LIGHTNING;
+		case ORC_N_GOBS_N_TROLLS_SLAYING: return Tile.RUNIC_ORC_N_GOBS_N_TROLLS_SLAYING;
+		case PARALYSIS: 	 return Tile.RUNIC_PARALYSIS;
+		case POISON:  		 return Tile.RUNIC_POISON;
+		case QUIETUS:  	 	 return Tile.RUNIC_QUIETUS;
+		case UNDEAD_SLAYING: return Tile.RUNIC_UNDEAD_SLAYING;
+		case VAMPIRISM: 	 return Tile.RUNIC_VAMPIRISM;
+		case VANILLA:   	 return Tile.RUNIC_VANILLA;
 		}
 		throw newUnmatchedISE(runic.getRunicKind());
 	}
 
 	private static Tile getShieldTile(Shield shield) {
 		switch (shield.getShieldKind()) {
-		case HEAVY_METAL_SHIELD:
-			return Tile.SHIELD_HEAVY;
-		case LIGHT_WOOD_SHIELD:
-			return Tile.SHIELD_LIGHT;
-		case MIDDLE_WOOD_SHIELD:
-			return Tile.SHIELD_MIDDLE;
+		case HEAVY_METAL_SHIELD: return Tile.SHIELD_HEAVY;
+		case LIGHT_WOOD_SHIELD:  return Tile.SHIELD_LIGHT;
+		case MIDDLE_WOOD_SHIELD: return Tile.SHIELD_MIDDLE;
 		}
 		throw newUnmatchedISE(shield.getShieldKind());
 	}

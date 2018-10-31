@@ -8,6 +8,7 @@ import com.hgames.core.Global;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.monster.MKind;
 import com.hgames.rhogue.Tags;
 
@@ -19,14 +20,16 @@ import squidpony.squidmath.Coord;
 public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstructions.Skeleton {
 
 	protected List<IAnimate> monsters;
+	protected List<Item> items;
 	protected DungeonPrepper rawMap;
 
 	/**
 	 * @param monsters
 	 *            The list of monsters. Not copied.
 	 */
-	public MapOnlyLevelBuildingInstructions(List<IAnimate> monsters) {
+	public MapOnlyLevelBuildingInstructions(List<IAnimate> monsters, List<Item> items) {
 		this.monsters = monsters;
+		this.items = items;
 	}
 
 	public void setDungeonPrepper(DungeonPrepper dc) {
@@ -86,6 +89,8 @@ public final class MapOnlyLevelBuildingInstructions extends ILevelBuildingInstru
 	public Map<Coord, ForgeKind> getForges() {
 		return null;
 	}
+
+	@Override public List<Item> getItems() { return items; }
 
 	@Override
 	public List<Coord> getTombs() {

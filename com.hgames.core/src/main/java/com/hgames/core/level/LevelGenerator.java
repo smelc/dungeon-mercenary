@@ -45,7 +45,7 @@ public interface LevelGenerator<I extends ILevelIdentifier, T> extends Serializa
 
 	/**
 	 * @return The item to put in monsters (that get dropped when killed) at depth
-	 *         {@code I} or null If the monsters cannot be placed the items are put
+	 *         {@code I} or null. If the monsters cannot be placed the items are put
 	 *         randomly in the level.
 	 */
 	public /*@Nullable*/ List<Item> getDrops(IRNG stable, I depth);

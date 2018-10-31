@@ -122,8 +122,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				/* Damage */
 				row();
 				addLineFirstCell(root, newLabel(sty, msgs.bundle_get("Damage") + tail));
-				icontributor.addDamage(ofstw, false);
-				icontributor.addDamage(pinventory.getFirstWieldedWeapon(), false);
+				icontributor.addDamage(other, ofstw, false);
+				icontributor.addDamage(player, pinventory.getFirstWieldedWeapon(), false);
 			}
 		}
 		if (twoWeapons) {
@@ -138,8 +138,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			/* Damage */
 			row();
 			addLineFirstCell(root, newLabel(sty, msgs.bundle_get("Damage") + " #2"));
-			icontributor.addDamage(osndw, false);
-			icontributor.addDamage(pinventory.getSecondWieldedWeapon(), false);
+			icontributor.addDamage(other, osndw, false);
+			icontributor.addDamage(player, pinventory.getSecondWieldedWeapon(), false);
 		}
 
 		addHealths(root);

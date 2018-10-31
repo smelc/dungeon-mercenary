@@ -47,7 +47,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 	 *         be placed no matter what). Optional items are last.
 	 * 
 	 *         <p>
-	 *         The returned list is fresh if non empty, and mutable.
+	 *         The returned list is fresh and mutable.
 	 *         </p>
 	 */
 	public List<Item> getItemsForLevel(IRNG stable, I depth);
@@ -265,9 +265,13 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		}
 
 		protected Ring getRing(IRNG stable, I depth) {
-			final RingKind k = stable.getRandomElement(RingKind.values());
+			final RingKind k = getRingKind(stable, depth);
 			int nbr = getNbRunics(stable, depth, k.getBoostProbability());
 			return new RingImpl(k, Math.max(1, nbr), false);
+		}
+
+		protected RingKind getRingKind(IRNG stable, @SuppressWarnings("unused") I depth) {
+			return stable.getRandomElement(RingKind.values());
 		}
 
 		/** @return A really random potion, solely honoring {@link #generatedStoneHearthPot} */

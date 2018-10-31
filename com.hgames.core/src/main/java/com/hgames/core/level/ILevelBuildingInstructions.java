@@ -7,6 +7,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
+import com.hgames.core.item.Item;
 import com.hgames.core.monster.MKind;
 
 import squidpony.squidmath.Coord;
@@ -49,6 +50,9 @@ public interface ILevelBuildingInstructions {
 
 	/** @return null if forges must be auto generated */
 	public Map<Coord, ForgeKind> getForges();
+
+	/** @return The items to put randomly in the level */
+	public List<Item> getItems();
 
 	/** @return null if tombs should be auto generated */
 	public List<Coord> getTombs();

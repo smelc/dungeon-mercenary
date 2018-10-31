@@ -571,12 +571,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String presentRingActionKind(RingActionKind k);
 
-	/**
-	 * @param k
-	 * @return The ring's kind, without the "ring" suffix
-	 */
-	public String presentRingKind(RingKind k);
-
 	public String presentRunicActionKind(RunicActionKind rak);
 
 	/**

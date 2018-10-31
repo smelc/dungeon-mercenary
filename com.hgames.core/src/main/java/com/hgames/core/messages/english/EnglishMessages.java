@@ -1780,55 +1780,27 @@ public final class EnglishMessages extends MessagesSkeleton {
 		return briefs.presentPotionActionKind(pak);
 	}
 
-	@Override
-	public String presentPotionKind(Potion p) {
-		return briefs.presentPotionKind(p);
+	@Override public String presentPotionKind(Potion p) { return briefs.presentPotionKind(p); }
+	@Override public String presentRingActionKind(RingActionKind k) { return briefs.presentRingActionKind(k); }
+
+	public String presentRingKind(RingKind rk) {
+		switch (rk) {
+		case AWARENESS: return "awareness";
+		case DEXTERITY: return "dexterity";
+		case SIGHT: 	return "sight";
+		case STRENGTH: 	return "strength";
+		case TOUGHNESS: return "toughness";
+		}
+		throw Exceptions.newUnmatchedISE(rk);
 	}
 
-	@Override
-	public String presentRingActionKind(RingActionKind k) {
-		return briefs.presentRingActionKind(k);
-	}
-
-	@Override
-	public String presentRingKind(RingKind k) {
-		return briefs.presentRingKind(k);
-	}
-
-	@Override
-	public String presentRunicActionKind(RunicActionKind rak) {
-		return briefs.presentRunicActionKind(rak);
-	}
-
-	@Override
-	public String presentRunicKind(IRunic.RunicKind rkind) {
-		return briefs.presentRunicKind(rkind);
-	}
-
-	@Override
-	public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr) {
-		return briefs.presentRunicKindForItem(rkind, iwr);
-	}
-
-	@Override
-	public String presentShieldKind(Shield.ShieldKind sk) {
-		return briefs.presentShieldKind(sk);
-	}
-
-	@Override
-	public String presentSimpleItemKind(Item item) {
-		return briefs.presentSimpleItemKind(item);
-	}
-
-	@Override
-	public String presentSpellActionKind(SpellActionKind a) {
-		return briefs.presentSpellActionKind(a);
-	}
-
-	@Override
-	public String presentSpellKind(SpellKind sk) {
-		return briefs.presentSpellKind(sk);
-	}
+	@Override public String presentRunicActionKind(RunicActionKind rak) { return briefs.presentRunicActionKind(rak); }
+	@Override public String presentRunicKind(IRunic.RunicKind rkind) { return briefs.presentRunicKind(rkind); }
+	@Override public String presentRunicKindForItem(IRunic.RunicKind rkind, ItemWithRunicKind iwr) { return briefs.presentRunicKindForItem(rkind, iwr); } 
+	@Override public String presentShieldKind(Shield.ShieldKind sk) { return briefs.presentShieldKind(sk); } 
+	@Override public String presentSimpleItemKind(Item item) { return briefs.presentSimpleItemKind(item); } 
+	@Override public String presentSpellActionKind(SpellActionKind a) { return briefs.presentSpellActionKind(a); }
+	@Override public String presentSpellKind(SpellKind sk) { return briefs.presentSpellKind(sk); }
 
 	public String presentTrapKind(TrapKind trapKind) {
 		switch (trapKind) {
@@ -4183,6 +4155,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		}
 		throw Exceptions.newUnmatchedISE(item.getItemKind());
 	}
+
 
 	private String toComplementPronoun(Gender gender) {
 		switch (gender) {

@@ -11,6 +11,7 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.ItemOnWall;
+import com.hgames.core.item.Item;
 import com.hgames.core.level.AvailableZones;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.level.DungeonPrepper;
@@ -808,6 +809,8 @@ public class TextMapParser {
 		public /* @Nullable */ List<Coord> getGravas() {
 			return gravas;
 		}
+
+		@Override public List<Item> getItems() { return null; }
 
 		@Override
 		public List<Coord> getTombs() {

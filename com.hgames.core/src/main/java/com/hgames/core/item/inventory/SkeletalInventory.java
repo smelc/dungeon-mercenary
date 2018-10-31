@@ -457,11 +457,16 @@ public abstract class SkeletalInventory implements IInventory {
 
 	@Override
 	public final /* @Nullable */ List<Ring> getWornRings() {
+		return getWornRings(null);
+	}
+
+	@Override
+	public final /* @Nullable */ List<Ring> getWornRings(/*@Nullable*/ RingKind rk) {
 		if (wornRings == null)
 			return null;
 		List<Ring> result = null;
 		for (Ring r : wornRings) {
-			if (r != null) {
+			if (r != null && (rk == null || rk.equals(r.getRingKind()))) {
 				if (result == null)
 					result = new ArrayList<Ring>();
 				result.add(r);

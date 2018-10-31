@@ -46,7 +46,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		HPanelTable result = null;
 		if (affected instanceof ItemWithRunics) {
 			final ItemWithRunics item = (ItemWithRunics) affected;
-			result = new ItemDescriptionPanel<ItemWithRunics>(game, item, where);
+			result = new ItemDescriptionPanel<ItemWithRunics>(game, null, item, where);
 		} else if (affected instanceof Forge) {
 			// final Forge forge = (Forge) affected;
 			// text = descs.describe(game.getColorCenter(), forge);

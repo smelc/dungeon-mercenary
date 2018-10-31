@@ -176,8 +176,8 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				/* The description button */
 				if (item instanceof ItemWithRunics) {
 					final ItemWithRunics iwr = (ItemWithRunics) item;
-					final ItemDescriptionPanel<ItemWithRunics> panel = new ItemDescriptionPanel<ItemWithRunics>(game,
-							iwr, null);
+					final ItemDescriptionPanel<ItemWithRunics> panel = new ItemDescriptionPanel<ItemWithRunics>(
+							game, player, iwr, null);
 					panel.setAtClosing(new Runnable() {
 						@Override
 						public void run() {

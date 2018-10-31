@@ -16,6 +16,7 @@ import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
@@ -44,7 +45,7 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 
 	@Override
 	public List<Item> getItemsForLevel(IRNG stable, RVELevelIdentifier depth) {
-		return Collections.emptyList();
+		return Lists.newArrayList();
 	}
 
 	@Override
@@ -196,6 +197,18 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 			}
 		}
 		throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
+	}
+
+	@Override
+	protected RingKind getRingKind(IRNG stable, RVELevelIdentifier depth) {
+		while (true) {
+			final RingKind result = super.getRingKind(stable, depth);
+			switch (result) {
+			case SIGHT: continue;
+			case AWARENESS: case DEXTERITY: case STRENGTH: case TOUGHNESS:
+						return result;
+			}
+		}
 	}
 
 	@Override

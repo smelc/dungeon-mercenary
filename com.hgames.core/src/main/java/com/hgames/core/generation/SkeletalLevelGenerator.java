@@ -77,13 +77,14 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		/* 1/ generate monsters */
 		final HMonstersGenerator<I> hmg = getMonsterGenerator();
 		final ArrayList<IAnimate> monsters;
+		final List<Item> drops;
 		{
 			final IMonstersGenerator<MKind, IAnimate> mgen = hmg.getDepthSpecificGenerator(
 					getItemGenerator(), stable, depth, false);
 			final int mnum = getNumberOfMonsters(stable, depth);
 			monsters = Lists.newArrayListWithExpectedSize(mnum);
 			mgen.generate(title.getHatchery(), stable, monsters, mnum);
-			final List<Item> drops = getDrops(stable, depth);
+			drops = getDrops(stable, depth);
 			nextDrop: while (drops != null && !drops.isEmpty()) {
 				// Likely an ArrayList, remove from the end
 				final Item last = drops.get(drops.size() - 1);
@@ -98,6 +99,8 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 					trials--;
 				}
 			}
+			if (drops != null && !drops.isEmpty() && Global.DEBUG) Global.infoLog(Tags.GENERATION,
+					drops.size() + " drops carried on to level random placement");
 			assert isUniquenessCorrect(monsters, hmg.getUniques());
 			switch (title.getKind()) {
 			case DM:
@@ -120,7 +123,8 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		hmg.configure(monsters, depth, dgen);
 		/* This calls 'dgen.generate()' */
 		final DungeonPrepper prepper = dmg.getDungeonPrepper(dgen);
-		final MapOnlyLevelBuildingInstructions instructions = new MapOnlyLevelBuildingInstructions(monsters);
+		final MapOnlyLevelBuildingInstructions instructions = new MapOnlyLevelBuildingInstructions(
+				monsters, drops == null || drops.isEmpty() ? null : drops);
 		instructions.setDungeonPrepper(prepper);
 		/*
 		 * Give back generated dungeon to monster generator, to further build

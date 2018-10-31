@@ -204,6 +204,9 @@ public interface IInventory extends Serializable {
 
 	public /* @Nullable */ List<Ring> getWornRings();
 
+	/** @param rk The only kind of rings to consider or null to consider them all */
+	public /* @Nullable */ List<Ring> getWornRings(/*@Nullable*/ RingKind rk);
+
 	public boolean hasAtLeastOne(BombKind k);
 
 	public boolean hasAtLeastOne(Potion k);
