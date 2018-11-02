@@ -187,7 +187,8 @@ final class BriefMessageService extends AbstractMessageService {
 		if (where == null) {
 			switch (messageStyle) {
 			case BRIEF:
-				assert false;
+				/* Can happen when this API is called directly (not via IMessages). It's OK,
+				 * msgstyle has precedence over 'where' */
 				break;
 			case LONG:
 				break;
@@ -197,7 +198,8 @@ final class BriefMessageService extends AbstractMessageService {
 			case BRIEF:
 				break;
 			case LONG:
-				assert false;
+				/* Can happen when this API is called directly (not via IMessages). It's OK,
+				 * msgstyle has precedence over 'where' */
 				where = null;
 				break;
 			}

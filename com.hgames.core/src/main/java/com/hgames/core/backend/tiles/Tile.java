@@ -29,6 +29,8 @@ public enum Tile {
 	BENCH,
 	/** Blood spatters */
 	BLOOD_SPATTER, BLOOD_SPATTER_MORE, BLOOD_SPATTER_MORE_MORE,
+	/** Bombs */
+	BOMB_DYNAMITE, BOMB_PARALYSIS, BOMB_POISON,
 	/** Books */
 	BOOK_BROWN, BOOK_GREY, BOOK_GREY_RED,
 	/** Bookshelves */
@@ -65,8 +67,6 @@ public enum Tile {
 	FIREBALL_1,
 	/** Fires */
 	FIRE_1, FIRE_2_SMALLER, FIRE_BLACK_1, FIRE_BLUE_1, FIRE_GOLD_1, FIRE_GREEN_1, FIRE_GREEN_2_SMALLER, FIRE_PINK_1, FIRE_PINK_2_SMALLER,
-	/** Flasks */
-	FLASK_BROWN, FLASK_GREY, FLASK_YELLOW, FLASK_PURPLE,
 	/** Floors */
 	FLOOR,
 	/** Tainted floors */

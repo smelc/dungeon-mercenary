@@ -67,6 +67,9 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 
 	protected Boolean finished;
 
+	public static final int DYNAMITE_CENTER_DAMAGE = 50;
+	public static final int DYNAMITE_NEIGHBOR_DAMAGE = DYNAMITE_CENTER_DAMAGE / 2;
+
 	protected static final IColor[] DYNAMITE_TINTERS = new IColor[5];
 	protected static final IColor[] PARALYSIS_TINTERS = new IColor[4];
 	protected static final IColor[] POISON_TINTERS = new IColor[4];
@@ -278,7 +281,8 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 						final Coord close = source.translate(d);
 						if (!DungeonUtility.inLevel(map, close))
 							continue;
-						final int damages = d == Direction.NONE ? 50 : 35;
+						final int damages = d == Direction.NONE ? DYNAMITE_CENTER_DAMAGE
+															    : DYNAMITE_NEIGHBOR_DAMAGE;
 						switch (map[close.x][close.y].getMapCellKind()) {
 						case CHASM:
 							final IMapCell.Chasm chasm = (IMapCell.Chasm) map[close.x][close.y];

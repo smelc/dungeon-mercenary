@@ -349,13 +349,9 @@ public class TileMachine implements ITileMachine {
 
 	private static Tile getBombTile(Bomb bomb) {
 		switch (bomb.getBombKind()) {
-		case DYNAMITE:
-			return Tile.FLASK_YELLOW;
-		case PARALYSIS:
-			return Tile.FLASK_PURPLE;
-		case POISON:
-			// (MISSING-TILE) I should craft a green one
-			return Tile.FLASK_BROWN;
+		case DYNAMITE:  return Tile.BOMB_DYNAMITE;
+		case PARALYSIS: return Tile.BOMB_PARALYSIS;
+		case POISON: 	return Tile.BOMB_POISON;
 		}
 		throw Exceptions.newUnmatchedISE(bomb.getBombKind());
 	}

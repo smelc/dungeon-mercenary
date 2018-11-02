@@ -142,8 +142,18 @@ public class SilLikeFoundry implements Foundry {
 		final WeaponKind[] values = WeaponKind.values();
 		final List<WeaponKind> result = Lists.newArrayListWithExpectedSize(values.length - 1);
 		for (WeaponKind wkind : values) {
-			if (wkind != WeaponKind.MONSTER_ONLY)
+			switch (wkind) {
+			case BATTLE_AXE: case BATTLE_HAMMER: case DAGGER: case FALCHION:
+			case GREAT_AXE: case SPEAR: case SWORD: case WARHAMMER:
+				/* OK for players */
 				result.add(wkind);
+				continue;
+			case BOW: case CANON: case CROSSBOW:
+			case MUSKET: case LONG_BOW: case MONSTER_ONLY:
+				/* Not for players */
+				continue;
+			default: assert false; continue;
+			}
 		}
 		return Collections.unmodifiableList(result);
 	}

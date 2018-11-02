@@ -26,6 +26,8 @@ import com.hgames.core.item.IRunics;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.armor.Armor;
+import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
@@ -35,6 +37,7 @@ import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.menus.GameMenusManager;
@@ -50,7 +53,7 @@ import squidpony.squidmath.Coord;
  * @param <I>
  *            The type of items
  */
-public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable implements IExplorePanel {
+public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements IExplorePanel {
 
 	/** The coordinate of the item being explored, if exploration is ON */
 	protected final Coord explored;
@@ -85,8 +88,8 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 		row();
 		new ItemTableContributor(game, markup, sty, this, colspan).add(wielder, item);
 
-		if (doRunics)
-			new RunicsTableContributor(game, markup, sty, this, colspan).add(item, true);
+		if (doRunics && item instanceof ItemWithRunics)
+			new RunicsTableContributor(game, markup, sty, this, colspan).add((ItemWithRunics) item, true);
 
 		// setDebug(true);
 	}
@@ -205,15 +208,16 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			table.add(Descriptions.newLabel(sty, markup, text));
 		}
 
-		protected void add(/*@Nullable*/ IAnimate wielder, ItemWithRunics item) {
-			switch (item.getIWRKind()) {
+		protected void add(/*@Nullable*/ IAnimate wielder, Item item) {
+			switch (item.getItemKind()) {
 			case ARMOR:  addArmor((Armor) item); return;
+			case BOMB:   addBomb((Bomb) item); return;
 			case RING:   addRing((Ring) item); return;
 			case SHIELD: addShield((Shield) item); return;
-			case SPELL:  return;
+			case RUNIC:  return;
 			case WEAPON: addWeapon(wielder, (Weapon) item); return;
 			}
-			throw Utils.newUnmatchedISE(item.getIWRKind());
+			throw Utils.newUnmatchedISE(item.getItemKind());
 		}
 
 		private void addArmor(Armor item) {
@@ -242,6 +246,45 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 					table.add(Descriptions.newLabel(sty, markup, text));
 				}
 			}
+		}
+
+		private void addBomb(Bomb bomb) {
+			final IMessages msgs = game.getMessages();
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			final BombKind bombKind = bomb.getBombKind();
+
+			final Color green = hcc.get(getLevelColor(1, true));
+			final String key = "bomb_" + bombKind.name() + "_desc";
+			final String text;
+
+			switch (bombKind) {
+			case DYNAMITE: {
+				final String min = IColoredStrings.typeset(String.valueOf(BombOrBarrelEvent.DYNAMITE_CENTER_DAMAGE), markup, green);
+				final String max = IColoredStrings.typeset(String.valueOf(BombOrBarrelEvent.DYNAMITE_NEIGHBOR_DAMAGE), markup, green);
+				text = msgs.bundle_format(key, min, max);
+				break;
+			}
+			case PARALYSIS: {
+				final int idur = bombKind.getEffectDuration();
+				final String duration = IColoredStrings.typeset(String.valueOf(idur), markup, green);
+				text = msgs.bundle_format(key, duration);
+				break;
+			}
+			case POISON:
+				final int idur = bombKind.getEffectDuration();
+				final String duration = IColoredStrings.typeset(String.valueOf(idur), markup, green);
+				final int idamage = SpellKind.getPoisonCumulativeDamage(idur);
+				final String damage = IColoredStrings.typeset(String.valueOf(idamage), markup, green);
+				text = msgs.bundle_format(key, damage, duration);
+				break;
+			default:
+				text = "";
+				break;
+			}
+
+			final Label label = Descriptions.newLabel(sty, text);
+			label.setWrap(true);
+			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
 		}
 
 		private void addShield(Shield item) {
@@ -284,26 +327,36 @@ public class ItemDescriptionPanel<I extends ItemWithRunics> extends HPanelTable 
 			final String key = "ring_" + ringKind.name() + "_desc";
 			final int level = item.getVanillaLevel();
 
+			final String text;
+
 			switch (ringKind) {
-			case AWARENESS:
+			case AWARENESS: {
+				final Color green = hcc.get(getLevelColor(1, true));
+				final int distance = RingKind.getAwarenessIncrease(item);
+				final String max = IColoredStrings.typeset(String.valueOf(distance), markup, green);
+				text = msgs.bundle_format(key, max);
 				break;
+			}
 			case DEXTERITY: {
 				final Color green = hcc.get(getLevelColor(1, true));
 				final String min = IColoredStrings.typeset(String.valueOf(20 - level), markup, green);
 				final String max = IColoredStrings.typeset(String.valueOf(20), markup, green);
-				final String text = msgs.bundle_format(key, min, max, max);
-				table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(Align.left);
+				text = msgs.bundle_format(key, min, max, max);
 				break;
 			}
 			case SIGHT:
+				text = "";
 				break;
 			case STRENGTH:
 			case TOUGHNESS:
 				final IColoredString<Color> boost = getLevelString(hcc, false, level, true);
-				final String text = msgs.bundle_format(key, boost.presentWithMarkup(markup));
-				table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(Align.left);
+				text = msgs.bundle_format(key, boost.presentWithMarkup(markup));
 				break;
+			default: text = ""; assert false;
 			}
+			final Label label = Descriptions.newLabel(sty, text);
+			label.setWrap(true);
+			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
 		}
 
 		/**

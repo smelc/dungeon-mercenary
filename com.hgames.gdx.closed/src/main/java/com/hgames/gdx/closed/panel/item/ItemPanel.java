@@ -14,7 +14,6 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.CurseAffectedAction;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.ItemAction;
-import com.hgames.core.item.ItemWithRunics;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
 import com.hgames.core.messages.IMessages;
@@ -174,21 +173,16 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				return;
 			} else if (i == numberOfButtons - 2) {
 				/* The description button */
-				if (item instanceof ItemWithRunics) {
-					final ItemWithRunics iwr = (ItemWithRunics) item;
-					final ItemDescriptionPanel<ItemWithRunics> panel = new ItemDescriptionPanel<ItemWithRunics>(
-							game, player, iwr, null);
-					panel.setAtClosing(new Runnable() {
-						@Override
-						public void run() {
-							/* Reopen item action dialog */
-							final GameMenusManager<?> mm = game.getMenusManager();
-							mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
-						}
-					});
-					DescriptionPanel.open(game, panel);
-				} else
-					Global.errLog(Tags.DESCS, "Description for " + item + " still TODO");
+				final ItemDescriptionPanel<Item> panel = new ItemDescriptionPanel<Item>(game, player, item, null);
+				panel.setAtClosing(new Runnable() {
+					@Override
+					public void run() {
+						/* Reopen item action dialog */
+						final GameMenusManager<?> mm = game.getMenusManager();
+						mm.openItemActionPanel(player, item, reopenInventoryAtCancel);
+					}
+				});
+				DescriptionPanel.open(game, panel);
 			} else if (i == numberOfButtons - 1) {
 				/* The cancel button */
 				back();
