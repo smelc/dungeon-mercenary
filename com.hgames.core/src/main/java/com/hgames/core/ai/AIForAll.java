@@ -1188,7 +1188,7 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		case CROSSBOW:
 		case LONG_BOW:
 		case MUSKET:
-			result.push(Tile.BULLET1);
+			result.push(Tile.BULLET1, false);
 			break;
 		}
 		return result;

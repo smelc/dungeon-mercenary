@@ -18,11 +18,12 @@ public interface ITileMachine {
 
 	public HTitle<?> getTitle();
 
-	public void push(Tile tile);
+	/** @param awareAware Whether {@code tile} should be drawn as being aware visible (red) */
+	public void push(Tile tile, boolean awareAffected);
 
-	public void pushAnimate(IAnimate animate);
+	public void pushAnimate(IAnimate animate, boolean aware);
 
-	public void pushBarrel(BarrelKind barrelKind);
+	public void pushBarrel(BarrelKind barrelKind, boolean drawAware);
 
 	/**
 	 * @param level
@@ -33,16 +34,16 @@ public interface ITileMachine {
 	 */
 	public void pushBloodSpatter(int level, BloodSpatterLevel bloodSpatterLevel);
 
-	public void pushBookshelf(Bookshelf bs);
+	public void pushBookshelf(Bookshelf bs, boolean drawAware);
 
-	public void pushDoor(IDoor door);
+	public void pushDoor(IDoor door, boolean drawAware);
 
 	public void pushGrassNeighbors(int bits);
 
-	public void pushItem(Item item);
+	public void pushItem(Item item, boolean drawAware);
 
-	public void pushStair(Stair stair);
+	public void pushStair(Stair stair, boolean drawAware);
 
-	public void pushTrap(Trap trap);
+	public void pushTrap(Trap trap, boolean drawAware);
 
 }

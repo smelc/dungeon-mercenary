@@ -67,8 +67,8 @@ public final class Torch extends Wall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(getWallTile());
-		stack.push(Tile.TORCH);
+		if (cdc.classic()) stack.push(getWallTile(), false);
+		stack.push(Tile.TORCH, false);
 	}
 
 	public void setLit(boolean b) {

@@ -99,7 +99,7 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.push(getWallTile());
+		if (cdc.classic()) stack.push(getWallTile(), false);
 		// (MISSING-TILE) coz note isn't honored
 	}
 

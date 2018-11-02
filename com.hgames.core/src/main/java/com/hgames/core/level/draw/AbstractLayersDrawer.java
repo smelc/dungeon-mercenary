@@ -270,29 +270,30 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 				final boolean telepathyVisible = adjacency != null;
 				final boolean corpseVisible = opts.showBurieds && hasBuried(mc);
 				/* @Nullable */IFGColorProvider icp = mc.getFGColorProvider(cellDrawingConfiguration);
-				boolean awareVisible = aware && icp instanceof IAnimate;
+				// In ascii only animates are aware visible. In pixels a lot more stuff is aware
+				// affected as defined by the second argument of TileMachine::push(Tile, boolean)
+				/**
+				 * The call to Math.floor allows awareness 2 to apply in this scenario:
+				 * 
+				 * <code>
+				 * ..#S
+				 * .@#.
+				 * </code>
+				 */
+				boolean awareVisible = aware && 
+								       (int) Math.floor(Coords.distance(mapx, mapy, opts.pov.x, opts.pov.y))
+								         <= opts.awareness;
+				final boolean awareEnemyOrAlly = awareVisible && icp instanceof IAnimate &&
+											     Team.PLAYER.adversaries(((IAnimate) icp).getTeam());
 				// opts.showBurieds => !awareVisible
 				assert !opts.showBurieds || !awareVisible;
-				final boolean awareEnemyOrAlly; // false if not aware
-				if (awareVisible) {
-					final IAnimate a = (IAnimate) icp;
-					/**
-					 * The call to Math.floor allows awareness 2 to apply in this scenario:
-					 * 
-					 * <code>
-					 * ..#S
-					 * \@#.
-					 * </code>
-					 */
-					final int awareDist = (int) Math.floor(Coords.distance(a.getX(), a.getY(), opts.pov.x, opts.pov.y));
-					awareVisible &= awareDist <= opts.awareness;
-					awareEnemyOrAlly = awareVisible ? Team.PLAYER.adversaries(a.getTeam()) : false;
-					// awareEnemyOrAlly => awareVisible
-					assert !awareEnemyOrAlly || awareVisible;
-				} else
-					awareEnemyOrAlly = false;
+				cellDrawingConfiguration.awareVisible = awareVisible;
+				cellDrawingConfiguration.corpseVisible = corpseVisible;
+				cellDrawingConfiguration.known = known;
+				cellDrawingConfiguration.telepathyVisible = telepathyVisible;
+				cellDrawingConfiguration.visible = visible;
 				if (visible || known || telepathyVisible || awareVisible || corpseVisible) {
-					cellDrawingConfiguration.ignoreWalker = !(visible || telepathyVisible);
+					cellDrawingConfiguration.ignoreWalker = !(visible || awareVisible || telepathyVisible);
 					if (ascii) {
 						icp = mc.getFGColorProvider(cellDrawingConfiguration);
 						final T fow = visible ? chooseFOW(opts, mapx, mapy, playersFOV[mapx][mapy])
@@ -412,13 +413,6 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 
 	protected abstract void setBackground(int x, int y, T t);
 
-	/**
-	 * @param visible
-	 * @param telepathyVisible
-	 * @param awareVisible
-	 * @param corpseVisible
-	 * @param highlightIsOnButNotOnThisCell
-	 */
 	protected abstract void setCell(int x, int y, IMapCell mc, boolean visible, boolean telepathyVisible,
 			boolean awareVisible, boolean corpseVisible, boolean highlightIsOnButNotOnThisCell);
 

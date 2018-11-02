@@ -66,29 +66,24 @@ public class TileMachine implements ITileMachine {
 	}
 
 	@Override
-	public final void push(Tile tile) {
-		if (current == null)
-			Global.errLog(Tags.RENDER, "Cannot draw tile: " + tile);
-		else
-			current.push(tile);
+	public final void push(Tile tile, boolean drawAware) {
+		if (current == null) Global.errLog(Tags.RENDER, TileStack.class.getSimpleName() + " is null when drawing tile: " + tile);
+		else current.push(tile, drawAware);
 	}
 
 	@Override
-	public final void pushAnimate(IAnimate animate) {
+	public final void pushAnimate(IAnimate animate, boolean drawAware) {
 		final MKind mkind = animate.getMonsterKind();
-		if (mkind == MKind.PLAYER)
-			push(Tile.MONSTER_SWORDMAN_BLUE);
-		else
-			push(mkind.toTile());
+		push(mkind == MKind.PLAYER ? Tile.MONSTER_SWORDMAN_BLUE : mkind.toTile(), drawAware);
 	}
 
 	@Override
-	public final void pushBarrel(BarrelKind barrelKind) {
+	public final void pushBarrel(BarrelKind barrelKind, boolean drawAware) {
 		switch (barrelKind) {
-		case DYNAMITE:  push(Tile.BARREL_DYNAMITE); return;
-		case PARALYSIS: push(Tile.BARREL_PARALYSIS); return;
-		case POISON:    push(Tile.BARREL_POISON); return;
-		case VANILLA:   push(Tile.BARREL_VANILLA); return;
+		case DYNAMITE:  push(Tile.BARREL_DYNAMITE, drawAware); return;
+		case PARALYSIS: push(Tile.BARREL_PARALYSIS, drawAware); return;
+		case POISON:    push(Tile.BARREL_POISON, drawAware); return;
+		case VANILLA:   push(Tile.BARREL_VANILLA, drawAware); return;
 		}
 		throw Exceptions.newUnmatchedISE(barrelKind);
 	}
@@ -105,17 +100,17 @@ public class TileMachine implements ITileMachine {
 			tile = Tile.BLOOD_SPATTER_MORE;
 		else
 			tile = Tile.BLOOD_SPATTER_MORE_MORE;
-		push(tile);
+		push(tile, false);
 	}
 
 	@Override
-	public final void pushBookshelf(Bookshelf bs) {
-		push(bs.getItem() == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED);
+	public final void pushBookshelf(Bookshelf bs, boolean drawAware) {
+		push(bs.getItem() == null ? Tile.BOOKSHELF_EMPTY : Tile.BOOKSHELF_FILLED, drawAware);
 	}
 
 	@Override
-	public final void pushDoor(IDoor door) {
-		push(door.requiresKey() ? Tile.DOOR_LOCKED : Tile.DOOR_OPENABLE);
+	public final void pushDoor(IDoor door, boolean drawAware) {
+		push(door.requiresKey() ? Tile.DOOR_LOCKED : Tile.DOOR_OPENABLE, drawAware);
 	}
 
 	@Override
@@ -123,49 +118,49 @@ public class TileMachine implements ITileMachine {
 		switch (title.getKind()) {
 		case DM:
 			if (0 < bits)
-				push(getAutoTiledGrass(bits));
+				push(getAutoTiledGrass(bits), false);
 			return;
 		case RVE:
-			push(Tile.GRASS);
+			push(Tile.GRASS, false);
 			return;
 		}
 		throw Utils.newUnmatchedTitle(title);
 	}
 
 	@Override
-	public final void pushItem(Item item) {
+	public final void pushItem(Item item, boolean drawAware) {
 		switch (item.getItemKind()) {
 		case ARMOR:
-			push(getArmorTile((Armor) item));
+			push(getArmorTile((Armor) item), drawAware);
 			return;
 		case BOMB:
-			push(getBombTile((Bomb) item));
+			push(getBombTile((Bomb) item), drawAware);
 			return;
 		case MISC:
 			final MiscItem misc = (MiscItem) item;
 			switch (misc.getMiscItemKind()) {
 			case KEY:
-				push(Tile.KEY_0);
+				push(Tile.KEY_0, drawAware);
 				return;
 			}
 			throw newUnmatchedISE(misc.getMiscItemKind());
 		case POTION:
-			push(getPotionTile((Potion) item));
+			push(getPotionTile((Potion) item), drawAware);
 			return;
 		case RING:
-			push(getRingTile((Ring) item));
+			push(getRingTile((Ring) item), drawAware);
 			return;
 		case RUNIC:
-			push(getRunicTile((IRunic) item));
+			push(getRunicTile((IRunic) item), drawAware);
 			return;
 		case SHIELD:
-			push(getShieldTile((Shield) item));
+			push(getShieldTile((Shield) item), drawAware);
 			return;
 		case SPELL:
-			push(getSpellTile((Spell) item));
+			push(getSpellTile((Spell) item), drawAware);
 			return;
 		case WEAPON:
-			push(getWeaponTile((Weapon) item));
+			push(getWeaponTile((Weapon) item), drawAware);
 			return;
 		}
 		throw Utils.newUnmatchedISE(item.getItemKind());
@@ -184,44 +179,44 @@ public class TileMachine implements ITileMachine {
 			((IMapCell.Wall) rpe).pushTiles(this, cdc);
 			return;
 		case ANIMATE_ELEMENT:
-			pushAnimate((IAnimate) rpe);
+			pushAnimate((IAnimate) rpe, false);
 			return;
 		case BARREL:
 			break;
 		case DOOR:
 			break;
 		case ITEM:
-			pushItem((Item) rpe);
+			pushItem((Item) rpe, false);
 			return;
 		}
 		throw Exceptions.newUnmatchedISE(rpe.getRightPartKind());
 	}
 
 	@Override
-	public final void pushStair(Stair stair) {
+	public final void pushStair(Stair stair, boolean drawAware) {
 		final StairKind stairKind = stair.getStairKind();
-		push(Tile.VANILLA_WALL);
+		push(Tile.VANILLA_WALL, false);
 		switch (stairKind) {
 		case ARCH:
-			push(Tile.ARCH);
+			push(Tile.ARCH, drawAware);
 			return;
 		case DOWN:
-			push(Tile.STAIR_DOWN);
+			push(Tile.STAIR_DOWN, drawAware);
 			return;
 		case ESCAPE:
-			push(Tile.ESCAPE);
+			push(Tile.ESCAPE, drawAware);
 			return;
 		case UP:
-			push(Tile.STAIR_UP);
+			push(Tile.STAIR_UP, drawAware);
 			return;
 		}
 		throw Exceptions.newUnmatchedISE(stairKind);
 	}
 
 	@Override
-	public void pushTrap(Trap trap) {
+	public void pushTrap(Trap trap, boolean drawAware) {
 		if (trap.isKnown())
-			push(trap.getTrapKind().isSmall() ? Tile.TRAP_SMALL : Tile.TRAP_LARGE);
+			push(trap.getTrapKind().isSmall() ? Tile.TRAP_SMALL : Tile.TRAP_LARGE, drawAware);
 	}
 
 	public final void setCurrentStack(TileStack current) {

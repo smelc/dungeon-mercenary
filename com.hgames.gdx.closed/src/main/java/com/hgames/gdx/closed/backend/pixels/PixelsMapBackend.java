@@ -494,15 +494,11 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				if (stack == null)
 					/* Nothing seen there */
 					continue;
-				final int sz = stack.size();
 				final float xdrawn = x * tileWidth;
 				assert 0 <= xdrawn;
 				final float ydrawn = ytop - (y * tileHeight) - tileHeight;
-				if (debugNeighborsBits)
-					batch.setColor(1, 1, 1, 0.5f);
-				for (int i = 0; i < sz; i++) {
-					core.drawTile(batch, stack.get(i), theme, xdrawn, ydrawn);
-				}
+				if (debugNeighborsBits) batch.setColor(1, 1, 1, 0.5f);
+				core.drawStack(batch, stack, xdrawn, ydrawn, 0);
 				if (debugNeighborsBits) {
 					batch.setColor(1, 1, 1, 1);
 					debugNeighbors(batch, tileHeight, x, y, ytop, xdrawn, ydrawn, debug_grass_neighbor_bits,

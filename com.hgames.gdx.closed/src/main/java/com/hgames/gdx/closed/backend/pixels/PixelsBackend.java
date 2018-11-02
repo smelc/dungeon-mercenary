@@ -35,7 +35,7 @@ public abstract class PixelsBackend implements IPixelsBackend {
 	@Override
 	public Actor createStandaloneActor(IAnimate animate) {
 		final StandaloneTileMachine tileMachine = new StandaloneTileMachine(title);
-		tileMachine.pushAnimate(animate);
+		tileMachine.pushAnimate(animate, false);
 		final Actor acteur = new StandaloneTileActor(this, tileMachine);
 		return acteur;
 	}
@@ -43,7 +43,7 @@ public abstract class PixelsBackend implements IPixelsBackend {
 	@Override
 	public Actor createStandaloneActor(Item item) {
 		final StandaloneTileMachine tileMachine = new StandaloneTileMachine(title);
-		tileMachine.pushItem(item);
+		tileMachine.pushItem(item, false);
 		final Actor acteur = new StandaloneTileActor(this, tileMachine);
 		return acteur;
 	}
@@ -54,7 +54,10 @@ public abstract class PixelsBackend implements IPixelsBackend {
 		final IPixelsTheme theme = getPixelsTheme();
 		for (int i = 0; i < sz; i++) {
 			final Tile tile = stack.get(i);
+			final boolean awareVisible = stack.aware(i);
+			if (awareVisible) batch.setColor(1, 0, 0, 1);
 			drawTile(batch, tile, theme, xdrawn, ydrawn, rotation);
+			if (awareVisible) batch.setColor(1, 1, 1, 1); // Restore
 		}
 	}
 

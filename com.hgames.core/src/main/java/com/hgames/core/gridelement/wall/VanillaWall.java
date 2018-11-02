@@ -75,12 +75,15 @@ public final class VanillaWall extends IMapCell.Wall {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		final Tile base = getWallTile();
+		final boolean classic = cdc.classic();
 		if (alternateTile == null) {
-			stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
-			stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
+			if (classic) {
+				stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)), false);
+				stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
+			}
 		} else {
-			stack.push(Tile.FLOOR);
-			stack.push(alternateTile);
+			if (classic) stack.push(Tile.FLOOR, false);
+			stack.push(alternateTile, cdc.awareAffected());
 		}
 	}
 

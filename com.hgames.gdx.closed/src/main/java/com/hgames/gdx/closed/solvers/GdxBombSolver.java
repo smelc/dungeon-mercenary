@@ -52,7 +52,7 @@ public final class GdxBombSolver<I extends ILevelIdentifier, T> extends BombSolv
 			tiles = null;
 		else {
 			tiles = new StandaloneTileMachine(game.getTitle());
-			tiles.pushItem(item);
+			tiles.pushItem(item, false);
 		}
 		subSolver.solve(planter, planter.toCoord(), tiles, Constants.BOMB, hcc.toIColor(hcc.getFGColor(clone)), where);
 		// Nope: subSolver does it.

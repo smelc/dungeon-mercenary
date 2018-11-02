@@ -202,9 +202,13 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 
 		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-			stack.push(Tile.CHASM);
-			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker())
-				stack.pushAnimate(walker);
+			final boolean classic = cdc.classic();
+			if (classic) stack.push(Tile.CHASM, false);
+			/* Same code in Floor::pushTiles */
+			final boolean fow = cdc.getFogOfWar();
+			final boolean aware = cdc.awareVisible();
+			if (walker != null && (aware || !fow) && !cdc.ignoresWalker())
+				stack.pushAnimate(walker, cdc.awareAffected());
 		}
 
 		@Override
@@ -567,47 +571,51 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		@Override
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			final Tile base = Tile.FLOOR;
-			stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)));
-			if (decal != null)
-				stack.push(decal);
+			final boolean classic = cdc.classic();
+			final boolean awareAffected = cdc.awareAffected();
+			if (classic) stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)), false);
+			if (decal != null) stack.push(decal, false);
 			if (lop != null) {
 				if (terrainOverride == null) {
-					switch (lop.kind) {
-					case GRASS:
-						stack.pushGrassNeighbors(grassNeighborsBits);
-						break;
-					case BENCH:
-					case CHASM_NEIGHBOR:
-					case DEEP_WATER:
-					case GRAVAS:
-					case HIGH_GRASS:
-					case LAVA:
-					case MUD:
-					case SHALLOW_WATER:
-					case TOMB:
-						lop.pushTiles(stack);
-						break;
+					if (classic) {
+						switch (lop.kind) {
+						case GRASS:
+							stack.pushGrassNeighbors(grassNeighborsBits);
+							break;
+						case BENCH:
+						case CHASM_NEIGHBOR:
+						case DEEP_WATER:
+						case GRAVAS:
+						case HIGH_GRASS:
+						case LAVA:
+						case MUD:
+						case SHALLOW_WATER:
+						case TOMB:
+							lop.pushTiles(stack);
+							break;
+						}
 					}
 				} else
-					stack.push(terrainOverride);
+					stack.push(terrainOverride, awareAffected);
 			}
-			stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
-			if (trap != null)
-				stack.pushTrap(trap);
-			if (item != null)
-				stack.pushItem(item);
+			if (classic) stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
+			if (trap != null) stack.pushTrap(trap, awareAffected);
+			if (item != null) stack.pushItem(item, awareAffected);
 			if (feature != null) {
 				switch (feature.getFloorFeatureKind()) {
 				case BARREL:
-					stack.pushBarrel(((BarrelOnFloor) feature).getBarrelKind());
+					stack.pushBarrel(((BarrelOnFloor) feature).getBarrelKind(), awareAffected);
 					break;
 				case DOOR:
-					stack.pushDoor((IDoor) feature);
+					stack.pushDoor((IDoor) feature, awareAffected);
 					break;
 				}
 			}
-			if (walker != null && !cdc.getFogOfWar() && !cdc.ignoresWalker() && !cdc.getFogOfWar())
-				stack.pushAnimate(walker);
+			/* Same code in Chasm::pushTiles */
+			final boolean fow = cdc.getFogOfWar();
+			final boolean aware = cdc.awareVisible();
+			if (walker != null && (aware || !fow) && !cdc.ignoresWalker())
+				stack.pushAnimate(walker, awareAffected);
 		}
 
 		@Override

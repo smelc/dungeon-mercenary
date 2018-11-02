@@ -516,7 +516,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			if (toDraw == null || toDraw.item == null || isPhantom)
 				return;
 			tileMachine.clear();
-			tileMachine.pushItem(toDraw.item);
+			tileMachine.pushItem(toDraw.item, false);
 			super.draw(batch, parentAlpha);
 			tileMachine.clear();
 			if (1 < toDraw.count) {

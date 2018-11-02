@@ -96,19 +96,19 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 	public void pushTiles(ITileMachine stack) {
 		switch (kind) {
 		case BENCH:
-			stack.push(Tile.BENCH);
+			stack.push(Tile.BENCH, true);
 			return;
 		case CHASM_NEIGHBOR:
 			// Not tracked
 			return;
 		case DEEP_WATER:
-			stack.push(Tile.WATER_DEEP);
+			stack.push(Tile.WATER_DEEP, false);
 			return;
 		case GRASS:
-			stack.push(Tile.GRASS);
+			stack.push(Tile.GRASS, false);
 			return;
 		case GRAVAS:
-			stack.push(Tile.GRAVAS);
+			stack.push(Tile.GRAVAS, false);
 			return;
 		case HIGH_GRASS:
 		case LAVA:
@@ -116,10 +116,10 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 			// (MISSING-TILE)
 			return;
 		case SHALLOW_WATER:
-			stack.push(Tile.WATER_SHALLOW);
+			stack.push(Tile.WATER_SHALLOW, false);
 			return;
 		case TOMB:
-			stack.push(Tile.TOMB);
+			stack.push(Tile.TOMB, true);
 			return;
 		}
 		throw Exceptions.newUnmatchedISE(kind);

@@ -67,7 +67,7 @@ public final class Stair extends Wall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.pushStair(this);
+		stack.pushStair(this, cdc.awareAffected());
 	}
 
 	@Override

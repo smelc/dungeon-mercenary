@@ -1173,7 +1173,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 							addInfo(msgs.somethingUselessHappens(filteredChosen), ic);
 						else if (chosen.hasLevel()) {
 							final StandaloneTileMachine machine = StandaloneTileMachine.create(game.getTitle(), Tile.SKILL_PROTECTION);
-							machine.push(Tile.SKILL_X_RED);
+							machine.push(Tile.SKILL_X_RED, false);
 							addAnimation(new IAnimation.Tint(chosen, ic, machine, Boolean.FALSE));
 						}
 					}

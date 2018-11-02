@@ -145,21 +145,23 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		final HTitle<?> title = stack.getTitle();
+		final boolean classic = cdc.classic();
 		switch (title.getKind()) {
 		case DM:
-			stack.push(Tile.VANILLA_WALL);
-			stack.push(Tile.STATUE_0);
+			if (classic) stack.push(Tile.VANILLA_WALL, false);
+			stack.push(Tile.STATUE_0, true);
 			return;
 		case RVE:
-			stack.push(Tile.FLOOR);
+			if (classic) stack.push(Tile.FLOOR, false);
+			final boolean awareAffected = cdc.awareAffected();
 			if (desc == null) {
 				assert false;
-				stack.push(Tile.STATUE_0);
+				stack.push(Tile.STATUE_0, awareAffected);
 			} else {
 				switch (desc) {
-				case DESC1: stack.push(Tile.STATUE_0); break;
-				case DESC2: stack.push(Tile.STATUE_1); break;
-				case DESC3: stack.push(Tile.STATUE_2); break;
+				case DESC1: stack.push(Tile.STATUE_0, awareAffected); break;
+				case DESC2: stack.push(Tile.STATUE_1, awareAffected); break;
+				case DESC3: stack.push(Tile.STATUE_2, awareAffected); break;
 				}
 			}
 			return;

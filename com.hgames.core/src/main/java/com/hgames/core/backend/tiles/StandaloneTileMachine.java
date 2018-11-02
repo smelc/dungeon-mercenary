@@ -30,21 +30,21 @@ public final class StandaloneTileMachine extends TileMachine {
 	public StandaloneTileMachine copyWith(Tile tile) {
 		final StandaloneTileMachine result = new StandaloneTileMachine(title);
 		result.rotation = this.rotation;
-		result.push(tile);
+		result.push(tile, false);
 		return result;
 	}
 
 	public static StandaloneTileMachine create(HTitle<?> title, Tile tile) {
 		final StandaloneTileMachine result = new StandaloneTileMachine(title);
-		result.push(tile);
+		result.push(tile, false);
 		return result;
 	}
 
 	public static StandaloneTileMachine forVampirised(HTitle<?> title, boolean affected) {
 		final StandaloneTileMachine result = new StandaloneTileMachine(title);
-		result.push(Tile.SKILL_BLOOD);
+		result.push(Tile.SKILL_BLOOD, false);
 		if (!affected)
-			result.push(Tile.SKILL_X_RED);
+			result.push(Tile.SKILL_X_RED, false);
 		return result;
 	}
 

@@ -155,31 +155,25 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			this.tileMachine = tileMachine_;
 			this.tileStack = stack;
 			this.pixelsDrawingConfig = new IPixelsDrawingConfiguration() {
-				@Override
-				public BloodSpatterLevel getBloodSpatterLevel() {
+
+				@Override public BloodSpatterLevel getBloodSpatterLevel() {
 					assert false;
 					return BloodSpatterLevel.NONE;
 				}
 
-				@Override
-				public boolean getFogOfWar() {
-					return false;
-				}
+				@Override public boolean getFogOfWar() { return false; }
+				@Override public boolean ignoresWalker() { return false; }
 
-				@Override
-				public boolean ignoresWalker() {
-					return false;
-				}
+				@Override public void setBloodSpatterLevel(BloodSpatterLevel level) { assert false; }
+				@Override public void setFogOfWar(boolean value) { assert false; }
 
-				@Override
-				public void setBloodSpatterLevel(BloodSpatterLevel level) {
-					assert false;
-				}
-
-				@Override
-				public void setFogOfWar(boolean value) {
-					assert false;
-				}
+				@Override public boolean awareAffected() { return awareVisible() && !visible(); }
+				@Override public boolean awareVisible() { return false; }
+				@Override public boolean classic() { return false; }
+				@Override public boolean corpseVisible() { return false; }
+				@Override public boolean known() { return true; }
+				@Override public boolean telepathyVisible() { return false; }
+				@Override public boolean visible() { return true; }
 			};
 		}
 
@@ -729,7 +723,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			/* Show tile */
 			assert !game.isBackendAsciiOrPixels();
 			assert tileStack.isEmpty();
-			tileStack.push(Tile.SKILL_PROTECTION);
+			tileStack.push(Tile.SKILL_PROTECTION, false);
 			showTile = true;
 		}
 		putBar(batch, x + untouchedWidth, y, pfg, pfg, absorb, absorb, showTile, toDisplay, protectionWidth);
@@ -1198,6 +1192,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final boolean ascii = game.isBackendAsciiOrPixels();
+		final boolean awareAffected = false;
 		if (!ascii)
 			tileStack.clear();
 
@@ -1238,7 +1233,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			if (ascii)
 				toDisplay.append(Constants.BARREL, hcc.getFGColor(brpe));
 			else
-				tileMachine.pushBarrel(brpe.t);
+				tileMachine.pushBarrel(brpe.t, awareAffected);
 			toDisplay.append(' ', null);
 			/* Some text */
 			toDisplay.append(game.getMessages().aBarrel(brpe.t), hcc.getWhite());
@@ -1251,7 +1246,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			if (ascii)
 				toDisplay.append(Constants.DOOR, drpe.closed ? hcc.get(drpe.bgColor) : hcc.getFGColor(drpe.door));
 			else
-				tileMachine.pushDoor(drpe.door);
+				tileMachine.pushDoor(drpe.door, awareAffected);
 			toDisplay.append(' ', null);
 			toDisplay.append(game.getMessages().aDoor(drpe.closed), null);
 			genericPut(batch, null, x, y, width, toDisplay, highlight);
@@ -1268,7 +1263,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			else if (e.getRightPartKind() == RightPartKind.BOOKSHELF) {
 				final Bookshelf bs = (Bookshelf) e;
 				if (!ascii)
-					tileMachine.pushBookshelf(bs);
+					tileMachine.pushBookshelf(bs, awareAffected);
 				putSymOrTileAndText(batch, Constants.BOOKSHELF, hcc.getFGColor(bs), game.getMessages().aBookshelf(),
 						hcc.getWhite(), x, y, width, highlight);
 			}
@@ -1280,7 +1275,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			if (ascii)
 				toDisplay.append(stair.getSymbol(), hcc.getArchOrEscapeOrStairColor());
 			else
-				tileMachine.pushStair(stair);
+				tileMachine.pushStair(stair, awareAffected);
 			toDisplay.append(' ', null);
 			String str = null;
 			final IMessages msgs = game.getMessages();
@@ -1432,7 +1427,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			/* Solely the character's tile needs to be put */
 			if (!ascii) {
 				/* Draw tile */
-				tileMachine.pushAnimate(ae);
+				tileMachine.pushAnimate(ae, false);
 				assert !tileStack.isEmpty();
 				final PixelsMapBackend backend = (PixelsMapBackend) game.getMapBackend();
 				final SizeManager sizeManager = game.getSizeManager();
@@ -1457,7 +1452,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			final boolean text = prepareDisplayOfAnimateText(ae);
 			assert text == !toDisplay.isEmpty();
 			if (!ascii)
-				tileMachine.pushAnimate(ae);
+				tileMachine.pushAnimate(ae, false);
 			putBar(batch, x, y, fg, bg, aeh, aefh, !ascii, toDisplay, width - protectionWidth);
 			if (highlight)
 				drawMarginsAroundBar(batch, x, y, width);
@@ -1476,8 +1471,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		GDXUtils.drawRectangle(batch, texture, hcc.getBlack(), x, y, width, cellHeight);
 
 		final boolean ascii = game.isBackendAsciiOrPixels();
-		if (!ascii)
-			tileMachine.pushItem(item);
+		if (!ascii) tileMachine.pushItem(item, false);
 		final IColoredString<Color> display = game.getItemPresenter().present(item, 1, ascii);
 		genericPut(batch, null, x, y, width, display, highlight);
 	}
