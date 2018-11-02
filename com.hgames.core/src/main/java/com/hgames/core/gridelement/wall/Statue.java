@@ -153,7 +153,7 @@ public final class Statue extends IMapCell.Wall implements Positioned, Wetable {
 			return;
 		case RVE:
 			if (classic) stack.push(Tile.FLOOR, false);
-			final boolean awareAffected = cdc.awareAffected();
+			final boolean awareAffected = cdc.awareImmobileAffected();
 			if (desc == null) {
 				assert false;
 				stack.push(Tile.STATUE_0, awareAffected);

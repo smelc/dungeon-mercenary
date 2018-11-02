@@ -47,7 +47,7 @@ public final class Bookshelf extends ItemOnWall {
 
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
-		stack.pushBookshelf(this, cdc.awareAffected());
+		stack.pushBookshelf(this, cdc.awareImmobileAffected());
 	}
 
 	@Override

@@ -208,7 +208,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			final boolean fow = cdc.getFogOfWar();
 			final boolean aware = cdc.awareVisible();
 			if (walker != null && (aware || !fow) && !cdc.ignoresWalker())
-				stack.pushAnimate(walker, cdc.awareAffected());
+				stack.pushAnimate(walker, cdc.awareMobileAffected());
 		}
 
 		@Override
@@ -572,7 +572,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 		public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 			final Tile base = Tile.FLOOR;
 			final boolean classic = cdc.classic();
-			final boolean awareAffected = cdc.awareAffected();
+			final boolean awareImmobileAffected = cdc.awareImmobileAffected();
 			if (classic) stack.push(0 == tainting ? base : base.taint((short) (tainting - 1)), false);
 			if (decal != null) stack.push(decal, false);
 			if (lop != null) {
@@ -596,18 +596,18 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 						}
 					}
 				} else
-					stack.push(terrainOverride, awareAffected);
+					stack.push(terrainOverride, awareImmobileAffected);
 			}
 			if (classic) stack.pushBloodSpatter(bloodSpatter, cdc.getBloodSpatterLevel());
-			if (trap != null) stack.pushTrap(trap, awareAffected);
-			if (item != null) stack.pushItem(item, awareAffected);
+			if (trap != null) stack.pushTrap(trap, awareImmobileAffected);
+			if (item != null) stack.pushItem(item, awareImmobileAffected);
 			if (feature != null) {
 				switch (feature.getFloorFeatureKind()) {
 				case BARREL:
-					stack.pushBarrel(((BarrelOnFloor) feature).getBarrelKind(), awareAffected);
+					stack.pushBarrel(((BarrelOnFloor) feature).getBarrelKind(), awareImmobileAffected);
 					break;
 				case DOOR:
-					stack.pushDoor((IDoor) feature, awareAffected);
+					stack.pushDoor((IDoor) feature, awareImmobileAffected);
 					break;
 				}
 			}
@@ -615,7 +615,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 			final boolean fow = cdc.getFogOfWar();
 			final boolean aware = cdc.awareVisible();
 			if (walker != null && (aware || !fow) && !cdc.ignoresWalker())
-				stack.pushAnimate(walker, awareAffected);
+				stack.pushAnimate(walker, cdc.awareMobileAffected());
 		}
 
 		@Override

@@ -83,7 +83,7 @@ public final class VanillaWall extends IMapCell.Wall {
 			}
 		} else {
 			if (classic) stack.push(Tile.FLOOR, false);
-			stack.push(alternateTile, cdc.awareAffected());
+			stack.push(alternateTile, cdc.awareImmobileAffected());
 		}
 	}
 

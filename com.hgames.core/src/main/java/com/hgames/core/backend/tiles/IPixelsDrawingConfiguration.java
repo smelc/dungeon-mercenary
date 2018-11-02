@@ -10,8 +10,9 @@ import com.hgames.core.persistent.BloodSpatterLevel;
  */
 public interface IPixelsDrawingConfiguration {
 
-	/** @return Whether the cell being drawn is solely aware visible (i.e. not visible directly too) */
-	public boolean awareAffected();
+	/** @return Whether an immobile aware affected element must be acell being drawn is solely aware visible (i.e. not visible directly too) */
+	public boolean awareImmobileAffected();
+	public boolean awareMobileAffected();
 	public boolean awareVisible();
 	public boolean classic();
 	public boolean corpseVisible();
@@ -51,7 +52,8 @@ public interface IPixelsDrawingConfiguration {
 			this.blevel = blevel;
 		}
 
-		@Override public boolean awareAffected() { return awareVisible && !visible; }
+		@Override public boolean awareImmobileAffected() { return !known && !visible && awareVisible; }
+		@Override public boolean awareMobileAffected() { return !visible && awareVisible; }
 		@Override public boolean awareVisible() { return awareVisible; }
 		@Override public boolean classic() { return known || visible; }
 		@Override public boolean corpseVisible() { return corpseVisible; }

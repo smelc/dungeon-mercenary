@@ -70,7 +70,7 @@ public final class Altar extends IMapCell.Wall {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		if (cdc.classic()) stack.push(Tile.VANILLA_WALL, false);
-		stack.push(Tile.ALTAR, active && cdc.awareAffected());
+		stack.push(Tile.ALTAR, active && cdc.awareImmobileAffected());
 	}
 
 	@Override

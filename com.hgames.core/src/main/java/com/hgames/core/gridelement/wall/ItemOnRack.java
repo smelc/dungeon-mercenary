@@ -54,7 +54,7 @@ public final class ItemOnRack extends ItemOnWall {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		if (cdc.classic()) stack.push(getWallTile(), false);
-		stack.push(Tile.RACK_SWORD, cdc.awareAffected());
+		stack.push(Tile.RACK_SWORD, cdc.awareImmobileAffected());
 	}
 
 	@Override

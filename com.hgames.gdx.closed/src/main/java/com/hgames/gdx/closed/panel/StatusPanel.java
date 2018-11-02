@@ -167,7 +167,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				@Override public void setBloodSpatterLevel(BloodSpatterLevel level) { assert false; }
 				@Override public void setFogOfWar(boolean value) { assert false; }
 
-				@Override public boolean awareAffected() { return awareVisible() && !visible(); }
+				@Override public boolean awareImmobileAffected() { return false; }
+				@Override public boolean awareMobileAffected() { return false; }
 				@Override public boolean awareVisible() { return false; }
 				@Override public boolean classic() { return false; }
 				@Override public boolean corpseVisible() { return false; }
