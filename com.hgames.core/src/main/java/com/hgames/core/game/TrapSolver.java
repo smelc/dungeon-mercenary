@@ -21,6 +21,7 @@ import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.ProjectileSpellKind;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
+import com.hgames.core.level.ILevelFovService;
 import com.hgames.core.level.Level;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
@@ -112,16 +113,25 @@ public final class TrapSolver<I extends ILevelIdentifier, T> extends SkeletalSol
 		}
 		
 		final MapCellAffector affector = new MapCellAffector(level, spell);
+		final ILevelFovService fov = level.getFovService();
 
-		final List<IAnimation> tints = Lists.newArrayListWithExpectedSize(zone.size());
+		final List<IAnimation> anims = Lists.newArrayListWithExpectedSize(zone.size());
 		for (Coord coord : zone) {
 			final StandaloneTileMachine machine = asciiOrPixels ? null
 					: StandaloneTileMachine.create(title, trapKind.getTile());
-			final IAnimation.Tint tint = new IAnimation.Tint(level, duration, coord, color, machine, filterWalls);
-			tint.affector = affector;
-			tints.add(tint);
+			final IAnimation anim;
+			if (fov.visibleByPlayersFOV(coord)) {
+				final IAnimation.Tint tint = new IAnimation.Tint(level, duration, coord, color, machine, filterWalls);
+				tint.affector = affector;
+				anim = tint;
+			} else {
+				final IAnimation.Nop nop = new IAnimation.Nop();
+				nop.affector = affector;
+				anim = nop;
+			}
+			anims.add(anim);
 		}
-		return IAnimation.Parallel.create(tints);
+		return IAnimation.Parallel.create(anims);
 	}
 
 	private /*non-static*/ class MapCellAffector implements IMapCellAffector {

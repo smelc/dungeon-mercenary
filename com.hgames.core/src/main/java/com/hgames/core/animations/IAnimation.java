@@ -623,28 +623,30 @@ public interface IAnimation {
 		 * @param duration
 		 * @param center
 		 * @param detail
+		 * @param tile
+		 * 			The tile to use or null. Supersedes tinters.
 		 * @param tinters
 		 * @return An animation that color all ten cells at {@code center}, using the
 		 *         given tinters.
 		 */
 		public static IAnimation createTenSparks(Level<?, ?> level, float duration, Coord center, IRNG detail,
-				boolean filterWalls, IColor... tinters) {
+				boolean filterWalls, /*@Nullable*/ StandaloneTileMachine tile, IColor... tinters) {
 			final List<Tint> subs = new ArrayList<Tint>(10);
 
 			/* No delay for the first one */
-			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters), Boolean.valueOf(filterWalls)));
+			subs.add(new Tint(level, 0f, center, detail.getRandomElement(tinters), tile, Boolean.valueOf(filterWalls)));
 			final Direction[] dirs = Direction.values();
 			final Direction[] shuffle = new Direction[dirs.length];
 			for (Direction d : detail.shuffle(dirs, shuffle))
 				subs.add(new Tint(level, duration, center.translate(d), detail.getRandomElement(tinters),
-						Boolean.valueOf(filterWalls)));
+						tile, Boolean.valueOf(filterWalls)));
 			assert subs.size() <= 10;
 			return create(subs);
 		}
 
 		public static IAnimation createTenSparks(Level<?, ?> level, Coord center, IRNG detail, boolean filterWalls,
-				IColor... tinters) {
-			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls, tinters);
+				/*@Nullable*/ StandaloneTileMachine tile, IColor... tinters) {
+			return createTenSparks(level, DEFAULT_NINE_SPARKS_ATOM_DURATION, center, detail, filterWalls, tile, tinters);
 		}
 	}
 
@@ -913,6 +915,8 @@ public interface IAnimation {
 	 * @author smelC
 	 */
 	public static final class Nop extends AtomicAnimation {
+
+		public /*@Nullable*/ IMapCellAffector affector;
 
 		public Nop() {
 			this(-1);

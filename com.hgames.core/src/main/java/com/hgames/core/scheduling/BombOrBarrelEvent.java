@@ -10,6 +10,8 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.IAttackSolver;
+import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.grid.Grids;
@@ -35,6 +37,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
+import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
@@ -264,10 +267,21 @@ public final class BombOrBarrelEvent<I extends ILevelIdentifier, T> extends IEve
 
 				final BombKind bk = bombOrBarrel.getBombKind();
 
+				Tile tile = null;
+
+				if (!game.isBackendAsciiOrPixels()) {
+					switch (bk) {
+					case DYNAMITE:  tile = Tile.FIRE_1; break;
+					case PARALYSIS: tile = Tile.FIRE_PINK_1; break;
+					case POISON:    tile = Tile.FIRE_GREEN_1; break;
+					}
+				}
+
+				final HTitle<I> title = game.getTitle();
 				final ILevelFovService fov = level.getFovService();
 				if (fov.visibleByPlayersFOV(source)) {
 					final IAnimation animation = IAnimation.Sequence.createTenSparks(level, source, game.getDetailRNG(),
-							false, kindToTinters(bk));
+							false, tile == null ? null : StandaloneTileMachine.create(title, tile), kindToTinters(bk));
 					/* Record animation */
 					game.getAnimationsPerformer().enqueueAnimation(animation);
 				}

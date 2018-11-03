@@ -452,6 +452,7 @@ public class AnimationsPerformer implements IAnimationsPerformer {
 			break;
 		case NOP:
 			application = Collections.emptyList();
+			affector = ((IAnimation.Nop) todo).affector;
 			break;
 		case PATH:
 			final IAnimation.Path p = (IAnimation.Path) todo;

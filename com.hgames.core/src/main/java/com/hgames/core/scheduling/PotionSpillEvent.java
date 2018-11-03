@@ -84,7 +84,7 @@ public final class PotionSpillEvent<I extends ILevelIdentifier, T> extends IEven
 		final IRNG detail = global.detailRNG;
 		final IColor[] tinters = getTinters(potion);
 		/* 'false': potions may affects walls (parchment) */
-		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, false, tinters);
+		final IAnimation animation = IAnimation.Sequence.createTenSparks(level, where, detail, false, null, tinters);
 		game.getAnimationsPerformer().enqueueAnimation(animation);
 
 		boolean someEffect = false;
