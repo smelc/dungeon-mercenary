@@ -1,7 +1,6 @@
 package com.hgames.core.level.specialroom.packedmonsters;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Directions;
@@ -32,11 +31,12 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.generation.map.dungeon.Dungeon;
+import com.hgames.rhogue.generation.map.dungeon.Dungeons;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
-import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
@@ -128,8 +128,8 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		assert !dogsOrSkeletons || potionsPositions == null;
 		if (potionsPositions != null) potionsPositions.clear();
 		boolean placed = setKeyPosition(input, zone, doorLocation);
-		assert keyPosition != null;
 		if (!placed) return null;
+		assert keyPosition != null;
 
 		final List<IAnimate> ms = getMonsters(input, zone);
 		if (ms.isEmpty()) { assert false; return null; }
@@ -330,15 +330,21 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		else { assert potionsPositions.isEmpty(); potionsPositions.clear(); }
 		final int nbPotions = Math.max(monsters.size() / 12, 1);
 		assert 0 < nbPotions;
+
 		final HPool pool = input.getPool();
 		final ArrayList<Coord> candidates = pool.obtainALC();
-		{
-			final Level<I, ?> level = input.getLevel();
-			final Iterator<Coord> it = new SquidIterators.CenteredSquare(level.getWidth(), level.getHeight(),
-					doorLocation, 4);
-			while (it.hasNext()) { candidates.add(it.next()); }
-		}
+		final ArrayList<Zone> neighborz = pool.obtainALZ();
 		try {
+			final Dungeon dungeon = input.prepper.getDungeon();
+			Dungeons.getNeighborz(dungeon, doorLocation.x, doorLocation.y, false, neighborz);
+
+			for (Zone neighbor : neighborz) {
+				if (!neighbor.equals(packed))
+					candidates.addAll(neighbor.getAll(false));
+			}
+
+			input.getStableRNG().shuffleInPlace(candidates);
+
 			final LightLevelPlacement<I> placement = input.getPlacement();
 			final int sz = candidates.size();
 			int nbPlaced = 0;
@@ -355,6 +361,7 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 			return false;
 		} finally {
 			pool.freeALC(candidates);
+			pool.freeALZ(neighborz);
 		}
 	}
 }

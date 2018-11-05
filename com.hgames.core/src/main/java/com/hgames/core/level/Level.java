@@ -1696,7 +1696,7 @@ public final class Level<I extends ILevelIdentifier, T> extends SkeletalLevel<I,
 				? new EnumMap<SpecialRoomKind, List<SpecialRoomCreatorResult<I, T>>>(SpecialRoomKind.class)
 				: null;
 		final SpecialRoomCreatorInput<I> input = new SpecialRoomCreatorInput<I>(title, pool, lg, iig, stable, detail,
-				this, Collections.unmodifiableSet(mandatoryPath), availables, items, generateds);
+				this, dprepper, items, generateds);
 		for (SpecialRoomCreator<I, T> srcreator : srcreators) {
 			final List<SpecialRoomCreatorResult<I, T>> createds = SpecialRoomCreatorCaller.create(input, srcreator);
 			final SpecialRoomKind srk = srcreator.getSpecialRoomKind();

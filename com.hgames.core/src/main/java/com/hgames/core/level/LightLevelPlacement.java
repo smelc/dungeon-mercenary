@@ -299,8 +299,17 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 			return PlacementResult.NOT_PLACED;
 		case FLOOR:
 			final IMapCell.Floor floor = (IMapCell.Floor) mc;
-			if (floor.getItem() != null)
-				return PlacementResult.NOT_PLACED;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				switch (fa) {
+				case DOOR: case ITEM: case ON_FIRE: case TRAP:
+					/* Forbidden */
+					if (floor.hasAttribute(fa)) return PlacementResult.NOT_PLACED;
+					continue;
+				case BARREL: case DECAL: case PASSIVE_TRAP:
+					/* Those are OK */
+					continue;
+				}
+			}
 			if (isAcceptableForItemPlacement(floor.getLiquidOrPlant())) {
 				if (!dry) {
 					floor.addItem(item);

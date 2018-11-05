@@ -14,6 +14,7 @@ import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
 import com.hgames.core.level.AvailableZones;
+import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
 import com.hgames.core.level.LightLevelPlacement;
@@ -41,10 +42,8 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 	private final IItemGenerator<I> iig;
 	private final IRNG stable;
 	private final IRNG detail;
-	protected final HMonstersFactory mfactory;
 	protected final Level<I, ?> level;
-	protected final AvailableZones availables;
-	protected final Set<Coord> pathBetweenStairs;
+	public final DungeonPrepper prepper;
 	protected /* @Nullable */ LightLevelPlacement<I> placement;
 	protected final List<Item> itemsToPutInLevel;
 
@@ -68,7 +67,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 	 */
 	public SpecialRoomCreatorInput(HTitle<I> title, HPool pool, LevelGenerator<I, ?> lg, IItemGenerator<I> iig,
 			IRNG stable, IRNG detail,
-			Level<I, ?> level, Set<Coord> pathBetweenStairs, AvailableZones availables, List<Item> items,
+			Level<I, ?> level, DungeonPrepper prepper, List<Item> items,
 			/* @Nullable */ EnumMap<SpecialRoomKind, ? extends List<? extends SpecialRoomCreatorResult<I, ?>>> generateds) {
 		this.title = title;
 		this.pool = pool;
@@ -76,16 +75,14 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 		this.iig = iig;
 		this.stable = stable;
 		this.detail = detail;
-		this.mfactory = title.getHatchery();
 		this.level = level;
-		this.pathBetweenStairs = pathBetweenStairs;
-		this.availables = availables;
+		this.prepper = prepper;
 		this.itemsToPutInLevel = items;
 		this.generateds = generateds;
 	}
 
 	public final AvailableZones getAvailables() {
-		return availables;
+		return prepper.getAvailables();
 	}
 
 	public IItemGenerator<I> getItemGenerator() {
@@ -107,17 +104,9 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 		return level;
 	}
 
-	public HMonstersFactory getMonstersFactory() {
-		return mfactory;
-	}
-
-	public HMonstersGenerator<I> getMonstersGenerator() {
-		return lg.getMonsterGenerator();
-	}
-
-	public final Set<Coord> getPathBetweenStairs() {
-		return pathBetweenStairs;
-	}
+	public HMonstersFactory getMonstersFactory() { return title.getHatchery(); }
+	public HMonstersGenerator<I> getMonstersGenerator() { return lg.getMonsterGenerator(); }
+	public final Set<Coord> getPathBetweenStairs() { return prepper.getMandatoryPath(); }
 
 	public LightLevelPlacement<I> getPlacement() {
 		if (placement == null)
@@ -157,7 +146,7 @@ public final class SpecialRoomCreatorInput<I extends ILevelIdentifier> {
 	}
 
 	public boolean isWallDoorEncircled(Zone z) {
-		assert availables.contains(z);
+		assert getAvailables().contains(z);
 		if (isWallDoorEncircled == null)
 			isWallDoorEncircled = new HashMap<Zone, Boolean>();
 		Boolean b = isWallDoorEncircled.get(z);
