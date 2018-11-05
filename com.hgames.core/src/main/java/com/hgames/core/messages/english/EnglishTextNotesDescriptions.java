@@ -41,6 +41,11 @@ public final class EnglishTextNotesDescriptions implements ITextNotesDescription
 			}
 			result.addText(" This mausoleum holds the last weapon he wielded. May he rest in peace.");
 			break;
+		case PACKED_SKELETONS_ROOM:
+			assert false;
+			result.addText("Unexpected " + TextNoteType.class.getSimpleName() +
+					" in " + getClass().getSimpleName() + ":" + tnp);
+			break;
 		case PETRIFIED_ALLY:
 			final PetrifiedAllyTextNote patn = (PetrifiedAllyTextNote) tnp;
 			final MKind mkind = patn.getMKind();

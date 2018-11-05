@@ -25,6 +25,7 @@ import com.hgames.core.gridelement.wall.Forge;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.gridelement.wall.TextNote.TextNoteKind;
 import com.hgames.core.gridelement.wall.TextNote.TextNoteType;
 import com.hgames.core.gridelement.wall.TextNote.UnreadableExplanation;
 import com.hgames.core.item.DistanceItem;
@@ -391,20 +392,31 @@ public final class BriefMessages implements IMessages {
 
 	@Override
 	public List<IColoredString<IColor>> bumpIntoTextNote(TextNoteType tnp, UnreadableExplanation uexpl) {
-		if (uexpl == null)
+		final ColoredStringList<IColor> result = ColoredStringList.<IColor>create();
+		if (uexpl == null) {
 			/* Readable */
-			return null;
+			final TextNoteKind tnKind = tnp.getTNKind();
+			switch (tnKind) {
+			case ENTOMBED_NPC:
+			case PETRIFIED_ALLY:
+				result.addText("Unexpected " + TextNoteType.class.getSimpleName() + " in "
+						+ getClass().getSimpleName() + ":" + tnKind);
+				break;
+			case PACKED_SKELETONS_ROOM:
+				result.addText(bundle_get("text_note_kind_" + tnKind.name()));
+				break;
+			}
+		}
 		else {
 			switch (uexpl) {
 			case BURNT:
 			case COVERED_WITH_BLOOD:
 			case WET:
-				final ColoredStringList<IColor> result = ColoredStringList.<IColor>create();
 				result.addText(bundle.get("text_note_unredable_" + uexpl.name()));
-				return result;
+				break;
 			}
-			throw Exceptions.newUnmatchedISE(uexpl);
 		}
+		return result;
 	}
 
 	@Override

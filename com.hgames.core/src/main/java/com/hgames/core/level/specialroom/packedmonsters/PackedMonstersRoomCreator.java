@@ -32,7 +32,6 @@ import com.hgames.core.team.Team;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.Dungeon;
-import com.hgames.rhogue.generation.map.dungeon.Dungeons;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
@@ -140,9 +139,11 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		placed = placeMonsters(input, zone, true);
 		if (!placed) return null;
 
-		/* Potions must be done after key and monsters */
-		placed = setPotionsPositions(input, zone, doorLocation);
-		if (!placed) return null;
+		if (!dogsOrSkeletons) {
+			/* Potions must be done after key and monsters */
+			placed = setPotionsPositions(input, zone);
+			if (!placed) return null;
+		}
 		assert doorStep != null;
 		assert dogsOrSkeletons || (potionsPositions != null && !potionsPositions.isEmpty());
 
@@ -162,8 +163,8 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		placed = placement.placeItem(keyPosition, key, false);
 		if (!placed) { assert false; return null; }
 
-		/* Put potions */
 		if (!dogsOrSkeletons) {
+			/* Put potions */
 			assert potionsPositions != null;
 			final int nbi = potionsPositions.size();
 			for (int i = 0; i < nbi; i++) {
@@ -185,40 +186,6 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		result.addForbiddenZonePlacement(zone);
 
 		return result;
-	}
-
-	private boolean placeMonsters(SpecialRoomCreatorInput<I> input, Zone zone, boolean dry) {
-		final Level<I, ?> level = input.getLevel();
-		final ILevelAddService<I, ?> addService = level.getAddService();
-		final HPool pool = input.getPool();
-		final IRNG stable = input.getStableRNG();
-		if (dogsOrSkeletons) {
-			/* All monsters should be put */
-			return addService.addAnimates(null, true, pool, stable, zone, monsters, dry);
-		} else {
-			/* It's fine if half of the monsters are put since we're totally
-			 * filling the room.
-			 */
-			final int msz = monsters.size();
-			final ArrayList<IAnimate> buf = pool.obtainALA();
-			try {
-				for (int i = 0; i < msz; i++) {
-					final IAnimate monster = monsters.get(i);
-					buf.add(monster);
-					final boolean placed = addService.addAnimates(null, true, pool, stable,
-							zone, buf, dry);
-					if (!placed) {
-						/* Did we place half the monsters ? */
-						return (msz / 2) < i;
-					}
-					buf.clear();
-				}
-				return true;
-			}
-			finally {
-				pool.freeALA(buf);
-			}
-		}
 	}
 
 	@Override
@@ -259,6 +226,40 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		for (int i = 0; i < nb; i++)
 			monsters.get(i).getAI().setZone(candidate);
 		return monsters;
+	}
+
+	private boolean placeMonsters(SpecialRoomCreatorInput<I> input, Zone zone, boolean dry) {
+		final Level<I, ?> level = input.getLevel();
+		final ILevelAddService<I, ?> addService = level.getAddService();
+		final HPool pool = input.getPool();
+		final IRNG stable = input.getStableRNG();
+		if (dogsOrSkeletons) {
+			/* All monsters should be put */
+			return addService.addAnimates(null, true, pool, stable, zone, monsters, dry);
+		} else {
+			/* It's fine if half of the monsters are put since we're totally
+			 * filling the room.
+			 */
+			final int msz = monsters.size();
+			final ArrayList<IAnimate> buf = pool.obtainALA();
+			try {
+				for (int i = 0; i < msz; i++) {
+					final IAnimate monster = monsters.get(i);
+					buf.add(monster);
+					final boolean placed = addService.addAnimates(null, true, pool, stable,
+							zone, buf, dry);
+					if (!placed) {
+						/* Did we place half the monsters ? */
+						return (msz / 2) < i;
+					}
+					buf.clear();
+				}
+				return true;
+			}
+			finally {
+				pool.freeALA(buf);
+			}
+		}
 	}
 
 	/**
@@ -321,10 +322,7 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		}
 	}
 
-	/* Ideally I'd like to have the connections between rooms, to look for
-	 * zones that are neighbors of 'packed'; but we don't have it.
-	 */
-	private boolean setPotionsPositions(SpecialRoomCreatorInput<I> input, Zone packed, Coord doorLocation) {
+	private boolean setPotionsPositions(SpecialRoomCreatorInput<I> input, Zone packed) {
 		assert keyPosition != null;
 		if (potionsPositions == null) potionsPositions = Lists.newArrayList();
 		else { assert potionsPositions.isEmpty(); potionsPositions.clear(); }
@@ -333,15 +331,13 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 
 		final HPool pool = input.getPool();
 		final ArrayList<Coord> candidates = pool.obtainALC();
-		final ArrayList<Zone> neighborz = pool.obtainALZ();
 		try {
 			final Dungeon dungeon = input.prepper.getDungeon();
-			Dungeons.getNeighborz(dungeon, doorLocation.x, doorLocation.y, false, neighborz);
+			final Zone target = dungeon.findRoomOrCorridorContaining(keyPosition);
+			if (target == null) { assert false; return false; }
+			assert !target.equals(packed);
 
-			for (Zone neighbor : neighborz) {
-				if (!neighbor.equals(packed))
-					candidates.addAll(neighbor.getAll(false));
-			}
+			candidates.addAll(target.getAll(false));
 
 			input.getStableRNG().shuffleInPlace(candidates);
 
@@ -361,7 +357,6 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 			return false;
 		} finally {
 			pool.freeALC(candidates);
-			pool.freeALZ(neighborz);
 		}
 	}
 }

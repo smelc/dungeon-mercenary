@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.BurntColorProvider;
 import com.hgames.core.color.IBloodSpatterColorProvider;
 import com.hgames.core.color.IFGColorProvider;
@@ -100,7 +101,7 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	@Override
 	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		if (cdc.classic()) stack.push(getWallTile(), false);
-		// (MISSING-TILE) coz note isn't honored
+		stack.push(Tile.TEXT_NOTE_0, cdc.awareImmobileAffected());
 	}
 
 	public /* @Nullable */ UnreadableExplanation getUnreadable() {
@@ -250,11 +251,19 @@ public final class TextNote extends IMapCell.Wall implements Burnable, Wetable {
 	}
 
 	/** @author smelC */
-	public static enum TextNoteKind {
+	public static enum TextNoteKind implements TextNoteType {
 		/** Kind identifying {@link EntombedNPCTextNote} */
 		ENTOMBED_NPC,
+		/** Kind identifying no class */
+		PACKED_SKELETONS_ROOM,
 		/** Kind identifying {@link PetrifiedAllyTextNote} */
-		PETRIFIED_ALLY,
+		PETRIFIED_ALLY,;
+
+		@Override
+		public TextNoteKind getTNKind() {
+			/* Should only be used for instances identifying no class */
+			return this;
+		}
 	}
 
 	/**
