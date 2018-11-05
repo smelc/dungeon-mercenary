@@ -88,7 +88,7 @@ public interface Bomb extends Item, DistanceItem, BombOrBarrel, IAttacker {
 			switch (this) {
 			case DYNAMITE:  throw new IllegalStateException("The " + this + " bomb has no effect duration");
 			case PARALYSIS: return TrapKind.PARALYSIS.getLevel();
-			case POISON:    return TrapKind.POISON.getLevel();
+			case POISON:    return TrapKind.POISON.getLevel() + 1;
 			}
 			throw Utils.newUnmatchedISE(this);
 		}

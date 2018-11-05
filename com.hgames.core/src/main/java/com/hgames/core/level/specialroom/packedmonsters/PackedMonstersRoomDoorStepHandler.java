@@ -1,4 +1,4 @@
-package com.hgames.core.level.specialroom.dogsinaroom;
+package com.hgames.core.level.specialroom.packedmonsters;
 
 import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
@@ -16,15 +16,17 @@ import squidpony.squidmath.Coord;
  * @param <I>
  * @param <T>
  */
-class DogsRoomDoorStepHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
+class PackedMonstersRoomDoorStepHandler<I extends ILevelIdentifier, T> extends NopEventHandler<I, T> {
 
+	private final boolean dogsOrSkeletons;
 	/** Where the door unlocking the room is */
 	private final Coord door;
 	private boolean shouldBeRemoved = false;
 
 	private static final long serialVersionUID = 2673773619729029977L;
 
-	DogsRoomDoorStepHandler(Coord door) {
+	PackedMonstersRoomDoorStepHandler(boolean dogsOrSkeletons, Coord door) {
+		this.dogsOrSkeletons = dogsOrSkeletons;
 		this.door = door;
 	}
 
@@ -34,7 +36,7 @@ class DogsRoomDoorStepHandler<I extends ILevelIdentifier, T> extends NopEventHan
 		if (shouldBeRemoved) { assert false; return; }
 		final IMessageService ms = game.getMessageService();
 		final IMessages msgs = game.getMessages();
-		ms.write(msgs.youHearDogsBarking());
+		ms.write(dogsOrSkeletons ? msgs.youHearDogsBarking() : msgs.bundle_get("you_hear_bones_sounds"));
 	}
 
 	@Override

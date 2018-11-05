@@ -63,7 +63,7 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 	 *         The smaller the more likely. 1 means 100% success.
 	 */
 	@Override
-	protected int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk) {
+	protected int questProbability(EnumMultiset<QuestKind> grandMix, EnumMultiset<QuestKind> atThisDepth, I depth_, QuestKind qk) {
 		final int depth = ((IntegerLevelIdentifier) depth_).getDepth().intValue();
 		switch (qk) {
 		case ABANDONED_THRONE_ROOM:
@@ -112,9 +112,12 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 			/* 8 % */
 			return 12;
 		case DOGS_IN_A_ROOM:
-			if (grandMix.contains(QuestKind.DOGS_IN_A_ROOM))
-				/* No more */
-				return 0;
+		case SKELETONS_IN_A_ROOM:
+			if (grandMix.contains(qk)) /* No more */ return 0;
+			final QuestKind other = qk == QuestKind.DOGS_IN_A_ROOM ?
+								 	  QuestKind.SKELETONS_IN_A_ROOM :
+								 	  QuestKind.DOGS_IN_A_ROOM;
+			if (atThisDepth.contains(other)) return 0;
 			if (depth < UndeadDesolationGridColors.STARTING_DEPTH)
 				/* 8 % */
 				return 12;
@@ -254,7 +257,9 @@ final class DMQuestGenerator<I extends ILevelIdentifier> extends AbstractQuestsG
 		case CEMETERY: return false;
 		case CLOSING_ROOM_TRAP: case CRACKING_STATUE: return true;
 		case DEFENDED_REWARD: return downwardDepth <= DR_MAX_DEPTH;
-		case DOGS_IN_A_ROOM: return downwardDepth < UndeadDesolationGridColors.STARTING_DEPTH;
+		case DOGS_IN_A_ROOM:
+		case SKELETONS_IN_A_ROOM:
+			return downwardDepth < UndeadDesolationGridColors.STARTING_DEPTH;
 		case GOBLIN_KING: return downwardDepth <= GK_MAX_DEPTH;
 		case GOBLIN_QUEEN: return downwardDepth <= GQ_MAX_DEPTH;
 		case INVOKE_EVIL_CELL: return true;

@@ -32,7 +32,7 @@ public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implem
 			final EnumMultiset<QuestKind> atThisDepth = EnumMultiset.noneOf(QuestKind.class);
 			todos.put(depth, atThisDepth);
 			for (QuestKind qk : QuestKind.values()) {
-				final int proba = questProbability(grandMix, depth, qk);
+				final int proba = questProbability(grandMix, atThisDepth, depth, qk);
 				assert 0 <= proba;
 				if (0 == proba)
 					continue;
@@ -122,11 +122,13 @@ public abstract class AbstractQuestsGenerator<I extends ILevelIdentifier> implem
 	/**
 	 * @param grandMix
 	 * 			A set recording all quests generated so far
+	 * @param atThisDepth 
+	 * 			A set recording quests in this level
 	 * @param depth_
 	 * @param qk
 	 * @return The probability of {@code qk} at {@code depth_}. Success is 0 on {@code qk}.
 	 */
-	protected abstract int questProbability(EnumMultiset<QuestKind> grandMix, I depth_, QuestKind qk);
+	protected abstract int questProbability(EnumMultiset<QuestKind> grandMix, EnumMultiset<QuestKind> atThisDepth, I depth_, QuestKind qk);
 
 	protected abstract boolean missShouldBePropagatedDownward(QuestKind qk, I downwardDepth_);
 }

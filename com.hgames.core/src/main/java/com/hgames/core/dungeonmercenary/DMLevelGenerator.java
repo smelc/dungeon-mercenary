@@ -395,11 +395,12 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 				}
 				continue;
 			}
-			case DOGS_IN_A_ROOM: {
+			case DOGS_IN_A_ROOM:
+			case SKELETONS_IN_A_ROOM: {
 				final int count = dquests.count(qk);
 				assert 0 < count; // by contains(qk) above
 				for (int i = 0; i < count; i++)
-					configureDungeonForDogsInARoomQuest(dgen);
+					configureDungeonForPackedMonstersRoomQuest(dgen);
 				continue;
 			}
 			case TREASURE_CHOICE_ROOM: {

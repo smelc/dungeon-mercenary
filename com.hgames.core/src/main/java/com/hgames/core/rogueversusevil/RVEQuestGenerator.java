@@ -33,7 +33,7 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 	}
 
 	@Override
-	protected int questProbability(EnumMultiset<QuestKind> grandMix, RVELevelIdentifier depth_, QuestKind qk) {
+	protected int questProbability(EnumMultiset<QuestKind> grandMix, EnumMultiset<QuestKind> atThisLevel, RVELevelIdentifier depth_, QuestKind qk) {
 		switch (qk) {
 		case ABANDONED_THRONE_ROOM:
 			switch (depth_.toDungeonKind()) {
@@ -52,10 +52,13 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 			}
 			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
 		}
-		case DOGS_IN_A_ROOM: {
-			if (grandMix.contains(qk))
-				/* No more */
-				return 0;
+		case DOGS_IN_A_ROOM:
+		case SKELETONS_IN_A_ROOM: {
+			if (grandMix.contains(qk)) /* No more */ return 0;
+			final QuestKind other = qk == QuestKind.DOGS_IN_A_ROOM ?
+								      QuestKind.SKELETONS_IN_A_ROOM :
+									  QuestKind.DOGS_IN_A_ROOM;
+			if (atThisLevel.contains(other)) /* Not both in same level */ return 0;
 			switch (depth_.toDungeonKind()) {
 			case RATS: case UNDEAD_EASY: return 4; /* 33% */
 			case EVIL: case GOBLINS: case KOBOLDS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:

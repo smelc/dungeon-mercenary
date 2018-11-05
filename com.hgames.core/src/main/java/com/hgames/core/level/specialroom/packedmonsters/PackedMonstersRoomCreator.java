@@ -1,5 +1,7 @@
-package com.hgames.core.level.specialroom.dogsinaroom;
+package com.hgames.core.level.specialroom.packedmonsters;
 
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import com.hgames.core.Directions;
@@ -12,6 +14,7 @@ import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
@@ -33,6 +36,7 @@ import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.zone.Zone;
 
 import squidpony.squidgrid.Direction;
+import squidpony.squidgrid.iterator.SquidIterators;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
@@ -41,15 +45,24 @@ import squidpony.squidmath.IRNG;
  * @param <T>
  *            The type of colors
  */
-public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
+public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> extends AbstractSpecialRoomCreator<I, T> {
 
-	public static final int MIN_SIDE_SIZE = 4;
-	public static final int MAX_SIDE_SIZE = 8;
+	private final boolean dogsOrSkeletons;
 
 	private /* @Nullable */ Key<I> key;
 	private /* @Nullable */ Coord doorStep;
 	private /* @Nullable */ Coord keyPosition;
+	private /* @Nullable */ List<Coord> potionsPositions;
 	private /* @Nullable */ List<IAnimate> monsters;
+
+	public static final int MIN_SIDE_SIZE = 4;
+	public static final int MAX_SIDE_SIZE = 8;
+
+	public PackedMonstersRoomCreator(QuestKind quest) {
+		assert quest == QuestKind.DOGS_IN_A_ROOM
+			|| quest == QuestKind.SKELETONS_IN_A_ROOM;
+		this.dogsOrSkeletons = quest == QuestKind.DOGS_IN_A_ROOM;
+	}
 
 	@Override
 	public QuestKind getQuestKind() {
@@ -58,7 +71,7 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 
 	@Override
 	public SpecialRoomKind getSpecialRoomKind() {
-		return SpecialRoomKind.DOGS_IN_A_ROOM;
+		return SpecialRoomKind.PACKED_MONSTERS_ROOM;
 	}
 
 	@Override
@@ -73,7 +86,7 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 
 	@Override
 	public int getRoomGeneratorIdentifier(I depth) {
-		return SkeletalMapGenerator.DOGS_ROOM;
+		return SkeletalMapGenerator.PACKED_MONSTERS_ROOM;
 	}
 
 	@Override
@@ -112,21 +125,26 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 
 		doorStep = null;
 		keyPosition = null;
+		assert !dogsOrSkeletons || potionsPositions == null;
+		if (potionsPositions != null) potionsPositions.clear();
 		boolean placed = setKeyPosition(input, zone, doorLocation);
-		if (!placed)
-			return null;
-		assert doorStep != null;
 		assert keyPosition != null;
+		if (!placed) return null;
 
-		final List<IAnimate> dogs = getMonsters(input, zone);
-		if (dogs.isEmpty()) { assert false; return null; }
-		final ILevelAddService<I, ?> addService = level.getAddService();
-		final HPool pool = input.getPool();
+		final List<IAnimate> ms = getMonsters(input, zone);
+		if (ms.isEmpty()) { assert false; return null; }
+		assert monsters != null && !monsters.isEmpty();
 		final IRNG stable = input.getStableRNG();
+
 		/* Can monsters be put? */
-		placed = addService.addAnimates(null, true, pool, stable, zone, dogs, true);
-		if (!placed)
-			return null;
+		placed = placeMonsters(input, zone, true);
+		if (!placed) return null;
+
+		/* Potions must be done after key and monsters */
+		placed = setPotionsPositions(input, zone, doorLocation);
+		if (!placed) return null;
+		assert doorStep != null;
+		assert dogsOrSkeletons || (potionsPositions != null && !potionsPositions.isEmpty());
 
 		/*
 		 * Alright we're good to go, nothing can stop us from now on. So let's continue
@@ -136,7 +154,7 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 		final LightLevelPlacement<I> placement = input.getPlacement();
 
 		/* Put monsters */
-		placed = addService.addAnimates(null, true, pool, stable, zone, dogs, false);
+		placed = placeMonsters(input, zone, false);
 		if (!placed) { assert false; return null; }
 
 		/* Put key */
@@ -144,13 +162,22 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 		placed = placement.placeItem(keyPosition, key, false);
 		if (!placed) { assert false; return null; }
 
+		/* Put potions */
+		if (!dogsOrSkeletons) {
+			assert potionsPositions != null;
+			final int nbi = potionsPositions.size();
+			for (int i = 0; i < nbi; i++) {
+				placed = placement.placeItem(potionsPositions.get(i), Potion.NEGATION, false);
+				if (!placed) { assert false; return null; }
+			}
+		}
+
 		/* Put reward in zone */
 		final Item reward = input.getItemGenerator().getReward(stable, level.getIdentifier());
-		if (reward != null)
-			placement.placeItem(zone, reward, false);
+		if (reward != null) placement.placeItem(zone, reward, false);
 
 		assert doorStep != null;
-		final IEventHandler<I, T> stepEffect = new DogsRoomDoorStepHandler<I, T>(doorStep);
+		final IEventHandler<I, T> stepEffect = new PackedMonstersRoomDoorStepHandler<I, T>(dogsOrSkeletons, doorStep);
 		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(zone, true, false, stepEffect, null);
 		result.addLockedDoor(doorLocation);
 		if (Global.DEBUG)
@@ -158,6 +185,40 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 		result.addForbiddenZonePlacement(zone);
 
 		return result;
+	}
+
+	private boolean placeMonsters(SpecialRoomCreatorInput<I> input, Zone zone, boolean dry) {
+		final Level<I, ?> level = input.getLevel();
+		final ILevelAddService<I, ?> addService = level.getAddService();
+		final HPool pool = input.getPool();
+		final IRNG stable = input.getStableRNG();
+		if (dogsOrSkeletons) {
+			/* All monsters should be put */
+			return addService.addAnimates(null, true, pool, stable, zone, monsters, dry);
+		} else {
+			/* It's fine if half of the monsters are put since we're totally
+			 * filling the room.
+			 */
+			final int msz = monsters.size();
+			final ArrayList<IAnimate> buf = pool.obtainALA();
+			try {
+				for (int i = 0; i < msz; i++) {
+					final IAnimate monster = monsters.get(i);
+					buf.add(monster);
+					final boolean placed = addService.addAnimates(null, true, pool, stable,
+							zone, buf, dry);
+					if (!placed) {
+						/* Did we place half the monsters ? */
+						return (msz / 2) < i;
+					}
+					buf.clear();
+				}
+				return true;
+			}
+			finally {
+				pool.freeALA(buf);
+			}
+		}
 	}
 
 	@Override
@@ -172,16 +233,27 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 	 * @return The monsters, initially at (0, 0)
 	 */
 	private List<IAnimate> getMonsters(SpecialRoomCreatorInput<I> input, Zone candidate) {
+		final int zsz = candidate.size();
+		final MKind mkind = dogsOrSkeletons ? MKind.CHAOS_DOG : MKind.SKELETON;
 		if (monsters == null) {
 			final IRNG stable = input.getStableRNG();
 			final HMonstersFactory hatchery = input.getTitle().getHatchery();
 
-			final int nb = 4 + stable.nextInt(3);
-			assert 4 <= nb && nb <= 6;
+			final int nb = dogsOrSkeletons ? 4 + stable.nextInt(3) : zsz;
+			assert !dogsOrSkeletons || 4 <= nb && nb <= 6;
 			monsters = Lists.newArrayListWithExpectedSize(nb);
 			for (int i = 0; i < nb; i++)
-				monsters.add(hatchery.create(Team.MONSTERS, MKind.CHAOS_DOG, AIState.WANDERING));
+				monsters.add(hatchery.create(Team.MONSTERS, mkind, AIState.WANDERING));
 		}
+		else {
+			/* Skeletons were created for a smaller room. Add missing ones */
+			if (!dogsOrSkeletons) {
+				final HMonstersFactory hatchery = input.getTitle().getHatchery();
+				while (monsters.size() < zsz)
+					monsters.add(hatchery.create(Team.MONSTERS, mkind, AIState.WANDERING));
+			}
+		}
+		assert dogsOrSkeletons || zsz <= monsters.size();
 		/* Let them guard this zone */
 		final int nb = monsters.size();
 		for (int i = 0; i < nb; i++)
@@ -246,6 +318,43 @@ public final class DogsInARoomCreator<I extends ILevelIdentifier, T> extends Abs
 		else {
 			assert keyPosition == null;
 			return false;
+		}
+	}
+
+	/* Ideally I'd like to have the connections between rooms, to look for
+	 * zones that are neighbors of 'packed'; but we don't have it.
+	 */
+	private boolean setPotionsPositions(SpecialRoomCreatorInput<I> input, Zone packed, Coord doorLocation) {
+		assert keyPosition != null;
+		if (potionsPositions == null) potionsPositions = Lists.newArrayList();
+		else { assert potionsPositions.isEmpty(); potionsPositions.clear(); }
+		final int nbPotions = Math.max(monsters.size() / 12, 1);
+		assert 0 < nbPotions;
+		final HPool pool = input.getPool();
+		final ArrayList<Coord> candidates = pool.obtainALC();
+		{
+			final Level<I, ?> level = input.getLevel();
+			final Iterator<Coord> it = new SquidIterators.CenteredSquare(level.getWidth(), level.getHeight(),
+					doorLocation, 4);
+			while (it.hasNext()) { candidates.add(it.next()); }
+		}
+		try {
+			final LightLevelPlacement<I> placement = input.getPlacement();
+			final int sz = candidates.size();
+			int nbPlaced = 0;
+			for (int i = 0; i < sz; i++) {
+				final Coord c = candidates.get(i);
+				if (c.equals(keyPosition) || packed.contains(c)) continue;
+				final boolean placed = placement.placeItem(c, null, true);
+				if (placed) {
+					nbPlaced++;
+					potionsPositions.add(c);
+					if (nbPlaced == nbPotions) return true;
+				}
+			}
+			return false;
+		} finally {
+			pool.freeALC(candidates);
 		}
 	}
 }

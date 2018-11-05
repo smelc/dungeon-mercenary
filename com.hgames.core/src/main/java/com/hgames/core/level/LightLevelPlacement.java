@@ -324,15 +324,11 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 	public boolean placeItem(Coord c, /* @Nullable */ Item item, boolean dry) {
 		final PlacementResult res = placeItem(c, item, false, dry);
 		switch (res) {
-		case FALLEN:
-			assert false;
-			return false;
-		case NOT_PLACED:
-			return false;
-		case PLACED:
-			return true;
+		default:
+		case FALLEN: assert false; return false;
+		case NOT_PLACED: 	       return false;
+		case PLACED:               return true;
 		}
-		throw Utils.newUnmatchedISE(res);
 	}
 
 	/**

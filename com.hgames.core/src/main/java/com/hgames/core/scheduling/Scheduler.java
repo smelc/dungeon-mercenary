@@ -544,6 +544,7 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 				case NEGATE_STATUE:
 				case NOP:
 				case PLAYER_TURN:
+				case PRIESTS_INVOCATION:
 				case POTION_SPILL:
 				case RAISE_ENGRAVED_MONSTER:
 					/* Nothing to do, unrelated or will work fine on an unscheduled Level */
@@ -559,14 +560,6 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 			while (it.hasNext()) {
 				final IEvent e = it.next();
 				switch (e.getEventKind()) {
-				case BOMB_OR_BARREL_TICK:
-				case NEGATE_STATUE:
-				case NOP:
-				case PLAYER_TURN:
-				case RAISE_ENGRAVED_MONSTER:
-				case POISONOUS_AREA:
-				case POTION_SPILL:
-					continue;
 				case MONSTER_TURN:
 					final TurnEvent<?, ?> mte = (TurnEvent<?, ?>) e;
 					if (mte.getAnimate() == monster) {
@@ -574,6 +567,9 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 						it.add(new NopEvent(mte.getDelay()));
 						return;
 					}
+					continue;
+				//$CASES-OMITTED$
+				default: continue;
 				}
 			}
 		}
@@ -597,15 +593,9 @@ public class Scheduler implements Iterable<Scheduler.Bucket>, Serializable {
 					if (pte.getAnimate().equals(animate))
 						return true;
 					continue;
-				case BOMB_OR_BARREL_TICK:
-				case NEGATE_STATUE:
-				case NOP:
-				case RAISE_ENGRAVED_MONSTER:
-				case POISONOUS_AREA:
-				case POTION_SPILL:
-					continue;
+					//$CASES-OMITTED$
+				default: continue;
 				}
-				throw Utils.newUnmatchedISE(e.getEventKind());
 			}
 			return false;
 		}

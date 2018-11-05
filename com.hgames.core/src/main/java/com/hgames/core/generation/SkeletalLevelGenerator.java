@@ -27,7 +27,7 @@ import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.level.specialroom.dogsinaroom.DogsInARoomCreator;
+import com.hgames.core.level.specialroom.packedmonsters.PackedMonstersRoomCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -161,7 +161,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			if (result == null)
 				result = Lists.newArrayList();
 			for (int i = 0; i < count; i++) {
-				final SpecialRoomCreator<I, T> src = srk.<I, T>toSpecialRoomCreator(title, quest, depth);
+				final SpecialRoomCreator<I, T> src = srk.<I, T>questToSpecialRoomCreator(title, quest, depth);
 				if (src == null)
 					Global.errLog(Tags.GENERATION, "Cannot build special room creator for quest: " + quest);
 				else
@@ -213,15 +213,15 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		else assert false;
 	}
 
-	protected void configureDungeonForDogsInARoomQuest(DungeonGenerator dgen) {
+	protected void configureDungeonForPackedMonstersRoomQuest(DungeonGenerator dgen) {
 		final IRoomGenerator rg = new RectangleRoomGenerator();
 		configureLockedRoomGenerator(rg);
-		rg.setMinSideSizes(DogsInARoomCreator.MIN_SIDE_SIZE);
-		rg.setMaxSideSizes(DogsInARoomCreator.MAX_SIDE_SIZE);
-		final int watermark = SkeletalMapGenerator.DOGS_ROOM;
+		rg.setMinSideSizes(PackedMonstersRoomCreator.MIN_SIDE_SIZE);
+		rg.setMaxSideSizes(PackedMonstersRoomCreator.MAX_SIDE_SIZE);
+		final int watermark = SkeletalMapGenerator.PACKED_MONSTERS_ROOM;
 		if (Global.DEBUG)
 			Global.infoLog(Tags.GENERATION,
-					"Installing room generator with watermark " + watermark + " for dogs room");
+					"Installing room generator with watermark " + watermark + " for packed room");
 		dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
 	}
 
@@ -236,11 +236,12 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			case DEFENDED_REWARD: 
 				/* Not supported yet here */
 				continue;
-			case DOGS_IN_A_ROOM: {
+			case DOGS_IN_A_ROOM: 
+			case SKELETONS_IN_A_ROOM: {
 				final int count = dquests.count(qk);
 				assert 0 < count; // by contains(qk) above
 				for (int i = 0; i < count; i++)
-					configureDungeonForDogsInARoomQuest(dgen);
+					configureDungeonForPackedMonstersRoomQuest(dgen);
 				continue;
 			}
 			case TREASURE_CHOICE_ROOM: 

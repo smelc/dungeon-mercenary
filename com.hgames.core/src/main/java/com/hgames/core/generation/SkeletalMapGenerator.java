@@ -44,7 +44,7 @@ public abstract class SkeletalMapGenerator<I extends ILevelIdentifier> implement
 	public static final int LOCKED_TREASURE_CHOICE_ROOM = CHAOS_FAIRY_ROOM + 1;
 	public static final int LOCKED_PRISONER_ROOM = LOCKED_TREASURE_CHOICE_ROOM + 1;
 	public static final int DEFENDED_REWARD_ROOM = LOCKED_PRISONER_ROOM + 1;
-	public static final int DOGS_ROOM = DEFENDED_REWARD_ROOM + 1;
+	public static final int PACKED_MONSTERS_ROOM = DEFENDED_REWARD_ROOM + 1;
 
 	@Override
 	public final DungeonPrepper getDungeonPrepper(DungeonGenerator dg) throws UnbuildableLevel {

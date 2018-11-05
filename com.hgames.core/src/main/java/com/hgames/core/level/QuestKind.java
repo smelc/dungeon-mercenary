@@ -46,6 +46,9 @@ public enum QuestKind {
 	PRIESTS_INVOKING,
 	/** Room in which an ally can be obtained */
 	PRISONER_ROOM,
+	/** A room fully packed with {@link MKind#SKELETON}, potions of negations outside,
+	 *  and a reward inside */
+	SKELETONS_IN_A_ROOM,
 	/** Slayer weapon that makes 4 monsters statues crack when picking it up */
 	SLAYER_WEAPON,
 	/** Treasure room */
@@ -72,6 +75,7 @@ public enum QuestKind {
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
 		case PRIESTS_INVOKING:
+		case SKELETONS_IN_A_ROOM:
 		case SLAYER_WEAPON:
 		case VAMPIRE_CROSS:
 		case VAMPIRE_WEAPON:
@@ -103,7 +107,8 @@ public enum QuestKind {
 		case PETRIFIED_GARGOYLES:
 			return SpecialRoomKind.CRACKING_STATUE;
 		case DEFENDED_REWARD:       return SpecialRoomKind.DEFENDED_REWARD;
-		case DOGS_IN_A_ROOM: 	    return SpecialRoomKind.DOGS_IN_A_ROOM;
+		case DOGS_IN_A_ROOM: 	    
+		case SKELETONS_IN_A_ROOM:   return SpecialRoomKind.PACKED_MONSTERS_ROOM;
 		case INVOKE_EVIL_CELL: 	    return SpecialRoomKind.INVOKE_EVIL_CELL;
 		case PRISONER_ROOM: 	    return SpecialRoomKind.PRISONER_ROOM;
 		case ASSASSIN_CORRIDOR:     return SpecialRoomKind.ASSASSIN_CORRIDOR;
