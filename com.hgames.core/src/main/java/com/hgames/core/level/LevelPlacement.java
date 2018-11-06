@@ -830,44 +830,9 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		final Dungeon dungeon = level.getMapService().getDungeon();
 		nextCoord: for (int i = 0; i < bound; i++) {
 			final Coord c = gravas.get(i);
-			if (c == null) {
-				Global.errLog(Tags.CUSTOM_MAP, "Skipping null grava coord.");
-				continue;
-			}
-			if (!dungeon.isValid(c)) {
-				Global.errLog(Tags.CUSTOM_MAP, "Skipping oob grava: " + c);
-				continue;
-			}
-			final IMapCell mc = level.grid.map[c.x][c.y];
-			switch (mc.getMapCellKind()) {
-			case CHASM:
-			case WALL:
-				Global.errLog(Tags.CUSTOM_MAP, "Skipping grava on " + mc.getMapCellKind());
-				continue;
-			case FLOOR:
-				final IMapCell.Floor floor = (IMapCell.Floor) mc;
-				final FloorTerrain lop = floor.getLiquidOrPlant();
-				if (lop != null) {
-					Global.infoLog(Tags.CUSTOM_MAP, "Not replacing lop: " + lop + " by grava. This is unexpected.");
-					continue;
-				}
-				for (FloorAttribute fa : FloorAttribute.values()) {
-					switch (fa) {
-					case BARREL: case DECAL: case ITEM: case ON_FIRE: case TRAP: case PASSIVE_TRAP:
-						/* Allowed */
-						continue;
-					case DOOR:
-						if (floor.hasAttribute(fa)) {
-							Global.infoLog(Tags.CUSTOM_MAP, "Not placing grava on door. This is unexpected.");
-							continue nextCoord;
-						}
-					}
-				}
-				floor.setStackTerrain(FloorTerrain.GRAVAS);
-				dones++;
-				continue;
-			}
-			throw Utils.newUnmatchedMapCellKind(mc);
+			if (c == null) { assert false; continue; }
+			assert dungeon.isValid(c);
+			if (placeGravas(c, false)) dones++;
 		}
 		if (dones != bound)
 			Global.infoLog(Tags.CUSTOM_MAP, "Could not honor placement of " + bound + ". Placed " + dones);

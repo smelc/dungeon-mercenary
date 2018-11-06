@@ -6,11 +6,14 @@ import java.util.List;
 import com.hgames.core.Directions;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
+import com.hgames.core.gridelement.wall.TextNote;
+import com.hgames.core.gridelement.wall.TextNote.TextNoteKind;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.potion.Potion;
@@ -19,6 +22,7 @@ import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
 import com.hgames.core.level.QuestKind;
+import com.hgames.core.level.placement.TextNotePlacement;
 import com.hgames.core.level.specialroom.AbstractSpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
@@ -171,6 +175,21 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 				placed = placement.placeItem(potionsPositions.get(i), Potion.NEGATION, false);
 				if (!placed) { assert false; return null; }
 			}
+
+			final Zone znote = placeTextNote(input, zone);
+			if (znote != null) {
+				/* Try to place a gravas with a skeleton, for ambiance matching the note */
+				final List<Coord> all = znote.getAll(false);
+				for (Coord c : stable.getRandomStartIterable(all)) {
+					if (keyPosition.equals(c)) continue;
+					if (potionsPositions.contains(c)) continue;
+					if (placement.placeGravas(c, false)) {
+						((IMapCell.Floor) level.getMapCellAt(c)).terrainOverride
+						  = Tile.GRAVAS_SKELETON;
+						break;
+					}
+				}
+			}
 		}
 
 		/* Put reward in zone */
@@ -262,6 +281,33 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 		}
 	}
 
+	/** @return The zone where it was placed, or null if not placed */
+	private /*@Nullable*/ Zone placeTextNote(SpecialRoomCreatorInput<I> input, Zone packed) {
+		if (keyPosition == null) { assert false; return null; }
+
+		final IRNG stable = input.getStableRNG();
+		final HPool pool = input.getPool();
+		final ArrayList<Coord> candidates = pool.obtainALC();
+		try {
+			final Dungeon dungeon = input.prepper.getDungeon();
+			final Zone target = dungeon.findRoomOrCorridorContaining(keyPosition);
+			if (target == null) { assert false; return null; }
+			assert !target.equals(packed);
+
+			candidates.addAll(target.getExternalBorder());
+			stable.shuffleInPlace(candidates);
+
+			final LightLevelPlacement<I> placement = input.getPlacement();
+			final TextNotePlacement<I> tplacement = placement.getTextNotes();
+			final TextNote tnote = TextNote.create(stable, TextNoteKind.PACKED_SKELETONS_ROOM, null);
+
+			final boolean result = tplacement.placeInList(candidates, null, tnote, false);
+			return result ? target : null;
+		} finally {
+			pool.freeALC(candidates);
+		}
+	}
+
 	/**
 	 * The key is put right outside {@code zone}
 	 * 
@@ -346,7 +392,7 @@ public final class PackedMonstersRoomCreator<I extends ILevelIdentifier, T> exte
 			int nbPlaced = 0;
 			for (int i = 0; i < sz; i++) {
 				final Coord c = candidates.get(i);
-				if (c.equals(keyPosition) || packed.contains(c)) continue;
+				if (c.equals(keyPosition)) continue;
 				final boolean placed = placement.placeItem(c, null, true);
 				if (placed) {
 					nbPlaced++;

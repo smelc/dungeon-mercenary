@@ -276,6 +276,32 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		throw Utils.newUnmatchedMapCellKind(mc);
 	}
 
+	public boolean placeGravas(Coord c, boolean dry) {
+		final IMapCell mc = level.getMapCellAt(c);
+		if (mc == null) return false;
+		switch (mc.getMapCellKind()) {
+		case CHASM: case WALL: default: return false;
+		case FLOOR:
+			final IMapCell.Floor floor = (IMapCell.Floor) mc;
+			final FloorTerrain lop = floor.getLiquidOrPlant();
+			if (lop != null) return false;
+			for (FloorAttribute fa : FloorAttribute.values()) {
+				if (!floor.hasAttribute(fa)) continue;
+				switch (fa) {
+				case BARREL: case DECAL: case ITEM: case ON_FIRE: case TRAP: case PASSIVE_TRAP:
+					/* Allowed */
+					continue;
+				case DOOR:
+					/* Forbidden */
+					return false;
+				}
+			}
+			if (!dry) floor.setStackTerrain(FloorTerrain.GRAVAS);
+			return true;
+		}
+	}
+
+
 	/**
 	 * Also see {@link LevelExtras} and {@link LevelPlacement}.
 	 * 
