@@ -56,14 +56,7 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			table.add(MKind.KOBOLD, 8);
 			table.add(MKind.RAT, 1);
 			table.add(MKind.SKELETON, 1);
-			final IMonstersGenerator<MKind, IAnimate> base = MonstersGenerator.create(null, MGGBuilder.or(table));
-			return new Interceptor(base) {
-				@Override
-				protected void intercept(IAnimate animate) {
-					if (animate.getMonsterKind() == MKind.SKELETON && ig != null)
-						animate.setDrop(ig.getReward(stable, depth));
-				}
-			};
+			return MonstersGenerator.create(null, MGGBuilder.or(table));
 		}
 		case KOBOLDS2: {
 			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
@@ -92,7 +85,14 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			final EnumMultiset<MKind> idents = EnumMultiset.noneOf(MKind.class);
 			idents.multiAdd(MKind.RAT, 12);
 			idents.add(MKind.SKELETON);
-			return MGGBuilder.list(idents);
+			final IMonstersGenerator<MKind, IAnimate> base = MGGBuilder.list(idents);
+			return new Interceptor(base) {
+				@Override
+				protected void intercept(IAnimate animate) {
+					if (animate.getMonsterKind() == MKind.SKELETON && ig != null)
+						animate.setDrop(ig.getReward(stable, depth));
+				}
+			};
 		}
 		case UNDEAD_EASY1:
 		case UNDEAD_EASY2:

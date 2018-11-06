@@ -541,7 +541,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	public /* @Nullable */ Tile toTile() {
 		switch (this) {
 		case CERBERUS:
-		case CHAOS_DANCER:
 		case GARGOYLE:
 		case GHOUL:
 		case GOBLIN_MECHANIC:
@@ -556,12 +555,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TROLL:
 			// (MISSING-TILE)
 			return Tile.EYED_CIRCLE;
-		case BOUNTY_HUNTRESS: return Tile.MONSTER_BOUNTY_HUNTRESS;
-		case CHAOS_DOG: return Tile.MONSTER_CHAOS_DOG;
+		case BOUNTY_HUNTRESS:  return Tile.MONSTER_BOUNTY_HUNTRESS;
+		case CHAOS_DANCER:     return Tile.MONSTER_CHAOS_DANCER;
+		case CHAOS_DOG:        return Tile.MONSTER_CHAOS_DOG;
 		case CHAOS_DWARF_HANDGUNNER: return Tile.MONSTER_CHAOS_DWARF_HANDGUNNER;
-		case DEATH_MAGE: return Tile.MONSTER_DEATH_MAGE;
-		case DRAGON_BLACK: return Tile.MONSTER_DRAGON_BLACK;
-		case DRAGON_BLUE: return Tile.MONSTER_DRAGON_BLUE;
+		case DEATH_MAGE:       return Tile.MONSTER_DEATH_MAGE;
+		case DRAGON_BLACK:     return Tile.MONSTER_DRAGON_BLACK;
+		case DRAGON_BLUE:      return Tile.MONSTER_DRAGON_BLUE;
 		case DRAGON_BLUE_BABY: return Tile.MONSTER_DRAGON_BLUE_BABY;
 		case DRAGON_GOLD: return Tile.MONSTER_DRAGON_GOLD;
 		case DRAGON_GREEN: return Tile.MONSTER_DRAGON_GREEN;

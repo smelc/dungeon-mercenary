@@ -5,6 +5,7 @@ import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.assassincorridor.AssassinCorridorCreator;
 import com.hgames.core.level.specialroom.closingroomtrap.ClosingRoomTrapCreator;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
+import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator.RewardDefenderKind;
 import com.hgames.core.level.specialroom.invokecell.InvokeCellRoomCreator;
 import com.hgames.core.level.specialroom.packedmonsters.PackedMonstersRoomCreator;
 import com.hgames.core.level.specialroom.priestsinvoking.PriestsInvokingRoomCreator;
@@ -15,6 +16,8 @@ import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCr
 import com.hgames.core.level.specialroom.vampirecross.VampireCrossRoomCreator;
 import com.hgames.core.level.specialroom.wizardlibrary.WizardLibraryRoomCreator;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVEDungeonKind;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.level.IntegerLevelIdentifier;
@@ -54,7 +57,9 @@ public enum SpecialRoomKind {
 			case DM:
 				return new DefendedRewardCreator<I, T>(((IntegerLevelIdentifier) depth).getDepth().intValue());
 			case RVE:
-				return new DefendedRewardCreator<I, T>();
+				final RVELevelIdentifier rveID = (RVELevelIdentifier) depth;
+				assert rveID.toDungeonKind() == RVEDungeonKind.KOBOLDS;
+				return new DefendedRewardCreator<I, T>(RewardDefenderKind.KOBOLD_SPEARMEN);
 			}
 			throw Utils.newUnmatchedTitle(title);
 		case PACKED_MONSTERS_ROOM: return new PackedMonstersRoomCreator<I, T>(quest);

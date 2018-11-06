@@ -18,7 +18,12 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.floor.FloorTerrain;
+import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.foundry.Foundry;
+import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -58,8 +63,6 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 	public static final int MIN_SIDE_SIZE = 3;
 	public static final int MIN_OTHER_SIDE_INCREMENT = 2;
 
-	// FIXME CH Use the pool instead
-	private static final DoublePriorityCell<Coord> DP_CELL = DoublePriorityCell.createEmptyInverted();
 	private static final IMonstersGroupGenerator<MKind, IAnimate> RANGED_ATTACKERS_GENERATOR;
 
 	static {
@@ -133,11 +136,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 				: RewardDefenderKind.BAND_OF_RANGED_ATTACKERS);
 	}
 
-	public DefendedRewardCreator() {
-		this(RewardDefenderKind.BAND_OF_RANGED_ATTACKERS);
-	}
-
-	private DefendedRewardCreator(RewardDefenderKind rdk) {
+	public DefendedRewardCreator(RewardDefenderKind rdk) {
 		this.defenderKind = rdk;
 	}
 
@@ -204,7 +203,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			return null;
 		final Coord doorway = encirclingNonWalls.iterator().next();
 		final Level<I, ?> level = input.getLevel();
-		final Coord creward = getRewardPosition(level, candidate, doorway);
+		final Coord creward = getRewardPosition(input.getPool(), level, candidate, doorway);
 		if (creward == null)
 			/* Cannot place reward */
 			return null;
@@ -217,8 +216,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			{
 				final LightLevelPlacement<I> placement = input.getPlacement();
 				/* Peek but do no consumed it */
-				final boolean fstOrLast = false;
-				final Item reward = input.getItemToPutInLevel(fstOrLast, true);
+				final Item reward = getReward(input, true);
 				if (reward == null) return null; /* No reward :-( */
 				/* We're good do go, nothing can stop us now */
 				final boolean placed = placement.placeItem(creward, reward, false);
@@ -227,7 +225,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 					return null;
 				}
 				/* Consume it for real */
-				input.getItemToPutInLevel(fstOrLast, false);
+				getReward(input, false);
 			}
 			final int nbd = defenders.size();
 			assert 0 < nbd;
@@ -257,27 +255,51 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 		}
 	}
 
+	private int getNumberOfBenchs(SpecialRoomCreatorInput<I> input) {
+		switch (input.getTitle().getKind()) {
+		case DM: default: return 4;
+		case RVE: return 1;
+		}
+	}
+
+	private Item getReward(SpecialRoomCreatorInput<I> input, boolean dry) {
+		switch (defenderKind) {
+		case KOBOLD_SPEARMEN:
+			final Foundry foundry = input.getTitle().getFoundry();
+			final Weapon result = foundry.getWeapon(WeaponKind.SPEAR, true);
+			return result.addToRunicKindLevel(RunicKind.FORCE, 4);
+		case BAND_OF_RANGED_ATTACKERS: case PINK_ARCHER: default:
+			final boolean fstOrLast = false;
+			return input.getItemToPutInLevel(fstOrLast, dry);
+		}
+	}
+
 	/**
 	 * @param zone
 	 * @param doorway
 	 * @return One of the cells farther away from {@code doorway} that is surrounded
 	 *         only by empty floor cells.
 	 */
-	private /* @Nullable */ Coord getRewardPosition(Level<?, ?> level, Zone zone, Coord doorway) {
-		DP_CELL.clear();
-		final List<Coord> cells = zone.getAll(false);
-		final int sz = cells.size();
-		for (int i = 0; i < sz; i++) {
-			final Coord cell = cells.get(i);
-			if (!isFreeFloorEncircled(level, cell))
-				continue;
-			/*
-			 * DP_CELL is inverted, no need to fiddle the priority; even if we wantt the
-			 * cell the farther away.
-			 */
-			DP_CELL.union(cell, cell.distance(doorway));
+	private /* @Nullable */ Coord getRewardPosition(HPool pool, Level<?, ?> level, Zone zone, Coord doorway) {
+		final DoublePriorityCell<Coord> pcell = pool.obtainDPCC();
+		try {
+			final List<Coord> cells = zone.getAll(false);
+			final int sz = cells.size();
+			for (int i = 0; i < sz; i++) {
+				final Coord cell = cells.get(i);
+				if (!isFreeFloorEncircled(level, cell))
+					continue;
+				/*
+				 * pcell is inverted, no need to fiddle the priority; even if we want the
+				 * cell the farther away.
+				 */
+				pcell.union(cell, cell.distance(doorway));
+			}
+			return pcell.get();
 		}
-		return DP_CELL.get();
+		finally {
+			pool.freeDPCC(pcell);
+		}
 	}
 
 	private boolean placeBenchs(SpecialRoomCreatorInput<I> input, Zone zone, Coord doorway, Coord reward) {
@@ -311,7 +333,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 		}
 		pool.freePQCAD(queue); // (A)
 		final int nbc = coords.size();
-		int nbBenchs = 4;
+		int nbBenchs = getNumberOfBenchs(input);
 		try {
 			outer: while (true) {
 				for (int i = 0; i < nbc; i++) {
@@ -437,6 +459,21 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 				}
 			}
 			break;
+		case KOBOLD_SPEARMEN: {
+			final int nb = 4 + stable.nextInt(3);
+			assert 4 <= nb && nb <= 6;
+			for (int i = 0; i < nb; i++) {
+				final IAnimate monster = mf.create(Team.MONSTERS, MKind.KOBOLD_SPEARMAN, AIState.WANDERING);
+				final IInventory inventory = monster.getInventory();
+				final Weapon weapon = inventory.getFirstWieldedWeapon();
+				assert weapon != null;
+				final Weapon boosted = weapon.addToRunicKindLevel(RunicKind.FORCE, 2);
+				inventory.replace(weapon, boosted);
+				assert inventory.getFirstWieldedWeapon() == boosted;
+				acc.add(monster);
+			}
+			break;
+		}
 		case PINK_ARCHER:
 			acc.add(mf.create(Team.MONSTERS, MKind.PINK_ARCHER, AIState.WANDERING));
 			break;
@@ -505,7 +542,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 	/**
 	 * @author smelC
 	 */
-	private static enum RewardDefenderKind {
-		BAND_OF_RANGED_ATTACKERS, PINK_ARCHER,
+	public static enum RewardDefenderKind {
+		BAND_OF_RANGED_ATTACKERS, KOBOLD_SPEARMEN, PINK_ARCHER,
 	}
 }

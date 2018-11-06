@@ -114,7 +114,23 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 
 	@Override
 	public int getNumberOfMonsters(IRNG stable, RVELevelIdentifier depth) {
-		// FIXME OMA Replace this dummy value
+		switch (depth.toDungeonKind()) {
+		case EVIL:
+		case GOBLINS:
+			break;
+		case KOBOLDS:
+			return 12 + depth.depthInDungeon();
+		case OGRES_N_TROLLS:
+		case ORCS:
+			break;
+		case RATS:
+			/* Should not matter, generator ignores the value */
+			return 12;
+		case UNDEAD_EASY:
+		case UNDEAD_HARD:
+			break;
+		}
+		assert false;
 		return 8;
 	}
 

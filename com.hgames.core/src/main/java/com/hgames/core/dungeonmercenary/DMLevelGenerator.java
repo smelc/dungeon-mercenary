@@ -28,7 +28,6 @@ import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -362,47 +361,17 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 
 	@Override
 	protected void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen) {
+		super.configureDungeonForQuests(stable, depth, dgen);
+
 		final /* @Nullable */ EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
 		for (QuestKind qk : QuestKind.values()) {
 			if (dquests == null || !dquests.contains(qk))
 				continue;
 			switch (qk) {
-			case DEFENDED_REWARD: {
-				final int count = dquests.count(qk);
-				assert 0 < count; // by contains(qk) above
-				for (int i = 0; i < count; i++) {
-					final IRoomGenerator rg = new RectangleRoomGenerator();
-					rg.setAcceptsStairs(false);
-					rg.setMaxConnections(1); // So that opposite of door is clear
-					setAcceptsOnlyWallsNeighbors(rg);
-					/* We like this room to be really rectangular */
-					final boolean smallWorH = stable.nextBoolean();
-					int w = DefendedRewardCreator.MIN_SIDE_SIZE;
-					int h = DefendedRewardCreator.MIN_SIDE_SIZE;
-					final int increment = (1 + stable.nextInt(3)) * DefendedRewardCreator.MIN_OTHER_SIDE_INCREMENT;
-					if (smallWorH) {
-						h += increment;
-					} else
-						rg.setMinMaxSideSizes(w, true);
-					rg.setMinMaxSideSizes(h, true);
-					rg.setMinSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE);
-					rg.setMaxSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE + increment);
-					final int watermark = SkeletalMapGenerator.DEFENDED_REWARD_ROOM;
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GENERATION,
-								"Installing room generator with watermark " + watermark + " for defended reward room");
-					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
-				}
+			case DEFENDED_REWARD:
+			case DOGS_IN_A_ROOM: case SKELETONS_IN_A_ROOM:
+				/* Done in super call */
 				continue;
-			}
-			case DOGS_IN_A_ROOM:
-			case SKELETONS_IN_A_ROOM: {
-				final int count = dquests.count(qk);
-				assert 0 < count; // by contains(qk) above
-				for (int i = 0; i < count; i++)
-					configureDungeonForPackedMonstersRoomQuest(dgen);
-				continue;
-			}
 			case TREASURE_CHOICE_ROOM: {
 				if (((IntegerLevelIdentifier) depth).getDepth().intValue() < CLOSED_CHOICE_TREASURE_ROOMS_DEPTH)
 					continue;

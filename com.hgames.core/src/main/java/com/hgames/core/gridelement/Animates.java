@@ -116,8 +116,8 @@ public class Animates {
 		return true;
 	}
 
-	public static int critical(IAnimate animate, /*@Nullable*/ Weapon w, boolean presentation) {
-		if (w == null) return presentation ? 21 : -1; /* No critical */
+	public static int critical(/*@Nullable*/ IAnimate animate, /*@Nullable*/ Weapon w, boolean presentation) {
+		if (w == null || animate == null) return presentation ? 21 : -1; /* No critical */
 		final IInventory inventory = animate.getInventory();
 		final int mod = inventory == null ? 0 : inventory.getSumOfWornRings(RingKind.DEXTERITY);
 		assert 0 <= mod;

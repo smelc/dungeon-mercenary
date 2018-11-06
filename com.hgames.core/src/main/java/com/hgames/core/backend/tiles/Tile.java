@@ -96,7 +96,7 @@ public enum Tile {
 	MONSTER_KNIGHT, MONSTER_KNIGHT_BLUE,
 	/** Bounty huntress */
 	MONSTER_BOUNTY_HUNTRESS,
-	/** Chaos dog */
+	MONSTER_CHAOS_DANCER,
 	MONSTER_CHAOS_DOG,
 	/** Chaos dwarf handgunner */
 	MONSTER_CHAOS_DWARF_HANDGUNNER,

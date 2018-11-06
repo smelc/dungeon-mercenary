@@ -27,6 +27,7 @@ import com.hgames.core.level.MapOnlyLevelBuildingInstructions;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
+import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.packedmonsters.PackedMonstersRoomCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
@@ -149,8 +150,8 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	public final ArrayList<SpecialRoomCreator<I, T>> getSpecialRoomCreators(IRNG stable, I depth) {
 		final /* @Nullable */ EnumMultiset<QuestKind> dquests = getQuestGenerator().getQuests(depth);
 		ArrayList<SpecialRoomCreator<I, T>> result = null;
-		if (dquests == null)
-			return result;
+		if (dquests == null) return result;
+		if (Global.DEBUG) Global.infoLog(Tags.GENERATION, "Quests to honor: " + dquests);
 		for (QuestKind quest : dquests.keySet()) {
 			final SpecialRoomKind srk = quest.toSpecialRoomKind();
 			if (srk == null)
@@ -213,19 +214,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 		else assert false;
 	}
 
-	protected void configureDungeonForPackedMonstersRoomQuest(DungeonGenerator dgen) {
-		final IRoomGenerator rg = new RectangleRoomGenerator();
-		configureLockedRoomGenerator(rg);
-		rg.setMinSideSizes(PackedMonstersRoomCreator.MIN_SIDE_SIZE);
-		rg.setMaxSideSizes(PackedMonstersRoomCreator.MAX_SIDE_SIZE);
-		final int watermark = SkeletalMapGenerator.PACKED_MONSTERS_ROOM;
-		if (Global.DEBUG)
-			Global.infoLog(Tags.GENERATION,
-					"Installing room generator with watermark " + watermark + " for packed room");
-		dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
-	}
-
-	protected void configureDungeonForQuests(@SuppressWarnings("unused") IRNG stable, I depth, DungeonGenerator dgen) {
+	protected void configureDungeonForQuests(IRNG stable, I depth, DungeonGenerator dgen) {
 		/* This method handles quests that are supported by all subclassers */
 		final IQuestGenerator<I> quests = getQuestGenerator();
 		final /* @Nullable */ EnumMultiset<QuestKind> dquests = quests.getQuests(depth);
@@ -233,9 +222,12 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 			if (dquests == null || !dquests.contains(qk))
 				continue;
 			switch (qk) {
-			case DEFENDED_REWARD: 
-				/* Not supported yet here */
+			case DEFENDED_REWARD:  {
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				configureDungeonForDefendedRewardQuest(dgen, stable, count);
 				continue;
+			}
 			case DOGS_IN_A_ROOM: 
 			case SKELETONS_IN_A_ROOM: {
 				final int count = dquests.count(qk);
@@ -286,6 +278,44 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 	protected abstract int getNumberStableStatues(IRNG stable, I depth);
 
 	protected abstract MapGenerator<I> getMapGenerator();
+
+	private void configureDungeonForPackedMonstersRoomQuest(DungeonGenerator dgen) {
+		final IRoomGenerator rg = new RectangleRoomGenerator();
+		configureLockedRoomGenerator(rg);
+		rg.setMinSideSizes(PackedMonstersRoomCreator.MIN_SIDE_SIZE);
+		rg.setMaxSideSizes(PackedMonstersRoomCreator.MAX_SIDE_SIZE);
+		final int watermark = SkeletalMapGenerator.PACKED_MONSTERS_ROOM;
+		if (Global.DEBUG)
+			Global.infoLog(Tags.GENERATION,
+					"Installing room generator with watermark " + watermark + " for packed room");
+		dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
+	}
+
+	private void configureDungeonForDefendedRewardQuest(DungeonGenerator dgen, IRNG stable, int count) {
+		for (int i = 0; i < count; i++) {
+			final IRoomGenerator rg = new RectangleRoomGenerator();
+			rg.setAcceptsStairs(false);
+			rg.setMaxConnections(1); // So that opposite of door is clear
+			setAcceptsOnlyWallsNeighbors(rg);
+			/* We like this room to be really rectangular */
+			final boolean smallWorH = stable.nextBoolean();
+			int w = DefendedRewardCreator.MIN_SIDE_SIZE;
+			int h = DefendedRewardCreator.MIN_SIDE_SIZE;
+			final int increment = (1 + stable.nextInt(3)) * DefendedRewardCreator.MIN_OTHER_SIDE_INCREMENT;
+			if (smallWorH) {
+				h += increment;
+			} else
+				rg.setMinMaxSideSizes(w, true);
+			rg.setMinMaxSideSizes(h, true);
+			rg.setMinSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE);
+			rg.setMaxSideSizes(DefendedRewardCreator.MIN_SIDE_SIZE + increment);
+			final int watermark = SkeletalMapGenerator.DEFENDED_REWARD_ROOM;
+			if (Global.DEBUG)
+				Global.infoLog(Tags.GENERATION,
+						"Installing room generator with watermark " + watermark + " for defended reward room");
+			dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
+		}
+	}
 
 	/** Configures {@code rg} for generating locked rooms. */
 	protected static void configureLockedRoomGenerator(IRoomGenerator rg) {

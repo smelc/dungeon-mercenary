@@ -591,7 +591,7 @@ public interface IMapCell extends com.hgames.rhogue.grid.IMapCell, Serializable 
 						case MUD:
 						case SHALLOW_WATER:
 						case TOMB:
-							lop.pushTiles(stack);
+							lop.pushTiles(stack, cdc);
 							break;
 						}
 					}

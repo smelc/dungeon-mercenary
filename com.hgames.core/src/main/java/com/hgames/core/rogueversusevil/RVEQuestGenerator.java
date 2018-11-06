@@ -52,6 +52,15 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 			}
 			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
 		}
+		case DEFENDED_REWARD: {
+			switch (depth_.toDungeonKind()) {
+			case KOBOLDS:
+				return 1; // grandMix.contains(qk) ? 0 : 3; /* 0 or 33% */
+			case EVIL: case GOBLINS: case OGRES_N_TROLLS: case ORCS: case RATS: case UNDEAD_EASY: case UNDEAD_HARD:
+				return 0;
+			}
+			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
+		}
 		case DOGS_IN_A_ROOM:
 		case SKELETONS_IN_A_ROOM: {
 			if (grandMix.contains(qk)) /* No more */ return 0;
@@ -119,7 +128,6 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:
-		case DEFENDED_REWARD:
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
 		case POISONOUS_AREA:

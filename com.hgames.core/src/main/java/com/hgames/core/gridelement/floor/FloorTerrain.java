@@ -4,8 +4,8 @@ import java.io.Serializable;
 import java.util.EnumSet;
 
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.IPixelsDrawingConfiguration;
 import com.hgames.core.backend.tiles.ITileMachine;
-import com.hgames.core.backend.tiles.ITilesProvider;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.IFGColorProvider;
 import com.hgames.lib.Exceptions;
@@ -19,7 +19,7 @@ import com.hgames.lib.Exceptions;
  * 
  * @author smelC
  */
-public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializable {
+public class FloorTerrain implements IFGColorProvider, Serializable {
 
 	public final Kind kind;
 
@@ -92,11 +92,10 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 		this.i = i;
 	}
 
-	@Override
-	public void pushTiles(ITileMachine stack) {
+	public void pushTiles(ITileMachine stack, IPixelsDrawingConfiguration cdc) {
 		switch (kind) {
 		case BENCH:
-			stack.push(Tile.BENCH, true);
+			stack.push(Tile.BENCH, cdc.awareImmobileAffected());
 			return;
 		case CHASM_NEIGHBOR:
 			// Not tracked
@@ -119,7 +118,7 @@ public class FloorTerrain implements IFGColorProvider, ITilesProvider, Serializa
 			stack.push(Tile.WATER_SHALLOW, false);
 			return;
 		case TOMB:
-			stack.push(Tile.TOMB, true);
+			stack.push(Tile.TOMB, cdc.awareImmobileAffected());
 			return;
 		}
 		throw Exceptions.newUnmatchedISE(kind);
