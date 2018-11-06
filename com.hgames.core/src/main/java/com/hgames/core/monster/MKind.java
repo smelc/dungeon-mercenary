@@ -57,7 +57,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	GHOUL(true, 0, false, false, 0, MoverKind.WALKER),
 	KNIGHT(true, 0, false, false, 2, MoverKind.WALKER), KNIGHT_BLUE(true, 0, false, false, 2, MoverKind.WALKER), MUD_GOLEM(false, 0, true, false, 0, MoverKind.WALKER),
 	/** Kobolds */
-	KOBOLD(true, 0, false, false, 1, MoverKind.WALKER), KOBOLD_SPEARMAN(true, 0, false, false, 0, MoverKind.WALKER), KOBOLD_WIZARD(true, 0, false, false, 2, MoverKind.WALKER),
+	KOBOLD(true, 0, false, false, 1, MoverKind.WALKER), KOBOLD_SPEARMAN(true, 0, false, false, 0, MoverKind.WALKER),
+	KOBOLD_WINGED(true, 0, false, false, 2, MoverKind.FLYER), KOBOLD_WIZARD(true, 0, false, false, 2, MoverKind.WALKER),
 	BOUNTY_HUNTRESS(true, 0, false, false, 2, MoverKind.WALKER), LICH(true, 1, false, false, 0, MoverKind.WALKER), OGRE(true, 0, false, false, 1, MoverKind.WALKER), OGRE_SHAMAN(true, 0, false, false, 1, MoverKind.WALKER), OGRE_ARTILLERYMAN(true, 0, false, false, 3, MoverKind.WALKER),
 	ORC(true, 0, false, false, 1, MoverKind.WALKER), ORC_CROSSBOWMAN(true, 0, false, false, 3, MoverKind.WALKER), ORC_SHAMAN(true, 0, false, false, 1, MoverKind.WALKER), ORC_WITCH(true, 0, false, false, 1, MoverKind.WALKER), PLAYER(true, 0, false, false, 0, MoverKind.WALKER), RAT(true, 0, false, false, 0, MoverKind.WALKER), MASTER_OF_RATS(true, 0, false, false, 0, MoverKind.WALKER), SKELETON(false, 0, true, false, 0, MoverKind.WALKER),
 	/** Totem that makes nearby monster as if they drank a fury potion */
@@ -125,84 +126,17 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 
 	public Team getDefaultTeam() {
 		switch (this) {
-		case PLAYER:
-			return Team.PLAYER;
-		case WHITE_GHOST:
-			return Team.NEUTRAL;
-		case FAIRY:
-		case UNICORN:
-			return Team.PLAYER_ALLIES;
-		case PINK_ARCHER:
-		case DEATH_MAGE:
-		case GOBLIN_ARCHER:
-		case MASTER_OF_RATS:
-		case SPIDER_MOTHER:
-		case SPIDER_EGG:
-		case CERBERUS:
-		case DRAGON_BLACK:
-		case SPIDER_BLACK:
-		case DRAGON_BLUE_BABY:
-		case DRAGON_BLUE:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_DWARF_HANDGUNNER:
-		case CHAOS_FAIRY:
-		case GARGOYLE:
-		case GHOUL:
-		case GOBLIN: case GOBLIN_ASSASSIN: case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
-		case DRAGON_GOLD: case DRAGON_GREEN_BABY: case DRAGON_GREEN:
-		case KNIGHT: case KNIGHT_BLUE:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
-		case MOUNTAIN_TROLL:
-		case BOUNTY_HUNTRESS:
-		case LICH:
-		case MUD_GOLEM:
-		case OGRE: case OGRE_ARTILLERYMAN: case OGRE_SHAMAN:
-		case ORC: case ORC_CROSSBOWMAN: case ORC_SHAMAN: case ORC_WITCH:
-		case RAT:
-		case DRAGON_RED:
-		case SKELETON:
-		case SPIDER_GREEN:
-		case SPIDER_PINK:
-		case TOTEM_FURY:
-		case TOTEM_HASTE:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_TOUGHNESS:
-		case TROLL:
-		case ORC_WARRIOR:
-		case SPIDER_WHITE:
-		case YOUNG_VAMPIRE:
-		case POISON_WORM:
-			return Team.MONSTERS;
+		case PLAYER: 	  return Team.PLAYER;
+		case WHITE_GHOST: return Team.NEUTRAL;
+		case FAIRY: case UNICORN:
+						  return Team.PLAYER_ALLIES;
+			//$CASES-OMITTED$
+		default: 		  return Team.MONSTERS;
 		}
-		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	public GroupKind getGroupKind() {
 		switch (this) {
-		case PINK_ARCHER:
-		case CERBERUS:
-		case CHAOS_DANCER: case CHAOS_DOG: case CHAOS_DWARF_HANDGUNNER: case CHAOS_FAIRY: case DEATH_MAGE:
-		case WHITE_GHOST:
-		case DRAGON_BLUE_BABY: case DRAGON_GREEN_BABY: case DRAGON_BLUE: case DRAGON_GREEN: case DRAGON_BLACK: case DRAGON_RED: case DRAGON_GOLD:
-		case FAIRY:
-		case KNIGHT: case KNIGHT_BLUE:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
-		case GARGOYLE:
-		case GHOUL:
-		case BOUNTY_HUNTRESS:
-		case LICH:
-		case MUD_GOLEM:
-		case PLAYER:
-		case SKELETON:
-		case TOTEM_FURY: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_HASTE: case TOTEM_TOUGHNESS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case UNICORN:
-		case YOUNG_VAMPIRE:
-		case POISON_WORM:
-			return null;
 		case SPIDER_BLACK: case SPIDER_GREEN: case SPIDER_WHITE: case SPIDER_MOTHER: case SPIDER_PINK: case SPIDER_EGG:
 			return GroupKind.SPIDER_GROUP;
 		case GOBLIN:
@@ -227,83 +161,24 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case MASTER_OF_RATS:
 		case RAT:
 			return GroupKind.RAT_GROUP;
+		//$CASES-OMITTED$
+		default: return null;
 		}
-		throw Utils.newUnmatchedISE(this);
 	}
 
 	public /* @Nullable */ AnimateLightSourceKind getLightSourceKind() {
 		switch (this) {
-		case PINK_ARCHER:
-			return AnimateLightSourceKind.PINK_ARCHER;
-		case LICH:
-			return AnimateLightSourceKind.LICH;
-		case MASTER_OF_RATS:
-			return AnimateLightSourceKind.MASTER_OF_RATS;
-		case TOTEM_FURY:
-			return AnimateLightSourceKind.TOTEM_FURY;
-		case TOTEM_REGENERATION:
-			return AnimateLightSourceKind.TOTEM_REGENERATION;
-		case TOTEM_SLOWNESS:
-			return AnimateLightSourceKind.TOTEM_SLOWNESS;
-		case TOTEM_HASTE:
-			return AnimateLightSourceKind.TOTEM_HASTE;
-		case TOTEM_TOUGHNESS:
-			return AnimateLightSourceKind.TOTEM_TOUGHNESS;
-		case CERBERUS:
-		case DRAGON_BLACK:
-		case DRAGON_BLUE_BABY:
-		case DRAGON_BLUE:
-		case CHAOS_DANCER:
-		case CHAOS_DOG:
-		case CHAOS_DWARF_HANDGUNNER:
-		case CHAOS_FAIRY:
-		case DEATH_MAGE:
-		case FAIRY:
-		case GARGOYLE:
-		case GHOUL:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case GOBLIN_QUEEN:
-		case DRAGON_GOLD:
-		case DRAGON_GREEN_BABY:
-		case DRAGON_GREEN:
-		case KNIGHT:
-		case KNIGHT_BLUE:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
-		case BOUNTY_HUNTRESS:
-		case MUD_GOLEM:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
-		case ORC_WITCH:
-		case PLAYER:
-		case POISON_WORM:
-		case RAT:
-		case DRAGON_RED:
-		case SKELETON:
-		case SPIDER_BLACK:
-		case SPIDER_GREEN:
-		case SPIDER_MOTHER:
-		case SPIDER_EGG:
-		case SPIDER_PINK:
-		case SPIDER_WHITE:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case UNICORN:
-		case ORC_WARRIOR:
-		case WHITE_GHOST:
-		case YOUNG_VAMPIRE:
-			return null;
+		case PINK_ARCHER: 		 return AnimateLightSourceKind.PINK_ARCHER;
+		case LICH: 				 return AnimateLightSourceKind.LICH;
+		case MASTER_OF_RATS:     return AnimateLightSourceKind.MASTER_OF_RATS;
+		case TOTEM_FURY: 	     return AnimateLightSourceKind.TOTEM_FURY;
+		case TOTEM_REGENERATION: return AnimateLightSourceKind.TOTEM_REGENERATION;
+		case TOTEM_SLOWNESS: 	 return AnimateLightSourceKind.TOTEM_SLOWNESS;
+		case TOTEM_HASTE: 		 return AnimateLightSourceKind.TOTEM_HASTE;
+		case TOTEM_TOUGHNESS: 	 return AnimateLightSourceKind.TOTEM_TOUGHNESS;
+			//$CASES-OMITTED$
+		default: 				 return null;
 		}
-		throw Exceptions.newUnmatchedISE(this);
 	}
 
 	public ImpossibleSlithing getSlithingImpossibility() {
@@ -351,7 +226,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN: case GOBLIN_KING: case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
 		case KNIGHT: case KNIGHT_BLUE:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
 		case LICH:
 		case MASTER_OF_RATS:
@@ -389,7 +264,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case MUD_GOLEM: return 'G';
 		case BOUNTY_HUNTRESS: return 'h';
 		case KNIGHT: case KNIGHT_BLUE: return 'κ';
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD: return 'k';
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD: return 'k';
 		case LICH: return 'L';
 		case OGRE: return 'O';
 		case OGRE_ARTILLERYMAN: return 'Ò'; // (GRAVE-CONSISTENCY)
@@ -435,7 +310,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_MECHANIC:
 		case KNIGHT:
 		case KNIGHT_BLUE:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD: case KOBOLD_WINGED: 
 		case OGRE_SHAMAN:
 		case SPIDER_MOTHER:
 			switch (gk) {
@@ -580,6 +455,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case KNIGHT_BLUE: return Tile.MONSTER_KNIGHT_BLUE;
 		case KOBOLD: return Tile.MONSTER_KOBOLD;
 		case KOBOLD_SPEARMAN: return Tile.MONSTER_KOBOLD_SPEARMAN;
+		case KOBOLD_WINGED: return Tile.MONSTER_KOBOLD_WINGED;
 		case KOBOLD_WIZARD: return Tile.MONSTER_KOBOLD_WIZARD;
 		case LICH: return Tile.MONSTER_LICH;
 		case MASTER_OF_RATS: return Tile.MONSTER_MASTER_OF_RATS;

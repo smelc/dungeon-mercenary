@@ -804,7 +804,7 @@ public final class BriefMessages implements IMessages {
 		switch (killer.getAttackerKind()) {
 		case ANIMATE_ELEMENT:
 			final IAnimate ae = (IAnimate) killer;
-			start = bundle.format("killed_by_a_monster", aMonster(ae.getMonsterKind()));
+			start = bundle.format("killed_by_monster", presentMonsterKind(ae.getMonsterKind()));
 			break;
 		case BARREL:
 			start = bundle.get("killed_by_barrel_explosion");
@@ -1052,7 +1052,7 @@ public final class BriefMessages implements IMessages {
 		case GOBLIN_NINJA: case GOBLIN_QUEEN: case DRAGON_GOLD:
 		case DRAGON_GREEN_BABY: case DRAGON_GREEN:
 		case KNIGHT:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
 		case LICH:
 		case MASTER_OF_RATS:
 		case SPIDER_MOTHER:
@@ -2219,10 +2219,6 @@ public final class BriefMessages implements IMessages {
 	protected void setWhere(IAnimate animate) {
 		if (animate != null & animate.hasCoord())
 			setWhere(animate.toCoord());
-	}
-
-	private String aMonster(MKind mkind) {
-		return bundle.get("monster_" + mkind.name() + "_a");
 	}
 
 	private String Appears() {

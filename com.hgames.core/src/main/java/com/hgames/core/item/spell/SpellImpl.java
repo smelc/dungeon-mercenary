@@ -29,6 +29,7 @@ public final class SpellImpl extends Item.SkeletonWithBoostRunics implements Spe
 
 	public SpellImpl(int level, /* @Nullable */ SpellKind spellKind, boolean cursed) {
 		super(level, cursed);
+		assert 0 <= level;
 		this.spellKind = spellKind;
 		this.cooldown = 0;
 	}

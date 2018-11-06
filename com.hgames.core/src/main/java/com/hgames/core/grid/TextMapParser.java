@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.hgames.core.Global;
-import com.hgames.core.Utils;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
@@ -599,28 +598,11 @@ public class TextMapParser {
 			return MKind.UNICORN.getSymbol(); // 'Ú';
 		case YOUNG_VAMPIRE:
 			return 'V';
-		case GARGOYLE:
-		case GHOUL:
-		case PINK_ARCHER:
-		case KOBOLD_SPEARMAN:
-		case KNIGHT_BLUE:
-		case DEATH_MAGE:
-		case GOBLIN_ARCHER:
-		case LICH:
-		case MASTER_OF_RATS:
-		case BOUNTY_HUNTRESS:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case POISON_WORM:
-		case SPIDER_GREEN:
-		case SPIDER_PINK:
+			//$CASES-OMITTED$
+		default:
 			// Unsupported in text maps
 			return UNSUPPORTED_MKINDS;
 		}
-		throw Utils.newUnmatchedISE(mkind);
 	}
 
 	private static int computeMapHeight(String string) {

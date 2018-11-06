@@ -407,6 +407,7 @@ public final class Animate implements IAnimate {
 		case DRAGON_GREEN:
 		case DRAGON_RED:
 		case KNIGHT_BLUE:
+		case KOBOLD_WINGED:
 		case BOUNTY_HUNTRESS:
 		case YOUNG_VAMPIRE:
 			/* Those have a spellbook, but are nonetheless contact fighters */

@@ -588,7 +588,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA:
 		case GOBLIN_QUEEN:
-		case KOBOLD: case KOBOLD_SPEARMAN:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED:
 		case MASTER_OF_RATS:
 		case PLAYER:
 		case RAT:

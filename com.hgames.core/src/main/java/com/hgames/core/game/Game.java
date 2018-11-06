@@ -233,29 +233,19 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			 * I prefer to reinitialize adjacent levels here, to have the invariant that
 			 * levels to schedule are always initialized.
 			 */
-			switch (title.getKind()) {
-			case DM:
-			case RVE:
-				final IGamePool<I, T> gpool = getGamePool();
-				final ArrayList<Level<I, T>> adjacents = gpool.obtainLevelList();
-				try {
-					getLevelService().getDestinations(current, adjacents, false);
-					final int nba = adjacents.size();
-					for (int i = 0; i < nba; i++) {
-						final Level<I, T> adjacent = adjacents.get(i);
-						if (adjacent == null) {
-							assert false;
-							continue;
-						}
-						/* Reinitialize previous level */
-						adjacent.reinit(buildReinitLevelInput(adjacent), players, stable, global.detailRNG);
-						toSchedule.add(adjacent);
-					}
-				} finally {
-					gpool.freeLevelList(adjacents);
+			final IGamePool<I, T> gpool = getGamePool();
+			final ArrayList<Level<I, T>> adjacents = gpool.obtainLevelList();
+			try {
+				getLevelService().getDestinations(current, adjacents, false);
+				final int nba = adjacents.size();
+				for (int i = 0; i < nba; i++) {
+					final Level<I, T> adjacent = adjacents.get(i);
+					if (adjacent == null) { assert false; continue; }
+					/* Reinitialize previous level */
+					adjacent.reinit(buildReinitLevelInput(adjacent), players, stable, global.detailRNG);
+					toSchedule.add(adjacent);
 				}
-				break;
-			}
+			} finally { gpool.freeLevelList(adjacents); }
 		}
 	}
 

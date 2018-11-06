@@ -110,7 +110,7 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 				if (grandMix.contains(qk))
 					/* Done already */
 					return 0;
-				return 1; // 3; /* 33% */
+				return 3; /* 33% */
 			case EVIL: case RATS: case UNDEAD_EASY: case GOBLINS: case OGRES_N_TROLLS: case ORCS: case UNDEAD_HARD:
 				return 0;
 			}
@@ -118,7 +118,7 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 		}
 		case PRIESTS_INVOKING: {
 			switch (depth_.toDungeonKind()) {
-			case KOBOLDS: return 1; // return grandMix.contains(qk) ? 0 : /* 33% */ 3;
+			case KOBOLDS: return grandMix.contains(qk) ? 0 : /* 33% */ 3;
 			case EVIL: case GOBLINS: case OGRES_N_TROLLS: case ORCS:
 			case RATS: case UNDEAD_EASY: case UNDEAD_HARD:
 				return 0;

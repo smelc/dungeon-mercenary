@@ -72,6 +72,13 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createKoboldWingedSpellBook() {
+		final SpellBook result = new SpellBook();
+		/* Not a very good spellcaster: */
+		result.addSpell(SpellImpl.createMonsterSpell(BASE - 2, SpellKind.DRAGON_BREATH));
+		return result;
+	}
+
 	public static SpellBook createKoboldWizardSpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));

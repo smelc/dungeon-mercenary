@@ -4307,6 +4307,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 			return "mud golem";
 		case KOBOLD: return "kobold";
 		case KOBOLD_SPEARMAN: return "kobold spearman";
+		case KOBOLD_WINGED: return "winged kobold";
 		case KOBOLD_WIZARD: return "kobold wizard";
 		case LICH:
 			return "lich";
@@ -4445,7 +4446,7 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case KNIGHT:
 		case KNIGHT_BLUE:
 		case MUD_GOLEM:
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
 		case ORC:
 		case ORC_CROSSBOWMAN:
 		case ORC_SHAMAN:

@@ -37,7 +37,14 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 	@Override
 	public void addConnections(RVELevelIdentifier levelID, boolean before, Collection<RVELevelIdentifier> acc,
 			boolean after) {
-		/* Nothing to do, levels are not connected */
+		if (before) {
+			final RVELevelIdentifier other = levelID.getLessDifficult();
+			if (!other.equals(levelID)) acc.add(other);
+		}
+		if (after) {
+			final RVELevelIdentifier other = levelID.getMoreDifficult();
+			if (!other.equals(levelID)) acc.add(other);
+		}
 	}
 
 	@Override

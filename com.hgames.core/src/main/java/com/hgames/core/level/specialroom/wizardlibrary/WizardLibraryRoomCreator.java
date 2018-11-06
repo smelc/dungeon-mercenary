@@ -227,7 +227,7 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 	}
 
 	private boolean placeBookshelfAt(SpecialRoomCreatorInput<I> input, Coord center, /*@Nullable*/ List<Coord> acc, boolean dry) {
-		assert !bookshelves.contains(center); // Because all centers are tried one after the other
+		if (bookshelves.contains(center)) return false;
 		assert (acc != null) == dry;
 		final LightLevelPlacement<I> placement = input.getPlacement();
 		final IRNG stable = input.getStableRNG();

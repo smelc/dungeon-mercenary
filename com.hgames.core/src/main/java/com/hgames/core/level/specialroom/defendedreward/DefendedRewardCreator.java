@@ -39,7 +39,6 @@ import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.Ints;
 import com.hgames.lib.choice.DoublePriorityCell;
 import com.hgames.rhogue.Tags;
@@ -75,55 +74,10 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 			case ORC_CROSSBOWMAN:
 				rangedAttackers.add(mkind);
 				continue;
-			case CERBERUS:
-			case DRAGON_BLACK:
-			case SPIDER_BLACK:
-			case DRAGON_BLUE_BABY:
-			case DRAGON_BLUE:
-			case KNIGHT_BLUE:
-			case CHAOS_DANCER:
-			case CHAOS_DOG:
-			case CHAOS_FAIRY:
-			case DEATH_MAGE:
-			case FAIRY:
-			case GARGOYLE:
-			case GHOUL:
-			case GOBLIN: case GOBLIN_ASSASSIN: case GOBLIN_KING:
-			case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA:
-			case GOBLIN_QUEEN:
-			case DRAGON_GOLD: case DRAGON_GREEN_BABY: case DRAGON_GREEN:
-			case SPIDER_GREEN:
-			case KNIGHT:
-			case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
-			case BOUNTY_HUNTRESS:
-			case LICH:
-			case MASTER_OF_RATS:
-			case SPIDER_MOTHER:
-			case MOUNTAIN_TROLL:
-			case MUD_GOLEM:
-			case OGRE:
-			case OGRE_SHAMAN:
-			case ORC:
-			case ORC_SHAMAN:
-			case ORC_WITCH:
-			case PINK_ARCHER:
-			case SPIDER_PINK:
-			case PLAYER:
-			case POISON_WORM:
-			case RAT:
-			case DRAGON_RED:
-			case SKELETON:
-			case SPIDER_EGG:
-			case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS:
-			case TROLL:
-			case UNICORN:
-			case ORC_WARRIOR:
-			case WHITE_GHOST:
-			case SPIDER_WHITE:
-			case YOUNG_VAMPIRE:
+				//$CASES-OMITTED$
+			default:
 				continue;
 			}
-			throw Exceptions.newUnmatchedISE(mkind);
 		}
 
 		RANGED_ATTACKERS_GENERATOR = or(rangedAttackers.toArray(new MKind[rangedAttackers.size()]));

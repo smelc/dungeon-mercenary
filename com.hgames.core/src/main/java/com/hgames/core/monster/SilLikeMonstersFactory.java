@@ -183,12 +183,14 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			health = ORC_HEALTH;
 			race = IRace.HUMAN_KNIGHT;
 			break;
-		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
+		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
 			attack = 1;
 			evasion = 3;
-			health = KOBOLD_HEALTH;
+			health = (short) (KOBOLD_HEALTH * (mkind == MKind.KOBOLD_WINGED ? 2 : 1));
 			race = IRace.KOBOLD;
-			if (mkind == MKind.KOBOLD_WIZARD)
+			if (mkind == MKind.KOBOLD_WINGED)
+				spellBook = SpellBook.createKoboldWingedSpellBook();
+			else if (mkind == MKind.KOBOLD_WIZARD)
 				spellBook = SpellBook.createKoboldWizardSpellBook();
 			break;
 		case LICH:
@@ -426,7 +428,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				armor = zero;
 				weapon = createWeapon(oneD6);
 				break;
-			case KOBOLD: case KOBOLD_SPEARMAN:
+			case KOBOLD: case KOBOLD_WINGED: case KOBOLD_SPEARMAN:
 				armor = zero;
 				weapon = mkind == MKind.KOBOLD ? createWeapon(Dices.oneD4_plus((short) 1))
 						: createWeapon(WeaponKind.SPEAR, foundry.getDamage(WeaponKind.SPEAR));

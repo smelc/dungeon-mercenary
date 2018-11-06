@@ -2,7 +2,6 @@ package com.hgames.core.monster;
 
 import com.hgames.core.Global;
 import com.hgames.core.IRace;
-import com.hgames.core.Utils;
 import com.hgames.core.attack.SpellBook;
 import com.hgames.core.gridelement.Animate;
 import com.hgames.core.gridelement.Attributes;
@@ -171,8 +170,9 @@ public final class BrogueLikeMonstersFactory extends SkeletalMonstersFactory imp
 			return newYoungVampire(team, mas);
 		case POISON_WORM:
 			return newPoisonWorm(team, mas);
+			//$CASES-OMITTED$
+		default: throw new IllegalStateException();
 		}
-		throw Utils.newUnmatchedISE(mkind);
 	}
 
 	// Method below should NOT ignore the Team, nor the AI
