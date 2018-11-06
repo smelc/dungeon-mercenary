@@ -61,6 +61,9 @@ public class CommandParser {
 	/** Parser for the :rebuildlevel command, that kills all animates in the level */
 	protected final Parser rebuildLevelParser;
 
+	/** Parser for the :win command, that wins the current dungeon */
+	protected final Parser winParser;
+
 	public CommandParser(final Foundry foundry, final EnglishMessages emsgs, String text) {
 		this.foundry = foundry;
 		this.text = text;
@@ -321,6 +324,12 @@ public class CommandParser {
 				return Sum.<Command, String>createLeft(new RebuildLevelCommand(full));
 			}
 		};
+		this.winParser = new KeywordParser("win", "win the current dungeon") {
+			@Override
+			public Sum<Command, String> parseSuffix(String full, String tail) {
+				return Sum.<Command, String>createLeft(new WinCommand(full));
+			}
+		};
 	}
 
 	/**
@@ -345,6 +354,7 @@ public class CommandParser {
 		result.add(killAllParser);
 		result.add(hideShowAllTrapsParser);
 		result.add(rebuildLevelParser);
+		result.add(winParser);
 		return result;
 	}
 

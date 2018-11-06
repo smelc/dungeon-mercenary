@@ -646,8 +646,7 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			case ESCAPE: {
 				if (player) {
 					/* We've got a winner */
-					if (!dry)
-						game.handleWinOrLose(new IWinOrLose.Win(game.extras.getScore()));
+					if (!dry) game.handleWinOrLose(new IWinOrLose.Win(game.extras.getScore()));
 					return TryMoveResult.CONSUMED;
 				} else
 					/* Monster bumping into the arch. Weird. */
