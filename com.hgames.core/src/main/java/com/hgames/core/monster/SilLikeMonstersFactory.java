@@ -74,6 +74,18 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		SpellBook spellBook = null;
 
 		switch (mkind) {
+		case BANSHEE:
+			attack = 0;
+			evasion = 3;
+			health = KOBOLD_HEALTH * 2;
+			race = IRace.DUMB_UNDEAD;
+			break;
+		case BAT:
+			attack = 1;
+			evasion = 5;
+			health = 3;
+			race = IRace.BAT;
+			break;
 		case DRAGON_BLACK: case DRAGON_GOLD: case DRAGON_GREEN: case DRAGON_BLUE: case DRAGON_RED:
 			attack = 20;
 			evasion = 20;
@@ -361,6 +373,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case PLAYER:
 				/* Not concerned */
 				continue;
+			case BAT:
+				armor = zero;
+				weapon = createWeapon(oneD3);
+				break;
 			case DRAGON_BLACK:
 			case DRAGON_BLUE:
 			case DRAGON_GOLD:
@@ -511,7 +527,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				armor = zero;
 				weapon = createWeapon(oneD4);
 				break;
-			case WHITE_GHOST:
+			case BANSHEE: case WHITE_GHOST:
 				armor = zero;
 				weapon = createWeapon(zero);
 				break;

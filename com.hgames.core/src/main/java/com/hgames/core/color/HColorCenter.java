@@ -243,6 +243,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		protected final T queen;
 		protected final T wizard;
 
+		protected final T banshee;
 		protected final T chaosDancer;
 		protected final T chaosDog;
 		protected final T goblin;
@@ -304,6 +305,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			/* I know, this is so cliché */
 			this.queen = get(218, 35, 183);
 
+			this.banshee = get(89, 200, 206);
 			this.chaosDancer = get(13, 237, 255);
 			this.chaosDog = get(97, 22, 22);
 			this.goblin = get(64, 202, 0);
@@ -784,6 +786,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 		private T getAEColor0(IAnimate ae) {
 			final MKind mk = ae.getMonsterKind();
 			switch (mk) {
+			case BANSHEE:
 			case PINK_ARCHER:
 				return get(RunicKind.FORCE.getColor());
 			case CHAOS_DANCER:
@@ -852,6 +855,7 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case POISON_WORM:
 			case SPIDER_GREEN:
 				return get(RunicKind.POISON.getColor());
+			case BAT:
 			case GARGOYLE:
 			case RAT:
 				return rat;

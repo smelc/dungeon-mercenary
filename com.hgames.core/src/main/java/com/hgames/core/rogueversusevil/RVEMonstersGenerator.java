@@ -13,9 +13,11 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.level.DungeonPrepper;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.monster.Monsters;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.lib.collection.set.Sets;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
@@ -105,7 +107,30 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 				}
 			};
 		}
-		case UNDEAD_EASY1:
+		case UNDEAD_EASY1:{
+			final ProbabilityTable<IMonstersGroupGenerator<MKind, IAnimate>> table = ProbabilityTable.create();
+			table.add(MKind.BAT, 2);
+			table.add(MKind.GHOUL, 1);
+			table.add(MKind.RAT, 1);
+			table.add(MKind.SKELETON, 6);
+			/* Interceptor that groups bats */
+			return new Interceptor(MonstersGenerator.create(null, MGGBuilder.or(table))) {
+
+				private final Set<IAnimate> bats = Sets.newHashSet();
+
+				@Override
+				protected void intercept(IAnimate animate) {
+					if (animate.getMonsterKind() != MKind.BAT) return;
+					bats.add(animate);
+					if (bats.size() == 3) {
+						Monsters.groupify(bats);
+						bats.clear();
+					}
+				}
+				
+				@Override protected void finish() { Monsters.groupify(bats); }
+			};
+		}
 		case UNDEAD_EASY2:
 		case UNDEAD_HARD1:
 		case UNDEAD_HARD2:
@@ -165,9 +190,12 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			return delegate.may(u);
 		}
 
+		protected void finish() { /* Nothing done by default */ }
+
 		protected void intercept(List<IAnimate> buf) {
 			final int sz = buf.size();
 			for (int i = 0; i < sz; i++) intercept(buf.get(i));
+			finish();
 		}
 
 		protected abstract void intercept(IAnimate animate);

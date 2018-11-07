@@ -6,6 +6,7 @@ import java.util.List;
 import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
 import com.hgames.core.color.MudColors;
+import com.hgames.core.color.UndeadDesolationGridColors;
 import com.hgames.core.game.IQuestGenerator;
 import com.hgames.core.generation.SkeletalLevelGenerator;
 import com.hgames.core.gridelement.floor.TrapKind;
@@ -75,7 +76,7 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			return new GreyCastleGridColors();
 		case UNDEAD_EASY:
 		case UNDEAD_HARD:
-			break;
+			return new UndeadDesolationGridColors();
 		}
 		final LevelColorsBuilder result = new GreyCastleGridColors();
 		Global.errLog(Tags.GAME, "Using default color theme for level " + depth + ": " + result.getTheme() + ". Please specify it explicitly.");
@@ -127,6 +128,7 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			/* Should not matter, generator ignores the value */
 			return 12;
 		case UNDEAD_EASY:
+			return 16;
 		case UNDEAD_HARD:
 			break;
 		}

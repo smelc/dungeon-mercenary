@@ -40,6 +40,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	 */
 	/** Archer with a bow of force, and that defends a reward */
 	PINK_ARCHER(true, 0, false, false, 0, MoverKind.WALKER),
+	BANSHEE(false, 0, true, false, 0, MoverKind.FLYER),
+	BAT(true, 0, false, false, 0, MoverKind.FLYER),
 	/** Dog with 150 speed and a dragon breath */
 	CERBERUS(true, 0, false, false, 0, MoverKind.WALKER),
 	/** Dancer with a special move */
@@ -183,6 +185,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 
 	public ImpossibleSlithing getSlithingImpossibility() {
 		switch (this) {
+		case BANSHEE:
+		case BAT:
 		case WHITE_GHOST:
 		case POISON_WORM:
 		case TOTEM_FURY:
@@ -247,6 +251,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		// Monsters are classified by the symbol
 		switch (this) {
 		case PINK_ARCHER: return 'à'; // (GRAVE-CONSISTENCY)
+		case BANSHEE: case BAT: return 'b';
 		case CHAOS_DANCER: return 'ç';
 		case CERBERUS: return 'C';
 		case DRAGON_GREEN_BABY: case DRAGON_BLUE_BABY: return 'đ';
@@ -314,21 +319,16 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case OGRE_SHAMAN:
 		case SPIDER_MOTHER:
 			switch (gk) {
-			case CHEST:
-				return ((Chest) guardable).getItem() != null;
-			case CORPSE:
-				return false;
+			case CHEST:  		  return ((Chest) guardable).getItem() != null;
+			case CORPSE: default: return false;
 			}
-			throw Exceptions.newUnmatchedISE(gk);
 		case GOBLIN_NECROMANCER:
 			switch (gk) {
-			case CHEST:
-				return false;
-			case CORPSE:
-				return true;
+			case CHEST: default:  return false;
+			case CORPSE: 		  return true;
 			}
-			throw Exceptions.newUnmatchedISE(gk);
 		case PINK_ARCHER:
+		case BANSHEE: case BAT:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:
 		case CHAOS_FAIRY:
@@ -377,18 +377,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		throw Utils.newUnmatchedISE(this);
 	}
 
-	public boolean isNinja() {
-		return this == GOBLIN_NINJA;
-	}
+	public boolean isNinja() { return this == GOBLIN_NINJA; }
 
 	public boolean isOgre() {
 		return getGroupKind() == GroupKind.OGRE_GROUP;
 	}
 
-	@Override
-	public boolean may(MKind u) {
-		return this == u;
-	}
+	@Override public boolean may(MKind u) { return this == u; }
 
 	public /* @Nullable */ DeathEffectKind toDeathEffectKind() {
 		switch (this) {
@@ -417,7 +412,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		switch (this) {
 		case CERBERUS:
 		case GARGOYLE:
-		case GHOUL:
 		case GOBLIN_MECHANIC:
 		case MOUNTAIN_TROLL:
 		case OGRE_ARTILLERYMAN:
@@ -430,6 +424,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case TROLL:
 			// (MISSING-TILE)
 			return Tile.EYED_CIRCLE;
+		case BANSHEE:		   return Tile.MONSTER_BANSHEE;
+		case BAT:		   	   return Tile.MONSTER_BAT;
 		case BOUNTY_HUNTRESS:  return Tile.MONSTER_BOUNTY_HUNTRESS;
 		case CHAOS_DANCER:     return Tile.MONSTER_CHAOS_DANCER;
 		case CHAOS_DOG:        return Tile.MONSTER_CHAOS_DOG;
@@ -438,14 +434,15 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_BLACK:     return Tile.MONSTER_DRAGON_BLACK;
 		case DRAGON_BLUE:      return Tile.MONSTER_DRAGON_BLUE;
 		case DRAGON_BLUE_BABY: return Tile.MONSTER_DRAGON_BLUE_BABY;
-		case DRAGON_GOLD: return Tile.MONSTER_DRAGON_GOLD;
-		case DRAGON_GREEN: return Tile.MONSTER_DRAGON_GREEN;
+		case DRAGON_GOLD: 	   return Tile.MONSTER_DRAGON_GOLD;
+		case DRAGON_GREEN:     return Tile.MONSTER_DRAGON_GREEN;
 		case DRAGON_GREEN_BABY: return Tile.MONSTER_DRAGON_GREEN_BABY;
-		case DRAGON_RED: return Tile.MONSTER_DRAGON_RED;
-		case FAIRY: return Tile.MONSTER_FAIRY;
-		case CHAOS_FAIRY: return Tile.MONSTER_FAIRY_CHAOS;
-		case GOBLIN: return Tile.MONSTER_GOBLIN;
-		case GOBLIN_ARCHER: return Tile.MONSTER_GOBLIN_ARCHER;
+		case DRAGON_RED:       return Tile.MONSTER_DRAGON_RED;
+		case FAIRY:            return Tile.MONSTER_FAIRY;
+		case CHAOS_FAIRY: 	   return Tile.MONSTER_FAIRY_CHAOS;
+		case GHOUL: 		   return Tile.MONSTER_GHOUL;
+		case GOBLIN: 		   return Tile.MONSTER_GOBLIN;
+		case GOBLIN_ARCHER:    return Tile.MONSTER_GOBLIN_ARCHER;
 		case GOBLIN_ASSASSIN: return Tile.MONSTER_GOBLIN_ASSASSIN;
 		case GOBLIN_KING: return Tile.MONSTER_GOBLIN_KING;
 		case GOBLIN_NECROMANCER: return Tile.MONSTER_GOBLIN_NECROMANCER;

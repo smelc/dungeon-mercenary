@@ -4250,46 +4250,28 @@ public final class EnglishMessages extends MessagesSkeleton {
 
 	static String staticPresentMonsterKind(MKind mkind) {
 		switch (mkind) {
-		case PINK_ARCHER:
-			return "pink archer";
-		case CERBERUS:
-			return "cerberus";
-		case CHAOS_DANCER:
-			return "chaos dancer";
-		case CHAOS_DOG:
-			return "chaos dog";
-		case CHAOS_DWARF_HANDGUNNER:
-			return "chaos dwarf handgunner";
-		case CHAOS_FAIRY:
-			return "chaos fairy";
-		case DEATH_MAGE:
-			return "death mage";
-		case FAIRY:
-			return "fairy";
-		case GARGOYLE:
-			return "gargoyle";
-		case GHOUL:
-			return "ghoul";
-		case WHITE_GHOST:
-			return "ghost";
-		case GOBLIN:
-			return "goblin";
-		case GOBLIN_ARCHER:
-			return "goblin archer";
-		case GOBLIN_ASSASSIN:
-			return "goblin assassin";
-		case GOBLIN_KING:
-			return "goblin king";
-		case GOBLIN_MECHANIC:
-			return "goblin mechanic";
-		case GOBLIN_NECROMANCER:
-			return "goblin necromancer";
-		case GOBLIN_NINJA:
-			return "goblin ninja";
-		case GOBLIN_QUEEN:
-			return "goblin queen";
-		case DRAGON_GREEN_BABY:
-		case DRAGON_BLUE_BABY:
+		case BANSHEE: return "banshee";
+		case BAT: return "bat";
+		case PINK_ARCHER: return "pink archer";
+		case CERBERUS: return "cerberus";
+		case CHAOS_DANCER: return "chaos dancer";
+		case CHAOS_DOG: return "chaos dog";
+		case CHAOS_DWARF_HANDGUNNER: return "chaos dwarf handgunner";
+		case CHAOS_FAIRY: return "chaos fairy";
+		case DEATH_MAGE: return "death mage";
+		case FAIRY: return "fairy";
+		case GARGOYLE: return "gargoyle";
+		case GHOUL: return "ghoul";
+		case WHITE_GHOST: return "ghost";
+		case GOBLIN: return "goblin";
+		case GOBLIN_ARCHER: return "goblin archer";
+		case GOBLIN_ASSASSIN: return "goblin assassin";
+		case GOBLIN_KING: return "goblin king";
+		case GOBLIN_MECHANIC: return "goblin mechanic";
+		case GOBLIN_NECROMANCER: return "goblin necromancer";
+		case GOBLIN_NINJA: return "goblin ninja";
+		case GOBLIN_QUEEN: return "goblin queen";
+		case DRAGON_GREEN_BABY: case DRAGON_BLUE_BABY:
 			return colorOf(mkind.toDragonColor(), false) + " baby dragon";
 		case DRAGON_GREEN:
 		case DRAGON_BLUE:
@@ -4297,72 +4279,42 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case DRAGON_RED:
 		case DRAGON_GOLD:
 			return colorOf(mkind.toDragonColor(), false) + " dragon";
-		case KNIGHT:
-			return "knight";
-		case KNIGHT_BLUE:
-			return "blue knight";
-		case BOUNTY_HUNTRESS:
-			return "bounty huntress";
-		case MUD_GOLEM:
-			return "mud golem";
-		case KOBOLD: return "kobold";
-		case KOBOLD_SPEARMAN: return "kobold spearman";
-		case KOBOLD_WINGED: return "winged kobold";
-		case KOBOLD_WIZARD: return "kobold wizard";
-		case LICH:
-			return "lich";
-		case OGRE:
-			return "ogre";
-		case OGRE_ARTILLERYMAN:
-			return "ogre artilleryman";
-		case OGRE_SHAMAN:
-			return "ogre shaman";
-		case ORC:
-			return "orc";
-		case ORC_CROSSBOWMAN:
-			return "orc crossbowman";
-		case ORC_SHAMAN:
-			return "orc shaman";
-		case ORC_WITCH:
-			return "orc witch";
-		case ORC_WARRIOR:
-			return "orc warrior";
-		case PLAYER:
-			return "him";
-		case RAT:
-			return "rat";
-		case MASTER_OF_RATS:
-			return "master of rats";
-		case SKELETON:
-			return "skeleton";
-		case SPIDER_BLACK:
-			return "black spider";
-		case SPIDER_GREEN:
-			return "green spider";
-		case SPIDER_MOTHER:
-			return "mother of spiders";
-		case SPIDER_EGG:
-			return "spider egg";
-		case SPIDER_PINK:
-			return "pink spider";
-		case SPIDER_WHITE:
-			return "white spider";
+		case KNIGHT: return "knight";
+		case KNIGHT_BLUE: return "blue knight";
+		case BOUNTY_HUNTRESS: return "bounty huntress";
+		case MUD_GOLEM: return "mud golem";
+		case KOBOLD: return "kobold"; case KOBOLD_SPEARMAN: return "kobold spearman";
+		case KOBOLD_WINGED: return "winged kobold"; case KOBOLD_WIZARD: return "kobold wizard";
+		case LICH: return "lich";
+		case OGRE: return "ogre";
+		case OGRE_ARTILLERYMAN: return "ogre artilleryman";
+		case OGRE_SHAMAN: return "ogre shaman";
+		case ORC: return "orc";
+		case ORC_CROSSBOWMAN: return "orc crossbowman";
+		case ORC_SHAMAN: return "orc shaman";
+		case ORC_WITCH: return "orc witch";
+		case ORC_WARRIOR: return "orc warrior";
+		case PLAYER: return "him";
+		case RAT: return "rat";
+		case MASTER_OF_RATS: return "master of rats";
+		case SKELETON: return "skeleton";
+		case SPIDER_BLACK: return "black spider";
+		case SPIDER_GREEN: return "green spider";
+		case SPIDER_MOTHER: return "mother of spiders";
+		case SPIDER_EGG: return "spider egg";
+		case SPIDER_PINK: return "pink spider";
+		case SPIDER_WHITE: return "white spider";
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
 		case TOTEM_TOUGHNESS:
 			return "totem of " + presentTotemKind(mkind.toTotemKind());
-		case TROLL:
-			return "troll";
-		case MOUNTAIN_TROLL:
-			return "black troll";
-		case UNICORN:
-			return "unicorn";
-		case YOUNG_VAMPIRE:
-			return "young vampire";
-		case POISON_WORM:
-			return "poisonous worm";
+		case TROLL: return "troll";
+		case MOUNTAIN_TROLL: return "black troll";
+		case UNICORN: return "unicorn";
+		case YOUNG_VAMPIRE: return "young vampire";
+		case POISON_WORM: return "poisonous worm";
 		}
 		throw Exceptions.newUnmatchedISE(mkind);
 	}
@@ -4428,63 +4380,27 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
 		case DEATH_MAGE:
-		case DRAGON_GREEN:
-		case DRAGON_BLUE:
-		case DRAGON_BLACK:
-		case DRAGON_RED:
-		case DRAGON_GOLD:
-		case GARGOYLE:
-		case GOBLIN:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_KING:
-		case GOBLIN_MECHANIC:
-		case GOBLIN_NECROMANCER:
-		case GOBLIN_NINJA:
-		case DRAGON_GREEN_BABY:
-		case DRAGON_BLUE_BABY:
+		case DRAGON_GREEN: case DRAGON_BLUE: case DRAGON_BLACK: case DRAGON_RED: case DRAGON_GOLD: case GARGOYLE:
+		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN: case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA:
+		case DRAGON_GREEN_BABY: case DRAGON_BLUE_BABY:
 		case KNIGHT:
 		case KNIGHT_BLUE:
 		case MUD_GOLEM:
 		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
-		case ORC:
-		case ORC_CROSSBOWMAN:
-		case ORC_SHAMAN:
+		case ORC: case ORC_CROSSBOWMAN: case ORC_SHAMAN:
 		case MASTER_OF_RATS:
-		case TROLL:
-		case MOUNTAIN_TROLL:
-		case ORC_WARRIOR:
-		case YOUNG_VAMPIRE:
-		case PLAYER:
+		case TROLL: case MOUNTAIN_TROLL:
+		case ORC_WARRIOR: case YOUNG_VAMPIRE: case PLAYER:
 			return Gender.MALE;
-		case CHAOS_FAIRY:
-		case FAIRY:
-		case GOBLIN_QUEEN:
-		case BOUNTY_HUNTRESS:
-		case OGRE:
-		case OGRE_ARTILLERYMAN:
-		case OGRE_SHAMAN:
-		case ORC_WITCH:
-		case SPIDER_BLACK:
-		case SPIDER_GREEN:
-		case SPIDER_MOTHER:
-		case SPIDER_PINK:
-		case SPIDER_WHITE:
+		case BANSHEE: case CHAOS_FAIRY: case FAIRY: case GOBLIN_QUEEN:
+		case BOUNTY_HUNTRESS: case OGRE: case OGRE_ARTILLERYMAN: case OGRE_SHAMAN: case ORC_WITCH:
+		case SPIDER_BLACK: case SPIDER_GREEN: case SPIDER_MOTHER: case SPIDER_PINK: case SPIDER_WHITE:
 		case UNICORN:
 			return Gender.FEMALE;
-		case CERBERUS:
-		case GHOUL:
-		case LICH:
-		case SKELETON:
-		case SPIDER_EGG:
-		case TOTEM_FURY:
-		case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS:
-		case TOTEM_HASTE:
-		case TOTEM_TOUGHNESS:
-		case WHITE_GHOST:
-		case RAT:
-		case POISON_WORM:
+		case BAT: case CERBERUS: case GHOUL: case LICH:
+		case SKELETON: case SPIDER_EGG: case TOTEM_FURY: case TOTEM_REGENERATION:
+		case TOTEM_SLOWNESS: case TOTEM_HASTE: case TOTEM_TOUGHNESS: case WHITE_GHOST:
+		case RAT: case POISON_WORM:
 			return Gender.NEUTRAL;
 		}
 		throw Utils.newUnmatchedISE(kind);

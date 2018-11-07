@@ -64,6 +64,8 @@ public interface IRace extends Serializable {
 
 	public static final int BASE_DASH_DISTANCE = 2;
 
+	public static final IRace BAT = new RaceBuilder("bat").setDelay(BASE_DELAY / 2).setIntelligence(Intelligence.DUMB)
+			.build();
 	public static final IRace DOG = new RaceBuilder("dog").setDelay(BASE_DELAY / 2).setIntelligence(Intelligence.DUMB)
 			.build();
 	public static final IRace DRAGON = new RaceBuilder("dragon").setIntelligence(Intelligence.SMART)

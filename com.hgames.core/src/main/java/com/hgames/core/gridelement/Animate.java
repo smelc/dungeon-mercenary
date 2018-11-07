@@ -415,8 +415,9 @@ public final class Animate implements IAnimate {
 		case DEATH_MAGE:
 			/* This one's main spell is an adjacency one */
 			return true;
+		case BANSHEE:
+		case BAT:
 		case SPIDER_MOTHER:
-			return true;
 		case PINK_ARCHER:
 		case CHAOS_DANCER:
 		case CHAOS_DOG:

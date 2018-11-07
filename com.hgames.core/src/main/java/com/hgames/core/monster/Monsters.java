@@ -21,6 +21,21 @@ import squidpony.squidmath.IRNG;
  */
 public class Monsters {
 
+	/**
+	 * Groups all members of {@code monsters} together
+	 * 
+	 * @param monsters
+	 */
+	public static void groupify(Collection<IAnimate> monsters) {
+		if (monsters == null) return;
+		final int sz = monsters.size();
+		if (sz <= 1) /* Nothing to do */ return;
+		final HashSet<IAnimate> members = new HashSet<IAnimate>(sz);
+		members.addAll(monsters);
+		final IGroup group = new IGroup.Impl(members);
+		for (IAnimate monster : monsters) monster.setGroup(group);
+	}
+
 	public static void groupify(IRNG stable, Collection<IAnimate> monsters) {
 		final EnumMap<GroupKind, Set<IAnimate>> kind2Candidates = new EnumMap<>(GroupKind.class);
 		for (IAnimate ae : monsters) {

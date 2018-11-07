@@ -1032,6 +1032,8 @@ public final class BriefMessages implements IMessages {
 	@Override
 	public String presentMonsterKind(MKind mkind) {
 		switch (mkind) {
+		case BANSHEE:
+		case BAT:
 		case DRAGON_BLACK:
 		case SPIDER_BLACK:
 		case DRAGON_BLUE_BABY:
