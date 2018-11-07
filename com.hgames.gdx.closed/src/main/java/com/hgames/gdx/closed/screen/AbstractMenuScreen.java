@@ -86,21 +86,24 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 
 	protected abstract List<IColoredString<Color>> buildButtonsText();
 
+	protected final TextMenuStyle buildStyle(BitmapFont font) {
+		return new TextMenuStyle(font, menuWidth(), menuHeight(), false);
+	}
+
 	/**
 	 * Callback done when Cancel is called in the menu (mouse right click)
 	 */
 	protected abstract void cancel();
 
-	/**
-	 * Callback done after creating the menu
-	 * 
-	 * @param buttons
-	 *            TODO
-	 */
-	protected void interceptShortcutsHelper(List<IColoredString<Color>> buttons,
-			@SuppressWarnings("unused") MenuShortcutsHelper helper) {
+	/** Callback done after creating the menu */
+	@SuppressWarnings("unused")
+	protected void interceptShortcutsHelper(
+			List<IColoredString<Color>> buttons, MenuShortcutsHelper helper) {
 		/* Nothing done */
 	}
+
+	protected float menuHeight() { return sizeManager.screenHeight; }
+	protected float menuWidth() { return sizeManager.screenWidth / 3; }
 
 	/**
 	 * Callback done when the {@code i}-th button is pressed.
@@ -119,8 +122,9 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 		final BitmapFont menuFont = hpb.getFontSafely(false, cellSize);
 		final MenuShortcutsHelper helper = new MenuShortcutsHelper(getColorCenter());
 		interceptShortcutsHelper(buttons, helper);
+		final TextMenuStyle textMenuStyle = buildStyle(menuFont);
 		return new TextMenu(getAssetManager(),
-				new TextMenuStyle(menuFont, sizeManager.screenWidth / 3, sizeManager.screenHeight, false), buttons,
+				textMenuStyle, buttons,
 				helper) {
 			@Override
 			public PanelKind getPanelKind() {

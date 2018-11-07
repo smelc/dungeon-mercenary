@@ -145,6 +145,9 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	}
 
 	@Override
+	protected float menuHeight() { return (sizeManager.screenHeight / 4) * 3; }
+
+	@Override
 	protected void selectedButton(int i) {
 		final int showOptionsOffset = showOptions ? 1 : 0;
 		final int showAchievementsOffset = showAchievements ? 1 : 0;
