@@ -17,6 +17,8 @@ public class TextureNameProvider {
 		return "fully_transparent.png";
 	}
 
+	public String getMainBanner() { return "rve_banner.png"; }
+
 	public String getPanelBG() { return "panelbg.png"; }
 	public String getPixmap() { return "pixmap.png"; }
 

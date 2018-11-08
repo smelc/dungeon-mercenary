@@ -182,24 +182,10 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	}
 
 	public Texture getTexture(TextureKind tk) {
-		// switch should be consistent with textureKindToAssetName
-		switch (tk) {
-		case PANELBG:
-		case BRACKET_LEFT:
-		case BRACKET_LEFT_DISABLED:
-		case BRACKET_RIGHT:
-		case BRACKET_RIGHT_DISABLED:
-		case HSCROLL:
-		case HSCROLLKNOB:
-		case PIXMAP:
-		case VSCROLL:
-		case VSCROLLKNOB:
-			final String name = textureKindToAssetName(tk);
-			super.load(name, Texture.class);
-			super.finishLoading();
-			return super.get(name, Texture.class);
-		}
-		throw Utils.newUnmatchedISE(tk);
+		final String name = textureKindToAssetName(tk);
+		super.load(name, Texture.class);
+		super.finishLoading();
+		return super.get(name, Texture.class);
 	}
 
 	public TileToTextureRegion<Tile> getTileToTextureRegion(HTitle<?> title) {
@@ -269,6 +255,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			return tnp.getBracketDisabled(tk == TextureKind.BRACKET_LEFT_DISABLED);
 		case HSCROLL:     return tnp.getScroll(ScrollBarKind.HORIZONTAL);
 		case HSCROLLKNOB: return tnp.getScrollKnob(ScrollBarKind.HORIZONTAL);
+		case MAIN_BANNER: return tnp.getMainBanner();
 		case VSCROLL:     return tnp.getScroll(ScrollBarKind.VERTICAL);
 		case VSCROLLKNOB: return tnp.getScrollKnob(ScrollBarKind.VERTICAL);
 		case PANELBG:     return tnp.getPanelBG();
@@ -301,7 +288,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 */
 	public static enum TextureKind {
 		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, 
-		HSCROLL, HSCROLLKNOB, 
+		HSCROLL, HSCROLLKNOB, MAIN_BANNER,
 		PANELBG, PIXMAP, VSCROLL, VSCROLLKNOB
 	}
 

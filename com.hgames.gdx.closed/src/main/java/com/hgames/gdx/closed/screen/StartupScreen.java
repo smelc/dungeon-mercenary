@@ -4,6 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
 import com.hgames.core.color.HColorCenter;
@@ -12,11 +15,14 @@ import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.IPlatformDependent;
+import com.hgames.gdx.closed.actor.TextureActor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
  * The startup screen, shown when the game is launched.
@@ -26,6 +32,8 @@ import squidpony.panel.IColoredString;
  * @see ClassChoosingScreen
  */
 public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
+
+	protected /*@Nullable*/ Actor banner;
 
 	protected boolean loadSave;
 	protected final boolean showOptions;
@@ -110,6 +118,17 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 				}
 			}
 		}
+	}
+
+	@Override
+	protected void afterStageCreation() {
+		assert banner == null;
+		final ScreenSizeManager szm = getScreenSizeManager();
+		final Texture texture = getAssetManager().getTexture(TextureKind.MAIN_BANNER);
+		final float menuHeight = menu.getHeight();
+		banner = new TextureActor(szm.screenWidth / 2, szm.screenHeight - menuHeight, texture);
+		banner.setPosition(szm.screenWidth / 2, szm.screenHeight, Align.top);
+		stage.addActor(banner);
 	}
 
 	@Override
