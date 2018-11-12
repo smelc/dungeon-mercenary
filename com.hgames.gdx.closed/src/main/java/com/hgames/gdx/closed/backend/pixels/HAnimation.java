@@ -11,7 +11,7 @@ import squidpony.squidmath.Coord;
 
 public class HAnimation<T> extends Animation<T> {
 
-	private static final float FRAME_DURATION = 0.1f;
+	public static final float FRAME_DURATION = 0.1f;
 
 	/** Where the animation lives, map wise, absolute */
 	public final Coord where;

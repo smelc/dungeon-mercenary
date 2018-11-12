@@ -166,7 +166,7 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		if (cauldron == null) return;
 		final Level<I, ?> level = input.getLevel();
 		final VanillaWall wall = new VanillaWall((short) 0);
-		wall.alternateTile = Tile.CAULDRON;
+		wall.alternateTile = Tile.CAULDRON_0;
 		level.set(cauldron.x, cauldron.y, wall);
 	}
 

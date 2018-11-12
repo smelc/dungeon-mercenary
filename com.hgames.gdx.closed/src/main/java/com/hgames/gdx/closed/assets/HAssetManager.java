@@ -12,6 +12,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
@@ -186,6 +187,11 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		super.load(name, Texture.class);
 		super.finishLoading();
 		return super.get(name, Texture.class);
+	}
+
+	public TextureRegion getTextureRegion(HTitle<?> title, Tile tile) {
+		final TileToTextureRegion<Tile> map = getTileToTextureRegion(title);
+		return map.getTextureRegion(tile);
 	}
 
 	public TileToTextureRegion<Tile> getTileToTextureRegion(HTitle<?> title) {

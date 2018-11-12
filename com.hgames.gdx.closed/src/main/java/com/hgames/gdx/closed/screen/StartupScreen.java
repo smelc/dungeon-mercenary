@@ -3,20 +3,30 @@ package com.hgames.gdx.closed.screen;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.Animation.PlayMode;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.persistent.WorldSave;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.gdx.actor.AnimatedActor;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.actor.TextureActor;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
+import com.hgames.gdx.closed.backend.pixels.HAnimation;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -65,10 +75,14 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		this.showOptions = true;
 		this.showAchievements = ahsCenter.supportsGetAchievedAchievements();
 		this.showHighScores = ahsCenter.supportGetsHighScores();
+
+		Gdx.graphics.setContinuousRendering(true); // Because animations in banner
 	}
 
 	@Override
 	public AbstractScreen<I, Color> getNext0() {
+		Gdx.graphics.setContinuousRendering(false);
+
 		final ScreenInput<I, Color> si = toScreenInput();
 		if (error)
 			return new StartupScreen<I>(si);
@@ -129,6 +143,109 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		banner = new TextureActor(szm.screenWidth / 2, szm.screenHeight - menuHeight, texture);
 		banner.setPosition(szm.screenWidth / 2, szm.screenHeight, Align.top);
 		stage.addActor(banner);
+
+		final float bannerCellSize = 16;
+
+		final float bannerHCells = texture.getWidth() / bannerCellSize;
+		final float bannerVCells = texture.getHeight() / bannerCellSize;
+
+		final float cellWidth = banner.getWidth() / bannerHCells;
+		final float cellHeight = banner.getHeight() / bannerVCells;
+
+		final HAssetManager ham = getAssetManager();
+		final HTitle<I> title = getTitle();
+
+		final float bannery = banner.getY();
+		final float bannerx = banner.getX();
+
+		final float tiltFrameDuration = HAnimation.FRAME_DURATION * 3;
+		final float fade = 2;
+
+		final float chestFrameDuration = 5;
+
+		{
+			final TextureRegion lookingRight = ham.getTextureRegion(title, Tile.MONSTER_SWORDMAN_BLUE_LOOKING_RIGHT);
+			final TextureRegion lookingLeft = ham.getTextureRegion(title, Tile.MONSTER_SWORDMAN_BLUE_LOOKING_LEFT);
+			final TextureRegionActor player = new TextureRegionActor(
+					cellWidth, cellHeight, lookingRight);
+			player.setPosition(bannerx + (cellWidth * 6), bannery + (cellHeight * 1.5f));
+			player.addAction(Actions.sequence(
+					Actions.delay(6),
+					Actions.run(new Runnable() { @Override public void run() {
+						player.region = lookingLeft;
+						player.moveBy(-cellWidth, -cellHeight / 2);
+					}}),
+					Actions.delay(2),
+					Actions.moveBy(-cellWidth, -cellHeight), // Arrives near to chest, time is 8
+					// chest opens at 9, empties at nine + chestFrameDuration
+					Actions.delay(1 + (chestFrameDuration * 1.5f)),
+					Actions.run(new Runnable() { @Override public void run() {
+						player.region = lookingRight;
+						player.moveBy(cellWidth, 0);
+					}}),
+					Actions.delay(2),
+					Actions.moveBy(cellWidth, cellHeight / 2),
+					Actions.delay(2),
+					Actions.moveBy(0, cellHeight)
+			));
+			stage.addActor(player);
+		}
+		
+
+		{
+			final Animation<TextureRegion> candles_ = new Animation<TextureRegion>(tiltFrameDuration,
+					ham.getTextureRegion(title, Tile.CANDLES_2_3),
+					ham.getTextureRegion(title, Tile.CANDLES_3_3));
+			candles_.setPlayMode(PlayMode.LOOP_RANDOM);
+			final AnimatedActor candles = new AnimatedActor(candles_);
+			candles.setSize(cellWidth, cellHeight);
+			candles.setPosition(bannerx + cellWidth, bannery + cellHeight);
+			candles.setColor(1, 1, 1, 0);
+			candles.addAction(Actions.sequence(Actions.delay(2), Actions.fadeIn(fade)));
+			stage.addActor(candles);
+		}
+
+		float delay = 4;
+
+		{
+			final Animation<TextureRegion> chest_ = new Animation<TextureRegion>(chestFrameDuration,
+					ham.getTextureRegion(title, Tile.CHEST_CLOSED),
+					ham.getTextureRegion(title, Tile.CHEST_FILLED),
+					ham.getTextureRegion(title, Tile.CHEST_EMPTY));
+			chest_.setPlayMode(PlayMode.NORMAL);
+			final AnimatedActor chest = new AnimatedActor(chest_);
+			chest.setSize(cellWidth, cellHeight);
+			chest.setPosition(bannerx + (cellWidth * 3), bannery);
+			chest.setColor(1, 1, 1, 0);
+			stage.addAction(Actions.sequence(
+					Actions.delay(delay),
+					Actions.run(new Runnable() { @Override public void run() { stage.addActor(chest); } })
+			));
+			chest.addAction(Actions.sequence(
+					Actions.fadeIn(fade),
+					Actions.delay(chestFrameDuration * chest_.getKeyFrames().length),
+					Actions.fadeOut(fade),
+					Actions.removeActor()
+			));
+		}
+
+		delay *= 2;
+
+		{
+			final Animation<TextureRegion> cauldron_ = new Animation<TextureRegion>(tiltFrameDuration,
+					ham.getTextureRegion(title, Tile.CAULDRON_0),
+					ham.getTextureRegion(title, Tile.CAULDRON_1));
+			cauldron_.setPlayMode(PlayMode.LOOP_RANDOM);
+			final AnimatedActor cauldron = new AnimatedActor(cauldron_);
+			cauldron.setSize(cellWidth, cellHeight);
+			cauldron.setPosition(bannerx + (cellWidth * (bannerHCells - 1)), bannery + cellHeight);
+			cauldron.setColor(1, 1, 1, 0);
+			stage.addAction(Actions.sequence(
+					Actions.delay(delay),
+					Actions.run(new Runnable() { @Override public void run() { stage.addActor(cauldron); } })
+					));
+			cauldron.addAction(Actions.fadeIn(fade));
+		}
 	}
 
 	@Override

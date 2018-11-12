@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
  * 
  * @author smelC
  */
+// TODO: move me to com.hgames.gdx
 public class TextureActor extends Actor {
 
 	protected final Texture texture;
