@@ -164,33 +164,77 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		final float chestFrameDuration = 5;
 
 		{
+			/* Player */
 			final TextureRegion lookingRight = ham.getTextureRegion(title, Tile.MONSTER_SWORDMAN_BLUE_LOOKING_RIGHT);
 			final TextureRegion lookingLeft = ham.getTextureRegion(title, Tile.MONSTER_SWORDMAN_BLUE_LOOKING_LEFT);
-			final TextureRegionActor player = new TextureRegionActor(
+			final TextureRegionActor actor = new TextureRegionActor(
 					cellWidth, cellHeight, lookingRight);
-			player.setPosition(bannerx + (cellWidth * 6), bannery + (cellHeight * 1.5f));
-			player.addAction(Actions.sequence(
+			actor.setPosition(bannerx + (cellWidth * 6), bannery + (cellHeight * 1.5f));
+			actor.addAction(Actions.sequence(
 					Actions.delay(6),
 					Actions.run(new Runnable() { @Override public void run() {
-						player.region = lookingLeft;
-						player.moveBy(-cellWidth, -cellHeight / 2);
+						actor.region = lookingLeft;
+						actor.moveBy(-cellWidth, -cellHeight / 2);
 					}}),
 					Actions.delay(2),
 					Actions.moveBy(-cellWidth, -cellHeight), // Arrives near to chest, time is 8
 					// chest opens at 9, empties at nine + chestFrameDuration
 					Actions.delay(1 + (chestFrameDuration * 1.5f)),
 					Actions.run(new Runnable() { @Override public void run() {
-						player.region = lookingRight;
-						player.moveBy(cellWidth, 0);
+						actor.region = lookingRight;
+						actor.moveBy(cellWidth, 0);
 					}}),
 					Actions.delay(2),
 					Actions.moveBy(cellWidth, cellHeight / 2),
 					Actions.delay(2),
-					Actions.moveBy(0, cellHeight)
+					Actions.moveBy(cellWidth, cellHeight)
 			));
-			stage.addActor(player);
+			stage.addActor(actor);
 		}
 		
+		{
+			/* Lich */
+			final TextureRegion lookingRight = ham.getTextureRegion(title, Tile.MONSTER_LICH_LOOKING_RIGHT);
+			final TextureRegion lookingLeft = ham.getTextureRegion(title, Tile.MONSTER_LICH_LOOKING_LEFT);
+			final TextureRegionActor actor = new TextureRegionActor(
+					cellWidth, cellHeight, lookingLeft);
+			actor.setPosition(bannerx + (cellWidth * 9), bannery + (cellHeight * 3));
+			stage.addActor(actor);
+
+			final float popDuration = HAnimation.FRAME_DURATION * 3;
+			final Animation<TextureRegion> popdownAnim = new Animation<TextureRegion>(HAnimation.FRAME_DURATION,
+					ham.getTextureRegion(title, Tile.POP_UP_2),
+					ham.getTextureRegion(title, Tile.POP_UP_1),
+					ham.getTextureRegion(title, Tile.POP_UP_0));
+			final AnimatedActor popdown = new AnimatedActor(popdownAnim);
+			popdown.setSize(cellWidth, cellHeight);
+			popdown.setPosition(actor.getX(), actor.getY());
+
+			final Animation<TextureRegion> popupAnim = new Animation<TextureRegion>(HAnimation.FRAME_DURATION,
+					ham.getTextureRegion(title, Tile.POP_UP_0),
+					ham.getTextureRegion(title, Tile.POP_UP_1),
+					ham.getTextureRegion(title, Tile.POP_UP_2));
+			final AnimatedActor popup = new AnimatedActor(popupAnim);
+			popup.setSize(cellWidth, cellHeight);
+			popup.setPosition(bannerx + (cellWidth * 14), bannery + cellHeight);
+
+			stage.addAction(Actions.sequence(
+					Actions.delay(10),
+					Actions.run(new Runnable() { @Override public void run() { stage.addActor(popdown); } }),
+					Actions.delay(popDuration),
+					Actions.removeActor(popdown),
+					Actions.run(new Runnable() { @Override public void run() { stage.addActor(popup); } }),
+					Actions.delay(popDuration),
+					Actions.removeActor(popup),
+					Actions.run(new Runnable() {
+						@Override
+						public void run() {
+							actor.setPosition(popup.getX(), popup.getY());
+							actor.region = lookingRight;
+						}
+					})
+			));
+		}
 
 		{
 			final Animation<TextureRegion> candles_ = new Animation<TextureRegion>(tiltFrameDuration,
@@ -229,7 +273,7 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 			));
 		}
 
-		delay *= 2;
+		delay *= 2; /* delay=8 */
 
 		{
 			final Animation<TextureRegion> cauldron_ = new Animation<TextureRegion>(tiltFrameDuration,
