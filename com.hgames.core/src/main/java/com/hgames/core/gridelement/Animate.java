@@ -39,12 +39,12 @@ public final class Animate implements IAnimate {
 	 * so that allies of players can use it.
 	 */
 	protected final AI ai;
-	protected final short attack;
+	protected short attack;
 	protected final /* @Nullable */Attributes attrs;
 
 	protected int delayModifier = 0;
 	protected /*@Nullable*/ Item drop;
-	protected final short evasion;
+	protected short evasion;
 
 	// FIXME CH use a short
 	protected int fullHealth;
@@ -466,6 +466,8 @@ public final class Animate implements IAnimate {
 		this.health = 0;
 	}
 
+	@Override public void setAttack(short val) { this.attack = val; }
+
 	@Override
 	public final boolean setCoord(Coord c) {
 		setXY(c.x, c.y);
@@ -476,6 +478,8 @@ public final class Animate implements IAnimate {
 	public void setDrop(Item item) {
 		this.drop = item;
 	}
+
+	@Override public void setEvasion(short val) { this.evasion = val; }
 
 	@Override
 	public void setFullHealth(int fh) {

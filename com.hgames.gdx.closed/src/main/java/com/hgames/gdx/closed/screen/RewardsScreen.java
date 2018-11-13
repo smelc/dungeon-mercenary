@@ -7,12 +7,16 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Utils;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.persistent.Save;
+import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.Skill;
 import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVEDungeonKind;
@@ -20,6 +24,7 @@ import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
+import com.hgames.gdx.closed.widget.CounterInc;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -33,6 +38,9 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	protected final IRNG stable;
 	protected final Save<I, Color> save;
 
+	private short attackStat;
+	private short evasionStat;
+
 	public RewardsScreen(ScreenInput<I, Color> si, Save<I, Color> save, IAnimate animate, IRNG stable) {
 		super(si);
 		assert save.wsave != null;
@@ -44,7 +52,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	@Override
 	protected Actor buildMaster() {
 		final Table root = new Table();
-		final int nbRewards = getNbRewards();
+		int nbRewards = getNbRewards();
 
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
@@ -55,9 +63,20 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		final List<List<Skill>> slines = Skill.byLines();
 
-		for (int i = 0; i < nbRewards; i++) {
+		int i = 0;
+
+		final Table stats = new Table();
+		addStatChanges(stats);
+		root.add(stats).align(Align.left).prefWidth(width);
+		root.row();
+		i++;
+		nbRewards--;
+
+		while(0 < nbRewards) {
 			addReward(root, width, i + 1, slines);
 			root.row();
+			nbRewards--;
+			i++;
 		}
 
 		return root;
@@ -151,18 +170,77 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		final BitmapFont titleFont = getTitleFont();
 		final Cell<Table> skillsCell = root.add(skills);
-		final float padding = titleFont.getLineHeight();
+		final float padding = getBigVerticalPadding();
 		if (1 < idx)
 			skillsCell.padTop(padding);
 		root.row();
 
 		{
-			final String text = msgs.bundle_get("Reward") + " #" + String.valueOf(idx);
+			final String text = msgs.bundle_get("Reward") + " #" + String.valueOf(idx) +
+								": " + msgs.bundle_get("reward_pick_a_skill");
 			final Label label = UI.newLabel(titleFont, markup, text, getTitleColor());
 			root.add(label).colspan(nbSkillLines).padTop(padding);
 		}
 	}
 
+
+	private void addStatChanges(Table stats) {
+		attackStat = animate.getAttack();
+		evasionStat = animate.getEvasion();
+
+		addStatChanges(stats, true);
+		final int colspan = addStatChanges(stats, false);
+
+		final String text = msgs.bundle_get("Reward") + " #1: " + msgs.bundle_get("stat_enhance");
+		final Label title = UI.newLabel(getTextFont(), text, getTitleColor());
+		stats.add(title).align(Align.center).colspan(colspan)
+			 .padTop(getBigVerticalPadding());
+	}
+
+	private int addStatChanges(Table stats, final boolean attackOrEvasion) {
+		final BitmapFont font = getTextFont();
+		final String text = msgs.bundle_get(attackOrEvasion ? "Attack" : "Evasion");
+		int colspan = 0;
+		stats.add(UI.newLabel(font, text)).align(Align.left);
+		colspan++;
+		final LabelStyle sty = new LabelStyle();
+		sty.font = font;
+		final HColorCenter<Color> hcc = getColorCenter();
+		sty.fontColor = hcc.getWhite();
+		final Label label = new Label(String.valueOf(attackOrEvasion ? attackStat : evasionStat),
+									  sty);
+		// stats.add(label).padLeft(font.getSpaceWidth());
+		// colspan++;
+		final CounterInc chooser = new CounterInc(hcc, font, false, label) {
+			@Override
+			protected void pressed(boolean plusOrMinus) {
+				final short base = attackOrEvasion ? animate.getAttack() :
+												     animate.getEvasion();
+				final short now = attackOrEvasion ? attackStat : evasionStat;
+				final short novel = (short) (now + (plusOrMinus ? 1 : -1));
+				/* Update UI */
+				label.setText(String.valueOf(novel));
+				assert base <= novel;
+				/* Update runtime */
+				if (attackOrEvasion) attackStat = novel;
+				else				 evasionStat = novel;
+				/* Update disabledness */
+				sty.fontColor = base == novel ? hcc.getWhite() : hcc.getMessagesRedish();
+				minus.setDisabled(base == novel);
+			}
+		};
+		chooser.minus.setDisabled(true);
+		// chooser.setDisabledFontColor(hcc.getBlack());
+		stats.add(chooser);
+		colspan++;
+		stats.row();
+
+		return colspan;
+	}
+
+	private float getBigVerticalPadding() {
+		return getTitleFont().getLineHeight();
+	}
 
 	// Should match WorldMapScreen::isValidSave
 	static void alterStateForWorldMapScreen(IAnimate animate, Save<?, ?> save) {
@@ -173,5 +251,9 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 			save.toAddToNewDepth.clear();
 		if (save.scheduler != null)
 			save.scheduler.clear();
+		if (save.pstates != null) {
+			final PlayerState ps = save.pstates.get(animate);
+			if (ps != null) ps.clearKillList();
+		}
 	}
 }

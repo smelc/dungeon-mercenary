@@ -34,6 +34,11 @@ public final class PlayerState implements Serializable {
 		killList.add(mk);
 	}
 
+	public void clearKillList() {
+		if (killList != null)
+			killList.clear();
+	}
+
 	/** @return The thing that killed this player, if dead */
 	public /* @Nullable */ IAttacker getKiller() {
 		return killer;

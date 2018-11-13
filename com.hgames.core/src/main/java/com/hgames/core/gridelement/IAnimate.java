@@ -158,7 +158,9 @@ public interface IAnimate extends InRightPartElement, IAttacker, IFGColorProvide
 	 */
 	public void kill();
 
+	public void setAttack(short val);
 	public void setDrop(Item item);
+	public void setEvasion(short val);
 
 	/**
 	 * @param fh
