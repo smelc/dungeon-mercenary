@@ -4298,6 +4298,12 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case RAT: return "rat";
 		case MASTER_OF_RATS: return "master of rats";
 		case SKELETON: return "skeleton";
+		case SKELETON_ARCHER: return "skeleton archer";
+		case SKELETON_GIANT: return "skeleton giant";
+		case SKELETON_KING: return "skeleton king";
+		case SKELETON_SOLDIER: return "skeleton soldier";
+		case SKELETON_SORCERER: return "skeleton sorcerer";
+		case SKELETON_WARRIOR: return "skeleton warrior";
 		case SPIDER_BLACK: return "black spider";
 		case SPIDER_GREEN: return "green spider";
 		case SPIDER_MOTHER: return "mother of spiders";
@@ -4398,7 +4404,10 @@ public final class EnglishMessages extends MessagesSkeleton {
 		case UNICORN:
 			return Gender.FEMALE;
 		case BAT: case CERBERUS: case GHOUL: case LICH:
-		case SKELETON: case SPIDER_EGG: case TOTEM_FURY: case TOTEM_REGENERATION:
+		case SKELETON:
+		case SKELETON_ARCHER: case SKELETON_GIANT: case SKELETON_KING:
+		case SKELETON_SOLDIER: case SKELETON_SORCERER: case SKELETON_WARRIOR:
+		case SPIDER_EGG: case TOTEM_FURY: case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS: case TOTEM_HASTE: case TOTEM_TOUGHNESS: case WHITE_GHOST:
 		case RAT: case POISON_WORM:
 			return Gender.NEUTRAL;

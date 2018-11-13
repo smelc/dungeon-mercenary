@@ -46,6 +46,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 	private static final int TROLL_HEALTH = ORC_HEALTH + OGRE_HEALTH; // 45
 	private static final int SPIDER_HEALTH = (GOBLIN_HEALTH + ORC_HEALTH) / 2;
 	private static final int YOUNG_VAMPIRE_HEALTH = (ORC_HEALTH + OGRE_HEALTH) / 2;
+	private static final int DRAGON_HEALTH = OGRE_HEALTH + TROLL_HEALTH; // 75
 
 	private static final int GOBLIN_ATTACK = 2;
 	private static final int GOBLIN_EVASION = 3;
@@ -89,7 +90,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		case DRAGON_BLACK: case DRAGON_GOLD: case DRAGON_GREEN: case DRAGON_BLUE: case DRAGON_RED:
 			attack = 20;
 			evasion = 20;
-			health = OGRE_HEALTH + TROLL_HEALTH;
+			health = DRAGON_HEALTH;
 			race = IRace.DRAGON;
 			spellBook = SpellBook.createDragonSpellBook(mkind.toDragonColor(), false);
 			break;
@@ -265,9 +266,37 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			race = IRace.RAT;
 			break;
 		case SKELETON:
+		case SKELETON_ARCHER:
 			attack = 1;
 			evasion = 0;
-			health = GOBLIN_HEALTH - 2;
+			health = GOBLIN_HEALTH - 2; // 5
+			race = IRace.DUMB_UNDEAD;
+			break;
+		case SKELETON_GIANT:
+			attack = 10;
+			evasion = 10;
+			health = DRAGON_HEALTH;
+			race = IRace.GIANT_UNDEAD;
+			break;
+		case SKELETON_KING: // A bit stronger than SKELETON_WARRIOR
+			attack = 8;
+			evasion = 8;
+			health = 18;
+			race = IRace.DUMB_UNDEAD;
+			break;
+		case SKELETON_SORCERER:
+			spellBook = SpellBook.createSkeletonSorcererSpellBook();
+			//$FALL-THROUGH$
+		case SKELETON_SOLDIER: // A bit stronger than SKELETON
+			attack = 3;
+			evasion = attack;
+			health = GOBLIN_HEALTH + 2; // 9
+			race = IRace.DUMB_UNDEAD;
+			break;
+		case SKELETON_WARRIOR: // A bit stronger than SKELETON_SOLDIER
+			attack = 5;
+			evasion = attack;
+			health = GOBLIN_HEALTH + 6; // 13
 			race = IRace.DUMB_UNDEAD;
 			break;
 		case SPIDER_MOTHER:
@@ -524,8 +553,29 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				weapon = createWeapon(oneD2);
 				break;
 			case SKELETON:
+			case SKELETON_SORCERER:
 				armor = zero;
 				weapon = createWeapon(oneD4);
+				break;
+			case SKELETON_ARCHER:
+				armor = zero;
+				weapon = createWeapon(WeaponKind.BOW, oneD3);
+				break;
+			case SKELETON_GIANT:
+				armor = oneD6;
+				weapon = createWeapon(Dices.manyD6(6)); // Like dragons
+				break;
+			case SKELETON_KING:
+				armor = oneD4;
+				weapon = createWeapon(twoD6);
+				break;
+			case SKELETON_SOLDIER:
+				armor = zero;
+				weapon = createWeapon(oneD6);
+				break;
+			case SKELETON_WARRIOR:
+				armor = oneD2;
+				weapon = createWeapon(twoD5);
 				break;
 			case BANSHEE: case WHITE_GHOST:
 				armor = zero;

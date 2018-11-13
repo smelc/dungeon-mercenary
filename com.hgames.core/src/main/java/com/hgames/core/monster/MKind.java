@@ -62,7 +62,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	KOBOLD(true, 0, false, false, 1, MoverKind.WALKER), KOBOLD_SPEARMAN(true, 0, false, false, 0, MoverKind.WALKER),
 	KOBOLD_WINGED(true, 0, false, false, 2, MoverKind.FLYER), KOBOLD_WIZARD(true, 0, false, false, 2, MoverKind.WALKER),
 	BOUNTY_HUNTRESS(true, 0, false, false, 2, MoverKind.WALKER), LICH(true, 1, false, false, 0, MoverKind.WALKER), OGRE(true, 0, false, false, 1, MoverKind.WALKER), OGRE_SHAMAN(true, 0, false, false, 1, MoverKind.WALKER), OGRE_ARTILLERYMAN(true, 0, false, false, 3, MoverKind.WALKER),
-	ORC(true, 0, false, false, 1, MoverKind.WALKER), ORC_CROSSBOWMAN(true, 0, false, false, 3, MoverKind.WALKER), ORC_SHAMAN(true, 0, false, false, 1, MoverKind.WALKER), ORC_WITCH(true, 0, false, false, 1, MoverKind.WALKER), PLAYER(true, 0, false, false, 0, MoverKind.WALKER), RAT(true, 0, false, false, 0, MoverKind.WALKER), MASTER_OF_RATS(true, 0, false, false, 0, MoverKind.WALKER), SKELETON(false, 0, true, false, 0, MoverKind.WALKER),
+	ORC(true, 0, false, false, 1, MoverKind.WALKER), ORC_CROSSBOWMAN(true, 0, false, false, 3, MoverKind.WALKER), ORC_SHAMAN(true, 0, false, false, 1, MoverKind.WALKER), ORC_WITCH(true, 0, false, false, 1, MoverKind.WALKER), PLAYER(true, 0, false, false, 0, MoverKind.WALKER), RAT(true, 0, false, false, 0, MoverKind.WALKER), MASTER_OF_RATS(true, 0, false, false, 0, MoverKind.WALKER),
 	/** Totem that makes nearby monster as if they drank a fury potion */
 	TOTEM_FURY(false, 0, true, true, 0, MoverKind.WALKER),
 	/** Totems that makes nearby monsters regenerate */
@@ -77,6 +77,14 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	TROLL(true, 1, false, false, 0, MoverKind.WALKER),
 	/** Usually an ally */
 	UNICORN(true, 0, false, false, 1, MoverKind.WALKER), MOUNTAIN_TROLL(true, 2, false, false, 1, MoverKind.WALKER),
+	/** Skeletons */
+	SKELETON(false, 0, true, false, 0, MoverKind.WALKER),
+	SKELETON_ARCHER(false, 0, true, false, 0, MoverKind.WALKER),
+	SKELETON_GIANT(false, 0, true, false, 0, MoverKind.WALKER),
+	SKELETON_KING(false, 0, true, false, 0, MoverKind.WALKER),
+	SKELETON_SOLDIER(false, 0, true, false, 0, MoverKind.WALKER),
+	SKELETON_SORCERER(false, 0, true, false, 0, MoverKind.WALKER),
+	SKELETON_WARRIOR(false, 0, true, false, 0, MoverKind.WALKER),
 	/** Spiders */
 	SPIDER_BLACK(true, 0, false, false, 0, MoverKind.WALKER), SPIDER_EGG(true, 0, false, true, 0, MoverKind.WALKER), SPIDER_GREEN(true, 0, false, false, 0, MoverKind.WALKER),
 	SPIDER_MOTHER(true, 0, false, false, 0, MoverKind.WALKER), SPIDER_PINK(true, 0, false, false, 0, MoverKind.WALKER), SPIDER_WHITE(true, 0, false, false, 0, MoverKind.WALKER),
@@ -213,6 +221,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case OGRE:
 		case OGRE_ARTILLERYMAN:
 		case OGRE_SHAMAN:
+		case SKELETON_GIANT:
 		case TROLL:
 		case MOUNTAIN_TROLL:
 			return ImpossibleSlithing.TOO_TALL;
@@ -237,6 +246,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC: case ORC_CROSSBOWMAN: case ORC_SHAMAN: case ORC_WITCH: case ORC_WARRIOR:
 		case PLAYER:
 		case SKELETON:
+		case SKELETON_ARCHER: case SKELETON_KING: case SKELETON_SOLDIER: case SKELETON_SORCERER: case SKELETON_WARRIOR:
 		case UNICORN:
 		case YOUNG_VAMPIRE:
 			return null;
@@ -280,7 +290,9 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC: case ORC_WITCH: case ORC_WARRIOR: return 'o';
 		case DEATH_MAGE: case MASTER_OF_RATS: case PLAYER: return Constants.AT;
 		case RAT: return 'r';
-		case SKELETON: return 's';
+		case SKELETON: case SKELETON_ARCHER: case SKELETON_KING: case SKELETON_SOLDIER: case SKELETON_SORCERER: case SKELETON_WARRIOR:
+			return 's';
+		case SKELETON_GIANT: return 'S';
 		case TOTEM_FURY: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_HASTE: case TOTEM_TOUGHNESS:
 			return '‡';
 		case TROLL: case MOUNTAIN_TROLL: return 'T';
@@ -356,7 +368,6 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_WARRIOR:
 		case PLAYER:
 		case RAT:
-		case SKELETON:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -366,6 +377,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case MOUNTAIN_TROLL:
 		case UNICORN:
 		case YOUNG_VAMPIRE:
+		case SKELETON: case SKELETON_ARCHER: case SKELETON_GIANT:
+		case SKELETON_KING: case SKELETON_SOLDIER: case SKELETON_SORCERER: case SKELETON_WARRIOR:
 		case SPIDER_BLACK:
 		case SPIDER_GREEN:
 		case SPIDER_EGG:
@@ -468,6 +481,12 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case POISON_WORM: return Tile.MONSTER_POISON_BLOB;
 		case RAT: return Tile.MONSTER_RAT;
 		case SKELETON: return Tile.MONSTER_SKELETON;
+		case SKELETON_ARCHER: return Tile.MONSTER_SKELETON_ARCHER;
+		case SKELETON_GIANT: return Tile.MONSTER_SKELETON_GIANT;
+		case SKELETON_KING: return Tile.MONSTER_SKELETON_KING;
+		case SKELETON_SOLDIER: return Tile.MONSTER_SKELETON_SOLDIER;
+		case SKELETON_SORCERER: return Tile.MONSTER_SKELETON_SORCERER;
+		case SKELETON_WARRIOR: return Tile.MONSTER_SKELETON_WARRIOR;
 		case SPIDER_BLACK: return Tile.MONSTER_SPIDER_BLACK;
 		case SPIDER_EGG: return Tile.MONSTER_SPIDER_EGG;
 		case SPIDER_GREEN: return Tile.MONSTER_SPIDER_GREEN;

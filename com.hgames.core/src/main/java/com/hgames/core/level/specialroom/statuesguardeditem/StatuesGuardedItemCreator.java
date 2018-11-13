@@ -550,6 +550,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case KNIGHT: case KNIGHT_BLUE: case KOBOLD_WIZARD: case MOUNTAIN_TROLL: case BOUNTY_HUNTRESS:
 		case LICH: case MUD_GOLEM: case OGRE: case OGRE_ARTILLERYMAN: case OGRE_SHAMAN:
 		case ORC: case ORC_CROSSBOWMAN: case ORC_SHAMAN: case ORC_WITCH: case DRAGON_RED:
+		case SKELETON_GIANT: case SKELETON_KING:
 		case TROLL: case ORC_WARRIOR: case YOUNG_VAMPIRE:
 			return true;
 		case BAT: case PINK_ARCHER: case CHAOS_DANCER: case CHAOS_DOG: case CHAOS_FAIRY:
@@ -557,7 +558,9 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
 		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED:
 		case MASTER_OF_RATS: case PLAYER: case RAT: case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION:
-		case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS: case SKELETON:
+		case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS: 
+		case SKELETON: case SKELETON_ARCHER: case SKELETON_SOLDIER:
+		case SKELETON_SORCERER: case SKELETON_WARRIOR:
 		case SPIDER_BLACK: case SPIDER_GREEN: case SPIDER_EGG: case SPIDER_MOTHER: case SPIDER_PINK: case SPIDER_WHITE:
 		case UNICORN: case WHITE_GHOST: case POISON_WORM:
 			return false;

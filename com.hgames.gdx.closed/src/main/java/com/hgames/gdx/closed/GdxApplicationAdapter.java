@@ -165,28 +165,23 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 										: ("Could not switch to fullscreen (" + dm.width + "x" + dm.height + ")"));
 					}
 				} else {
-					/*
-					 * User does not want full screen. Is the current size the one he prefers ?
-					 */
-					if (properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_WIDTH)
-							&& properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT)) {
+					/* User does not want full screen. Is the current size the one he prefers ? */
+					if (properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_WIDTH) &&
+						properties.containsKey(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT)) {
 						try {
 							final int preferredWidth = Integer
-									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH)).intValue();
+									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_WIDTH))
+									.intValue();
 							final int preferredHeight = Integer
 									.valueOf(properties.getProperty(HPropertiesKeys.PREFERRED_WINDOW_HEIGHT))
 									.intValue();
 							if (width != preferredWidth || height != preferredHeight) {
-								final DisplayMode dm = Gdx.graphics.getDisplayMode();
-								if (preferredWidth <= dm.width && preferredHeight <= dm.height) {
-									/* Can do it */
-									final boolean set = Gdx.graphics.setWindowedMode(preferredWidth, preferredHeight);
-									Global.infoLog(Tags.SCREEN,
-											(set ? ("Could not honor preferred window size (" + preferredWidth + "x"
-													+ preferredHeight + ")")
-													: ("Changed window size to honor preferences") + " " + width + "x"
-															+ height));
-								}
+								final boolean set = Gdx.graphics.setWindowedMode(preferredWidth, preferredHeight);
+								Global.infoLog(Tags.SCREEN,
+										(set ? ("Could not honor preferred window size (" + preferredWidth + "x"
+												+ preferredHeight + ")")
+												: ("Changed window size to honor preferences") + " " + width + "x"
+												+ height));
 							}
 						} catch (NumberFormatException __) {
 							/* Remove erroneous data */

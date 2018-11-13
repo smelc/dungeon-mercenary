@@ -160,6 +160,14 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createSkeletonSorcererSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.POISON));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.RAISE_SKELETON));
+		return result;
+	}
+
 	public static SpellBook createUnicornSpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(RARE, SpellKind.HEALTH));

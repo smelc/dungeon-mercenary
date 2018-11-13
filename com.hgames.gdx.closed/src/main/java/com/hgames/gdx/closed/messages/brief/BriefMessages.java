@@ -1072,6 +1072,12 @@ public final class BriefMessages implements IMessages {
 		case RAT:
 		case DRAGON_RED:
 		case SKELETON:
+		case SKELETON_ARCHER:
+		case SKELETON_GIANT:
+		case SKELETON_KING:
+		case SKELETON_SOLDIER:
+		case SKELETON_SORCERER:
+		case SKELETON_WARRIOR:
 		case SPIDER_EGG:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:

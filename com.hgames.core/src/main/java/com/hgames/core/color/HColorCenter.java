@@ -859,7 +859,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case GARGOYLE:
 			case RAT:
 				return rat;
-			case SKELETON: return skeleton;
+			case SKELETON: case SKELETON_ARCHER: case SKELETON_GIANT:
+			case SKELETON_KING: case SKELETON_SOLDIER: case SKELETON_SORCERER: case SKELETON_WARRIOR:
+				return skeleton;
 			case SPIDER_BLACK: return getBlack();
 			case SPIDER_PINK: return get(RunicKind.PARALYSIS.getColor());
 			case SPIDER_WHITE: return getWhite();

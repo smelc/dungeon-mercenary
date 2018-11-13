@@ -110,7 +110,7 @@ public class TileMachine implements ITileMachine {
 
 	@Override
 	public final void pushDoor(IDoor door, boolean drawAware) {
-		push(door.requiresKey() ? Tile.DOOR_LOCKED : Tile.DOOR_OPENABLE, drawAware);
+		push(door.requiresKey() ? Tile.DOOR_LOCKED_0 : Tile.DOOR_OPENABLE_0, drawAware);
 	}
 
 	@Override

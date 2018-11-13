@@ -52,6 +52,7 @@ public final class UI {
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT:
 		case BRACKET_RIGHT_DISABLED:
+		case MAIN_BANNER:
 		case PANELBG:
 		case PIXMAP:
 			break;

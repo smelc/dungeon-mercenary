@@ -440,6 +440,8 @@ public final class Animate implements IAnimate {
 		case POISON_WORM:
 		case RAT:
 		case SKELETON:
+		case SKELETON_ARCHER: case SKELETON_GIANT: case SKELETON_KING:
+		case SKELETON_SOLDIER: case SKELETON_SORCERER: case SKELETON_WARRIOR:
 		case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS:
 		case TROLL:
 		case UNICORN:

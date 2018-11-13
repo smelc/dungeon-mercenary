@@ -71,9 +71,11 @@ public interface IRace extends Serializable {
 	public static final IRace DRAGON = new RaceBuilder("dragon").setIntelligence(Intelligence.SMART)
 			.setDelay((BASE_DELAY / 3) * 2).setAccuracy(250).setWeakness(RunicKind.DRAGON_SLAYING).build();
 	public static final IRace DUMB_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.DUMB)
-			.setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
-	public static final IRace SMART_UNDEAD = new RaceBuilder("dumb undead").setIntelligence(Intelligence.SMART)
-			.setUndead().setWeakness(RunicKind.UNDEAD_SLAYING).build();
+			.setUndead().build();
+	public static final IRace GIANT_UNDEAD = new RaceBuilder("giant undead").setIntelligence(Intelligence.DUMB)
+			.setUndead().setDelay((BASE_DELAY * 2) + 1).build();
+	public static final IRace SMART_UNDEAD = new RaceBuilder("smart undead").setIntelligence(Intelligence.SMART)
+			.setUndead().build();
 	public static final IRace DWARF = new RaceBuilder("dwarf").setDashDistance(BASE_DASH_DISTANCE - 1).build();
 	public static final IRace ELF = new RaceBuilder("elf").setDelay(BASE_DELAY - 10)
 			.setSightDistance(BASE_SIGHT_DISTANCE + 2).setDashDistance(BASE_DASH_DISTANCE + 1)
@@ -261,6 +263,7 @@ public interface IRace extends Serializable {
 			this.undead = true;
 			addImmunity(RunicKind.POISON);
 			addImmunity(RunicKind.VAMPIRISM);
+			setWeakness(RunicKind.UNDEAD_SLAYING);
 			return this;
 		}
 

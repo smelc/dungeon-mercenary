@@ -113,23 +113,23 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			table.add(MKind.GHOUL, 1);
 			table.add(MKind.RAT, 1);
 			table.add(MKind.SKELETON, 6);
-			/* Interceptor that groups bats */
-			return new Interceptor(MonstersGenerator.create(null, MGGBuilder.or(table))) {
 
-				private final Set<IAnimate> bats = Sets.newHashSet();
-
+			final IMonstersGenerator<MKind, IAnimate> base =
+					MonstersGenerator.create(null, MGGBuilder.or(table));
+			final EnumSet<MKind> skeletons = EnumSet.noneOf(MKind.class);
+			for (MKind mkind : MKind.values()) {
+				if (mkind.name().startsWith("SKELETON_"))
+					skeletons.add(mkind);
+			}
+			final Interceptor grouper1 = new Grouper(base, skeletons) {
 				@Override
-				protected void intercept(IAnimate animate) {
-					if (animate.getMonsterKind() != MKind.BAT) return;
-					bats.add(animate);
-					if (bats.size() == 3) {
-						Monsters.groupify(bats);
-						bats.clear();
-					}
+				protected boolean group(Set<IAnimate> animates) {
+					return animates.size() == 3 && stable.nextBoolean() ||
+						   animates.size() > 3;
 				}
-				
-				@Override protected void finish() { Monsters.groupify(bats); }
 			};
+			final Interceptor grouper2 = new Grouper(grouper1, EnumSet.of(MKind.BAT));
+			return grouper2;
 		}
 		case UNDEAD_EASY2:
 		case UNDEAD_HARD1:
@@ -164,7 +164,7 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		return null;
 	}
 
-	private static abstract class Interceptor implements IMonstersGenerator<MKind, IAnimate> {
+	protected static abstract class Interceptor implements IMonstersGenerator<MKind, IAnimate> {
 
 		private final IMonstersGenerator<MKind, IAnimate> delegate;
 
@@ -199,6 +199,44 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 		}
 
 		protected abstract void intercept(IAnimate animate);
+		
+	}
+
+	/**
+	 * An interceptor that puts monsters in group
+	 * 
+	 * @author smelC
+	 */
+	private static class Grouper extends Interceptor {
+
+		private final EnumSet<MKind> group;
+
+		private final Set<IAnimate> growing = Sets.newHashSet();
+
+		protected Grouper(IMonstersGenerator<MKind, IAnimate> delegate,
+				EnumSet<MKind> group) {
+			super(delegate);
+			this.group = group;
+		}
+
+		/* Subclasses may override */
+		protected boolean group(Set<IAnimate> animates) {
+			return animates.size() >= 3;
+		}
+
+		@Override
+		protected final void intercept(IAnimate animate) {
+			if (!group.contains(animate.getMonsterKind())) return;
+			growing.add(animate);
+			if (group(growing)) {
+				Monsters.groupify(growing);
+				growing.clear();
+			}
+		}
+		
+		/* Not checking #group(Set) intentionally */
+		@Override protected final void finish() { Monsters.groupify(growing); }
+
 		
 	}
 }

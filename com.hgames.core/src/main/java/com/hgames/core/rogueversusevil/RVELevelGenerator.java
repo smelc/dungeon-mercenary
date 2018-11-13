@@ -128,7 +128,8 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			/* Should not matter, generator ignores the value */
 			return 12;
 		case UNDEAD_EASY:
-			return 16;
+			// These dungeons are quite crowded
+			return 16 + (depth.depthInDungeon() * 5);
 		case UNDEAD_HARD:
 			break;
 		}

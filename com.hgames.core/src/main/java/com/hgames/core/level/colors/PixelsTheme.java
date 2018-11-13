@@ -23,6 +23,13 @@ public final class PixelsTheme implements IPixelsTheme {
 	public Tile interpret(Tile tile) {
 		switch (tile) {
 		/* Theme dependent */
+		/* Doors */
+		case DOOR_LOCKED_0:
+			if (theme == ColorTheme.UNDEAD_DESOLATIONS) return Tile.DOOR_LOCKED_1;
+			return tile;
+		case DOOR_OPENABLE_0:
+			if (theme == ColorTheme.UNDEAD_DESOLATIONS) return Tile.DOOR_OPENABLE_1;
+			return tile;
 		/* Floors */
 		case FLOOR:
 			if (theme == ColorTheme.MUD) return Tile.FLOOR_MUD_VANILLA;
