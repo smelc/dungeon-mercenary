@@ -58,6 +58,8 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	private final HTitle<I> title;
 	private final boolean ascii;
 
+	public static final float DEFAULT_VOLUME = 1.0f;
+
 	/**
 	 * @param gameAcronym
 	 */
@@ -446,6 +448,33 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	public static int getPreferredSize(/* @Nullable */HProperties p, boolean width) {
 		return getIntProperty(p,
 				width ? HPropertiesKeys.PREFERRED_WINDOW_WIDTH : HPropertiesKeys.PREFERRED_WINDOW_HEIGHT, -1);
+	}
+
+	/**
+	 * @param p
+	 * @return The percentage of volume of sound, in [0, 1].
+	 */
+	public static float getPreferredSoundVolume(/* @Nullable */ HProperties p) {
+		final float default_ = DEFAULT_VOLUME;
+		if (p == null) return default_;
+		final String key = HPropertiesKeys.SOUND_VOLUME;
+		final String prop = p.getProperty(key);
+		if (prop == null) return default_;
+		final int parsed;
+		try {
+			parsed = Integer.valueOf(prop).intValue();
+		} catch (NumberFormatException e) {
+			Global.errLog(Tags.STORAGE, "Cannot parse stored sound volume: " + prop);
+			Global.errLog(Tags.STORAGE, "Expecting an integer in [0, 10]");
+			return default_;
+		}
+		if (0 <= parsed && parsed <= 10) {
+			return parsed / 10f;
+		} else {
+			Global.errLog(Tags.STORAGE, "Invalid stored sound volume: " + prop);
+			Global.errLog(Tags.STORAGE, "Expecting an integer in [0, 10]");
+			return default_;
+		}
 	}
 
 	public static String languageForStorage(Language l) {

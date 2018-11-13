@@ -126,7 +126,7 @@ public class Global {
 		if (logger == null) {
 			(err ? System.err : System.out).println(tag + ":" + message);
 		} else
-			logger.log("dm " + tag, message, err);
+			logger.log("hgames " + tag, message, err);
 	}
 
 	public static void log(String tag, String message, Throwable t) {

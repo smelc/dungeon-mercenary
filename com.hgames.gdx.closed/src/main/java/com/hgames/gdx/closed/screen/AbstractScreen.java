@@ -68,6 +68,8 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	private final IPlatformDependent<I> ipd;
 	private /*@Nullable*/ PixelsBackend pixelsBackend;
 
+	public float soundVolume;
+
 	public AbstractScreen(ScreenInput<I, T> si) {
 		super(si.toSquidScreenInput());
 		this.ipd = si.ipd;
@@ -78,9 +80,11 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.markup = markup_;
 		this.assetManager = si.assetManager;
 		this.hcc = si.colorCenter;
-		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(ipd.getProperties()),
+		final HProperties props = ipd.getProperties();
+		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(props),
 				ipd.getTitle().useBriefMessages());
 		this.global = new Global(new HPoolImpl(), ipd.newRNG(ipd.getCommandLineSeed()));
+		this.soundVolume = PlatformDependent.getPreferredSoundVolume(props);
 	}
 
 	public AbstractScreen(ScreenInput<I, T> si, IMessages msgs, Global global) {
@@ -95,6 +99,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.hcc = si.colorCenter;
 		this.msgs = msgs;
 		this.global = global;
+		this.soundVolume = PlatformDependent.getPreferredSoundVolume(ipd.getProperties());
 	}
 
 	public final IMessages buildMessages(Language language, boolean brief) {
@@ -257,7 +262,8 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		if (sound == null) {
 			Global.errLog(Tags.SOUND, "Unknown sound: " + identifier);
 			return -1;
-		} else return sound.play();
+		} else
+			return sound.play(soundVolume);
 	}
 
 	/**
@@ -303,6 +309,37 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 	public final ScreenInput<I, T> toScreenInput() {
 		return new ScreenInput<I, T>(ipb, ipd, keys, assetManager, sizeManager.toScreenSize(), hcc, ipb, records);
+	}
+
+	/** Adjust the volume. @return Whether something changed. */
+	public boolean volume(boolean downOrUp) {
+		if (downOrUp) {
+			if (soundVolume <= 0.0f)
+				/* At minimum already */
+				return false;
+		} else {
+			if (1.0f <= soundVolume)
+				/* At maximum already */
+				return false;
+		}
+
+		final float novelf = soundVolume + (downOrUp ? -0.1f : 0.1f);
+		assert 0.0f < novelf && novelf <= 1.0f;
+		final int novel = (int) Math.floor(novelf);
+		assert (novel / 10f) == novelf; // no precision should be lost
+		assert 0 <= novel && novel <= 10;
+
+		/* Change in runtime */
+		soundVolume = novelf;
+
+		/* Change on disk */
+		final HProperties props = ipd.getProperties();
+		final String stored = String.valueOf(novel);
+		props.setProperty(HPropertiesKeys.SOUND_VOLUME, stored);
+		Global.infoLog(Tags.STORAGE, "Storing sound volume: " + stored);
+		ipd.writePreferences(props);
+
+		return true;
 	}
 
 	/**

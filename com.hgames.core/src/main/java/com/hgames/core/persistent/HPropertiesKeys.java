@@ -72,4 +72,7 @@ public class HPropertiesKeys {
 
 	public final static String SAVE_FILE = "save0";
 
+	/** The preferred volume. Mapped to 0, 1, .., 10 */
+	public final static String SOUND_VOLUME = "SOUND_VOLUME";
+
 }

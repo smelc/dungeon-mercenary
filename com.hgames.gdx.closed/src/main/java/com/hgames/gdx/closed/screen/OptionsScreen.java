@@ -192,6 +192,7 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 			addFontChoice(platform, props, master, bsty, titleRightPad);
 
 		addStatusPanelPositionChoice(platform, props, master, bsty, titleRightPad);
+		addSoundVolumeChoice(platform, props, master, bsty, titleRightPad);
 
 		if (!platform.isBackendAsciiOrPixels())
 			addBloodChoice(platform, props, master, bsty, titleRightPad);
@@ -402,6 +403,42 @@ public final class OptionsScreen<I extends ILevelIdentifier> extends AbstractAct
 		master.add(brackets);
 		master.row();
 	}
+
+	private void addSoundVolumeChoice(final IPlatformHandler platform, HProperties props, Table master,
+			BracketsChoicesStyle sty, float titleRightPad) {
+		/* Add title */
+		addOptionTitleLabel(master, sty.font, msgs.bundle_get("sound_volume"), titleRightPad);
+
+		/* Add chooser */
+		final List<String> choices = Lists.newArrayListWithExpectedSize(2);
+		final float pref = PlatformDependent.getPreferredSoundVolume(props);
+		int defaultChoice = -1;
+		for (int i = 0; i <= 10; i++) {
+			if ((pref * 10) == i) defaultChoice = i;
+			choices.add(i == 0 ? msgs.bundle_get("OFF") : String.valueOf(i * 10) + "%");
+		}
+		if (defaultChoice == -1) { assert false; defaultChoice = choices.size() - 1; }
+		final BracketsChoices brackets = new BracketsChoices(getAssetManager(), sty, choices, defaultChoice) {
+			@Override
+			protected void handleSelection(int idx) {
+				final String key = HPropertiesKeys.SOUND_VOLUME;
+				assert 0 <= idx && idx <= 10;
+				final String value = String.valueOf(idx);
+				/* Don't suppose HProperties is persistent */
+				final HProperties cur = platform.getProperties();
+				cur.setProperty(key, value);
+				Global.infoLog(Tags.STORAGE, "Storing volume: " + (idx == 0 ? "OFF" : String.valueOf(idx * 10) + "%") + " (\"" + value + "\")");
+				/* Update stored value */
+				platform.writePreferences(cur);
+				/* Update runtime value */
+				OptionsScreen.this.soundVolume = (idx / 10f);
+			}
+		};
+		checkables.add(brackets);
+		master.add(brackets);
+		master.row();
+	}
+
 
 	private BracketsChoicesStyle getBracketsStyle() {
 		final HPanelBuilder hpb = getPanelBuilder();
