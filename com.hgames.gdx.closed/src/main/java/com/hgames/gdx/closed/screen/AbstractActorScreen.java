@@ -15,11 +15,13 @@ import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.gdx.closed.AnywhereInputProcessor;
 import com.hgames.gdx.closed.UI;
@@ -41,6 +43,7 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends Color> extends AbstractScreen<I, T> {
 
 	private /* @Nullable */ Actor master;
+	protected /* @Nullable */ TextButton back;
 
 	/** Set to true when the bottom (back by default) button has been pressed */
 	protected boolean backPressed = false;
@@ -67,16 +70,30 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			return;
 		}
 
+		/* Build stage */
+		stage = buildStage();
+		beforeStageFilling();
+
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
 		final int cellSize = getCellSize();
 		final HAssetManager ham = getAssetManager();
 		final boolean debug = false;
+		final float backHeight = getBackButtonHeight();
 
 		/* Build master */
 		master = buildMaster();
 		final float masterAvailableWidth = ssm.screenWidth;
-		final float masterAvailableHeight = (ssm.screenHeight / 8) * 7;
+		float masterAvailableHeight = ssm.screenHeight;
+		/* Remove height of back button that will get added later */
+		masterAvailableHeight -= backHeight;
+		/* Remove height of actors added by beforeStageFilling */
+		{
+			Array<Actor> actors = stage.getActors();
+			for (int i = 0; i < actors.size; i++)
+				masterAvailableHeight -= actors.get(i).getHeight();
+		}
+
 		final float masterPrefWidth;
 		final float masterPrefHeight;
 		if (master instanceof Table) {
@@ -115,19 +132,19 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		master.setDebug(debug);
 
 		/* Build back button */
-		final float backHeight;
 		final Container<Actor> backContainer;
 		{
-			backHeight = ssm.screenHeight - masterAvailableHeight;
-			assert 0 <= backHeight;
 			final int fontHeight = MathUtils.floor(backHeight / 2);
 			final BitmapFont backFont = getPanelBuilder().getFontSafely(false, fontHeight);
-			final LabelStyle backSty = new LabelStyle(backFont, null);
-			final Actor backLabel = new Label(getBottomButtonText(), backSty);
-			backLabel.addListener(buildBackClickListener());
-			backLabel.setDebug(debug);
-			final Actor backBorderer = UI.createBorderer(ham, backLabel, NinePatchFlavor.TRANS_CENTER);
-			backBorderer.setSize(backLabel.getWidth() + cellSize, backLabel.getHeight() + cellSize);
+			final TextButtonStyle backSty = new TextButtonStyle();
+			backSty.font = backFont;
+			backSty.fontColor = getColorCenter().getWhite();
+			backSty.disabledFontColor = getDisabledColorForGreyBG();
+			back = new TextButton(getBottomButtonText(), backSty);
+			back.addListener(buildBackClickListener());
+			back.setDebug(debug);
+			final Actor backBorderer = UI.createBorderer(ham, back, NinePatchFlavor.TRANS_CENTER);
+			backBorderer.setSize(back.getWidth() + cellSize, back.getHeight() + cellSize);
 			backBorderer.setDebug(debug);
 			backContainer = new Container<Actor>(backBorderer);
 			backContainer.setSize(width, backHeight);
@@ -135,8 +152,6 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 			backContainer.setDebug(debug);
 		}
 
-		/* Build stage */
-		stage = buildStage();
 		/* Add actors to stage */
 		stage.addActor(scroller == null ? master : scroller);
 		stage.addActor(backContainer);
@@ -181,9 +196,8 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 		/* Nothing done */
 	}
 
-	protected void afterStageCreation() {
-		/* Nothing done */
-	}
+	protected void afterStageCreation() { /* Nothing done */ }
+	protected void beforeStageFilling() { /* Nothing done */ }
 
 	protected abstract Actor buildMaster();
 
@@ -199,6 +213,15 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	 */
 	protected String getBottomButtonText() {
 		return msgs.back(true);
+	}
+
+	protected float getBackButtonHeight() {
+		final ScreenSizeManager ssm = getScreenSizeManager();
+		return ssm.screenHeight / 8;
+	}
+
+	protected Color getDisabledColorForGreyBG() {
+		return getColorCenter().get(115, 115, 115);
 	}
 
 	/**
@@ -281,6 +304,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	}
 
 	private void handleBack() {
+		if (back.isDisabled()) return;
 		backPressed = true;
 		dispose();
 	}

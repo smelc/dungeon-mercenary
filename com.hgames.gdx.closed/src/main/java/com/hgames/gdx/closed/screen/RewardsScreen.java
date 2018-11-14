@@ -6,9 +6,11 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
+import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
@@ -38,8 +40,16 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	protected final IRNG stable;
 	protected final Save<I, Color> save;
 
+	private Label premainings;
+
+	private CounterInc attackCounter;
+	private CounterInc evasionCounter;
+
 	private short attackStat;
 	private short evasionStat;
+
+	/** Remaining points to spend */
+	private short points;
 
 	public RewardsScreen(ScreenInput<I, Color> si, Save<I, Color> save, IAnimate animate, IRNG stable) {
 		super(si);
@@ -50,9 +60,32 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	}
 
 	@Override
+	protected void afterStageCreation() {
+		updateBackDisability();
+		updateRemainingPoints();
+	}
+
+	@Override
+	protected void beforeStageFilling() {
+		final LabelStyle style = new LabelStyle(getTextFont(),
+											    getColorCenter().getWhite());
+		premainings = new Label(getRemainingsLabel(), style);
+		final Container<Actor> container = new Container<Actor>(premainings);
+		container.setBackground(getBackground());
+		final ScreenSizeManager ssm = getScreenSizeManager();
+		container.setSize(ssm.screenWidth, premainings.getHeight());
+		container.setPosition(ssm.screenWidth / 2,
+								ssm.screenHeight - (premainings.getHeight() / 2),
+								Align.center);
+		stage.addActor(container);
+	}
+
+	@Override
 	protected Actor buildMaster() {
 		final Table root = new Table();
 		int nbRewards = getNbRewards();
+
+		points = (short) (nbRewards * 2);
 
 		final ScreenSizeManager ssm = getScreenSizeManager();
 		final float width = ssm.screenWidth;
@@ -192,14 +225,19 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final int colspan = addStatChanges(stats, false);
 
 		final String text = msgs.bundle_get("Reward") + " #1: " + msgs.bundle_get("stat_enhance");
-		final Label title = UI.newLabel(getTextFont(), text, getTitleColor());
+		final Label title = UI.newLabel(getTitleFont(), text, getTitleColor());
 		stats.add(title).align(Align.center).colspan(colspan)
 			 .padTop(getBigVerticalPadding());
 	}
 
 	private int addStatChanges(Table stats, final boolean attackOrEvasion) {
 		final BitmapFont font = getTextFont();
-		final String text = msgs.bundle_get(attackOrEvasion ? "Attack" : "Evasion");
+		String text = msgs.bundle_get(attackOrEvasion ? "Attack" : "Evasion");
+		text += " ";
+		String doc = "(" + msgs.bundle_get("stat_" + (attackOrEvasion ? "attack" : "evasion") + "_doc") + ")";
+		text +=   markup.getMarkup(getDisabledColorForGreyBG())
+				+ doc
+				+ markup.closeMarkup();
 		int colspan = 0;
 		stats.add(UI.newLabel(font, text)).align(Align.left);
 		colspan++;
@@ -222,16 +260,24 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 				label.setText(String.valueOf(novel));
 				assert base <= novel;
 				/* Update runtime */
+				if (plusOrMinus) { assert points > 0; points--; }
+				else 			   points++;
 				if (attackOrEvasion) attackStat = novel;
 				else				 evasionStat = novel;
 				/* Update disabledness */
 				sty.fontColor = base == novel ? hcc.getWhite() : hcc.getMessagesRedish();
-				minus.setDisabled(base == novel);
+				updatePlusNBackDisabilities();
+				setDisabled(minus, base == novel);
+				/* Update label */
+				updateRemainingPoints();
 			}
+
 		};
+		if (attackOrEvasion) attackCounter = chooser;
+		else			     evasionCounter = chooser;
 		chooser.minus.setDisabled(true);
-		// chooser.setDisabledFontColor(hcc.getBlack());
-		stats.add(chooser);
+		chooser.setDisabledFontColor(getDisabledColorForGreyBG());
+		stats.add(chooser).padLeft(font.getSpaceWidth() * 3);
 		colspan++;
 		stats.row();
 
@@ -239,7 +285,41 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	}
 
 	private float getBigVerticalPadding() {
-		return getTitleFont().getLineHeight();
+		return getTitleFont().getLineHeight() / 2;
+	}
+
+	private String getRemainingsLabel() {
+		final StringBuilder result = new StringBuilder();
+		result.append(msgs.bundle_get("reward_points_to_spend"));
+		result.append(": ");
+		final HColorCenter<Color> hcc = getColorCenter();
+		result.append(markup.getMarkup(points == 0 ? hcc.getMessagesRedish()
+									    		   : hcc.get(0, 255, 0)));
+		result.append(String.valueOf(points));
+		result.append(markup.closeMarkup());
+		return result.toString();
+	}
+
+	private void setDisabled(TextButton button, boolean val) {
+		button.setDisabled(val);
+		if (!val)
+			// Required for font color to update
+			button.getStyle().fontColor = getColorCenter().getWhite();
+	}
+
+	private void updateBackDisability() {
+		setDisabled(back, points != 0);
+	}
+
+	private void updatePlusNBackDisabilities() {
+		final boolean noPoints = points == 0;
+		setDisabled(attackCounter.plus, noPoints);
+		setDisabled(evasionCounter.plus, noPoints);
+		updateBackDisability();
+	}
+
+	private void updateRemainingPoints() {
+		premainings.setText(getRemainingsLabel());
 	}
 
 	// Should match WorldMapScreen::isValidSave
