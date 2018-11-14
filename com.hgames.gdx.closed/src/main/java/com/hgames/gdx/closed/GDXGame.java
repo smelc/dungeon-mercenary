@@ -149,6 +149,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	private final InputService inputService;
 
 	private KeysInterpretation keysInterpretation;
+	private boolean drawMarginsWithinStage = true;
 
 	public GDXGame(GameScreen<I> gameScreen, GameInput<I, Color> gi, /* @Nullable */Save<I, Color> save)
 			throws UnbuildableLevel {
@@ -608,6 +609,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final Color color = (winOrLose.isWin() ? colorCenter.getWhite() : colorCenter.getBlack()).cpy();
 		/* Make transparent, fadeout will make it opaque */
 		color.a = 0f;
+
+		drawMarginsWithinStage = false; /* Because will be put atop fadeout */
 
 		fade(color, new MustRunnable() {
 			@Override
@@ -1216,12 +1219,12 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		return getPanelBuilder().buildByCells(panelWidth, panelHeight, cw, ch, tcf);
 	}
 
-	private void drawMargins(Batch batch, boolean drawMarginsWithinStage) {
+	private void drawMargins(Batch batch, boolean drawMarginsWithinStage_) {
 		final Color color = Global.DEBUG ? colorCenter.getStageMarginColor() : colorCenter.getBlack();
 		final Texture texture = gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
 		if (0 < sizeManager.botMargin)
 			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
-		if (drawMarginsWithinStage)
+		if (drawMarginsWithinStage_)
 			drawMarginsWithinStage(batch);
 		if (0 < sizeManager.topMargin)
 			GDXUtils.drawRectangle(batch, texture, color, 0,
@@ -1236,6 +1239,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	private void drawMarginsWithinStage(Batch batch) {
+		if (!drawMarginsWithinStage) return;
 		final Texture texture = gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
 		final Color color = colorCenter.getStageMarginColor();
 		if (0 < sizeManager.statusPanelMapMarginHeight)

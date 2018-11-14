@@ -12,6 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
@@ -28,6 +29,7 @@ import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.widget.CounterInc;
 import com.hgames.lib.Exceptions;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
@@ -122,10 +124,13 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 	@Override
 	protected AbstractScreen<I, Color> getNext0() {
+		commitChanges();
+
 		final HTitle<I> title = getTitle();
 		assert title.useWorldMap();
 		alterStateForWorldMapScreen(animate, save);
 		final ScreenInput<I, Color> si = toScreenInput();
+
 		return new WorldMapScreen<I>(si, this.save, this.save.wsave);
 	}
 
@@ -282,6 +287,17 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		stats.row();
 
 		return colspan;
+	}
+
+	private void commitChanges() {
+		if (attackStat != animate.getAttack()) {
+			Global.infoLog(Tags.GAME, "Setting attack: " + attackStat + " (was " + animate.getAttack() + ")");
+			animate.setAttack(attackStat);
+		}
+		if (evasionStat != animate.getEvasion()) {
+			Global.infoLog(Tags.GAME, "Setting evasion: " + evasionStat + " (was " + animate.getEvasion() + ")");
+			animate.setEvasion(evasionStat);
+		}
 	}
 
 	private float getBigVerticalPadding() {
