@@ -29,6 +29,7 @@ import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.widget.CounterInc;
 import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -53,12 +54,21 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	/** Remaining points to spend */
 	private short points;
 
+	private final List<StandaloneTileActor> skillsActors;
+	private final List<Label> skillsLabels;
+
+	/** The costs of picking up a skill */
+	private static final short SKILL_COST = 2;
+
 	public RewardsScreen(ScreenInput<I, Color> si, Save<I, Color> save, IAnimate animate, IRNG stable) {
 		super(si);
 		assert save.wsave != null;
 		this.save = save;
 		this.animate = animate;
 		this.stable = stable;
+
+		this.skillsActors = Lists.newArrayList();
+		this.skillsLabels = Lists.newArrayList();
 	}
 
 	@Override
@@ -189,6 +199,8 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		final HTitle<I> title = getTitle();
 
+		final Color skillColor = getSkillActorColor(true, false);
+
 		final Table skills = new Table();
 		for (int cur = maxLineSize - 1; 0 <= cur; cur--) {
 			for (int i = 0; i < nbSkillLines; i++) {
@@ -199,8 +211,10 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 					skills.add();
 				} else {
 					final StandaloneTileActor actor = new StandaloneTileActor(title, backend, skill.toTile());
+					actor.setColor(skillColor);
 					actor.setSize(skillWidth, skillHeight);
 					skills.add(actor).prefWidth(skillWidth).prefHeight(skillHeight);
+					skillsActors.add(actor);
 				}
 			}
 			skills.row();
@@ -216,8 +230,10 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		{
 			final String text = msgs.bundle_get("Reward") + " #" + String.valueOf(idx) +
 								": " + msgs.bundle_get("reward_pick_a_skill");
-			final Label label = UI.newLabel(titleFont, markup, text, getTitleColor());
+			final Label label = UI.newLabel(titleFont, text);
+			label.setColor(getSkillActorColor(false, false));
 			root.add(label).colspan(nbSkillLines).padTop(padding);
+			skillsLabels.add(label);
 		}
 	}
 
@@ -316,6 +332,15 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		return result.toString();
 	}
 
+	private Color getSkillActorColor(boolean imageOrLabel, boolean disabled) {
+		if (disabled)
+			return getDisabledColorForGreyBG();
+		else {
+			final HColorCenter<Color> hcc = getColorCenter();
+			return imageOrLabel ? hcc.getWhite() : getTitleColor();
+		}
+	}
+
 	private void setDisabled(TextButton button, boolean val) {
 		button.setDisabled(val);
 		if (!val)
@@ -336,6 +361,15 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 	private void updateRemainingPoints() {
 		premainings.setText(getRemainingsLabel());
+
+		final boolean noSkill = points < SKILL_COST;
+		Color color = getSkillActorColor(true, noSkill);
+		for (StandaloneTileActor actor : skillsActors)
+			actor.setColor(color);
+
+		color = getSkillActorColor(false, noSkill);
+		for (Label actor : skillsLabels)
+			actor.setColor(color);
 	}
 
 	// Should match WorldMapScreen::isValidSave
