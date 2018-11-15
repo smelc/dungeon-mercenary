@@ -5,15 +5,18 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
@@ -25,6 +28,7 @@ import com.hgames.core.title.HTitle;
 import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.closed.UI;
+import com.hgames.gdx.closed.backend.pixels.IPixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.widget.CounterInc;
@@ -54,7 +58,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 	/** Remaining points to spend */
 	private short points;
 
-	private final List<StandaloneTileActor> skillsActors;
+	private final List<SkillActor> skillsActors;
 	private final List<Label> skillsLabels;
 
 	/** The costs of picking up a skill */
@@ -210,11 +214,41 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 					/* Line doesn't extend that far, add placeholder */
 					skills.add();
 				} else {
-					final StandaloneTileActor actor = new StandaloneTileActor(title, backend, skill.toTile());
+					final SkillActor actor = new SkillActor(title, backend, skill.toTile(), skill);
 					actor.setColor(skillColor);
 					actor.setSize(skillWidth, skillHeight);
 					skills.add(actor).prefWidth(skillWidth).prefHeight(skillHeight);
 					skillsActors.add(actor);
+					actor.addListener(new ClickListener() {
+						@Override
+						public void clicked(InputEvent event, float x, float y) {
+							if (!actor.selected) {
+								if (actor.otherSelectedInTable) {
+									// Changing skill in this table
+									points += SKILL_COST; // will get reduced right away
+									actor.otherSelectedInTable = false;
+								} else {
+									if (points < SKILL_COST) return; // Not toggling, no points left
+								}
+							}
+							actor.selected = !actor.selected;
+							final boolean selected = actor.selected;
+							if (selected) { points -= SKILL_COST; }
+							else { points += SKILL_COST; }
+							for (SkillActor other : skillsActors) {
+								if (other == actor) continue;
+								if (selected) {
+									other.selected = false;
+									other.otherSelectedInTable = true;
+								} else {
+									other.otherSelectedInTable = false;
+								}
+							}
+							updatePlusNBackDisabilities();
+							updateRemainingPoints();
+							updateSkillsActorsSelectdness();
+						}
+					});
 				}
 			}
 			skills.row();
@@ -236,7 +270,6 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 			skillsLabels.add(label);
 		}
 	}
-
 
 	private void addStatChanges(Table stats) {
 		attackStat = animate.getAttack();
@@ -286,7 +319,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 				if (attackOrEvasion) attackStat = novel;
 				else				 evasionStat = novel;
 				/* Update disabledness */
-				sty.fontColor = base == novel ? hcc.getWhite() : hcc.getMessagesRedish();
+				sty.fontColor = base == novel ? hcc.getWhite() : hcc.get(0, 255, 0);
 				updatePlusNBackDisabilities();
 				setDisabled(minus, base == novel);
 				/* Update label */
@@ -364,12 +397,29 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		final boolean noSkill = points < SKILL_COST;
 		Color color = getSkillActorColor(true, noSkill);
-		for (StandaloneTileActor actor : skillsActors)
+		for (SkillActor actor : skillsActors) {
+			if (actor.otherSelectedInTable || actor.selected)
+				/* Managed in another manner */
+				continue;
 			actor.setColor(color);
+		}
 
 		color = getSkillActorColor(false, noSkill);
 		for (Label actor : skillsLabels)
 			actor.setColor(color);
+	}
+
+	private void updateSkillsActorsSelectdness() {
+		final HColorCenter<Color> hcc = getColorCenter();
+		
+		for (SkillActor actor : skillsActors) {
+			if (actor.selected)
+				actor.setColor(hcc.get(0, 255, 0));
+			else if (actor.otherSelectedInTable || points < SKILL_COST)
+				actor.setColor(getDisabledColorForGreyBG());
+			else
+				actor.setColor(hcc.getWhite());
+		}
 	}
 
 	// Should match WorldMapScreen::isValidSave
@@ -385,5 +435,19 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 			final PlayerState ps = save.pstates.get(animate);
 			if (ps != null) ps.clearKillList();
 		}
+	}
+
+	private static final class SkillActor extends StandaloneTileActor {
+
+		@SuppressWarnings("unused")
+		protected final Skill skill;
+		public boolean selected = false;
+		public boolean otherSelectedInTable = false;
+
+		protected SkillActor(HTitle<?> title, IPixelsBackend pixelsMapBackend, Tile tile, Skill skill) {
+			super(title, pixelsMapBackend, tile);
+			this.skill = skill;
+		}
+		
 	}
 }
