@@ -113,6 +113,8 @@ public class RVEMonstersGenerator extends SkeletalMonstersGenerator<RVELevelIden
 			table.add(MKind.GHOUL, 1);
 			table.add(MKind.RAT, 1);
 			table.add(MKind.SKELETON, 6);
+			table.add(MKind.SKELETON_ARCHER, 3);
+			table.add(MKind.SKELETON_SOLDIER, 1);
 
 			final IMonstersGenerator<MKind, IAnimate> base =
 					MonstersGenerator.create(null, MGGBuilder.or(table));

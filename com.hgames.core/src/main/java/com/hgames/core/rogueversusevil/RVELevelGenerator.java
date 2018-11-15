@@ -1,7 +1,9 @@
 package com.hgames.core.rogueversusevil;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.core.Global;
 import com.hgames.core.color.GreyCastleGridColors;
@@ -14,12 +16,14 @@ import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.ForgeKind;
 import com.hgames.core.item.IItemGenerator;
 import com.hgames.core.item.Item;
+import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
@@ -33,6 +37,10 @@ import squidpony.squidmath.IRNG;
  */
 public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelIdentifier, T> {
 
+	/** Levels where a life potion was dropped so far. We aim for one per dungeon (not one per level). */
+	private final Set<RVEDungeonKind> lifeDrops;
+	/** Drops besides the auto health and life */
+
 	private final IQuestGenerator<RVELevelIdentifier> quests;
 	private final IItemGenerator<RVELevelIdentifier> items;
 
@@ -42,17 +50,90 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 		super(title);
 		this.quests = new RVEQuestGenerator(title, stable);
 		this.items = new RVEItemGenerator(title.getFoundry());
+		this.lifeDrops = EnumSet.noneOf(RVEDungeonKind.class);
 	}
 
 	@Override public EnumMultiset<AltarKind> getAltars(IRNG stable) { return null; }
 
-	@Override public List<Item> getDrops(IRNG stable, RVELevelIdentifier depth) {
+	@Override
+	public List<Item> getDrops(IRNG stable, RVELevelIdentifier depth) {
 		final List<Item> result = Lists.newArrayList();
-		result.add(Potion.HEALTH);
-		final int bound = 1 + stable.nextInt(2);
+		final RVEDungeonKind dungeonKind = depth.toDungeonKind();
+		if (dungeonKind == RVEDungeonKind.UNDEAD_HARD && depth.depthInDungeon() % 4 != 0)
+			/* These levels are very small, do drops only every 4 levels */
+			return result;
+		if (!lifeDrops.contains(dungeonKind)) {
+			/* No life pot in this dungeon yet */
+			if (stable.nextBoolean()) {
+				result.add(Potion.LIFE);
+				lifeDrops.add(dungeonKind);
+			}
+			if (!lifeDrops.contains(dungeonKind) && depth.getMoreDifficult() == depth) {
+				/* Last chance */
+				if (stable.roll(4, 5)) {
+					result.add(Potion.LIFE);
+					lifeDrops.add(dungeonKind);
+				}
+			}
+		} else {
+			/*
+			 * A life pot dropped in this dungeon already. If you're very lucky you can get
+			 * another one (3/100).
+			 */
+			if (stable.roll(0, 33)) result.add(Potion.LIFE);
+		}
+		result.add(Potion.HEALTH); // A health potion in each level
+		final int bound = 1 + stable.nextInt(3);
 		final IItemGenerator<RVELevelIdentifier> gen = getItemGenerator(depth);
-		for (int i = 0; i < bound; i++)
-			result.add(gen.getRandom(stable, depth));
+
+		final EnumMultiset<ItemKind> drops = EnumMultiset.noneOf(ItemKind.class);
+
+		final EnumSet<ItemKind> core = EnumSet.of(ItemKind.ARMOR, ItemKind.SHIELD, ItemKind.WEAPON);
+		final EnumSet<ItemKind> extra = EnumSet.allOf(ItemKind.class);
+		{
+			extra.removeAll(core);
+			extra.remove(ItemKind.MISC);
+			extra.remove(ItemKind.RUNIC);
+		}
+
+		boolean coreHere = false;
+		boolean extraHere = false;
+		for (int i = 0; i < bound; i++) {
+			final Item item = gen.getRandom(stable, depth);
+			final ItemKind kind = item.getItemKind();
+			coreHere |= core.contains(kind);
+			extraHere |= extra.contains(kind);
+			result.add(item);
+			drops.add(item.getItemKind());
+		}
+
+		if (!coreHere) {
+			/* Add one */
+			final ItemKind chosen = stable.getRandomElement(core.toArray(new ItemKind[core.size()]));
+			result.add(gen.getOne(stable, chosen, depth));
+			drops.add(chosen);
+		}
+
+		if (!extraHere) {
+			/* Add one */
+			final ItemKind chosen = stable.getRandomElement(extra.toArray(new ItemKind[extra.size()]));
+			result.add(gen.getOne(stable, chosen, depth));
+			drops.add(chosen);
+		}
+
+		if (!drops.contains(ItemKind.WEAPON)) {
+			/* At least one offensive item per level */
+			result.add(gen.getOne(stable, ItemKind.WEAPON, depth));
+			drops.add(ItemKind.WEAPON);
+		}
+
+		if (!(drops.contains(ItemKind.ARMOR) || drops.contains(ItemKind.SHIELD))) {
+			/* At least one defensive item per level */
+			final ItemKind chosen = stable.nextBoolean() ? ItemKind.ARMOR : ItemKind.SHIELD;
+			result.add(gen.getOne(stable, chosen, depth));
+			drops.add(chosen);
+		}
+
 		return result;
 	}
 

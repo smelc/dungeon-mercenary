@@ -54,6 +54,7 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		return Collections.emptyList();
 	}
 
+	@Deprecated
 	public List<List<Item>> getItemsForRewardsScreen(IRNG stable, RVEDungeonKind dungeon, int nbLists) {
 		final List<List<Item>> result = Lists.newArrayListWithExpectedSize(nbLists);
 		{
@@ -114,7 +115,6 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		int result = 0;
 		switch (dungeon) {
 		case EVIL:
-			assert false;
 			result = 4 + (stable.nextBoolean() ? 1 : 0);
 			break;
 		case GOBLINS:

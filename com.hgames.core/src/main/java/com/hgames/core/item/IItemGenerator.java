@@ -62,6 +62,8 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 
 	public List<Item> getBookshelfInGoblinThroneRoom(IRNG stable, I depth, int nb);
 
+	public /* @Nullable */ Item getOne(IRNG stable, ItemKind kind, I depth);
+
 	public void reinit(HTitle<I> title);
 
 	/**
@@ -103,6 +105,32 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 
 		protected Skeleton(Foundry foundry) {
 			this.foundry = foundry;
+		}
+
+		@Override
+		public /* @Nullable */ Item getOne(IRNG stable, ItemKind kind, I depth) {
+			switch (kind) {
+			case ARMOR:
+				return getArmor(stable, depth);
+			case BOMB:
+				return Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
+			case MISC:
+				assert false;
+				return null;
+			case POTION:
+				return getPotion(stable, depth);
+			case RING:
+				return getRing(stable, depth);
+			case RUNIC:
+				return getSingleRunic(stable);
+			case SHIELD:
+				return getShield(stable, depth);
+			case SPELL:
+				return getSpell(stable, depth);
+			case WEAPON:
+				return getWeapon(stable, depth);
+			}
+			throw Utils.newUnmatchedISE(kind);
 		}
 
 		@Override
@@ -179,31 +207,6 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 		}
 
 		protected abstract ItemKind getNextItemKind(IRNG stable, I depth);
-
-		protected /* @Nullable */ Item getOne(IRNG stable, ItemKind kind, I depth) {
-			switch (kind) {
-			case ARMOR:
-				return getArmor(stable, depth);
-			case BOMB:
-				return Bomb.Impl.unplantedBomb(stable.getRandomElement(BombKind.values()));
-			case MISC:
-				assert false;
-				return null;
-			case POTION:
-				return getPotion(stable, depth);
-			case RING:
-				return getRing(stable, depth);
-			case RUNIC:
-				return getSingleRunic(stable);
-			case SHIELD:
-				return getShield(stable, depth);
-			case SPELL:
-				return getSpell(stable, depth);
-			case WEAPON:
-				return getWeapon(stable, depth);
-			}
-			throw Utils.newUnmatchedISE(kind);
-		}
 
 		protected Weapon getWeapon(IRNG stable, I depth) {
 			final int roll = stable.nextInt(101);

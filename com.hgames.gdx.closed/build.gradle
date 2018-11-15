@@ -1,8 +1,10 @@
 dependencies {
-	compile "com.badlogicgames.gdx:gdx:$gdxVersion"
-	compile project(":com.hgames.gdx.gamejolt")
-	compile project(":com.hgames.gdx")
-	compile project(":com.hgames.core")
+    compile "com.badlogicgames.gdx:gdx:$gdxVersion"
+    compile project(":com.hgames.gdx.gamejolt")
+    compile project(":com.hgames.gdx")
+    compile project(":com.hgames.core")
+
+    testCompile 'junit:junit:4.12'
 }
 
 sourceSets {
