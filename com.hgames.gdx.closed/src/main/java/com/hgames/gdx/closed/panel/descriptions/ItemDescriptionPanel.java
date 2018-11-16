@@ -41,6 +41,8 @@ import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.menus.GameMenusManager;
+import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.text.IColoredStrings;
 
@@ -373,16 +375,37 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			final int align = Align.left;
 
 			{
+				final List<Pair<Short, String>> buf = Lists.newArrayList();
 				/* Critical, right after damage */
-				final int critical = Animates.critical(wielder, item, true);
+				final short critical = Animates.critical(wielder, item, buf, msgs);
 				if (0 <= critical && critical < 20) {
 					final Color green = hcc.get(getLevelColor(1, true));
 					final String min = IColoredStrings.typeset(String.valueOf(critical), markup, green);
 					final String twenty = String.valueOf(20);
 					final String max = IColoredStrings.typeset(twenty, markup, green);
-					final String text = msgs.bundle_format("weapon_critical_desc", min, max, twenty);
+					final StringBuilder text = new StringBuilder();
+					text.append(msgs.bundle_format("weapon_critical_desc", min, max, twenty));
+					final int bsz = buf.size();
+					if (1 < bsz) {
+						text.append(markup.getMarkup(Descriptions.getPropertyColor(hcc)));
+						text.append(" (");
+						text.append(String.valueOf(critical));
+						text.append("=");
+						for (int i = 0; i < bsz; i++) {
+							final Pair<Short, String> pair = buf.get(i);
+							if (0 < i) text.append("-");
+							text.append(String.valueOf(pair.fst));
+						}
+						// for (int i = 0; i < bsz; i++) {
+						// final Pair<Short, String> pair = buf.get(i);
+						// text.append(i == 0 ? ": " : "-");
+						// text.append(pair.snd);
+						// }
+						text.append(")");
+						text.append(markup.closeMarkup());
+					}
 					table.row();
-					table.add(Descriptions.newLabel(sty, text)).colspan(colspan).align(align);
+					table.add(Descriptions.newLabel(sty, text.toString())).colspan(colspan).align(align);
 				}
 			}
 
@@ -452,7 +475,11 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				final Ring ring = rings.get(i);
 				if (ring == null) { assert false; continue; }
 				final int level = ring.getVanillaLevel();
-				final IColoredString<Color> bonus = getLevelString(hcc, true, level, true);
+				assert 0 < level;
+				final IColoredString<Color> bonus = IColoredString.Impl.create();
+				final Color green = hcc.get(getLevelColor(level, true));
+				bonus.append("-", green);
+				bonus.append(String.valueOf(level), green);
 				final String text = msgs.bundle_get("ring_" + ringKind.name()) + 
 						 			": " +
 								    msgs.bundle_format("ring_" + ring.getRingKind().name() + "_contributes",

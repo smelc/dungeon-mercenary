@@ -16,6 +16,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
@@ -26,6 +27,7 @@ import com.hgames.core.monster.AI;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.mutprimitive.MutableInt;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.lib.color.ImmutableIColor;
 import com.hgames.rhogue.Tags;
@@ -116,14 +118,28 @@ public class Animates {
 		return true;
 	}
 
-	public static int critical(/*@Nullable*/ IAnimate animate, /*@Nullable*/ Weapon w, boolean presentation) {
-		if (w == null || animate == null) return presentation ? 21 : -1; /* No critical */
+	public static short critical(/*@Nullable*/ IAnimate animate, /*@Nullable*/ Weapon w,
+			/*@Nullable*/ List<Pair<Short, String>> buf, /*@Nullable*/ IMessages msgs) {
+		assert buf == null == (msgs == null);
+		short base = 20;
+		if (buf != null)
+			buf.add(Pair.of(Short.valueOf(base), msgs.bundle_get("stat_base")));
+		if (w == null || animate == null) return base;
 		final IInventory inventory = animate.getInventory();
 		final int mod = inventory == null ? 0 : inventory.getSumOfWornRings(RingKind.DEXTERITY);
-		assert 0 <= mod;
-		final int result = presentation ? Math.max(0, 20 - mod) : 0 + mod;
-		assert 0 <= result;
-		return result;
+		if (0 < mod && buf != null) {
+			final List<Ring> worn = inventory.getWornRings(RingKind.DEXTERITY);
+			final int nbw = worn.size();
+			assert 0 < nbw;
+			for (int i = 0; i < nbw; i++) {
+				final Ring ring = worn.get(i);
+				String text = msgs.bundle_get("ring_" + RingKind.DEXTERITY.name());
+				if (1 < nbw)
+					text += " #" + String.valueOf(i + 1);
+				buf.add(Pair.of(Short.valueOf((short) ring.getVanillaLevel()), text));
+			}
+		}
+		return (short) (base - mod);
 	}
 
 	/**

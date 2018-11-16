@@ -193,7 +193,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			hits = true;
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
-			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null);
+			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null, null);
 			final short evasion = getEvasion(attacked, rangedAttack, true, null, null); // Can be negative
 			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null, null); // Can be negative
 			assert noShieldEvasion <= evasion;
@@ -347,8 +347,13 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 
 		final IMessages msgs = game.getMessages();
 
-		final boolean critical = useCritics &&
-				game.getStableRNG().roll(Animates.critical(attacker, w, false), 20);
+		boolean critical = false;
+		if (useCritics && w != null && attacker != null) {
+			final short crit = Animates.critical(attacker, w, null, null);
+			assert 0 <= crit && crit <= 20;
+			final int roll = game.getStableRNG().nextInt(20 + 1);
+			critical |= roll >= crit;
+		}
 		final int damageToDeal = getWeaponDamage(w) * (
 				critical ? (2 + (w == null ? 0 : w.getWeaponKind().critical()))
 				         : 1);
@@ -639,10 +644,11 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 * @return
 	 */
 	public static short getAttack(IAnimate attacker, /* @Nullable */ IAnimate attacked, Weapon weapon,
-			boolean rangedAttack, List<Short> buf) {
-		short result = attacker.getAttack();
+			boolean rangedAttack, /*@Nullable*/ List<Pair<Short, String>> buf, /*@Nullable*/ IMessages msgs) {
+		assert buf == null == (msgs == null);
+		short result = attacker.getAttack(); 
 		if (buf != null && 0 != result)
-			buf.add(Short.valueOf(result));
+			buf.add(Pair.of(Short.valueOf(result), msgs.bundle_get("stat_base")));
 		if (!rangedAttack && weapon != null && attacked != null) {
 			final RunicKind weakness = attacked.getRace().getWeakness();
 			if (weakness != null) {
@@ -653,8 +659,10 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 					assert 0 <= level;
 					if (0 < level) {
 						final short mod = (short) getSlayingAttackOrDamageIncrease(level);
-						if (buf != null)
-							buf.add(Short.valueOf(mod));
+						if (buf != null) {
+							final String text = msgs.bundle_get("runic_" + weakness.name());
+							buf.add(Pair.of(Short.valueOf(mod), text));
+						}
 						result += mod;
 					}
 				}

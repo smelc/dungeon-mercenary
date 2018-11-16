@@ -30,6 +30,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.ItemTableContributor;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTableContributor;
+import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.Colors;
 
@@ -101,10 +102,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				newLabel(sty, parenthesize(you))));
 		root.row();
 
-		{
-			final List<Pair<Short, String>> buf = new ArrayList<Pair<Short, String>>();
-			addEvasions(root, ranged, buf);
-		}
+		final List<Pair<Short, String>> buf = new ArrayList<Pair<Short, String>>();
+		addEvasions(root, ranged, buf);
 
 		final IInventory pinventory = player.getInventory();
 		final boolean twoWeapons = hasTwoWeapons(player) || hasTwoWeapons(other);
@@ -112,7 +111,6 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final ItemTableContributor icontributor = new ItemTableContributor(
 				game, markup, sty, root, colspan);
 
-		final List<Short> buf = new ArrayList<Short>(); // Share with 'buf' above when type changes
 		final String attackLabelBase = ranged ? msgs.AttackRanged() : msgs.attack(true);
 		{
 			/* First attack */
@@ -259,7 +257,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 
 	/** @return Whether there's such a weapon in {@code attacker } */
 	private boolean addAttack(Table root, IAnimate attacker, boolean ranged, /* @Nullable */ IAnimate defender,
-			boolean fstOrSecondWeapon, List<Short> buf) {
+			boolean fstOrSecondWeapon, List<Pair<Short, String>> buf) {
 		assert attacker != null;
 		final /* @Nullable */ Weapon weapon = getWeapon(attacker, fstOrSecondWeapon);
 		if (weapon == null) {
@@ -267,8 +265,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			return false;
 		} else {
 			assert buf.isEmpty();
-			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf);
-			final /* @Nullable */ String sum = getSum(buf);
+			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf, game.getMessages());
+			final /* @Nullable */ String sum = getSum(game.gameScreen, buf);
 			buf.clear();
 			root.add(newLabel(sty, sum == null ? String.valueOf(0) : sum));
 			return true;
@@ -342,7 +340,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			return;
 		assert buf.isEmpty();
 		getEvasion(animate, ranged, true, buf, game.getMessages());
-		final /* @Nullable */ String sum = getSum2(buf);
+		final /* @Nullable */ String sum = getSum(game.gameScreen, buf);
 		buf.clear();
 		if (sum == null)
 			root.add();
@@ -350,31 +348,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			root.add(newLabel(sty, sum));
 	}
 
-	private /* @Nullable */ String getSum(List<Short> buf) {
-		final int sz = buf.size();
-		switch (sz) {
-		case 0:
-			return String.valueOf(0);
-		case 1:
-			return String.valueOf(buf.get(0));
-		default:
-			final StringBuilder builder = new StringBuilder();
-			int sum = 0;
-			for (int i = 0; i < sz; i++) {
-				final Short mod = buf.get(i);
-				assert mod.intValue() != 0;
-				if (0 < i)
-					builder.append("+");
-				builder.append(mod.toString());
-				sum += mod.intValue();
-			}
-			builder.append("=");
-			builder.append(String.valueOf(sum));
-			return builder.toString();
-		}
-	}
-
-	private /* @Nullable */ String getSum2(List<? extends Pair<Short, String>> buf) {
+	static /* @Nullable */ String getSum(GameScreen<?> screen, List<? extends Pair<Short, String>> buf) {
 		final int sz = buf.size();
 		switch (sz) {
 		case 0:
@@ -395,7 +369,9 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			builder.append("=");
 			builder.append(String.valueOf(sum));
 
-			builder.append(markup.getMarkup(game.getColorCenter().get(150, 150, 150)));
+			final IMarkup<Color> markup = screen.getMarkup();
+
+			builder.append(markup.getMarkup(Descriptions.getPropertyColor(screen.getColorCenter())));
 			builder.append(" (");
 			// Add explanation
 			for (int i = 0; i < sz; i++) {
