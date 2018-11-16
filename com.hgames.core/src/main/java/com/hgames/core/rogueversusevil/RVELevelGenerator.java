@@ -134,6 +134,16 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			drops.add(chosen);
 		}
 
+		if (Global.DEBUG) {
+			if (result.isEmpty())
+				Global.infoLog(Tags.GENERATION, "No drops at " + depth);
+			else {
+				Global.infoLog(Tags.GENERATION, result.size() + " drops at " + depth + ":");
+				for (Item drop : result)
+					Global.infoLog(Tags.GENERATION, "  " + drop);
+			}
+		}
+
 		return result;
 	}
 

@@ -106,7 +106,7 @@ public final class EndGameScreen<I extends ILevelIdentifier> extends AbstractAct
 			if (kills != null && !kills.isEmpty()) {
 				/* Kill list introduction */
 				text.append(" ");
-				text.append(msgs.heresYourKillList(kills.size() != 1));
+				text.append(msgs.bundle_get("you_killed"));
 			}
 
 			final Label label = new Label(text.presentWithMarkup(markup), new LabelStyle(textFont, null));

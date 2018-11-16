@@ -7,8 +7,10 @@ import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.dungeonmercenary.DMLevelGenerator;
+import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game.GameInput;
 import com.hgames.core.game.Game.UnbuildableLevel;
+import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelGenerator;
@@ -214,10 +216,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 			case RVE:
 				if (loss) {
 					/* Erase level, so that EndGameScreen will go back to world map */
-					final List<IAnimate> players = game.getPlayerService().getPlayers(false);
-					final int nbp = players.size();
-					for (int i = 0; i < nbp; i++)
-						players.get(i).setLevel(null);
+					recordRVELoss();
 				} else {
 					/* Record that dungeon has been vanquished */
 					recordRVEWin(title);
@@ -291,6 +290,29 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	private void prepareGame(final GDXGame<I> g) {
 		final IPlatformDependent<?> ipd = getIPlatformDependent();
 		ipd.getAchievementsAndHighScoresCenter().setHandler(g.getMenusManager());
+	}
+
+	private void recordRVELoss() {
+		final List<IAnimate> players = game.getPlayerService().getPlayers(false);
+		final int nbp = players.size();
+		for (int i = 0; i < nbp; i++)
+			players.get(i).setLevel(null);
+
+		if (wsave == null) {
+			Global.errLog(Tags.STORAGE, "world save should not be null for RVE");
+			return;
+		}
+
+		assert nbp == 1;
+		for (int i = 0; i < nbp; i++) {
+			final IAnimate player = players.get(i);
+			if (wsave.playerInvRestore != null) player.setInventory(wsave.playerInvRestore);
+			if (!wsave.playerStoneHeartPotRestore) {
+				final Attributes attrs = player.getAttributes();
+				if (attrs != null) attrs.removeEffect(EffectKind.STONE_HEART);
+			}
+			if(0 < wsave.playerFullHealthRestore) player.setFullHealth(wsave.playerFullHealthRestore);
+		}
 	}
 
 	private void recordRVEWin(HTitle<?> title) {

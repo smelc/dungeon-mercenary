@@ -54,6 +54,7 @@ public final class GameSolveService<I extends ILevelIdentifier, T> extends Skele
 		final int sz = level.traps.size();
 		for (int i = 0; i < sz; i++) {
 			final Coord trapc = level.traps.get(i);
+			if (!visibleByPlayersFOV(level, trapc)) continue;
 			final double distance = base.distance(trapc);
 			final int proba;
 			if (distance <= 1)

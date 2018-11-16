@@ -258,6 +258,16 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		}
 	}
 
+	@Override
+	/* Doesn't return null, we don't want blank spells */
+	protected SpellKind getSpellKind(IRNG stable, RVELevelIdentifier depth) {
+		while (true) {
+			final SpellKind k = stable.getRandomElement(SpellKind.values());
+			if (k.canBeGenerated())
+				return k;
+		}
+	}
+
 	private List<Item> generateRewards(IRNG stable, RVEDungeonKind dungeon) {
 		final List<Item> result = Lists.newArrayList();
 		final int nbWAS = 1 + (stable.nextInt(10) == 0 ? 1 : 0);

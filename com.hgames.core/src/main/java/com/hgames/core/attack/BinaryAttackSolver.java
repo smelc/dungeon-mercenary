@@ -35,7 +35,7 @@ import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
-import com.hgames.lib.collection.list.Lists;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -194,8 +194,8 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
 			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null);
-			final short evasion = getEvasion(attacked, rangedAttack, true, null); // Can be negative
-			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null); // Can be negative
+			final short evasion = getEvasion(attacked, rangedAttack, true, null, null); // Can be negative
+			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null, null); // Can be negative
 			assert noShieldEvasion <= evasion;
 			final short shieldContrib = (short) (evasion - noShieldEvasion);
 			assert 0 <= shieldContrib;
@@ -671,10 +671,11 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 * @return
 	 */
 	public static short getEvasion(IAnimate animate, boolean againstRangedAttack, boolean considerShield,
-			/* @Nullable */ List<Short> buf) {
+			/* @Nullable */ List<Pair<Short, String>> buf, /* @Nullable */ IMessages msgs) {
+		assert buf == null == (msgs == null);
 		short evasion = animate.getEvasion();
 		if (evasion != 0 && buf != null)
-			buf.add(Short.valueOf(evasion));
+			buf.add(Pair.of(Short.valueOf(evasion), msgs.bundle_get("stat_base")));
 		final IInventory inventory = animate.getInventory();
 		/* Shield always contributes evasion, no matter if attack is ranged or not */
 		final ItemWithRunics secondHand = inventory.getSecondHand();
@@ -684,28 +685,31 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			final short mod = (short) (againstRangedAttack ? shieldKind.getRangedEvasion() : shieldKind.getDefense());
 			evasion += mod;
 			if (buf != null && mod != 0)
-				buf.add(Short.valueOf(mod));
+				buf.add(Pair.of(Short.valueOf(mod), msgs.bundle_get("shield")));
 		}
 		if (!againstRangedAttack) {
 			/* Parry contributes evasion */
 			if (inventory != null) {
 				final Weapon weapon1 = inventory.getFirstWieldedWeapon();
+				final Weapon weapon2 = inventory.getSecondWieldedWeapon();
 				if (weapon1 != null) {
 					final short mod = (short) weapon1.getParry();
 					evasion += mod;
-					if (buf != null && mod != 0)
-						buf.add(Short.valueOf(mod));
+					if (buf != null && mod != 0) {
+						final String text = msgs.bundle_get("weapon") + (weapon2 == null ? "" : " #1");
+						buf.add(Pair.of(Short.valueOf(mod), text));
+					}
 				}
-				final Weapon weapon2 = inventory.getSecondWieldedWeapon();
 				if (weapon2 != null) {
 					final short mod = (short) weapon2.getParry();
 					evasion += mod;
-					if (buf != null && mod != 0)
-						buf.add(Short.valueOf(mod));
+					if (buf != null && mod != 0) {
+						final String text = msgs.bundle_get("weapon") + " #2";
+						buf.add(Pair.of(Short.valueOf(mod), text));
+					}
 				}
 			}
 		}
-		assert buf == null || evasion == Lists.sum(buf);
 		return evasion;
 	}
 

@@ -3,6 +3,7 @@ package com.hgames.core.persistent;
 import java.io.Serializable;
 
 import com.hgames.core.Global;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -23,6 +24,13 @@ public class WorldSave implements Serializable {
 	 * world.
 	 */
 	public int posy;
+
+	/** The inventory of the player when it entered the last dungeon (for restoring if he dies) */
+	public IInventory playerInvRestore;
+	/** The player's full health (because can be changed by life pot) */
+	public short playerFullHealthRestore;
+	/** Whether the player had drank a stone heart pot */
+	public boolean playerStoneHeartPotRestore;
 
 	/** Data that is game specific. An instance of RVEWorldSave for RVE */
 	public Object gameSpecific;

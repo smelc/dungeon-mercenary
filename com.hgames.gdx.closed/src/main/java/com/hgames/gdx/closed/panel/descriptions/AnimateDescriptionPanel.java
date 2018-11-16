@@ -30,6 +30,7 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.ItemTableContributor;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTableContributor;
+import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.Colors;
 
 import squidpony.panel.IColoredString;
@@ -100,8 +101,10 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				newLabel(sty, parenthesize(you))));
 		root.row();
 
-		final List<Short> buf = new ArrayList<Short>();
-		addEvasions(root, ranged, buf);
+		{
+			final List<Pair<Short, String>> buf = new ArrayList<Pair<Short, String>>();
+			addEvasions(root, ranged, buf);
+		}
 
 		final IInventory pinventory = player.getInventory();
 		final boolean twoWeapons = hasTwoWeapons(player) || hasTwoWeapons(other);
@@ -109,6 +112,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final ItemTableContributor icontributor = new ItemTableContributor(
 				game, markup, sty, root, colspan);
 
+		final List<Short> buf = new ArrayList<Short>(); // Share with 'buf' above when type changes
 		final String attackLabelBase = ranged ? msgs.AttackRanged() : msgs.attack(true);
 		{
 			/* First attack */
@@ -271,13 +275,13 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		}
 	}
 
-	private void addEvasion(Table root, boolean ranged, List<Short> buf) {
+	private void addEvasion(Table root, boolean ranged, List<Pair<Short, String>> buf) {
 		if (other != null)
 			addEvasion(root, ranged, other, buf);
 		addEvasion(root, ranged, player, buf);
 	}
 
-	private void addEvasions(Table root, boolean ranged, List<Short> buf) {
+	private void addEvasions(Table root, boolean ranged, List<Pair<Short, String>> buf) {
 		final IMessages msgs = game.getMessages();
 		if (ranged) {
 			root.add(newLabel(sty, msgs.EvasionRanged())).padRight(LABEL_RIGHT_PAD).align(Align.left);
@@ -333,12 +337,12 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		return fstOrSecond ? inventory.getFirstWieldedWeapon() : inventory.getSecondWieldedWeapon();
 	}
 
-	private void addEvasion(Table root, boolean ranged, IAnimate animate, List<Short> buf) {
+	private void addEvasion(Table root, boolean ranged, IAnimate animate, List<Pair<Short, String>> buf) {
 		if (animate == null)
 			return;
 		assert buf.isEmpty();
-		getEvasion(animate, ranged, true, buf);
-		final /* @Nullable */ String sum = getSum(buf);
+		getEvasion(animate, ranged, true, buf, game.getMessages());
+		final /* @Nullable */ String sum = getSum2(buf);
 		buf.clear();
 		if (sum == null)
 			root.add();
@@ -346,7 +350,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			root.add(newLabel(sty, sum));
 	}
 
-	private static /* @Nullable */ String getSum(List<Short> buf) {
+	private /* @Nullable */ String getSum(List<Short> buf) {
 		final int sz = buf.size();
 		switch (sz) {
 		case 0:
@@ -366,6 +370,41 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			}
 			builder.append("=");
 			builder.append(String.valueOf(sum));
+			return builder.toString();
+		}
+	}
+
+	private /* @Nullable */ String getSum2(List<? extends Pair<Short, String>> buf) {
+		final int sz = buf.size();
+		switch (sz) {
+		case 0:
+			return String.valueOf(0);
+		case 1:
+			return String.valueOf(buf.get(0).fst);
+		default:
+			final StringBuilder builder = new StringBuilder();
+			int sum = 0;
+			for (int i = 0; i < sz; i++) {
+				final Short mod = buf.get(i).fst;
+				assert mod.intValue() != 0;
+				if (0 < i)
+					builder.append("+");
+				builder.append(mod.toString());
+				sum += mod.intValue();
+			}
+			builder.append("=");
+			builder.append(String.valueOf(sum));
+
+			builder.append(markup.getMarkup(game.getColorCenter().get(150, 150, 150)));
+			builder.append(" (");
+			// Add explanation
+			for (int i = 0; i < sz; i++) {
+				if (0 < i)
+					builder.append("+");
+				builder.append(buf.get(i).snd);
+			}
+			builder.append(")");
+			builder.append(markup.closeMarkup());
 			return builder.toString();
 		}
 	}

@@ -33,6 +33,7 @@ import com.hgames.core.grid.DrawOptions;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
+import com.hgames.core.gridelement.IMapCell.Floor;
 import com.hgames.core.gridelement.IMapCell.Floor.FloorAttribute;
 import com.hgames.core.gridelement.IMapCell.Wall;
 import com.hgames.core.gridelement.UnsafeMapCell;
@@ -607,9 +608,28 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 				pickItemOrTriggerTrapIfAny(current, element, dest);
 				openLockedDoorIfAny(current, current.getMapCellAt(dest), element, dest);
 			}
-			if (!dry && Animates.wieldsLance(element)) {
+			lance: if (!dry && Animates.wieldsLance(element)) {
 				/* Handle lance */
 				final Coord enemyPosition = dest.translate(d);
+				final IMapCell middle = current.getMapCellAt(dest);
+				switch (middle.getMapCellKind()) {
+				case WALL: assert false; break lance;
+				case CHASM: break;
+				case FLOOR:
+					final Floor fmiddle = (Floor) middle;
+					for  (FloorAttribute fa : FloorAttribute.values()) {
+						if (!fmiddle.hasAttribute(fa)) continue;
+						switch (fa) {
+						case BARREL: case DOOR:
+							// Forbidden lance usage
+							break lance;
+						case DECAL: case ITEM: case ON_FIRE:
+						case PASSIVE_TRAP: case TRAP:
+							// Doesn't forbid lance usage
+							break;
+						}
+					}
+				}
 				final IMapCell enemyCell = current.getMapCellAt(enemyPosition);
 				final IAnimate enemy = UnsafeMapCell.getWalker(enemyCell);
 				if (enemy != null && enemy.getTeam().adversaries(element.getTeam())) {

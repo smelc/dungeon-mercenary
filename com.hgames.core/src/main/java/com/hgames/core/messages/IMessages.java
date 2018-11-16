@@ -445,8 +445,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	/** @return The text for the "Help" button. */
 	public String Help();
 
-	public String heresYourKillList(boolean plural);
-
 	public String highScores();
 
 	public String highScoresCannotBeLoaded();

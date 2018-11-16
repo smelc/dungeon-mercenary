@@ -733,11 +733,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String heresYourKillList(boolean plural) {
-		return bundle.get("your_kill_list");
-	}
-
-	@Override
 	public String highScores() {
 		return bundle.get("high_scores");
 	}

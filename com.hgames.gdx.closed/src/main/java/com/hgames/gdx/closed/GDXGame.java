@@ -45,6 +45,7 @@ import com.hgames.core.effect.EffectKind;
 import com.hgames.core.game.Game;
 import com.hgames.core.game.InputService;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.highscores.HighScore;
 import com.hgames.core.input.KeysInterpretation;
@@ -600,6 +601,17 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	public void handleWinOrLose(final IWinOrLose winOrLose) {
 		/* Flush */
 		render(0L);
+
+		switch (title.getKind()) {
+		case DM: break;
+		case RVE:
+			/* Remove all temporary effects on players */
+			for (IAnimate player : getPlayerService().getPlayers(false)) {
+				final Attributes attrs = player.getAttributes();
+				if (attrs != null) attrs.removeAllEffects();
+			}
+			break;
+		}
 
 		final IPlatformDependent<I> ipd = gameScreen.getIPlatformDependent();
 

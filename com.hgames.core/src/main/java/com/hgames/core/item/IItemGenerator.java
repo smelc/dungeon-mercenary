@@ -1,7 +1,6 @@
 package com.hgames.core.item;
 
 import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -243,20 +242,7 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 
 		protected Spell getSpell(IRNG stable, I depth) {
 			/* k==null <==> blank spell */
-			SpellKind k = stable.nextBoolean() ? null : stable.getRandomElement(SpellKind.values());
-			int frustration = 0;
-			while (k != null && !k.canBeGenerated() && frustration < 32) {
-				k = stable.getRandomElement(SpellKind.values());
-				frustration++;
-			}
-			if (k != null && !k.canBeGenerated()) {
-				final List<SpellKind> possibles = new ArrayList<SpellKind>();
-				for (SpellKind sk : SpellKind.values()) {
-					if (sk.canBeGenerated())
-						possibles.add(sk);
-				}
-				k = stable.getRandomElement(possibles);
-			}
+			final SpellKind k = getSpellKind(stable, depth);
 			final int boost;
 			if (k == null)
 				boost = 0;
@@ -265,6 +251,16 @@ public interface IItemGenerator<I extends ILevelIdentifier> extends Serializable
 				boost = getNbRunics(stable, depth, k.getBoostProbability()) + 1;
 			}
 			return new SpellImpl(boost, k, false);
+		}
+
+		protected /*@Nullable*/ SpellKind getSpellKind(IRNG stable, @SuppressWarnings("unused") I depth) {
+			SpellKind k = stable.nextBoolean() ? null : stable.getRandomElement(SpellKind.values());
+			if (k == null) return k; /* A blank spell */
+			while (k != null && !k.canBeGenerated()) {
+				k = stable.getRandomElement(SpellKind.values());
+			}
+			assert k != null && k.canBeGenerated();
+			return k;
 		}
 
 		protected Ring getRing(IRNG stable, I depth) {

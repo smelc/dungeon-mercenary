@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
@@ -218,6 +219,19 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		if (back)
 			return new StartupScreen<I>(toScreenInput());
 		if (dungeon != null) {
+			assert wsave != null;
+			if (save != null) {
+				/* Not the first dungeon, save the rogue's state in case he dies; to restore it */
+				/* In the first dungeon, the rogue is recreated from scratch */
+				final IAnimate player = save.firstPlayer();
+				if (player == null) assert false;
+				else {
+					wsave.playerInvRestore = player.getInventory().shallowClone();
+					wsave.playerFullHealthRestore = (short) player.getFullHealth();
+					wsave.playerStoneHeartPotRestore = player.hasAttributes() && Animates.drankStoneHeart(player);
+				}
+			}
+
 			assert !getTitle().useClasses();
 			final List<PlayerInput> pinput = save == null
 					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))

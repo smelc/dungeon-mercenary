@@ -65,6 +65,11 @@ public final class Save<I extends ILevelIdentifier, T> implements Serializable {
 				&& this.wsave != null;
 	}
 
+	public IAnimate firstPlayer() {
+		if (pstates == null || pstates.isEmpty()) return null;
+		return pstates.keySet().iterator().next();
+	}
+
 	/** @return The number of players with a level set */
 	public int nbPlayersWithALevelSet() {
 		int result = 0;

@@ -1434,11 +1434,6 @@ public final class EnglishMessages extends MessagesSkeleton {
 	}
 
 	@Override
-	public String heresYourKillList(boolean plural) {
-		return "Here's the list of monster" + (plural ? "s" : "s") + " you killed";
-	}
-
-	@Override
 	public String highScores() {
 		return "High Scores";
 	}
