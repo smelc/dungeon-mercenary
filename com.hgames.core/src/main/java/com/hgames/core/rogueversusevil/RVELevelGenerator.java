@@ -125,6 +125,7 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			/* At least one offensive item per level */
 			result.add(gen.getOne(stable, ItemKind.WEAPON, depth));
 			drops.add(ItemKind.WEAPON);
+			if (Global.DEBUG) Global.infoLog(Tags.GENERATION, "Added a weapon drop at " + depth);
 		}
 
 		if (!(drops.contains(ItemKind.ARMOR) || drops.contains(ItemKind.SHIELD))) {
@@ -132,6 +133,7 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			final ItemKind chosen = stable.nextBoolean() ? ItemKind.ARMOR : ItemKind.SHIELD;
 			result.add(gen.getOne(stable, chosen, depth));
 			drops.add(chosen);
+			if (Global.DEBUG) Global.infoLog(Tags.GENERATION, "Added a " + chosen + " drop at " + depth);
 		}
 
 		if (Global.DEBUG) {

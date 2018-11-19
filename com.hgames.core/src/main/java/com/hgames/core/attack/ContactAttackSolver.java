@@ -156,10 +156,10 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 			case 1: sound = Sounds.sfx100v2_metal_04; break;
 			}
 		} else {
-			switch (detail.nextInt(3)) {
+			switch (detail.nextInt(2)) {
 			case 0: sound = Sounds.sfx100v2_wood_hit_01; break;
-			case 2: sound = Sounds.sfx100v2_wood_hit_02; break;
-			case 3: sound = Sounds.sfx100v2_wood_hit_03; break;
+			case 1: sound = Sounds.sfx100v2_wood_hit_02; break;
+			case 2: sound = Sounds.sfx100v2_wood_hit_03; break;
 			}
 		}
 		game.getScreen().playSound(sound);

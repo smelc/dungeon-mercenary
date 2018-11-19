@@ -57,8 +57,6 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 	/** Initially null */
 	protected /* @Nullable */ Class chosen = null;
 
-	protected boolean back = false;
-
 	private final EnumMap<Class, ClassActors> classToActors;
 
 	private final BitmapFont titleFont;
@@ -348,7 +346,7 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	@Override
 	protected AbstractScreen<I, Color> getNext0() {
-		if (back || backPressed)
+		if (backPressed)
 			return new StartupScreen<I>(toScreenInput());
 		else {
 			final PlayerInput playerInput = new PlayerInput(chosen == null ? Class.getDefaultClass() : chosen);

@@ -1,5 +1,6 @@
 package com.hgames.gdx.closed.screen;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
@@ -19,6 +20,8 @@ import com.hgames.core.Utils;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.persistent.Save;
@@ -424,6 +427,17 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 	// Should match WorldMapScreen::isValidSave
 	static void alterStateForWorldMapScreen(IAnimate animate, Save<?, ?> save) {
+		final Level<?, ?> level = animate.getLevel();
+		final IInventory inventory = animate.getInventory();
+		if (level != null && inventory != null) {
+			/* Remove all keys from the the previous dungeon */
+			for (MiscItem misc: new ArrayList<MiscItem>(inventory.getMiscs())) {
+				switch (misc.getMiscItemKind()) {
+				case KEY: inventory.removeNonStackable(misc); continue;
+				default:  assert false; continue;
+				}
+			}
+		}
 		animate.setLevel(null); // Forget Level, required by WorldMapScreen
 		if (save.depthToLevel != null)
 			save.depthToLevel.clear(); // We're going to a new streak of dungeons

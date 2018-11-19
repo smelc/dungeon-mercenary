@@ -29,6 +29,8 @@ import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.misc.Key;
+import com.hgames.core.item.misc.MiscItem;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
@@ -214,6 +216,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			switch (item.getItemKind()) {
 			case ARMOR:  addArmor((Armor) item); return;
 			case BOMB:   addBomb((Bomb) item); return;
+			case MISC:   addMiscItem((MiscItem) item); return;
 			case RING:   addRing((Ring) item); return;
 			case SHIELD: addShield((Shield) item); return;
 			case RUNIC:  return;
@@ -285,6 +288,23 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			}
 
 			final Label label = Descriptions.newLabel(sty, text);
+			label.setWrap(true);
+			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+		}
+
+		private void addMiscItem(MiscItem mi) {
+			final IMessages msgs = game.getMessages();
+
+			final StringBuilder text = new StringBuilder();
+
+			switch (mi.getMiscItemKind()) {
+			case KEY:
+				final Key<?> key = (Key<?>) mi;
+				text.append(msgs.bundle_format("key_desc", msgs.presentLevelIdentifier(key.getLevel())));
+				break;
+			}
+
+			final Label label = Descriptions.newLabel(sty, text.toString());
 			label.setWrap(true);
 			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
 		}
