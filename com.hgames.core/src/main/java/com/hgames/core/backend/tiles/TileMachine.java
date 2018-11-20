@@ -26,6 +26,7 @@ import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
+import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.level.BarrelKind;
 import com.hgames.core.monster.MKind;
@@ -409,12 +410,18 @@ public class TileMachine implements ITileMachine {
 	private static Tile getSpellTile(Spell spell) {
 		if (spell.isBlank())
 			return Tile.BOOK_GREY;
-		else if (RunicKind.ofSpellKind(spell.getSpellKind()) == null)
+
+		final SpellKind skind = spell.getSpellKind();
+		if (skind == SpellKind.PROTECTION)
+			return Tile.BOOK_PROTECTION;
+		if (skind == SpellKind.VAMPIRISM)
+			return Tile.BOOK_VAMPIRISM;
+
+		if (RunicKind.ofSpellKind(skind) == null)
 			return Tile.BOOK_BROWN;
 		else
 			/* A spell corresponding to a runic */
 			return Tile.BOOK_GREY_RED;
-
 	}
 
 	private static Tile getWeaponTile(Weapon weapon) {

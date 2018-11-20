@@ -17,6 +17,7 @@ import com.hgames.core.item.ItemAction;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellActionKind;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
@@ -46,6 +47,8 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 	protected final U[] actions;
 	protected final boolean reopenInventoryAtCancel;
 
+	protected boolean clearHighlight = true;
+
 	protected ItemPanel(GDXGame<I> game, IAnimate player, T item, U[] actions, boolean reopenInventoryAtCancel,
 			Map<U, IColoredString<IColor>> buttons) {
 		this(game, player, item, actions, reopenInventoryAtCancel, buttons,
@@ -59,6 +62,10 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 		this.item = item;
 		this.actions = actions;
 		this.reopenInventoryAtCancel = reopenInventoryAtCancel;
+
+		final InventoryPanel panel = game.getInventoryPanel();
+		if (panel != null)
+			panel.setHighlight(item);
 	}
 
 	private static <U extends Enum<?> & ItemAction> List<IColoredString<Color>> computeButtonsText(Game<?, Color> game,
@@ -164,6 +171,16 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 	}
 
 	@Override
+	public void dispose() {
+		super.dispose();
+
+		if (clearHighlight) {
+			final InventoryPanel ipanel = game.getInventoryPanel();
+			if (ipanel != null) ipanel.setHighlight(null);
+		}
+	}
+
+	@Override
 	protected final void selectedButton(int i) {
 		Global.infoLog(Tags.MENUS, "Selected button #" + i);
 		try {
@@ -172,6 +189,8 @@ public abstract class ItemPanel<I extends ILevelIdentifier, T extends Item, U ex
 				Global.errLog(Tags.MENUS, "Unexpected button index in " + getClass().getSimpleName() + ": " + i);
 				return;
 			} else if (i == numberOfButtons - 2) {
+				clearHighlight = false;
+
 				/* The description button */
 				final ItemDescriptionPanel<Item> panel = new ItemDescriptionPanel<Item>(game, player, item, null);
 				panel.setAtClosing(new Runnable() {

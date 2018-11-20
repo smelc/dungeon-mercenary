@@ -1,6 +1,7 @@
 package com.hgames.gdx.closed.panel.descriptions;
 
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newLabel;
+import static com.hgames.rhogue.text.IColoredStrings.typeset;
 
 import java.util.List;
 
@@ -13,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Colors;
+import com.hgames.core.Global;
 import com.hgames.core.Utils;
 import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.LightningSolver;
@@ -37,6 +39,7 @@ import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
+import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
@@ -49,6 +52,7 @@ import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.text.IColoredStrings;
 
 import squidpony.panel.IColoredString;
@@ -223,7 +227,8 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			case POTION: addPotion(wielder, (Potion) item); return;
 			case RING:   addRing((Ring) item); return;
 			case SHIELD: addShield((Shield) item); return;
-			case RUNIC:  return;
+			case SPELL:  addSpell((Spell) item); return;
+			case RUNIC:  Global.errLog(Tags.DESCS, "Runics should not be available in RVE"); return;
 			case WEAPON: addWeapon(wielder, (Weapon) item); return;
 			}
 			throw Utils.newUnmatchedISE(item.getItemKind());
@@ -268,22 +273,22 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 
 			switch (bombKind) {
 			case DYNAMITE: {
-				final String min = IColoredStrings.typeset(String.valueOf(BombOrBarrelEvent.DYNAMITE_CENTER_DAMAGE), markup, green);
-				final String max = IColoredStrings.typeset(String.valueOf(BombOrBarrelEvent.DYNAMITE_NEIGHBOR_DAMAGE), markup, green);
+				final String min = IColoredStrings.typeset(BombOrBarrelEvent.DYNAMITE_CENTER_DAMAGE, markup, green);
+				final String max = IColoredStrings.typeset(BombOrBarrelEvent.DYNAMITE_NEIGHBOR_DAMAGE, markup, green);
 				text = msgs.bundle_format(key, min, max);
 				break;
 			}
 			case PARALYSIS: {
 				final int idur = bombKind.getEffectDuration();
-				final String duration = IColoredStrings.typeset(String.valueOf(idur), markup, green);
+				final String duration = IColoredStrings.typeset(idur, markup, green);
 				text = msgs.bundle_format(key, duration);
 				break;
 			}
 			case POISON:
 				final int idur = bombKind.getEffectDuration();
-				final String duration = IColoredStrings.typeset(String.valueOf(idur), markup, green);
+				final String duration = IColoredStrings.typeset(idur, markup, green);
 				final int idamage = SpellKind.getPoisonCumulativeDamage(idur);
-				final String damage = IColoredStrings.typeset(String.valueOf(idamage), markup, green);
+				final String damage = IColoredStrings.typeset(idamage, markup, green);
 				text = msgs.bundle_format(key, damage, duration);
 				break;
 			default:
@@ -437,6 +442,98 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			}
 		}
 
+		private void addSpell(Spell item) {
+			final IMessages msgs = game.getMessages();
+			final HColorCenter<Color> hcc = game.getColorCenter();
+
+			final StringBuilder text = new StringBuilder();
+
+			final SpellKind skind = item.getSpellKind();
+			if (skind == null) {
+				text.append(msgs.bundle_get("spell_BLANK_desc"));
+			} else {
+				final String kflavor = "spell_" + skind.name() +  "_flavor";
+				final String flavor = msgs.bundle_get(kflavor);
+				if (!kflavor.startsWith("???")) {
+					text.append(flavor);
+					text.append("\n\n");
+				}
+
+				final String desc = "spell_" + skind.name() +  "_desc";
+				final int effectiveLevel = item.getEffectiveLevel();
+
+				final Color green = hcc.get(0, 255, 0);
+
+				switch (skind) {
+				case BLOOD_LUST:
+				case CRUMBLE_WALL:
+				case DARK_INVOCATION:
+				case FINGER_OF_DEATH:
+				case LAY_EGG:
+					text.append("Spell " + skind + " is not supposed to end up here. Please report this bug to " + Global.MAIL);
+					break;
+				case DRAGON_SLAYING:
+				case ORC_N_GOBS_N_TROLLS_SLAYING:
+				case UNDEAD_SLAYING:
+				case DRAGON_BREATH:
+				case FIREBOLT:
+				case VAMPIRISM: {
+					final int damage = SpellKind.getDamage(skind, effectiveLevel);
+					text.append(msgs.bundle_format(desc, typeset(damage, markup, green)));
+					break;
+				}
+				case LIGHTNING: {
+					final IDamage damage = LightningSolver.getLightningDamage(effectiveLevel);
+					final int min = damage.getMin();
+					final int max = damage.getMax();
+					text.append(msgs.bundle_format(desc,
+								  typeset(min, markup, green), typeset(max, markup, green)));
+					break;
+				}
+				case FORCE:
+				case HEALTH:
+				case MAGIC_DRAIN:
+				case PARALYSIS:
+				case PROTECTION:
+				case RAISE_SKELETON:
+				case SLOWNESS: {
+					final int amount;
+					if (skind == SpellKind.FORCE)
+						amount = ForceSolver.getForceFlyingDistance(null, effectiveLevel);
+					else if (skind == SpellKind.HEALTH)
+						amount = SpellKind.getHealthAmount(effectiveLevel);
+					else if (skind == SpellKind.PROTECTION)
+						amount = SpellKind.getProtectionAmount(effectiveLevel);
+					else if (skind == SpellKind.RAISE_SKELETON)
+						amount = SpellKind.getMaxSkeletons(effectiveLevel);
+					else if (skind == SpellKind.SLOWNESS)
+						amount = item.getDuration();
+					else {
+						assert skind == SpellKind.MAGIC_DRAIN ||
+							   skind == SpellKind.PARALYSIS;
+						amount = effectiveLevel;
+					}
+					text.append(msgs.bundle_format(desc, typeset(amount, markup, green)));
+					break;
+				}
+				case POISON: {
+					final int damage = Spell.SpellKind.getDamage(skind, effectiveLevel);
+					text.append(msgs.bundle_format(desc,
+								  typeset(effectiveLevel, markup, green), typeset(damage, markup, green)));
+					break;
+				}
+				case QUIETUS:
+				case TELEPORTATION:
+					text.append(msgs.bundle_get(desc));
+					break;
+				}
+			}
+
+			final Label label = Descriptions.newLabel(sty, text.toString());
+			label.setWrap(true);
+			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+		}
+
 		private void addRing(Ring item) {
 			final IMessages msgs = game.getMessages();
 			final HColorCenter<Color> hcc = game.getColorCenter();
@@ -451,14 +548,14 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			case AWARENESS: {
 				final Color green = hcc.get(getLevelColor(1, true));
 				final int distance = RingKind.getAwarenessIncrease(item);
-				final String max = IColoredStrings.typeset(String.valueOf(distance), markup, green);
+				final String max = typeset(distance, markup, green);
 				text = msgs.bundle_format(key, max);
 				break;
 			}
 			case DEXTERITY: {
 				final Color green = hcc.get(getLevelColor(1, true));
-				final String min = IColoredStrings.typeset(String.valueOf(20 - level), markup, green);
-				final String max = IColoredStrings.typeset(String.valueOf(20), markup, green);
+				final String min = typeset(20 - level, markup, green);
+				final String max = typeset(20, markup, green);
 				text = msgs.bundle_format(key, min, max, max);
 				break;
 			}
@@ -496,9 +593,9 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				final short critical = Animates.critical(wielder, item, buf, msgs);
 				if (0 <= critical && critical < 20) {
 					final Color green = hcc.get(getLevelColor(1, true));
-					final String min = IColoredStrings.typeset(String.valueOf(critical), markup, green);
+					final String min = typeset(String.valueOf(critical), markup, green);
 					final String twenty = String.valueOf(20);
-					final String max = IColoredStrings.typeset(twenty, markup, green);
+					final String max = typeset(twenty, markup, green);
 					final StringBuilder text = new StringBuilder();
 					text.append(msgs.bundle_format("weapon_critical_desc", min, max, twenty));
 					final int bsz = buf.size();

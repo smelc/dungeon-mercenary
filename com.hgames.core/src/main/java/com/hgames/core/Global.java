@@ -31,6 +31,7 @@ public class Global {
 
 	public static final boolean DEBUG;
 	public static final boolean EXTRA_DEBUG;
+	public static final String MAIL = "";
 
 	/** The gap between two consecutive cell sizes */
 	public static final int ASCII_OFFSET = 2;

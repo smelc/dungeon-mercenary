@@ -101,7 +101,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 		final int fbonus = isRanged ? 0 : attacker.getAttributes().getFuryLevel(true, true);
 		/* blood lust multiplier */
 		final int blbonus = (!isRanged && 0 < attacked.getAttributes().getLevel(EffectKind.BLOOD_LUST)) ? 1 : 0;
-		/* paralysis||praying multiplier: paralyzed enemies takes double damages */
+		/* paralysis||praying multiplier: paralyzed enemies takes thrice damages */
 		final int pbonus = Animates.isParalyzed(attacked) || Animates.isPraying(attacked) ? 2 : 0;
 		final int result = (1 + fbonus + pbonus + blbonus) * base;
 
