@@ -18,6 +18,7 @@ import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.attack.LightningSolver;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.effect.EffectKind;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
@@ -31,6 +32,8 @@ import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.misc.Key;
 import com.hgames.core.item.misc.MiscItem;
+import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.potion.PotionSolver;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
@@ -217,6 +220,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			case ARMOR:  addArmor((Armor) item); return;
 			case BOMB:   addBomb((Bomb) item); return;
 			case MISC:   addMiscItem((MiscItem) item); return;
+			case POTION: addPotion(wielder, (Potion) item); return;
 			case RING:   addRing((Ring) item); return;
 			case SHIELD: addShield((Shield) item); return;
 			case RUNIC:  return;
@@ -302,6 +306,98 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				final Key<?> key = (Key<?>) mi;
 				text.append(msgs.bundle_format("key_desc", msgs.presentLevelIdentifier(key.getLevel())));
 				break;
+			}
+
+			final Label label = Descriptions.newLabel(sty, text.toString());
+			label.setWrap(true);
+			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+		}
+
+		private void addPotion(/* @Nullable */ IAnimate animate, Potion potion) {
+			final IMessages msgs = game.getMessages();
+			final HColorCenter<Color> hcc = game.getColorCenter();
+
+			final StringBuilder text = new StringBuilder();
+
+			{
+				final String flavor = msgs.bundle_get("potion_kind_" + potion.name() + "_flavor");
+				if (flavor != null && !flavor.startsWith("???"))
+					text.append(flavor);
+			}
+
+			boolean showThrowEffect = true;
+
+			{
+				text.append("\n\n");
+				final String key = "potion_kind_" + potion.name() + "_drink";
+				final Color green = hcc.get(getLevelColor(1, true));
+				switch (potion) {
+				case LIFE:
+					if (Animates.drankStoneHeart(animate)) {
+						// Special case
+						/* Stone heart drank already */
+						text.append(msgs.bundle_get("potion_kind_LIFE_effectless"));
+						showThrowEffect = false;
+						break;
+					}
+					// Usual business
+					//$FALL-THROUGH$
+				case STONE_HEART:
+					final String now;
+					final String next;
+					if (animate == null) {
+						now = "?";
+						next = now;
+					} else {
+						final int inext;
+						if (potion == Potion.LIFE) inext = PotionSolver.getLifePotionNextFullHealth(animate);
+						else { assert potion == Potion.STONE_HEART;
+							   inext = PotionSolver.getStoneHeartPotionFullHealth(animate); }
+						now = String.valueOf(animate.getFullHealth());
+						next = String.valueOf(inext);
+					}
+					if (potion == Potion.LIFE || !Animates.drankStoneHeart(animate))  {
+						text.append(msgs.bundle_format(key, IColoredStrings.typeset(now, markup, green),
+								IColoredStrings.typeset(next, markup, green)));
+					} else {
+						/* Stone heart drank already */
+						text.append(msgs.bundle_get("potion_kind_STONE_HEART_drank_already"));
+						showThrowEffect = false;
+					}
+					break;
+				case POISON_IMMUNITY:
+					text.append(msgs.bundle_format(key,
+							      IColoredStrings.typeset(String.valueOf(PotionSolver.POISON_IMMUNITY_DURATION), markup, green)));
+					break;
+				case TELEPATHY:
+					text.append(msgs.bundle_format(key,
+							      IColoredStrings.typeset(String.valueOf(EffectKind.TELEPATHY.getDuration()), markup, green)));
+					break;
+				case FURY:
+				case HEALTH:
+				case MANY_COLORS:
+				case NEGATION:
+					text.append(msgs.bundle_get(key));
+					break;
+				}
+			}
+
+			if (showThrowEffect) {
+				text.append("\n\n");
+				switch (potion) {
+				case LIFE:
+				case FURY:
+				case HEALTH:
+				case MANY_COLORS:
+				case POISON_IMMUNITY:
+				case STONE_HEART:
+				case TELEPATHY:
+					text.append(msgs.bundle_get("potion_throw_same_effect_as_drink"));
+					break;
+				case NEGATION:
+					text.append(msgs.bundle_get("potion_kind_" + potion.name() + "_throw"));
+					break;
+				}
 			}
 
 			final Label label = Descriptions.newLabel(sty, text.toString());

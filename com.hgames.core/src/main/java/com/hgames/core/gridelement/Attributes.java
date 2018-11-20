@@ -176,6 +176,40 @@ public final class Attributes implements Serializable {
 		this.effects = null;
 	}
 
+	public void removeEffectsBeforeNextDungeon() {
+		for (EffectKind kind : EffectKind.values()) {
+			switch (kind) {
+			case STONE_HEART:
+			case PERMANENTLY_TELEPATHIC:
+				/* Keep them */
+				continue;
+			case AIMING:
+			case BLOOD_LUST:
+			case DASH_COOLDOWN:
+			case FURY:
+			case HATCHING:
+			case LAYING_EGG:
+			case MANY_COLORS:
+			case MASTER_OF_RATS_POISONOUS:
+			case MONOCHROMATISM:
+			case NEGATED:
+			case ON_FIRE:
+			case PARALYSIS:
+			case POISONED: case POISON_IMMUNE:
+			case PROTECTION:
+			case RELOADING:
+			case SLOWNESS:
+			case SPECIAL_ATTACK_COOLDOWN:
+			case TELEPATHY:
+			case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION:
+			case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS:
+				/* Remove */
+				removeEffect(kind);
+				continue;
+			}
+		}
+	}
+
 	/**  @return Whether something was removed */
 	public boolean removeEffect(EffectKind tek) {
 		if (effects == null)

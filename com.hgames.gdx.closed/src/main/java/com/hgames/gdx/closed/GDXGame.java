@@ -608,7 +608,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			/* Remove all temporary effects on players */
 			for (IAnimate player : getPlayerService().getPlayers(false)) {
 				final Attributes attrs = player.getAttributes();
-				if (attrs != null) attrs.removeAllEffects();
+				if (attrs != null) attrs.removeEffectsBeforeNextDungeon();
 			}
 			break;
 		}

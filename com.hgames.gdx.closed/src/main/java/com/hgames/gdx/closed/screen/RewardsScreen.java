@@ -431,10 +431,13 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		final IInventory inventory = animate.getInventory();
 		if (level != null && inventory != null) {
 			/* Remove all keys from the the previous dungeon */
-			for (MiscItem misc: new ArrayList<MiscItem>(inventory.getMiscs())) {
-				switch (misc.getMiscItemKind()) {
-				case KEY: inventory.removeNonStackable(misc); continue;
-				default:  assert false; continue;
+			final List<MiscItem> miscs = inventory.getMiscs();
+			if (miscs != null) {
+				for (MiscItem misc: new ArrayList<MiscItem>(miscs)) {
+					switch (misc.getMiscItemKind()) {
+					case KEY: inventory.removeNonStackable(misc); continue;
+					default:  assert false; continue;
+					}
 				}
 			}
 		}
