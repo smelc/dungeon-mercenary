@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import com.hgames.core.Global;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.RVEWorldSave;
 import com.hgames.core.persistent.WorldSave;
@@ -53,10 +54,26 @@ public final class RVEWorldMap extends WorldMap<RVELevelIdentifier> {
 			final Coord dest = bottomUpTranslate(getPov(), dir);
 			final RVEDungeonKind dungeon = coord2Dungeon.get(dest);
 			if (dungeon != null && !save.isVanquished(dungeon)) {
-				/* Open confirmation dialog */
-				final IColoredString<? extends IColor> text = IColoredString.Impl
-						.<IColor>create(msgs.enterTheDungeonQuestion());
-				ui.openYesNoPanel(text, atYes(dungeon.toStartingLevel()), atNo());
+				if (Global.DEMO && (dungeon == RVEDungeonKind.UNDEAD_EASY || dungeon == RVEDungeonKind.GOBLINS)) {
+					/* End of the demo */
+					final IColoredString<IColor> text = IColoredString.Impl.create();
+					text.append("You've reached the demo's end!\n\nCheck out ");
+					// new ImmutableIColor(26, 13, 171)); Coloring breaks wrapping :-(
+					text.append("https://hgames.itch.io/rogue-vs-evil", null);
+					text.append(" for updates.");
+					final Runnable atOK = new Runnable() {
+						@Override
+						public void run() {
+							/* Self close */
+							ui.closeAnyPanel();
+						}};
+					ui.openOKPanel(text, atOK);
+				} else {
+					/* Open confirmation dialog */
+					final IColoredString<? extends IColor> text = IColoredString.Impl
+							.<IColor>create(msgs.enterTheDungeonQuestion());
+					ui.openYesNoPanel(text, atYes(dungeon.toStartingLevel()), atNo());
+				}
 			} else {
 				if (!dry)
 					/* Caller requested !dry, honoring it */

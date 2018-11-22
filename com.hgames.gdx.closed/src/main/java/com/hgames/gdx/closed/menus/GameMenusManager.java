@@ -73,7 +73,7 @@ import com.hgames.gdx.closed.panel.items.ThrowPanel;
 import com.hgames.gdx.closed.panel.textandchoices.DiveIntoTheDepthsQuestionPanel;
 import com.hgames.gdx.closed.panel.textandchoices.UnequipNeedPanel;
 import com.hgames.gdx.closed.panel.textandchoices.YouCannotDiveIntoTheDepthsPanel;
-import com.hgames.gdx.closed.widget.OKPanel;
+import com.hgames.gdx.closed.widget.OKGamePanel;
 import com.hgames.gdx.closed.widget.TextAndChoicesPanel;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.gdx.closed.widget.TextPanel;
@@ -321,7 +321,7 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	@Override
 	public void openOKPanel(List<IColoredString<IColor>> text) {
 		clearPanel(true);
-		final TextAndChoicesPanel ok = new OKPanel(game, getInGamePanelWidth(), game.getColorCenter().translate(text));
+		final TextAndChoicesPanel ok = new OKGamePanel(game, getInGamePanelWidth(), game.getColorCenter().translate(text));
 		openPanelAtMapWhat0(ok, true, Direction.NONE);
 	}
 

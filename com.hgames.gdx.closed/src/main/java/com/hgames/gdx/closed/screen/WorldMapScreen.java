@@ -38,6 +38,7 @@ import com.hgames.gdx.closed.assets.TilesMapping.Bucket;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.menus.MenusManager;
 import com.hgames.gdx.closed.panel.HPanel;
+import com.hgames.gdx.closed.widget.OKPanel;
 import com.hgames.gdx.closed.widget.TextAndChoicesPanel;
 import com.hgames.gdx.closed.widget.TextAndChoicesPanel.TextAndChoicesStyle;
 import com.hgames.gdx.closed.widget.YesNoPanel;
@@ -407,6 +408,31 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		}
 
 		@Override
+		public void openOKPanel(IColoredString<? extends IColor> itext, final Runnable atOK) {
+			clearPanel(false);
+
+			final TextAndChoicesStyle sty = new TextAndChoicesStyle(getTextFont(), getPanelPreferredWidth());
+
+			final HColorCenter<Color> hcc = WorldMapScreen.this.getColorCenter();
+			final IColoredString<Color> text = hcc.translate(itext);
+
+			final TextAndChoicesPanel tp = new OKPanel(getAssetManager(), hcc, msgs, sty,
+					Collections.singletonList(text)) {
+				@Override
+				protected void back() {
+					clearPanel(false);
+				}
+
+				@Override
+				protected void ok() {
+					atOK.run();
+				}
+			};
+
+			openPanel(tp, true);
+		}
+
+		@Override
 		public void openYesNoPanel(IColoredString<? extends IColor> itext, final Runnable atYes, final Runnable atNo) {
 			clearPanel(false);
 
@@ -455,7 +481,11 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		protected float getPanelMaxSize(boolean widthOrHeight) {
 			if (worldMap == null)
 				return 0;
-			return widthOrHeight ? worldMap.getWidth() : worldMap.getHeight(); // / 4) * 3;
+			final ScreenSizeManager ssm = getScreenSizeManager();
+			final float result;
+			if (widthOrHeight) result = ssm.screenWidth - (rosace == null ? 0 : rosace.getWidth());
+			else 			   result = ssm.screenHeight;
+			return result;
 		}
 
 		@Override

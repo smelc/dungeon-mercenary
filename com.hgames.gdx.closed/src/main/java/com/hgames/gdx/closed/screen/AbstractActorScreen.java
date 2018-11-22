@@ -197,6 +197,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	}
 
 	protected void afterStageCreation() { /* Nothing done */ }
+	/** The height of actors added to the stage in this method is decremented from the master's height */
 	protected void beforeStageFilling() { /* Nothing done */ }
 
 	protected abstract Actor buildMaster();

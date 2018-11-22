@@ -5,7 +5,7 @@ import java.util.List;
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.widget.OKPanel;
+import com.hgames.gdx.closed.widget.OKGamePanel;
 import com.hgames.lib.collection.list.Lists;
 
 import squidpony.panel.IColoredString;
@@ -13,7 +13,7 @@ import squidpony.panel.IColoredString;
 /**
  * @author smelC
  */
-public class YouCannotDiveIntoTheDepthsPanel extends OKPanel {
+public class YouCannotDiveIntoTheDepthsPanel extends OKGamePanel {
 
 	public YouCannotDiveIntoTheDepthsPanel(GDXGame<?> game, float width) {
 		super(game, width, buildText(game.getMessages()));

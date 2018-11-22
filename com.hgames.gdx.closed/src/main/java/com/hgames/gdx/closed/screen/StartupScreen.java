@@ -11,6 +11,7 @@ import com.badlogic.gdx.graphics.g2d.Animation.PlayMode;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.achievements.AchievementsAndHighScoresCenter;
@@ -44,6 +45,7 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScreen<I> {
 
 	protected /*@Nullable*/ Actor banner;
+	protected /*@Nullable*/ Actor version;
 
 	protected boolean loadSave;
 	protected final boolean showOptions;
@@ -143,6 +145,10 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 		banner = new TextureActor(szm.screenWidth / 2, szm.screenHeight - menuHeight, texture);
 		banner.setPosition(szm.screenWidth / 2, szm.screenHeight, Align.top);
 		stage.addActor(banner);
+
+		version = new Label("Version " + Global.VERSION, new Label.LabelStyle(getTextFont(), getColorCenter().getWhite()));
+		version.setPosition(0, 0);
+		stage.addActor(version);
 
 		final float bannerCellSize = 16;
 

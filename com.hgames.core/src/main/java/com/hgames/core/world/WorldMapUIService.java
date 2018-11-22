@@ -17,6 +17,8 @@ public interface WorldMapUIService<I extends ILevelIdentifier> {
 	/** Callback done when cell (x, y) is set to known */
 	public void knownCellsExtension(int x, int y);
 
+	public void openOKPanel(IColoredString<? extends IColor> text, Runnable atOK);
+
 	public void openYesNoPanel(IColoredString<? extends IColor> text, Runnable atYes, Runnable atNo);
 
 }

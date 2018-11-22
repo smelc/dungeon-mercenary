@@ -21,15 +21,13 @@ public class Global {
 
 	public final HPool pool;
 
-	/**
-	 * The RNG that doesn't matter for stability. It is nevertheless used to resolve
-	 * attacks.
-	 */
+	/** The RNG that doesn't matter for stability. */
 	public final IRNG detailRNG;
 
 	public static boolean OMNISCIENT = false;
 
 	public static final boolean DEBUG;
+	public static final boolean DEMO = true;
 	public static final boolean EXTRA_DEBUG;
 	public static final String MAIL = "";
 
@@ -53,7 +51,7 @@ public class Global {
 	 */
 	private static final String TITLE_ACRONYM = "rve"; // "dm"
 
-	public static final String VERSION = "18-04-30";
+	public static final String VERSION = "2018-demo-1";
 
 	/**
 	 * This is usually a design faux pas to have a public non-final static field,
