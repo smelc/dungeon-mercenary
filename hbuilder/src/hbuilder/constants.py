@@ -7,11 +7,11 @@ Created on Apr 18, 2018
 import os
 
 BUILD_DIR = "build"
-GAMES = ["dm"]
+GAMES = ["dm", "rve"]
 HTML_PROJECT = "com.hgames.gdx.html"
 WEBSITE_DIRECTORY = "www"
 WEBSITE_SOURCE = "www-src"
-WEBSITE_MAIN_FILE = "middle.markdown"
+WEBSITE_DM_MAIN_FILE = "middle.markdown"
 
 _RELEASES_DIRECTORY = os.path.join(WEBSITE_DIRECTORY, "releases")
 

@@ -266,7 +266,8 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 
 		{
 			final String text = msgs.bundle_get("Reward") + " #" + String.valueOf(idx) +
-								": " + msgs.bundle_get("reward_pick_a_skill");
+								": " + msgs.bundle_get("reward_pick_a_skill") +
+								(Global.DEMO ? " - Not Working in DEMO" : "");
 			final Label label = UI.newLabel(titleFont, text);
 			label.setColor(getSkillActorColor(false, false));
 			root.add(label).colspan(nbSkillLines).padTop(padding);

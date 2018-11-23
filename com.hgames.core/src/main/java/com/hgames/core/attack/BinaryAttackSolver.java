@@ -67,7 +67,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 */
 	public static final int POISONOUS_LEVEL = 3;
 
-	private static final Boolean DEBUG = Boolean.TRUE;
+	private static final Boolean DEBUG = Boolean.FALSE;
 
 	protected BinaryAttackSolver(Game<I, T> game, IAnimate attacker, IAnimate attacked) {
 		super(game, attacker);
@@ -210,10 +210,10 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			assert !lastHitBlockedByShield || shieldContrib > 0;
 
 			if (DEBUG.booleanValue()) {
-				System.out.println((attack + "+" + attackRoll) + " > " + (evasion + "+" + defenseRoll) + ": "
+				Global.infoLog(Tags.COMBAT, (attack + "+" + attackRoll) + " > " + (evasion + "+" + defenseRoll) + ": "
 						+ (hits ? "PASS" : "FAIL"));
 				if (lastHitBlockedByShield)
-					System.out.println("Shield helped");
+					Global.infoLog(Tags.COMBAT, "Shield helped");
 			}
 			if (lastHitBlockedByShield) {
 				handleArmorOrShieldRunics(weapon, -1, false);

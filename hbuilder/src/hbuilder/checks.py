@@ -72,6 +72,9 @@ def check_starting_depth(continue_, game):
     """
     assert isinstance(continue_, bool)
     assert isinstance(game, str)
+    if "rve" == game:
+        print("Not checking STARTING_DEPTH for RVE. It is irrelevant")
+        return
     src = "com.hgames.core/src/main/java/com/hgames/core/title/%sTitle.java" % game.upper()
     content = hlib.file_to_strings(src)
 

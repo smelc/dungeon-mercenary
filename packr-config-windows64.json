@@ -1,15 +1,15 @@
 {
  "classpath": [
-  "www/releases/dm/dm-18-04-30.jar"
+  "www/releases/rve/rve-2018-demo-1.jar"
  ],
- "executable": "DungeonMercenary",
+ "executable": "RogueVsEvil",
  "jdk": "jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
  "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
  "minimizejre": "soft",
- "output": "packr-build-windows64",
+ "output": "RogueVsEvil",
  "platform": "windows64",
  "removelibs": [
-  "www/releases/dm/dm-18-04-30.jar"
+  "www/releases/rve/rve-2018-demo-1.jar"
  ],
  "vmargs": [
   "XmX1G"

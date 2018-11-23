@@ -8,7 +8,7 @@ Module to compile desktop versions
 
 import json, shutil, os
 
-from hbuilder import constants, hlib
+from hbuilder import constants, hlib, utils
 
 _DESKTOP_PROJECT = "com.hgames.gdx.desktop"
 _MAIN_CLASS = "com.hgames.gdx.desktop.DesktopLauncher"
@@ -22,6 +22,8 @@ def _executable_name(game):
     assert isinstance(game, str)
     if game == "dm":
         return "DungeonMercenary"
+    elif game == "rve":
+        return "RogueVsEvil"
     else:
         raise Exception("Unknown game: " + game)
 
@@ -42,15 +44,41 @@ def get_jar_final_location(game, version):
     return os.path.join(release_dir, filename)
 
 
-def _get_packr_outputdir(platform):
-    return "packr-build-%s" % platform
+def _get_packr_outputdir(game, platform, config):
+    """
+        :param game:
+        :param platform:
+        :param config: If it's for packr config
+    """
+    assert isinstance(game, str)
+    assert isinstance(platform, str)
+    assert isinstance(config, bool)
+    config = False
+    if game == "dm" or config:
+        return "packr-build-%s" % platform
+    elif game == "rve":
+        return "RogueVsEvil"
+    else:
+        raise Exception("Unknown game: " + game)
 
 
 def _get_archive_filename(game, version, platform):
     assert isinstance(game, str)
     assert isinstance(version, str)
     assert isinstance(platform, str)
+    if platform == "mac":
+        platform = "osx"  # So that archive name matches butler's convention
     return "%s-%s-%s" % (game, version, platform)
+
+def _get_butler_channel(platform):
+    if platform == "mac":
+        return "osx"
+    elif platform == "windows32":
+        return "windows-32"
+    elif platform == "windows64":
+        return "windows-64"
+    else:
+        raise Exception("Unrecognized packr platform: " + platform)
 
 
 def _generate_packr_config(game, jar, platform, jdk):
@@ -73,7 +101,7 @@ def _generate_packr_config(game, jar, platform, jdk):
     config["mainclass"] = _MAIN_CLASS
     config["vmargs"] = ["XmX1G"]
     config["minimizejre"] = "soft"  # hard crashes wine64 + windows64 (missing XML implementation: java.lang.ClassNotFoundException: com/sun/org/apache/xerces/internal/jaxp/DocumentBuilderFactoryImpl)
-    config["output"] = _get_packr_outputdir(platform)
+    config["output"] = _get_packr_outputdir(game, platform, True)
 
     json_data = json.dumps(config, indent=True, sort_keys=True)
     filepath = "packr-config-%s.json" % platform
@@ -89,6 +117,7 @@ def _packr(game, version, jar, platform, jdk):
         :param version:
         :param jar: The path to the standalone jar
         :param platform: The platform, one of windows32, windows64, or mac
+        :return: the list of arguments to give to `butler push`. A list of string.
     """
     assert isinstance(game, str)
     assert isinstance(version, str)
@@ -101,7 +130,7 @@ def _packr(game, version, jar, platform, jdk):
 
     packr_cmdline = ["java", "-jar", _PACKR_JAR, configpath]
     hlib.run_cmd(packr_cmdline, None)
-    output_dir = _get_packr_outputdir(platform)
+    output_dir = _get_packr_outputdir(game, platform, False)
 
     print("Generated %s executable in directory %s" % (platform, output_dir))
 
@@ -121,6 +150,8 @@ def _packr(game, version, jar, platform, jdk):
     print("Clean packr build directory:")
     cleaned = hlib.delete_dir_if_exists(output_dir)
     assert cleaned
+    channel = _get_butler_channel(platform)
+    return [final_destination, "hgames/%s:%s" % (utils.itch_name(game), channel)]
 
 
 def _packr_all(game, version, jar):
@@ -129,12 +160,20 @@ def _packr_all(game, version, jar):
 
         :param version:
         :param jar: The path of the standalone jar
+        :return: a list of list of arguments to give to `butler push`. Each inner list
+                 represents a configuration
     """
     hlib.check_exists(_PACKR_JAR)
     assert isinstance(version, str)
     assert isinstance(jar, str)
+    result = []
     for packr_data in _PACKR_PLATFORMS:
-        _packr(game, version, jar, packr_data[0], packr_data[1])
+        butler_args = _packr(game, version, jar, packr_data[0], packr_data[1])
+        assert isinstance(butler_args, list)
+        assert all(isinstance(x, str) for x in butler_args)
+        print("Storing arguments for butler push command: " + " ".join(butler_args))
+        result.append(butler_args)
+    return result
 
 
 def _packr_clean(game, clean_all):  # @UnusedVariable
@@ -147,7 +186,7 @@ def _packr_clean(game, clean_all):  # @UnusedVariable
 
     for packr_data in _PACKR_PLATFORMS:
         platform = packr_data[0]
-        output_dir = _get_packr_outputdir(platform)
+        output_dir = _get_packr_outputdir(game, platform)
         hlib.delete_dir_if_exists(output_dir)
 
 
@@ -169,13 +208,18 @@ def clean(game, clean_all):
     _packr_clean(game, clean_all)
 
 
-def compile_(game, version, gradle, packr):
+def compile_(args, version):
     """
-        :param game:
+        :param args:
         :param version:
         :param gradle: Whether to execute gradle
         :param packr: Whether to execute packr
+        :return: a list of list of arguments to give to `butler push`. Each inner list
+                 represents a configuration
     """
+    gradle = not args.no_gradle
+    packr = not args.no_packr
+    game = args.game
     assert isinstance(game, str)
     assert isinstance(version, str)
     assert isinstance(gradle, bool)
@@ -193,7 +237,11 @@ def compile_(game, version, gradle, packr):
     hlib.add_filecontent_to_jar_or_zip(jar_initial_location, "VERSION", version)
     jar_destination = get_jar_final_location(game, version)
     hlib.run_cmd(["cp", jar_initial_location, jar_destination], None)
+    butler_args_args = []
+    # Add Linux butler arguments
+    butler_args_args.append([jar_destination, "hgames/%s:%s" % (utils.itch_name(game), "linux")])
     if packr:
-        _packr_all(game, version, jar_destination)
+        butler_args_args.extend(_packr_all(game, version, jar_destination))
     else:
         print("Not generating standalone executables because --no-packr was given")
+    return butler_args_args

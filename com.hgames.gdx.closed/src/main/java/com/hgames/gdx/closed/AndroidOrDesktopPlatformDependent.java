@@ -247,7 +247,7 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 	public void save(Save<I, Color> save) {
 		final FileHandle fh = getSaveHandle();
 		if (fh == null) {
-			Gdx.app.log(Tags.STORAGE, "Cannot obtain handle to save file. Not saving.");
+			Global.errLog(Tags.STORAGE, "Cannot obtain handle to save file. Not saving.");
 			return;
 		}
 
@@ -259,7 +259,7 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 			try {
 				os = fh.write(false);
 			} catch (GdxRuntimeException e) {
-				Gdx.app.log(Tags.STORAGE,
+				Global.log(Tags.STORAGE,
 						String.format("Cannot convert file handle (at %s) to OutputStream", fh.path()), e);
 				return;
 			}
@@ -268,12 +268,12 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 				out = new ObjectOutputStream(new BufferedOutputStream(os));
 				try {
 					out.writeObject(save);
-					Gdx.app.log(Tags.STORAGE, "Saved to " + fh.path());
+					Global.infoLog(Tags.STORAGE, "Saved to " + fh.path());
 				} catch (IOException e) {
-					Gdx.app.log(Tags.STORAGE, "An error happened while saving to " + fh.path(), e);
+					Global.log(Tags.STORAGE, "An error happened while saving to " + fh.path(), e);
 				}
 			} catch (IOException e) {
-				Gdx.app.log(Tags.STORAGE,
+				Global.errLog(Tags.STORAGE,
 						String.format("Cannot build ObjectOutputStream to save file at %s. Not saving.", fh.path()));
 			}
 		} finally {
@@ -282,7 +282,7 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 					out.flush();
 					out.close();
 				} catch (IOException e) {
-					Gdx.app.log(Tags.STORAGE, "Discarded exception when saving to " + fh.path(), e);
+					Global.log(Tags.STORAGE, "Discarded exception when saving to " + fh.path(), e);
 				}
 			}
 		}

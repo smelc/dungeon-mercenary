@@ -51,9 +51,9 @@ java -jar %s $@
     def www(self):  # @UnusedVariable
         build_dir = self.ensure_build_dir()
         cmd = ["gpp", "-DGAMEJOLT=true", "-DVERSION=" + self.version, "-H",
-               os.path.join(constants.WEBSITE_SOURCE, constants.WEBSITE_MAIN_FILE),
+               os.path.join(constants.WEBSITE_SOURCE, constants.WEBSITE_DM_MAIN_FILE),
                "-o",
-               os.path.join(build_dir, constants.WEBSITE_MAIN_FILE)]
+               os.path.join(build_dir, constants.WEBSITE_DM_MAIN_FILE)]
         hlib.run_cmd(cmd, None)
 
     def _get_mac_linux_archive_extless_filename(self):

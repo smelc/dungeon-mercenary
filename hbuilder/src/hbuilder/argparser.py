@@ -10,6 +10,7 @@ from hbuilder import constants
 
 parser = argparse.ArgumentParser()
 # No short option names, coz when there's one, the long name isn't shown in --help
+parser.add_argument("--butler", dest='butler', default=False, action='store_true', help="whether to push to itch.io using butler")
 parser.add_argument("--clean", dest='clean', default=False, action='store_true', help="specify to clean build files (but not the jar produced by gradle, nor gwt artifacts)")
 parser.add_argument("--clean-all", dest='clean_all', default=False, action='store_true', help="specify to clean everything that can be produced by this program")
 parser.add_argument("--continue", dest='continue_', default=False, action='store_true', help="specify to ignore questions")

@@ -6,7 +6,7 @@ Created on Apr 23, 2018
 '''
 
 from hbuilder import hlib
-from hbuilder.constants import WEBSITE_SOURCE, WEBSITE_DIRECTORY, WEBSITE_MAIN_FILE
+from hbuilder.constants import WEBSITE_SOURCE, WEBSITE_DIRECTORY, WEBSITE_DM_MAIN_FILE
 
 import os, shutil, tempfile
 
@@ -14,7 +14,7 @@ _CHANGELOG_FILENAME = "changelog"
 _END_HTML = "end.html"
 _SCREENSHOTS_HTML = "screenshots.html"
 _START_HTML = "start.html"
-_MAIN_HTML = "index.html"
+_DM_MAIN_HTML = "dm.html"
 
 
 def _generate_screenshots():
@@ -59,16 +59,16 @@ def _generate_screenshots():
     return screenshots_html_filepath
 
 
-def _generate_main_page(version):
+def _generate_dm_main_page(version):
     src = os.path.join(WEBSITE_SOURCE, _START_HTML)
-    dest = os.path.join(WEBSITE_DIRECTORY, _MAIN_HTML)
+    dest = os.path.join(WEBSITE_DIRECTORY, _DM_MAIN_HTML)
     print("cp %s %s" % (src, dest))
     shutil.copyfile(src, dest)
 
     with tempfile.NamedTemporaryFile() as main_gpped,\
             tempfile.NamedTemporaryFile() as main_html:
         cmd = ["gpp", "-DWEBSITE=true", "-DVERSION=%s" % version, "-I" + WEBSITE_SOURCE,
-               "-H", os.path.join(WEBSITE_SOURCE, WEBSITE_MAIN_FILE),
+               "-H", os.path.join(WEBSITE_SOURCE, WEBSITE_DM_MAIN_FILE),
                "-o", main_gpped.name
                ]
         # Apply gpp to generate alternate markdown file
@@ -81,15 +81,21 @@ def _generate_main_page(version):
         hlib.append_file_to_file(os.path.join(WEBSITE_SOURCE, _END_HTML), dest)
 
 
-def _generate_changelog():
+def _generate_generic(name):
+    """
+        Generate the HTML of a generic markdown file, that doesn't need gpp
+        preprocessing
+
+        :param: the extension less name of the file
+    """
     src = os.path.join(WEBSITE_SOURCE, _START_HTML)
-    dest = os.path.join(WEBSITE_DIRECTORY, _CHANGELOG_FILENAME + ".html")
+    dest = os.path.join(WEBSITE_DIRECTORY, name + ".html")
     print("cp %s %s" % (src, dest))
     shutil.copyfile(src, dest)
 
-    with tempfile.NamedTemporaryFile() as compiled_changelog:
-        tmphtml = compiled_changelog.name + ".html"
-        cmd = ["pandoc", os.path.join(WEBSITE_SOURCE, _CHANGELOG_FILENAME + ".markdown"),
+    with tempfile.NamedTemporaryFile() as compiled_name:
+        tmphtml = compiled_name.name + ".html"
+        cmd = ["pandoc", os.path.join(WEBSITE_SOURCE, name + ".markdown"),
                "-o", tmphtml]
         hlib.run_cmd(cmd)
         hlib.append_file_to_file(tmphtml, dest)
@@ -99,6 +105,7 @@ def _generate_changelog():
 
 def compile_(game, version):
     _generate_screenshots()
-    _generate_main_page(version)
-    _generate_changelog()
+    _generate_dm_main_page("18-04-30")  # Last DM release
+    _generate_generic(_CHANGELOG_FILENAME)
+    _generate_generic("index")
                           

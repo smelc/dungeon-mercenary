@@ -235,7 +235,7 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	 * @param <T>
 	 *            The type of colors.
 	 */
-	public static abstract class SkeletalGame<I extends ILevelIdentifier, T> implements IGame<I, T> {
+	public static abstract class SkeletalGame<I extends com.hgames.rhogue.level.ILevelIdentifier, T> implements IGame<I, T> {
 
 		protected List<Runnable> enqueuedChangeLevelRunnable;
 		protected IMessages msgs;

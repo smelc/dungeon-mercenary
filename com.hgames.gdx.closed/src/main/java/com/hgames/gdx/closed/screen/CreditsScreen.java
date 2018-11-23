@@ -2,8 +2,8 @@ package com.hgames.gdx.closed.screen;
 
 import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Colors;
-import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.title.HTitle;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.panel.IColoredString;
@@ -24,33 +24,49 @@ public class CreditsScreen<I extends ILevelIdentifier> extends AbstractTextScree
 		final Color people = hcc.get(Colors.DESCRIPTION_PROTECTION);
 		final Color link = hcc.get(61, 115, 227);
 
+		final HTitle<I> title = getTitle();
+		final String name = title.getName();
+
 		final IColoredString<Color> result = IColoredString.Impl.<Color>create();
-		result.append("Dungeon Mercenary is a solo project, by me, that is: ");
-		result.append("smelC", me);
+		result.append(name + " is a solo project, by me, that is ");
+		result.append("@hgamesdev", me);
 		result.append(".");
-		if (!Global.PIXELS) {
+		switch (title.getKind()) {
+		case DM:
+			result.append("\n\n");
 			result.append(
-					" I did receive some help though: the colorful descriptions of monsters have been kindly written by ");
+					"I did receive some help though: the colorful descriptions of monsters have been kindly written by ");
 			result.append("Brendan Hayworth (@Haywritealot)", people);
 			result.append(" and ");
 			result.append("Roni Saari", people);
 			result.append(" provided feedback - at some point - on my (broken) English.");
+			break;
+		case RVE:
+			break;
 		}
-		result.append(" The person I would like to thank most is ");
+		result.append("\n\n");
+		result.append("The person I would like to thank most is ");
 		result.append("Tommy Ettinger", me);
 		result.append(", the main developer and maintainer of the SquidLib library (");
 		result.append("https://github.com/SquidPony/SquidLib", link);
-		result.append("), that solved numerous problems for me. Thanks to him.");
-		result.append("\n");
-		result.append("I've taken a lot of inspiration from brogue, by Brian Walker (");
+		result.append("), that solved numerous problems for me when I first started gamedev. Thanks to him.");
+		result.append("\n\n");
+		result.append("I've been inspired by brogue, by Brian Walker (");
 		result.append("sites.google.com/site/broguegame/", link);
 		result.append(") and Sil (");
 		result.append("www.amirrorclear.net/flowers/game/sil/", link);
 		result.append("). Please try those awesome games!");
-		result.append("\n");
+		if (!getPlatformHandler().isBackendAsciiOrPixels()) {
+			result.append("\n\n");
+			result.append("Most tiles have been authored by ");
+			result.append("@oryxdesignlab", hcc.get(239, 64, 35));
+			result.append(": ");
+			result.append("www.oryxdesignlab.com", hcc.get(222, 179, 5));
+		}
+		result.append("\n\n");
 		result.append("Visit ");
-		result.append("/hgames", link);
-		result.append(" for the latest news about Dungeon Mercenary. Thanks for playing and supporting an indie game!");
+		result.append("/hgames", hcc.get(0, 255, 0));
+		result.append(" for the latest news about " + name + ". Thanks for playing and supporting an indie game!");
 		return result;
 	}
 

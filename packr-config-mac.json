@@ -1,15 +1,15 @@
 {
  "classpath": [
-  "www/releases/dm/dm-18-04-30.jar"
+  "www/releases/rve/rve-2018-demo-1.jar"
  ],
- "executable": "DungeonMercenary",
+ "executable": "RogueVsEvil",
  "jdk": "jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
  "mainclass": "com.hgames.gdx.desktop.DesktopLauncher",
  "minimizejre": "soft",
- "output": "packr-build-mac",
+ "output": "RogueVsEvil",
  "platform": "mac",
  "removelibs": [
-  "www/releases/dm/dm-18-04-30.jar"
+  "www/releases/rve/rve-2018-demo-1.jar"
  ],
  "vmargs": [
   "XmX1G"

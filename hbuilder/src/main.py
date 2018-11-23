@@ -11,7 +11,6 @@ import re
 # My libraries
 from hbuilder.argparser import parser
 from hbuilder import checks, constants, desktop, gamejolt, hlib, html5, kongregate, ship, wwwgen
-import http
 
 args = parser.parse_args()
 
@@ -63,7 +62,17 @@ def main():
         checks.check_starting_depth(args.continue_, args.game)
         checks.check_game_input_processor(args.continue_)
     if do_desktop:
-        desktop.compile_(args.game, VERSION, not args.no_gradle, not args.no_packr)
+        butler_args_args = desktop.compile_(args, VERSION)
+        assert isinstance(butler_args_args, list)
+        if args.butler:
+            for butler_args in butler_args_args:
+                print("butler arguments: " + " ".join(butler_args))
+            for butler_args in butler_args_args:
+                assert isinstance(butler_args, list)
+                assert all(isinstance(x, str) for x in butler_args)
+                cmd = ["butler", "push"]
+                cmd.extend(butler_args)
+                hlib.run_cmd(cmd)
     if do_html5:
         checks.check_gwt_debug(args.continue_)
         htmlpath = html5.compile_(args.game, VERSION, not args.no_gradle)
