@@ -2,10 +2,7 @@
 <!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit trunk//EN" "https://raw.githubusercontent.com/gwtproject/gwt/master/distro-source/core/src/gwt-module.dtd">
 <module rename-to="html">
 	<inherits name='com.badlogic.gdx.backends.gdx_backends_gwt' />
-	<!--  <inherits name='com.badlogic.gdx.physics.box2d.box2d-gwt' /> -->
-
-	<add-linker name="xsiframe"/>
-	<set-configuration-property name='xsiframe.failIfScriptTag' value='FALSE'/>
+	<!-- <inherits name='com.badlogic.gdx.physics.box2d.box2d-gwt' /> -->
 
 	<!-- in project com.hgames.core -->
 	<inherits name='hgamescore' />
@@ -15,7 +12,6 @@
 	<inherits name='squidlib' />
 	<!-- in project SquidLib, in directory squidlib-util -->
 	<inherits name='squidlib-util' />
-
 	<!-- in project com.hgames.gdx -->
 	<inherits name='hgamesgdx' />
 	<!-- in project com.hgames.rhogue -->

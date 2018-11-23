@@ -20,8 +20,8 @@ def javaVersion = JavaVersion.VERSION_1_7;
 allprojects {
     version = '1.0'
     ext {
-        appName = "Dungeon Mercenary"
-        gdxVersion = '1.9.6'
+        appName = "Rogue vs Evil"
+        gdxVersion = '1.9.8'
         roboVMVersion = '2.3.0'
         box2DLightsVersion = '1.4'
         ashleyVersion = '1.7.0'
@@ -59,11 +59,6 @@ allprojects {
         from javadoc.destinationDir
     }
 
-}
-
-// TODO CH Move me the project itself
-project(":com.hgames.gdx.closed") {
-    apply plugin: "java"
 }
 
 // TODO CH Move me the project itself

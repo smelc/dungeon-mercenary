@@ -22,7 +22,7 @@ public class TilesMapping {
 	private transient Map<String, Bucket> asMap;
 	private transient String filename;
 
-	private TilesMapping() {
+	public TilesMapping() {
 		this.tiles = new ArrayList<Bucket>();
 	}
 
@@ -117,6 +117,10 @@ public class TilesMapping {
 		public int x;
 		/** The y coordinate of the tile */
 		public int y;
+
+		public Bucket() {
+			
+		}
 
 		@Override
 		public String toString() {

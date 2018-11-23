@@ -119,7 +119,7 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 				Global.log(Tags.STORAGE, "Exception while closing stream to read " + StoredFile.HIGHSCORES.name(), e);
 			}
 		}
-		return HighScores.Impl.parse(sbuf.toString());
+		return HighScores.Impl.parse(sbuf.toString(), System.getProperty("line.separator"));
 	}
 
 	@Override

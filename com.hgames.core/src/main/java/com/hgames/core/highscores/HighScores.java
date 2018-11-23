@@ -35,9 +35,9 @@ public interface HighScores {
 			return scores;
 		}
 
-		public static HighScores parse(String string) {
+		public static HighScores parse(String string, String lineSeparator) {
 			final List<String> split = new ArrayList<>(32);
-			Utils.split(string, System.getProperty("line.separator"), split);
+			Utils.split(string, lineSeparator, split);
 
 			final int bound = split.size();
 			final List<HighScore> result = new ArrayList<HighScore>(bound);

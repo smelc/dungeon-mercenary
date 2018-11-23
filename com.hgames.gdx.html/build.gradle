@@ -55,3 +55,5 @@ task addSource << {
 
 tasks.compileGwt.dependsOn(addSource)
 tasks.draftCompileGwt.dependsOn(addSource)
+tasks.gwtDev.dependsOn(addSource)
+tasks.superDev.dependsOn(addSource)

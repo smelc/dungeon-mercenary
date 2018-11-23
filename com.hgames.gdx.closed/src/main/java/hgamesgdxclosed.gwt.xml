@@ -2,4 +2,5 @@
 <!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit trunk//EN" "https://gwt.googlesource.com/gwt/+/master/distro-source/core/src/gwt-module.dtd">
 <module>
 	<source path="com/hgames/gdx/closed" />
+	<extend-configuration-property name="gdx.reflect.include" value='com.hgames.gdx.closed.assets.TilesMapping' />
 </module>
