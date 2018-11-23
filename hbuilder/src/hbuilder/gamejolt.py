@@ -10,8 +10,8 @@ import os, shutil
 
 class GameJolt(publisher.Publisher):
 
-    # Part of the Publisher API
-    def init(self):
+    def __init__(self, args, version):
+        publisher.Publisher.__init__(self, args, version)
         self.name = "gamejolt"
 
     # Part of the Publisher API

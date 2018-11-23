@@ -10,7 +10,8 @@ import re
 
 # My libraries
 from hbuilder.argparser import parser
-from hbuilder import checks, constants, desktop, gamejolt, hlib, html5, kongregate, ship, wwwgen
+from hbuilder import checks, constants, desktop, gamejolt, itch, hlib, html5, kongregate, ship, \
+                     utils, wwwgen
 
 args = parser.parse_args()
 
@@ -45,8 +46,9 @@ def main():
     do_html5 = args.html5_all
     www = args.www
 
-    publishers = [kongregate.Kongregate(args.game, VERSION, do_desktop, do_html5),
-                  gamejolt.GameJolt(args.game, VERSION, do_desktop, do_html5)]
+    publishers = [kongregate.Kongregate(args, VERSION),
+                  gamejolt.GameJolt(args, VERSION),
+                  itch.Itch(args, VERSION)]
 
     if args.clean or args.clean_all:
         hlib.delete_dir_if_exists(constants.BUILD_DIR)
@@ -61,28 +63,36 @@ def main():
     if build_code:
         checks.check_starting_depth(args.continue_, args.game)
         checks.check_game_input_processor(args.continue_)
+    butler_args_args = []
     if do_desktop:
-        butler_args_args = desktop.compile_(args, VERSION)
-        assert isinstance(butler_args_args, list)
-        if args.butler:
-            for butler_args in butler_args_args:
-                print("butler arguments: " + " ".join(butler_args))
-            for butler_args in butler_args_args:
-                assert isinstance(butler_args, list)
-                assert all(isinstance(x, str) for x in butler_args)
-                cmd = ["butler", "push"]
-                cmd.extend(butler_args)
-                hlib.run_cmd(cmd)
+        butler_desktop = desktop.compile_(args, VERSION)
+        assert isinstance(butler_desktop, list)
+        assert all(isinstance(x, list) for x in butler_desktop)
+        butler_args_args.extend(butler_desktop)
     if do_html5:
         checks.check_gwt_debug(args.continue_)
         htmlpath = html5.compile_(args.game, VERSION, not args.no_gradle)
     if build_code:
         for publisher in publishers:
-            publisher.compile_(htmlpath)
+            itch_zip = publisher.compile_(htmlpath)
+            if publisher.name == "itch" and do_html5:
+                butler_args_args.append([itch_zip, "%s/%s:html5" % ("hgames", utils.itch_name(args.game))])
     if www:
         wwwgen.compile_(args.game, VERSION)
         for publisher in publishers:
             publisher.www()
+    print("butler builds to send:")
+    for butler_args in butler_args_args:
+        print("  %s" % " ".join(butler_args))
+    if args.butler:
+        for butler_args in butler_args_args:
+            assert isinstance(butler_args, list)
+            assert all(isinstance(x, str) for x in butler_args)
+            cmd = ["butler", "push"]
+            cmd.extend(butler_args)
+            hlib.run_cmd(cmd)
+    else:
+        print("but not sending them because --butler wasn't given")
     if args.ship_website:
         ship.ship_to_website()
     if args.serve:

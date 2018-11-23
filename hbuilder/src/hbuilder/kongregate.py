@@ -5,12 +5,12 @@ Created on Apr 23, 2018
 '''
 
 from hbuilder import constants, hlib, publisher
-import os, shutil
+import os
 
 class Kongregate(publisher.Publisher):
 
-    # Part of the Publisher API
-    def init(self):
+    def __init__(self, args, version):
+        publisher.Publisher.__init__(self, args, version)
         self.name = "kongregate"
 
     # Part of the Publisher API
@@ -18,18 +18,10 @@ class Kongregate(publisher.Publisher):
         if not self.html5:
             return
         assert htmlpath is None or isinstance(htmlpath, str)
-
-        assert isinstance(htmlpath, str) and os.path.isdir(htmlpath)
-        archive_filename = "%s-%s-kongregate" % (self.game, self.version)
-        archive_ext = "zip"
-        # archive_file = archive_filename + "." + archive_ext
-        kong_zip = shutil.make_archive(archive_filename, archive_ext,
-                                       None,
-                                       htmlpath)
+        assert isinstance(htmlpath, str)
+        self.put_html5_zip_in_build_dir(htmlpath)
         build_dir = self.get_build_dir()
-        hlib.ensure_empty_dir(build_dir)
-        print("Created " + kong_zip)
-        hlib.move_file_to_dir(kong_zip, build_dir)
+        assert os.path.isdir(htmlpath)
         hlib.copy_file_to_dir(os.path.join(constants.HTML_PROJECT, "war", "index-kongregate.html"), build_dir)
         print(build_dir + "/ is ready")
 
