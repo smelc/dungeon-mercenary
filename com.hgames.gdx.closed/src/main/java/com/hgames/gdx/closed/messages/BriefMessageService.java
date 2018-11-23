@@ -233,9 +233,13 @@ final class BriefMessageService extends AbstractMessageService {
 		} else {
 			final FullMapBackend<Color> backend = game.getMapBackend();
 			final AbstractLayersDrawer<?> drawer = backend == null ? null : backend.getLayersDrawer();
-			if (drawer == null)
+			if (drawer == null) {
+				/*
+				 * Previously this assert wasn't in a bracket block and it seemed the else was
+				 * never executed (on GWT). I suspect there's a bug when compiling assertions. (GWT-ASSERT-BUG)
+				 */
 				assert false;
-			else {
+			} else {
 				final SizeManager szm = game.getSizeManager();
 				final Coord gdx = drawer.absoluteToGdxViewPort(szm, where, false);
 				if (gdx == null)

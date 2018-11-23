@@ -202,13 +202,13 @@ public class HtmlLauncher extends GwtApplication {
 		@SuppressWarnings({ "rawtypes" })
 		@Override
 		public void save(Save save) {
-			Global.log(Tags.STORAGE, "I should not try to save in the HTML backend", true);
+			Global.log(Tags.STORAGE, "HTML backend: Not saving", true);
 		}
 
 		@SuppressWarnings({ "unchecked", "rawtypes" })
 		@Override
 		public Save load() {
-			Global.log(Tags.STORAGE, "I should not try to load a save in the HTML backend", true);
+			Global.log(Tags.STORAGE, "HTML backend: Not loading", true);
 			return null;
 		}
 
@@ -245,11 +245,7 @@ public class HtmlLauncher extends GwtApplication {
 			return new ILogger() {
 				@Override
 				public void log(String tag, String message, boolean err) {
-					// Set DEBUG to 'true' in GdxDefiniton.gwt.xml for info
-					// debug (in
-					// com.hgames.gdx.html.dm/src/main/java/com/hgames/gdx/html/dm/GdxDefinition.gwt.xml)
-					if (err || Global.DEBUG)
-						nativeLog(tag, message);
+					nativeLog(tag, message);
 				}
 
 				@Override

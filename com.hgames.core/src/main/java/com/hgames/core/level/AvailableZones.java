@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.hgames.core.Global;
+import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.map.dungeon.Dungeon;
 import com.hgames.rhogue.generation.map.dungeon.DungeonGenerator;
 import com.hgames.rhogue.generation.map.rgenerator.DelegatingRoomGenerator;
@@ -83,12 +85,16 @@ public class AvailableZones implements Serializable {
 			rmed |= this.watermarkedRooms.remove(z);
 		if (!rmed)
 			rmed |= this.corridors.remove(z);
-		assert rmed;
+		// assert rmed (GWT-ASSERT-BUG) The conditional that follows was entered with that
 		if (!rmed) {
+			// assert false;
+			Global.errLog(Tags.GENERATION, "Cannot book zone: " + z + ". Trying to recover.");
 			final Zone delegate = z.getDelegate();
 			if (delegate != z)
 				/* Try to recover */
 				rmed |= book(z.getDelegate());
+			if (rmed) Global.infoLog(Tags.GENERATION, "Recovery worked");
+			if (rmed) Global.errLog(Tags.GENERATION,  "Recovery failed");
 		}
 		return rmed;
 	}

@@ -400,9 +400,10 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 				final int sz = items.size();
 				for (int i = 0; i < sz; i++) {
 					final Item item = items.get(i);
-					if (item == null)
+					if (item == null) {
+						// (GWT-ASSERT-BUG) brackets needed
 						assert false;
-					else {
+					} else {
 						addItem(childIndex, item, inventory.isEquipped(item), 1);
 						childIndex++;
 					}

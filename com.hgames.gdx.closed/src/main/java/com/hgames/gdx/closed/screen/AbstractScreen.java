@@ -261,8 +261,11 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		final Sound sound = records.get(identifier);
 		if (sound == null) {
 			Global.errLog(Tags.SOUND, "Unknown sound: " + identifier);
+			return -2;
+		} else if (soundVolume <= 0)
+			/* Don't call the sound system, it logs stuff on GWT; it's annoying */
 			return -1;
-		} else
+		else
 			return sound.play(soundVolume);
 	}
 

@@ -31,7 +31,7 @@ public interface Screen<I extends ILevelIdentifier, T> {
 
 	public HTitle<I> getTitle();
 
-	/** @return The ID of the sound or anything negative if not found */
+	/** @return The ID of the sound or -1 if volume is 0 or -2 if not found */
 	public long playSound(String identifier);
 
 }

@@ -441,6 +441,8 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			final HColorCenter<Color> hcc = WorldMapScreen.this.getColorCenter();
 			final IColoredString<Color> text = hcc.translate(itext);
 
+			Global.infoLog(Tags.MESSAGES, "Yes NO message: " + text.toString());
+
 			final TextAndChoicesPanel tp = new YesNoPanel(getAssetManager(), hcc, msgs, sty,
 					Collections.singletonList(text)) {
 				@Override

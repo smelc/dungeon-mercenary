@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.rhogue.Tags;
 
@@ -18,12 +19,13 @@ import com.hgames.rhogue.Tags;
 // name of the class is (JSON-DEPENDENT)
 public class TilesMapping {
 
-	private final List<Bucket> tiles; // (JSON-DEPENDENT)
+	private /*@gwtfinal*/ Array<Bucket> tiles; // (JSON-DEPENDENT)
 	private transient Map<String, Bucket> asMap;
 	private transient String filename;
 
+	// Must be public for GWT reflection
 	public TilesMapping() {
-		this.tiles = new ArrayList<Bucket>();
+		this.tiles = new Array<Bucket>(Bucket.class);
 	}
 
 	/**
@@ -41,7 +43,7 @@ public class TilesMapping {
 	public void addFilenames(Collection<String> acc) {
 		if (tiles == null)
 			return;
-		final int sz = tiles.size();
+		final int sz = tiles.size;
 		for (int i = 0; i < sz; i++) {
 			final Bucket bucket = tiles.get(i);
 			if (bucket.file == null)
@@ -58,7 +60,7 @@ public class TilesMapping {
 	public /* @Nullable */ Map<String, Bucket> asMap() {
 		if (asMap == null && tiles != null) {
 			asMap = new HashMap<String, Bucket>();
-			final int sz = tiles.size();
+			final int sz = tiles.size;
 			for (int i = 0; i < sz; i++) {
 				final Bucket bucket = tiles.get(i);
 				if (bucket.name == null)
@@ -87,16 +89,21 @@ public class TilesMapping {
 	public List<String> getNames() {
 		final List<String> result = new ArrayList<String>();
 		if (tiles != null) {
-			final int sz = tiles.size();
+			final int sz = tiles.size;
 			for (int i = 0; i < sz; i++)
 				result.add(tiles.get(i).name);
 		}
 		return result;
 	}
 
+	/* For GWT Json reading */
+	public void setTiles(Array<Bucket> ts) {
+		this.tiles = ts;
+	}
+
 	/** @return The number of mappings */
 	public int size() {
-		return tiles == null ? 0 : tiles.size();
+		return tiles == null ? 0 : tiles.size;
 	}
 
 	/**
@@ -118,6 +125,7 @@ public class TilesMapping {
 		/** The y coordinate of the tile */
 		public int y;
 
+		// Must be public for GWT reflection
 		public Bucket() {
 			
 		}

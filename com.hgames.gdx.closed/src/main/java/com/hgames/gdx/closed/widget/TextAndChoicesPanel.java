@@ -49,7 +49,7 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 	 */
 	public TextAndChoicesPanel(HAssetManager ham, TextAndChoicesStyle sty, List<? extends IColoredString<Color>> text,
 			List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
-		assert !shelper.isVertical();
+		// assert !shelper.isVertical();
 		this.panelKind = PanelKind.INGAME;
 
 		/* The text */
