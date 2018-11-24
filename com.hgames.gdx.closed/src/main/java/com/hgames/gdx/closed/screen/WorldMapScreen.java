@@ -24,7 +24,10 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.persistent.Save;
 import com.hgames.core.persistent.WorldSave;
+import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
+import com.hgames.core.player.Players;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.core.world.WorldMap;
 import com.hgames.core.world.WorldTile;
 import com.hgames.gdx.Disposables;
@@ -221,9 +224,15 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			return new StartupScreen<I>(toScreenInput());
 		if (dungeon != null) {
 			assert wsave != null;
-			if (save != null) {
+			final Class pclass = com.hgames.core.player.Class.getDefaultClass();
+			if (save == null) {
+				/* First launch */
+				assert dungeon == RVELevelIdentifier.RATS1;
+				assert wsave.playerInvRestore == null;
+				/* So that if player dies in first dungeon, he restarts with the initial inventory */
+				wsave.playerInvRestore = Players.createInitialPlayerInventory(getTitle().getFoundry(), pclass);
+			} else {
 				/* Not the first dungeon, save the rogue's state in case he dies; to restore it */
-				/* In the first dungeon, the rogue is recreated from scratch */
 				final IAnimate player = save.firstPlayer();
 				if (player == null) assert false;
 				else {
@@ -234,9 +243,8 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			}
 
 			assert !getTitle().useClasses();
-			final List<PlayerInput> pinput = save == null
-					? Collections.singletonList(new PlayerInput(com.hgames.core.player.Class.getDefaultClass()))
-					: null;
+			final List<PlayerInput> pinput = save == null ?
+					Collections.singletonList(new PlayerInput(pclass)) : null;
 			return new GameScreen<I>(toScreenInput(), dungeon, save, wsave, pinput);
 		}
 

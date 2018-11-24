@@ -2,6 +2,4 @@
 <!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit trunk//EN" "https://raw.githubusercontent.com/gwtproject/gwt/master/distro-source/core/src/gwt-module.dtd">
 <module rename-to="html">
     <inherits name='com.hgames.gdx.html.GdxDefinition'/>
-
-    <set-configuration-property name='xsiframe.failIfScriptTag' value='FALSE'/>
 </module>

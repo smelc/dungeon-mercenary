@@ -43,7 +43,7 @@ public class Players {
 		return result;
 	}
 
-	protected static IInventory createInitialPlayerInventory(Foundry foundry, Class clazz) {
+	public static IInventory createInitialPlayerInventory(Foundry foundry, Class clazz) {
 		final IInventory inventory = new SimpleInventory(PLAYER_INVENTORY_SIZE, InventoryBuilder.NB_FINGERS);
 
 		final List<Item> acc = new ArrayList<Item>(2);
