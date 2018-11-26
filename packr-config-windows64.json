@@ -1,6 +1,6 @@
 {
  "classpath": [
-  "www/releases/rve/rve-2018-demo-1.jar"
+  "www/releases/rve/rve-2018-demo-2.jar"
  ],
  "executable": "RogueVsEvil",
  "jdk": "jdks/zulu8.15.0.1-jdk8.0.92-win_x64.zip",
@@ -9,7 +9,7 @@
  "output": "RogueVsEvil",
  "platform": "windows64",
  "removelibs": [
-  "www/releases/rve/rve-2018-demo-1.jar"
+  "www/releases/rve/rve-2018-demo-2.jar"
  ],
  "vmargs": [
   "XmX1G"

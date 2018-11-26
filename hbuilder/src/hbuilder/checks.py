@@ -5,8 +5,19 @@ Created on Apr 18, 2018
 '''
 
 import re
+import os
 
 from hbuilder import hlib
+
+def check_java_version():
+    if not "JAVA_HOME" in os.environ:
+        value = "/usr/lib/jvm/jdk1.7.0_80"
+        if not os.path.isdir(value):
+            raise Exception("%s should be a directory" % value)
+        print("Setting JAVA_HOME automatically to %s" % value)
+        os.environ["JAVA_HOME"] = value
+    print("Using JAVA_HOME: " + os.environ["JAVA_HOME"])
+
 
 def check_game_input_processor(continue_):
     """

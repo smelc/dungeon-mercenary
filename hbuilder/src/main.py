@@ -41,6 +41,7 @@ def _set_version():
 
 def main():
     _set_version()
+    checks.check_java_version()
 
     do_desktop = args.desktop_all
     do_html5 = args.html5_all
