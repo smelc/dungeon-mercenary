@@ -51,7 +51,7 @@ public class Global {
 	 */
 	private static final String TITLE_ACRONYM = "rve"; // "dm"
 
-	public static final String VERSION = "2018-demo-1";
+	public static final String VERSION = "2018-demo-2";
 
 	/**
 	 * This is usually a design faux pas to have a public non-final static field,

@@ -24,7 +24,6 @@ import com.hgames.core.item.weapon.WeaponImpl;
 import com.hgames.core.monster.mkinds.SpiderKind;
 import com.hgames.core.player.Players;
 import com.hgames.core.team.Team;
-import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.rhogue.Tags;
 
@@ -361,10 +360,13 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 
 		assert !mkind.isImmobile || evasion == IMMOBILE_EVASION;
 
-		if (attack == -128 || evasion == -128 || health == -128)
-			throw Exceptions.newUnmatchedISE(mkind);
-		if (race == null)
-			throw Exceptions.newUnmatchedISE(mkind);
+		if (attack == -128 || evasion == -128 || health == -128 || race == null)  {
+			Global.errLog(Tags.GENERATION, "Unmatched monster in " + getClass().getSimpleName() + ": " + mkind + ". Harmless until monster is spawned. Fixing it with dummy values.");
+			if (attack == -128) attack = 0;
+			if (evasion == -128) evasion = 0;
+			if (health == -128) health = 1;
+			if (race == null) race = IRace.VANILLA_MONSTER;
+		}
 
 		final Animate result = new Animate(race, mkind, health, attack, evasion, team, ai, attrs);
 		final InventoryBuilder ibuilder = new InventoryBuilder();
