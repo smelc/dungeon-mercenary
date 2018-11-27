@@ -1,7 +1,7 @@
 dependencies {
     compile project(":SquidLib")
-    compile project(":com.hgames.rhogue")
-    compile project(":com.hgames.lib")
+    compile project(":hgamesrhogue")
+    compile project(":hgameslib")
 
     testCompile 'junit:junit:4.12'
 }

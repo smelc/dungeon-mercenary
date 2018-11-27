@@ -9,7 +9,7 @@
 	<classpathentry kind="src" path="/gdxgamejolt"/>
 	<classpathentry kind="src" path="/com.hgames.core"/>
 	<classpathentry kind="src" path="/SquidLib"/>
-	<classpathentry kind="src" path="/com.hgames.lib"/>
+	<classpathentry kind="src" path="/hgameslib"/>
 	<classpathentry combineaccessrules="false" kind="src" path="/hgamesgdx"/>
 	<classpathentry kind="src" output="bin/main" path="assets">
 		<attributes>

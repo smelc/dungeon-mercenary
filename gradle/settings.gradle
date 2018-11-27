@@ -3,8 +3,8 @@
 include 'com.hgames.core'
 project(':com.hgames.core').projectDir = new File('../com.hgames.core')
 
-include 'com.hgames.gdx'
-project(':com.hgames.gdx').projectDir = new File('../hgamesgdx')
+include 'hgamesgdx'
+project(':hgamesgdx').projectDir = new File('../hgamesgdx')
 
 include 'com.hgames.gdx.closed'
 project(':com.hgames.gdx.closed').projectDir = new File('../com.hgames.gdx.closed')
@@ -15,17 +15,17 @@ project(':com.hgames.gdx.desktop').projectDir = new File('../com.hgames.gdx.desk
 include 'com.hgames.gdx.html'
 project(':com.hgames.gdx.html').projectDir = new File('../com.hgames.gdx.html')
 
-include 'com.hgames.gdx.gamejolt'
-project(':com.hgames.gdx.gamejolt').projectDir = new File('../gdxgamejolt')
+include 'gdxgamejolt'
+project(':gdxgamejolt').projectDir = new File('../gdxgamejolt')
 
 include 'com.hgames.manualgen'
 project(':com.hgames.manualgen').projectDir = new File('../com.hgames.manualgen')
 
-include 'com.hgames.rhogue'
-project(':com.hgames.rhogue').projectDir = new File('../hgamesrhogue')
+include 'hgamesrhogue'
+project(':hgamesrhogue').projectDir = new File('../hgamesrhogue')
 
-include 'com.hgames.lib'
-project(':com.hgames.lib').projectDir = new File('../hgameslib')
+include 'hgameslib'
+project(':hgameslib').projectDir = new File('../hgameslib')
 
 include 'SquidLib'
 project(':SquidLib').projectDir = new File('../SquidLib')

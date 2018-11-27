@@ -19,7 +19,7 @@
 			<accessrule kind="nonaccessible" pattern="squidpony/squidgrid/gui/**"/>
 		</accessrules>
 	</classpathentry>
-	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/com.hgames.lib"/>
+	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/hgameslib"/>
 	<classpathentry combineaccessrules="false" exported="true" kind="src" path="/hgamesrhogue"/>
 	<classpathentry kind="output" path="bin/default"/>
 </classpath>
