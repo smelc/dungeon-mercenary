@@ -451,7 +451,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 			mkinds = possibleMKinds.toArray(new MKind[possibleMKinds.size()]);
 		}
 		final HMonstersFactory mf = input.getMonstersFactory();
-		outer: for (int i = 0; i < statues.length; i++) {
+		for (int i = 0; i < statues.length; i++) {
 			final MKind mk = stable.getRandomElement(mkinds);
 			final IAnimate animate = mf.create(Team.MONSTERS, mk, AIState.WANDERING);
 			assert animate.getAI().getState() == AIState.WANDERING;

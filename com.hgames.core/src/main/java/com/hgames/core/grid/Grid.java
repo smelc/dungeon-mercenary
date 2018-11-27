@@ -174,7 +174,7 @@ public final class Grid<T> extends SkeletalGrid {
 	 */
 	public Coord findClosestWalkableToGoTo(boolean ensureSafety, Coord c, boolean allowDiagonals) {
 		final Direction[] dirs = allowDiagonals ? Direction.OUTWARDS : Direction.CARDINALS;
-		nextDir: for (Direction d : dirs) {
+		for (Direction d : dirs) {
 			final int x = c.x + d.deltaX;
 			final int y = c.y + d.deltaY;
 			if (!isInGrid(x, y))

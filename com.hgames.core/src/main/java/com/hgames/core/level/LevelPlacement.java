@@ -828,7 +828,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		final int bound = gravas.size();
 		int dones = 0;
 		final Dungeon dungeon = level.getMapService().getDungeon();
-		nextCoord: for (int i = 0; i < bound; i++) {
+		for (int i = 0; i < bound; i++) {
 			final Coord c = gravas.get(i);
 			if (c == null) { assert false; continue; }
 			assert dungeon.isValid(c);
@@ -990,7 +990,7 @@ public class LevelPlacement<I extends ILevelIdentifier> extends LightLevelPlacem
 		int dones = 0;
 		final int bound = benchs.size();
 		final Dungeon dungeon = level.getMapService().getDungeon();
-		nextCoord: for (int i = 0; i < bound; i++) {
+		for (int i = 0; i < bound; i++) {
 			final Coord c = benchs.get(i);
 			if (c == null) {
 				Global.errLog(Tags.CUSTOM_MAP, "Skipping null bench coord.");

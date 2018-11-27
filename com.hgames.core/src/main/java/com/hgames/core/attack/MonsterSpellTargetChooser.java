@@ -351,7 +351,7 @@ public final class MonsterSpellTargetChooser {
 					/* Quick dispatch */
 					continue;
 				for (int xvar = -radius; xvar <= radius; xvar++) {
-					nextPosition: for (int yvar = -radius; yvar <= radius; yvar++) {
+					for (int yvar = -radius; yvar <= radius; yvar++) {
 						final Coord wall = enemy.translate(xvar, yvar);
 						final IMapCell mc = level.getMapCellAt(wall);
 						if (mc == null || level.grid.isOnEdge(wall))

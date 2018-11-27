@@ -289,7 +289,7 @@ public class DefendedRewardCreator<I extends ILevelIdentifier, T> extends Abstra
 		final int nbc = coords.size();
 		int nbBenchs = getNumberOfBenchs(input);
 		try {
-			outer: while (true) {
+			while (true) {
 				for (int i = 0; i < nbc; i++) {
 					final Coord c = coords.get(i);
 					if (placeBenchs(input, zone, doorway, c, nbBenchs))
