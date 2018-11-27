@@ -6,11 +6,11 @@
 			<attribute name="gradle_used_by_scope" value="main,test"/>
 		</attributes>
 	</classpathentry>
-	<classpathentry kind="src" path="/com.hgames.gdx.gamejolt"/>
+	<classpathentry kind="src" path="/gdxgamejolt"/>
 	<classpathentry kind="src" path="/com.hgames.core"/>
 	<classpathentry kind="src" path="/SquidLib"/>
 	<classpathentry kind="src" path="/com.hgames.lib"/>
-	<classpathentry combineaccessrules="false" kind="src" path="/com.hgames.gdx"/>
+	<classpathentry combineaccessrules="false" kind="src" path="/hgamesgdx"/>
 	<classpathentry kind="src" output="bin/main" path="assets">
 		<attributes>
 			<attribute name="gradle_scope" value="main"/>

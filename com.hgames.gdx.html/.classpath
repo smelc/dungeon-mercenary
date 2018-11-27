@@ -14,7 +14,7 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="src" path="/com.hgames.gdx.closed"/>
-	<classpathentry kind="src" path="/com.hgames.gdx.gamejolt"/>
+	<classpathentry kind="src" path="/gdxgamejolt"/>
 	<classpathentry kind="src" path="/com.hgames.core"/>
 	<classpathentry kind="src" path="/SquidLib"/>
 	<classpathentry kind="src" path="/com.hgames.lib"/>

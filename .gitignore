@@ -4,10 +4,10 @@
 BMFont
 
 SquidLib/
-com.hgames.gdx.gamejolt/
-com.hgames.gdx/
-com.hgames.rhogue/
-com.hgames.lib/
+gdxgamejolt/
+hgamesgdx/
+hgamesrhogue/
+hgameslib/
 
 android-studio/awt/
 android-studio/squidlib-awt/
