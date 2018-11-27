@@ -1,6 +1,10 @@
 project.ext.mainClassName = "com.hgames.gdx.desktop.DesktopLauncher"
 project.ext.assetsDir = new File("../com.hgames.gdx.closed/assets");
 
+dependencies {
+    compile "com.badlogicgames.gdx:gdx-tools:$gdxVersion"
+}
+
 task run(dependsOn: classes, type: JavaExec) {
     main = project.mainClassName
     classpath = sourceSets.main.runtimeClasspath

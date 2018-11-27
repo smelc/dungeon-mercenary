@@ -244,7 +244,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 */
 	private BitmapFont getSerifFontUnsafely(int cellHeight) {
 		final String fontname = serifFontNameProvider.getSerifFontName() + "-" + String.valueOf(cellHeight) + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
+		final String fontpath = "fonts/" + fontname;
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontpath, BitmapFont.class);
 		load(descriptor);
 		finishLoading();
 		return get(descriptor);

@@ -3,6 +3,7 @@ package com.hgames.gdx.desktop;
 import com.badlogic.gdx.Files.FileType;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplication;
 import com.badlogic.gdx.backends.lwjgl.LwjglApplicationConfiguration;
+import com.badlogic.gdx.tools.texturepacker.TexturePacker;
 import com.hgames.core.ai.AIForAll;
 import com.hgames.core.backend.tiles.TileMachine;
 import com.hgames.core.title.HTitle;
@@ -24,6 +25,9 @@ public class DesktopLauncher {
 	public static void main(String[] args) {
 		try {
 			System.out.println("desktop main is starting.");
+
+			packTextures();
+
 			LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
 			config.addIcon("at-icon-16x16.png", FileType.Internal);
 
@@ -50,6 +54,11 @@ public class DesktopLauncher {
 		} catch (Throwable e) {
 			e.printStackTrace();
 		}
+	}
+
+	private static void packTextures() {
+		TexturePacker.process("../com.hgames.gdx.closed/assets", "tpacker", "tpacked");
+		System.exit(0);
 	}
 
 	private static boolean staticChecks(HTitle<?> title) {

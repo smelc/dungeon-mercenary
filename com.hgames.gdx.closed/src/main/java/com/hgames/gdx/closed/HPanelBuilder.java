@@ -188,10 +188,11 @@ public class HPanelBuilder extends AbstractPanelBuilder implements ISerifFontNam
 	@Override
 	protected BitmapFont serifFontOfSize(int sz) {
 		final String fontname = getSerifFontName() + "-" + sz + ".fnt";
-		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontname, BitmapFont.class);
+		final String fontpath = "fonts/" + fontname;
+		final AssetDescriptor<BitmapFont> descriptor = new AssetDescriptor<BitmapFont>(fontpath, BitmapFont.class);
 		assetManager.load(descriptor);
 		assetManager.finishLoading();
-		Global.infoLog(Tags.LAYOUT, "Using font: " + fontname);
+		Global.infoLog(Tags.LAYOUT, "Using font: " + fontpath);
 		return assetManager.get(descriptor);
 	}
 
