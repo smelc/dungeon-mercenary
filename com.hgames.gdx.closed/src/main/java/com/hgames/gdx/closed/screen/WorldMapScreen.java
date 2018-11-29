@@ -83,7 +83,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	public WorldMapScreen(ScreenInput<I, Color> si, /* @Nullable */ Save<I, Color> save,
 			/* @Nullable */ WorldSave wsave) {
 		super(si);
-		this.mapping = getAssetManager().getTilesMapping("map/rve_map.json", false);
+		this.mapping = getAssetManager().getTilesMapping(HAssetManager.WORLDMAP_MAPPING_FILE, false);
 		this.save = save == null || save.isWorldOnly() ? null : save;
 		/* Take WorldSave from Save if available, otherwise initialize it */
 		final boolean alloc;
@@ -146,7 +146,9 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		{
 			/* The map */
 			final TileToTextureRegion<WorldTile> tileToTextureRegion = new TileToTextureRegion<WorldTile>(assets,
-					mapping, WorldTile.class);
+					mapping, WorldTile.class,
+					"worldmap",
+					HAssetManager.PACKED_DIR + "/" + HAssetManager.PACKED_BASE_FILENAME + "3.png", assets.atlas());
 			final Bucket bucket = tileToTextureRegion.getBucket(WorldTile.MAP);
 			assert bucket != null;
 			final int mapPixelsWidth = bucket == null ? 0 : bucket.w;

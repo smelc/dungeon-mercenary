@@ -4,9 +4,9 @@ import java.util.EnumMap;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -51,7 +51,7 @@ import com.hgames.rhogue.Tags;
  */
 public final class InventoryBar extends AbstractInventoryPanel implements InventoryBarWrapper {
 
-	protected final Texture pixmap;
+	protected final TextureRegion pixmap;
 
 	protected boolean needScrollPane;
 	/** Whether to turn the dual highlight ON */
@@ -92,7 +92,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (game.isBackendAsciiOrPixels())
 			Global.errLog(Tags.RENDER, getClass().getSimpleName() + " doesn't honor the ascii backend");
 
-		this.pixmap = game.getScreen().getAssetManager().getTexture(TextureKind.PIXMAP);
+		this.pixmap = game.getScreen().getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 		this.tileMachine = new StandaloneTileMachine(game.getScreen().getTitle());
 		this.topLevelActor = this; /* the default */
 
@@ -546,7 +546,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					 * shown already and all next ones should be downlighted.
 					 */
 					final AbstractScreen<?,Color> screen = caller.getScreen();
-					GDXUtils.drawRectangle(batch, screen.getAssetManager().getTexture(TextureKind.PIXMAP),
+					GDXUtils.drawRectangle(batch, screen.getAssetManager().getTextureRegion(TextureKind.PIXMAP),
 							screen.getColorCenter().get(150, 150, 150, 150), getX(), getY(), getSlotWidth(),
 							getSlotHeight());
 				}

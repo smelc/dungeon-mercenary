@@ -1,7 +1,6 @@
 package com.hgames.gdx.closed.widget;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -57,8 +56,7 @@ public class ZoomSpinner extends Table {
 	protected Label createButton(boolean plusOrMinus) {
 		final Label.LabelStyle style = new Label.LabelStyle(font, null);
 		{
-			final Texture texture = screen.getAssetManager().getTexture(TextureKind.PIXMAP);
-			final TextureRegion region = new TextureRegion(texture);
+			final TextureRegion region = screen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 			style.background = new TextureRegionDrawable(region).tint(new Color(0.25f, 0.25f, 0.25f, 1.f));
 		}
 		final Label label = new Label(plusOrMinus ? "+" : "-", style);
@@ -83,12 +81,12 @@ public class ZoomSpinner extends Table {
 
 	private class Stripes extends Actor {
 
-		private final Texture pixmap;
+		private final TextureRegion pixmap;
 		private final Color black;
 
 		public Stripes(float width, float height) {
 			setSize(width, height);
-			this.pixmap = screen.getAssetManager().getTexture(TextureKind.PIXMAP);
+			this.pixmap = screen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 			this.black = new Color(0, 0, 0, 1);
 		}
 

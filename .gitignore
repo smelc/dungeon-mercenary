@@ -61,6 +61,9 @@ www/dm/*
 www/
 www/hgames-translate.tgz
 
+# Packing
+com.hgames.gdx.closed/assets/packed
+
 ## Build
 butler
 gamejolt-build/*

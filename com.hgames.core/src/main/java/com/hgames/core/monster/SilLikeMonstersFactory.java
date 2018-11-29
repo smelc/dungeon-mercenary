@@ -112,7 +112,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			break;
 		case CHAOS_DANCER:
 			attack = ORC_ATTACK;
-			evasion = ORC_EVASION * 2;
+			evasion = ORC_EVASION;
 			health = SPIDER_HEALTH;
 			race = IRace.HUMAN;
 			break;

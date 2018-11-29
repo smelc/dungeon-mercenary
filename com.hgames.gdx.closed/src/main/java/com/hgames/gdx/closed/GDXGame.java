@@ -9,9 +9,9 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
@@ -70,7 +70,7 @@ import com.hgames.core.player.IWinOrLose;
 import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.gdx.GDXUtils;
-import com.hgames.gdx.closed.actor.TextureActor;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.FullMapBackend;
@@ -198,8 +198,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	@Override
 	public void fade(Color c, final MustRunnable whatToDoAfterFadeIn, final boolean fadeOut) {
-		final Actor actor = new TextureActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight,
-				gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
+		final Actor actor = new TextureRegionActor(sizeManager.screenPixelsWidth, sizeManager.screenPixelsHeight,
+				gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP));
 		actor.setColor(c);
 		Global.infoLog(Tags.ANIMATIONS, "Adding fadeout/fadein actor");
 		stage.addActor(actor);
@@ -1233,7 +1233,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	private void drawMargins(Batch batch, boolean drawMarginsWithinStage_) {
 		final Color color = Global.DEBUG ? colorCenter.getStageMarginColor() : colorCenter.getBlack();
-		final Texture texture = gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
+		final TextureRegion texture = gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 		if (0 < sizeManager.botMargin)
 			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.screenPixelsWidth, sizeManager.botMargin);
 		if (drawMarginsWithinStage_)
@@ -1252,7 +1252,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	private void drawMarginsWithinStage(Batch batch) {
 		if (!drawMarginsWithinStage) return;
-		final Texture texture = gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
+		final TextureRegion texture = gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 		final Color color = colorCenter.getStageMarginColor();
 		if (0 < sizeManager.statusPanelMapMarginHeight)
 			GDXUtils.drawRectangle(

@@ -13,8 +13,8 @@ import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
@@ -32,8 +32,8 @@ import com.hgames.core.messages.IClassesDescriptions;
 import com.hgames.core.player.Class;
 import com.hgames.core.player.PlayerInput;
 import com.hgames.core.title.HTitle;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.UI;
-import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.widget.TextPanel;
@@ -171,12 +171,12 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 
 	private static class ClassActors {
 
-		private TextureActor topLine;
+		private TextureRegionActor topLine;
 		private Table goContainer;
 		private Label goButton;
 		private Label classTitle;
 		private Label classDesc;
-		private TextureActor botLine;
+		private TextureRegionActor botLine;
 
 		protected void setColor(Color color) {
 			topLine.setColor(color);
@@ -192,13 +192,13 @@ public final class ClassChoosingScreen<I extends ILevelIdentifier> extends Abstr
 		final Table result = new Table();
 		result.defaults().align(Align.left);
 		result.setWidth(width);
-		final Texture texture = getAssetManager().getTexture(TextureKind.PIXMAP);
-		actors.topLine = new TextureActor(width, 1, texture);
+		final TextureRegion texture = getAssetManager().getTextureRegion(TextureKind.PIXMAP);
+		actors.topLine = new TextureRegionActor(width, 1, texture);
 		result.add(actors.topLine);
 		result.row();
 		result.add(buildClassActor0(clazz, width, actors));
 		result.row();
-		actors.botLine = new TextureActor(width, 1, texture);
+		actors.botLine = new TextureRegionActor(width, 1, texture);
 		result.add(actors.botLine);
 		return result;
 	}

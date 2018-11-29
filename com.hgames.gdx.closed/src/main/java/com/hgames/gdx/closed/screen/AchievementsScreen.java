@@ -3,8 +3,8 @@ package com.hgames.gdx.closed.screen;
 import java.util.EnumSet;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
@@ -14,7 +14,7 @@ import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.title.HTitle;
-import com.hgames.gdx.closed.actor.TextureActor;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -111,8 +111,8 @@ public final class AchievementsScreen<I extends ILevelIdentifier> extends Abstra
 	}
 
 	private void addLine(Table all, Color color, float width, float padTop) {
-		final Texture texture = getAssetManager().getTexture(TextureKind.PIXMAP);
-		final Actor topLine = new TextureActor(width, 1, texture);
+		final TextureRegion texture = getAssetManager().getTextureRegion(TextureKind.PIXMAP);
+		final Actor topLine = new TextureRegionActor(width, 1, texture);
 		topLine.setColor(color);
 		topLine.setWidth(width);
 		all.add(topLine).align(Align.left).padTop(padTop);

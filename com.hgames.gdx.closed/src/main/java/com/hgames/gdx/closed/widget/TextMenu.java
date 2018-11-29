@@ -4,9 +4,9 @@ import java.util.List;
 
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
@@ -50,7 +50,7 @@ public abstract class TextMenu extends Table implements HPanel {
 	public final boolean tight;
 	public /* @Nullable */ Runnable atClosing;
 
-	private Texture texture;
+	private TextureRegion texture;
 
 	private static final boolean DEBUG = false;
 
@@ -245,7 +245,7 @@ public abstract class TextMenu extends Table implements HPanel {
 	public void draw(Batch batch, float parentAlpha) {
 		if (backgroundColor != null) {
 			if (texture == null)
-				texture = assets.getTexture(TextureKind.PIXMAP);
+				texture = assets.getTextureRegion(TextureKind.PIXMAP);
 			GDXUtils.drawRectangle(batch, texture, backgroundColor, getX(), getY(), getWidth(), getHeight());
 		}
 

@@ -7,9 +7,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Value;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.UI;
-import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 
 import squidpony.IColorCenter;
@@ -26,7 +26,7 @@ public class Descriptions {
 	static final float LABEL_RIGHT_PAD = 10;
 
 	static Cell<Actor> addSeparator(GDXGame<?> game, Table table, int colspan, Color color) {
-		final Actor actor = new TextureActor(1, 1, game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
+		final Actor actor = new TextureRegionActor(1, 1, game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP));
 		actor.setColor(color == null ? Color.WHITE : color);
 		// fillX().expandX() doesn't work
 		table.row();

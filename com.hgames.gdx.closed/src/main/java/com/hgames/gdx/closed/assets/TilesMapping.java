@@ -21,7 +21,7 @@ public class TilesMapping {
 
 	private /*@gwtfinal*/ Array<Bucket> tiles; // (JSON-DEPENDENT)
 	private transient Map<String, Bucket> asMap;
-	private transient String filename;
+	private transient String filepath;
 
 	// Must be public for GWT reflection
 	public TilesMapping() {
@@ -30,11 +30,10 @@ public class TilesMapping {
 
 	/**
 	 * @param filename
-	 *            The path of the file from which {@code this} was loaded (for
-	 *            debug)
+	 *            The path of the file from which {@code this}.
 	 */
-	void setFilename(String filename) {
-		this.filename = filename;
+	void setFilepath(String filename) {
+		this.filepath = filename;
 	}
 
 	/**
@@ -47,14 +46,14 @@ public class TilesMapping {
 		for (int i = 0; i < sz; i++) {
 			final Bucket bucket = tiles.get(i);
 			if (bucket.file == null)
-				Global.errLog(Tags.ASSETS, "Entry in " + filename + " has no \"file\" field");
+				Global.errLog(Tags.ASSETS, "Entry in " + filepath + " has no \"file\" field");
 			else
 				acc.add(bucket.file);
 		}
 	}
 
 	/**
-	 * @param filename
+	 * @param filepath
 	 *            The name of the tiles_mapping.json file (for debug)
 	 */
 	public /* @Nullable */ Map<String, Bucket> asMap() {
@@ -64,7 +63,7 @@ public class TilesMapping {
 			for (int i = 0; i < sz; i++) {
 				final Bucket bucket = tiles.get(i);
 				if (bucket.name == null)
-					Global.errLog(Tags.ASSETS, "Entry in " + filename + " has no \"name\" field");
+					Global.errLog(Tags.ASSETS, "Entry in " + filepath + " has no \"name\" field");
 				else {
 					final Bucket inThere = asMap.put(bucket.name, bucket);
 					if (inThere != null)
@@ -76,9 +75,16 @@ public class TilesMapping {
 		return asMap;
 	}
 
-	/** @return The path from which {@code this} was loaded (for debug) */
+	/** @return The path from which {@code this} was loaded */
+	public String getFilepath() {
+		return filepath;
+	}
+
+	/** @return The filename from which {@code this} was loaded */
 	public String getFilename() {
-		return filename;
+		final int idx = filepath.lastIndexOf('/');
+		if (idx < 0) return filepath;
+		else { assert false; return filepath.substring(idx + 1, filepath.length()); }
 	}
 
 	/**

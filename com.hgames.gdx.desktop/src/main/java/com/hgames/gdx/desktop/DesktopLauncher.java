@@ -10,11 +10,14 @@ import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.AndroidOrDesktopPlatformDependent;
 import com.hgames.gdx.closed.GdxApplicationAdapter;
 import com.hgames.gdx.closed.PlatformDependent;
+import com.hgames.gdx.closed.assets.HAssetManager;
 
 /**
  * @author smelC & GDX template
  */
 public class DesktopLauncher {
+
+	private static final String ICONS_DIR = "icons";
 
 	/**
 	 * The entry point.
@@ -26,10 +29,10 @@ public class DesktopLauncher {
 		try {
 			System.out.println("desktop main is starting.");
 
-			packTextures();
+			packTextures(args);
 
 			LwjglApplicationConfiguration config = new LwjglApplicationConfiguration();
-			config.addIcon("at-icon-16x16.png", FileType.Internal);
+			config.addIcon(ICONS_DIR + "/" + "at-icon-16x16.png", FileType.Internal);
 
 			// /* 16/9 */
 			// config.width = 1024;
@@ -47,8 +50,8 @@ public class DesktopLauncher {
 			config.title = titleName;
 			final String acronym = title.getAcronym();
 			// (TITLE-REQ)
-			config.addIcon(acronym + "-icon-32x32.png", FileType.Internal);
-			config.addIcon(acronym + "-icon-128x128.png", FileType.Internal);
+			config.addIcon(ICONS_DIR + "/" + acronym + "-icon-32x32.png", FileType.Internal);
+			config.addIcon(ICONS_DIR + "/" + acronym + "-icon-128x128.png", FileType.Internal);
 
 			new LwjglApplication(new GdxApplicationAdapter(ipd, args), config);
 		} catch (Throwable e) {
@@ -56,8 +59,20 @@ public class DesktopLauncher {
 		}
 	}
 
-	private static void packTextures() {
-		TexturePacker.process("../com.hgames.gdx.closed/assets", "tpacker", "tpacked");
+	private static void packTextures(String[] args) {
+		boolean found = false;
+		for (String arg : args) {
+			if ("--pack".equals(arg))
+				{ found = true; break; }
+		}
+		if (!found) return;
+		final TexturePacker.Settings settings = new TexturePacker.Settings();
+		settings.paddingX = 0;
+		settings.paddingY = 0;
+		TexturePacker.process(settings,
+							  "../com.hgames.gdx.closed/assets-to-pack",
+							  "../com.hgames.gdx.closed/assets/" + HAssetManager.PACKED_DIR,
+							  HAssetManager.PACKED_BASE_FILENAME);
 		System.exit(0);
 	}
 

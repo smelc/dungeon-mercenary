@@ -12,10 +12,13 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.AtlasRegion;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.scenes.scene2d.utils.NinePatchDrawable;
 import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.I18NBundle;
 import com.badlogic.gdx.utils.Json;
 import com.hgames.core.Global;
@@ -27,7 +30,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
 import com.hgames.core.persistent.ITextMapsInAssetsLoader;
 import com.hgames.core.title.HTitle;
-import com.hgames.gdx.Disposables;
+import com.hgames.core.ui.OryxTheme;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.messages.brief.BriefMessages;
 import com.hgames.rhogue.Tags;
@@ -42,14 +45,20 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	private ISerifFontNameProvider serifFontNameProvider;
 
 	private /* @Nullable */ EnumMap<NinePatchFlavor, NinePatchDrawable> ninePatchs;
-
-	// Not converting {v,h}scroll{knob,}.png yet, coz they
-	// may hold real texture in the future (not only a single color
-	// rectangle).
-	private /* @Nullable */ Texture panelbg;
+	private /* @Nullable */ EnumMap<TextureKind, TextureRegion> enumeratedTextures;
 
 	private /* @Nullable */ TileToTextureRegion<Tile> tile2TextureRegion;
 	private /* @Nullable */ TilesMapping tilesMapping;
+
+	// Use for both menus, game, and world map
+	private /* @Nullable */ TextureAtlas atlas;
+
+	private /* @Nullable */ Texture menusTexture;
+	public static final String PACKED_DIR = "packed";
+	public static final String PACKED_BASE_FILENAME = "packed_texture";
+
+	public static final String GAME_MAPPING_FILE_TINY = "tiny_dungeon_tiles_mapping.json";
+	public static final String WORLDMAP_MAPPING_FILE = "rve_map.json";
 
 	public static final int NPD_HEIGHT = 32; // 16; // 64
 	public static final int NPD_WIDTH = 128; // 64; // 256
@@ -68,12 +77,23 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		this.serifFontNameProvider = sfnp;
 	}
 
+	public TextureAtlas atlas() {
+		ensureAtlas();
+		return atlas;
+	}
+
 	@Override
 	public synchronized void dispose() {
 		super.dispose();
-		Disposables.safeDispose(panelbg);
 		if (tile2TextureRegion != null)
 			tile2TextureRegion.dispose();
+	}
+
+	public void ensureAtlas() {
+		if (atlas != null) return;
+		final String atlasFilepath = PACKED_DIR + "/" + HAssetManager.PACKED_BASE_FILENAME + ".atlas";
+		Global.infoLog(Tags.ASSETS, "About to load " + atlasFilepath);
+		atlas = new TextureAtlas(atlasFilepath);
 	}
 
 	public IMessages getBriefMessages(Language language) {
@@ -127,24 +147,31 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		if (ninePatchs == null)
 			ninePatchs = new EnumMap<NinePatchFlavor, NinePatchDrawable>(NinePatchFlavor.class);
 
-		String filename = "default_button_" + String.valueOf(NPD_WIDTH) + "x" + String.valueOf(NPD_HEIGHT);
+		String filename = "menus/default_button_" + String.valueOf(NPD_WIDTH) + "x" + String.valueOf(NPD_HEIGHT);
 		final String suffix = flavor.getSuffix();
 		if (0 < suffix.length()) {
 			filename += "_";
 			filename += suffix;
 		}
-		filename += ".9.png";
-		super.load(filename, Texture.class);
-		super.finishLoading();
-		final Texture t = super.get(filename, Texture.class);
-		final NinePatch ninePatch = new NinePatch(t, NPD_OFFSET, NPD_OFFSET, NPD_OFFSET, NPD_OFFSET);
+		// filename += ".9.png"; <- not if packed
+
+		ensureAtlas();
+		Global.infoLog(Tags.ASSETS, "About to load " + filename);
+		final AtlasRegion region = atlas.findRegion(filename);
+		if (region == null) Global.errLog(Tags.ASSETS, "Cannot find " + AtlasRegion.class.getSimpleName() + ": " + filename);
+
+		ensureMenusTexture();
+
+		final int[] splits = region.splits;
+
+		final NinePatch ninePatch = new NinePatch(region, splits[0], splits[1], splits[2], splits[3]);
 		final NinePatchDrawable drawable = new NinePatchDrawable(ninePatch);
 		ninePatchs.put(flavor, drawable);
 		return drawable;
 	}
 
 	public Drawable getDrawable(TextureKind tk) {
-		return new SpriteDrawable(new Sprite(getTexture(tk)));
+		return new SpriteDrawable(new Sprite(getTextureRegion(tk)));
 	}
 
 	/**
@@ -182,13 +209,34 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		return handler.exists() ? handler.readString("utf-8") : null;
 	}
 
-	public Texture getTexture(TextureKind tk) {
-		final String name = textureKindToAssetName(tk);
-		super.load(name, Texture.class);
-		super.finishLoading();
-		return super.get(name, Texture.class);
+	public TextureRegion getTextureRegion(TextureKind tk) {
+		if (enumeratedTextures == null) enumeratedTextures = new EnumMap<TextureKind, TextureRegion>(TextureKind.class);
+		TextureRegion region = enumeratedTextures.get(tk);
+		if (region != null) return region;
+
+		ensureAtlas();
+		ensureMenusTexture();
+
+		String name = "menus/" + textureKindToAssetName(tk);
+		{
+			// For packed textures only
+			final String ext = ".png";
+			if (name.endsWith(ext)) name = name.substring(0, name.length() - ext.length());
+		}
+		Global.infoLog(Tags.ASSETS, "About to load " + name);
+		region = atlas.findRegion(name);
+		if (region == null) throw new IllegalStateException("AtlasRegion not found: " + name);
+
+		enumeratedTextures.put(tk, region);
+
+		return region;
 	}
 
+	/**
+	 * @param title
+	 * @param tile
+	 * @return The texture for {@code tile} coming from the game/ packed texture.
+	 */
 	public TextureRegion getTextureRegion(HTitle<?> title, Tile tile) {
 		final TileToTextureRegion<Tile> map = getTileToTextureRegion(title);
 		return map.getTextureRegion(tile);
@@ -196,14 +244,24 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 
 	public TileToTextureRegion<Tile> getTileToTextureRegion(HTitle<?> title) {
 		if (tile2TextureRegion == null) {
-			final String filename = title.getOryxTheme().getTilesMappingFile();
-			final TilesMapping mapping = getTilesMapping(filename, true);
+			final OryxTheme oryxTheme = title.getOryxTheme();
+			final String filepath;
+			switch (oryxTheme) {
+			case SIXTEEN_BITS_FANTASY:
+			default:
+				Global.errLog(Tags.ASSETS, "Oryx 16 bits fantasy theme is unsupported. Using tiny dungeon.");
+			case TINY_DUNGEON:
+				filepath = GAME_MAPPING_FILE_TINY;
+			}
+			final TilesMapping mapping = getTilesMapping(filepath, true);
 			if (mapping == null) {
-				Global.errLog(Tags.ASSETS, title.getOryxTheme().getTilesMappingFile()
-						+ " cannot be obtained. Cannot get textures for tiles.");
+				Global.errLog(Tags.ASSETS, filepath + " cannot be obtained. Cannot get textures for tiles.");
 				return null;
 			}
-			tile2TextureRegion = new TileToTextureRegion<Tile>(this, mapping, Tile.class);
+			ensureAtlas();
+			tile2TextureRegion = new TileToTextureRegion<Tile>(this,
+					mapping, Tile.class,
+					"game", PACKED_DIR + "/" + HAssetManager.PACKED_BASE_FILENAME + "2.png", atlas);
 		}
 		return tile2TextureRegion;
 	}
@@ -225,7 +283,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 				Global.errLog(Tags.ASSETS, "Could not load " + filename);
 			else {
 				/* Do this one asap */
-				result.setFilename(filename);
+				result.setFilepath(filename);
 				Global.infoLog(Tags.ASSETS, "Loaded " + result.size() + " mappings from " + filename);
 				assert validFilenames(result);
 			}
@@ -271,22 +329,46 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		throw Utils.newUnmatchedISE(tk);
 	}
 
-	private static boolean validFilenames(TilesMapping tilesMapping) {
-		final String tilesMappingFile = tilesMapping.getFilename();
+	private void ensureMenusTexture() {
+		final String filepath = PACKED_DIR + "/" + HAssetManager.PACKED_BASE_FILENAME + ".png";
+		Global.infoLog(Tags.ASSETS, "About to load " + filepath);
+		super.load(filepath, Texture.class);
+		super.finishLoading();
+		menusTexture = super.get(filepath, Texture.class);
+	}
+
+	private boolean validFilenames(TilesMapping tilesMapping) {
+		boolean result = true;
+		final String tilesMappingFile = tilesMapping.getFilepath();
 		final Set<String> filenames = new HashSet<String>();
 		tilesMapping.addFilenames(filenames);
 		Global.infoLog(Tags.ASSETS,
 				tilesMappingFile + " mentions " + filenames.size() + " files: " + filenames.toString());
-		boolean result = true;
-		for (String filename : filenames) {
-			if (!Gdx.files.internal(filename).exists()) {
-				result &= false;
+		if (Boolean.TRUE) {
+			/* Packed textures case */
+			nextFile: for (String filename : filenames) {
+				assert filename.endsWith(".png");
+				final String extless = filename.substring(0, filename.length() - 4);
+				final Array<AtlasRegion> regions = atlas.getRegions();
+				for (int i = 0; i < regions.size; i++) {
+					final AtlasRegion region = regions.get(i);
+					if (region.name.endsWith(extless))
+						continue nextFile;
+				}
 				throw new IllegalStateException(
-						"File mentioned in " + tilesMappingFile + " doesn't exist: " + filename + ".");
+						"File mentioned in " + tilesMappingFile + " doesn't exist: " + extless);
+			}
+		} else {
+			/* Not packed case */
+			for (String filename : filenames) {
+				/* Not packed case */
+				if (!Gdx.files.internal(filename).exists())
+					throw new IllegalStateException(
+							"File mentioned in " + tilesMappingFile + " doesn't exist: " + filename);
 			}
 		}
-		if (result)
-			Global.infoLog(Tags.ASSETS, "All files exist");
+		assert result;
+		Global.infoLog(Tags.ASSETS, "All files exist");
 		return result;
 	}
 

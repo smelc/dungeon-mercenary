@@ -2,7 +2,6 @@ package com.hgames.gdx.closed.world;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -18,7 +17,6 @@ import com.hgames.core.world.RVEWorldMap;
 import com.hgames.core.world.WorldMap;
 import com.hgames.core.world.WorldMapUIService;
 import com.hgames.core.world.WorldTile;
-import com.hgames.gdx.Disposables;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.assets.TileToTextureRegion;
@@ -42,7 +40,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 
 	private final WorldMap<I> core;
 
-	private /* @Nullable */ Texture texture;
+	private /* @Nullable */ TextureRegion texture;
 
 	public WorldMapActor(AbstractScreen<I, Color> screen, WorldMapActorStyle sty,
 			TileToTextureRegion<WorldTile> tileToTextureRegion, WorldSave wsave, WorldMapUIService<I> ui) {
@@ -56,10 +54,6 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 	@Override
 	public void dispose() {
 		tileToTextureRegion.dispose();
-		if (texture != null) {
-			Disposables.safeDispose(texture);
-			texture = null;
-		}
 	}
 
 	@Override
@@ -122,7 +116,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 
 		if (getDebug()) {
 			if (texture == null)
-				texture = screen.getAssetManager().getTexture(TextureKind.PIXMAP);
+				texture = screen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 			final Color color = screen.getColorCenter().get(255, 0, 0);
 			final float xstretch = drawnCellWidth;
 			final float ystretch = drawnCellHeight;

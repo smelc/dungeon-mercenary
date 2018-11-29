@@ -7,7 +7,6 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -39,8 +38,8 @@ import com.hgames.core.level.draw.AbstractLayersDrawer;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.GDXGame;
-import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
@@ -285,8 +284,8 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				/* Build the actor */
 				final Actor tintedActor;
 				if (machine == null) {
-					tintedActor = new TextureActor(szm.cellPixelsWidth, szm.cellPixelsHeight,
-							game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP));
+					tintedActor = new TextureRegionActor(szm.cellPixelsWidth, szm.cellPixelsHeight,
+							game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP));
 					tintedActor.getColor().set(Color.CLEAR);
 					actions[i++] = GDXActions.tintAction(tintedActor, tinter, pixelsDuration);
 				} else {
@@ -457,7 +456,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				final Color color = vec2c.getColor();
 				final float asave = color.a;
 				color.a = asave / 2;
-				final Texture texture = game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
+				final TextureRegion texture = game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 				GDXUtils.drawRectangle(batch, texture, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);
 				color.a = asave;
 				GDXUtils.drawRectangleFrame(batch, texture, color, x, y, szm.cellPixelsWidth, szm.cellPixelsHeight);

@@ -5,7 +5,6 @@ import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.Animation.PlayMode;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -24,7 +23,6 @@ import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.gdx.actor.AnimatedActor;
 import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.IPlatformDependent;
-import com.hgames.gdx.closed.actor.TextureActor;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.pixels.HAnimation;
@@ -140,9 +138,9 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 	protected void afterStageCreation() {
 		assert banner == null;
 		final ScreenSizeManager szm = getScreenSizeManager();
-		final Texture texture = getAssetManager().getTexture(TextureKind.MAIN_BANNER);
+		final TextureRegion texture = getAssetManager().getTextureRegion(TextureKind.MAIN_BANNER);
 		final float menuHeight = menu.getHeight();
-		banner = new TextureActor(szm.screenWidth / 2, szm.screenHeight - menuHeight, texture);
+		banner = new TextureRegionActor(szm.screenWidth / 2, szm.screenHeight - menuHeight, texture);
 		banner.setPosition(szm.screenWidth / 2, szm.screenHeight, Align.top);
 		stage.addActor(banner);
 
@@ -152,8 +150,8 @@ public class StartupScreen<I extends ILevelIdentifier> extends AbstractMenuScree
 
 		final float bannerCellSize = 16;
 
-		final float bannerHCells = texture.getWidth() / bannerCellSize;
-		final float bannerVCells = texture.getHeight() / bannerCellSize;
+		final float bannerHCells = texture.getRegionWidth() / bannerCellSize;
+		final float bannerVCells = texture.getRegionHeight() / bannerCellSize;
 
 		final float cellWidth = banner.getWidth() / bannerHCells;
 		final float cellHeight = banner.getHeight() / bannerVCells;

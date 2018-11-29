@@ -4,10 +4,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.GlyphLayout;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -111,7 +111,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	/** The elements to draw, besides the player */
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
-	protected final Texture texture;
+	protected final TextureRegion texture;
 
 	protected final boolean vertical;
 
@@ -188,7 +188,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 		this.font = game.getPanelBuilder().getFontSafely(false, szm.cellPixelsWidth / (vertical ? 2 : 1));
 		this.font.getData().markupEnabled |= true;
-		this.texture = game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
+		this.texture = game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 	}
 
 	public void addAnimation(StatusPanelAnimation animation) {

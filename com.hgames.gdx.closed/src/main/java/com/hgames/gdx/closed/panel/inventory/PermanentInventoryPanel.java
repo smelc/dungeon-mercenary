@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.Set;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont.BitmapFontData;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
@@ -76,7 +76,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 	/** The width of this panel, in pixel */
 	protected final int pixelsWidth;
 
-	protected final Texture pixmap;
+	protected final TextureRegion pixmap;
 
 	private IColoredString<Color> buf;
 
@@ -128,7 +128,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 		setSize(pixelsWidth, pixelsHeight);
 
 		this.equippedColor = null;
-		this.pixmap = game.gameScreen.getAssetManager().getTexture(TextureKind.PIXMAP);
+		this.pixmap = game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 
 		this.showTitle = 1 < this.cellsHeight;
 		this.columns = new ArrayList<List<AbstractInventoryPanel.ToDraw>>(cellsWidth);

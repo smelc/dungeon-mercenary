@@ -25,7 +25,7 @@ public class RosaceActor extends Actor implements Disposable {
 
 	public RosaceActor(HAssetManager assets, RosaceActorStyle style) {
 		/* TextureRegion has simpler draw methods */
-		this.arrow = new TextureRegion(assets.getTexture(TextureKind.BRACKET_RIGHT));
+		this.arrow = new TextureRegion(assets.getTextureRegion(TextureKind.BRACKET_RIGHT));
 		this.style = style;
 	}
 
