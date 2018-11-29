@@ -78,19 +78,14 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		final int leftx = computeLeftXOrBotY(povx, horizontalCellsDrawn, true);
 		final int boty = computeLeftXOrBotY(povy, verticalCellsDrawn, false);
 
-		final TextureRegion mapRegion = tileToTextureRegion.getTextureRegion(WorldTile.MAP);
-		final int mapImgHeight = mapRegion.getTexture().getHeight(); // Size of the .png file on disk
-
-		final int regw = horizontalCellsDrawn * style.mapCellWidthSize;
-		final int regh = verticalCellsDrawn * style.mapCellHeightSize;
-		{
-			final int regx = leftx * style.mapCellWidthSize;
-			final int regy = (mapImgHeight - regh) - (boty * style.mapCellHeightSize);
-			mapRegion.setRegion(regx, regy, regw, regh);
-		}
+		final WorldTile mapTile = WorldTile.MAP;
+		final TextureRegion mapRegion = tileToTextureRegion.getTextureRegion(mapTile);
+		final int mapImgHeight = tileToTextureRegion.getBucket(mapTile).h; // Size of the .png file on disk
 
 		final float x = getX();
 		final float y = getY();
+
+		final TextureRegion cellRegion = new TextureRegion(mapRegion);
 
 		for (int i = 0; i < horizontalCellsDrawn; i++) {
 			for (int j = 0; j < verticalCellsDrawn; j++) {
@@ -98,7 +93,7 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 				final int absy = j + boty;
 				final float drawnx = x + (i * drawnCellWidth);
 				final float drawny = y + (j * drawnCellHeight);
-				drawCell(batch, povx, povy, mapRegion, absx, absy, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+				drawCell(batch, mapImgHeight, povx, povy, mapRegion, cellRegion, absx, absy, drawnx, drawny, drawnCellWidth, drawnCellHeight);
 			}
 		}
 
@@ -244,18 +239,19 @@ public final class WorldMapActor<I extends ILevelIdentifier> extends Actor imple
 		}
 	}
 
-	private void drawCell(Batch batch, int povx, int povy, TextureRegion mapRegion, int absx, int absy, float drawnx,
-			float drawny, int drawnCellWidth, int drawnCellHeight) {
+	private void drawCell(Batch batch, int mapImgHeight, int povx, int povy,
+			TextureRegion mapRegion, TextureRegion cellRegion,
+			int absx, int absy, float drawnx, float drawny,
+			int drawnCellWidth, int drawnCellHeight) {
 		final boolean known = core.isKnown(absx, absy);
 		if (!known)
 			/* Don't draw anything */
 			return;
 	
-		final int mapImgHeight = mapRegion.getTexture().getHeight(); // Size of the .png file on disk
 		final int regx = absx * style.mapCellWidthSize;
 		final int regy = mapImgHeight - ((absy + 1) * style.mapCellHeightSize);
-		mapRegion.setRegion(regx, regy, style.mapCellWidthSize, style.mapCellHeightSize);
-		batch.draw(mapRegion, drawnx, drawny, drawnCellWidth, drawnCellHeight);
+		cellRegion.setRegion(regx, regy, style.mapCellWidthSize, style.mapCellHeightSize);
+		batch.draw(cellRegion, drawnx, drawny, drawnCellWidth, drawnCellHeight);
 	
 		/* Is there a custom FG ? */
 		final WorldTile fg = core.getAdditionalFG(absx, absy);

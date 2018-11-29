@@ -68,7 +68,7 @@ public class TilesMapping {
 					final Bucket inThere = asMap.put(bucket.name, bucket);
 					if (inThere != null)
 						Global.errLog(Tags.ASSETS,
-								"There are two tiles entries named " + bucket.name + ". Keeping the last one.");
+								"There are two tiles entries named " + bucket.name + " in " + inThere.file + ". Keeping the last one.");
 				}
 			}
 		}
