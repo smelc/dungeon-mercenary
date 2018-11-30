@@ -3,6 +3,7 @@ package com.hgames.gdx.closed.backend.pixels;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
@@ -20,10 +21,12 @@ import com.hgames.gdx.closed.assets.TileToTextureRegion;
 public abstract class PixelsBackend<T extends Color> implements IPixelsBackend {
 
 	protected final HTitle<?> title;
+	protected final Vector2 offset;
 	private final TileToTextureRegion<Tile> tile2TextureRegion;
 
 	public PixelsBackend(HAssetManager ham, HTitle<?> title) {
 		this.title = title;
+		this.offset = new Vector2();
 		this.tile2TextureRegion = ham.getTileToTextureRegion(title);
 	}
 
@@ -55,6 +58,8 @@ public abstract class PixelsBackend<T extends Color> implements IPixelsBackend {
 		for (int i = 0; i < sz; i++) {
 			final Tile tile = stack.get(i);
 			final boolean awareVisible = stack.aware(i);
+			float x = xdrawn;
+			float y = ydrawn;
 			boolean btint = false;
 			{
 				if (awareVisible) batch.setColor(1, 0, 0, 1);
@@ -64,9 +69,17 @@ public abstract class PixelsBackend<T extends Color> implements IPixelsBackend {
 				if (animate != null) {
 					final T tint = tint(animate);
 					if (tint != null) { batch.setColor(tint); btint |= true; }
+					if (offset(animate, offset)) {
+						/* Apply offset */
+						x += offset.x;
+						y += offset.y;
+						/* Reset */
+						offset.x = 0;
+						offset.y = 0;
+					}
 				}
 			}
-			drawTile(batch, tile, theme, xdrawn, ydrawn, rotation);
+			drawTile(batch, tile, theme, x, y, rotation);
 			if (awareVisible || btint) batch.setColor(1, 1, 1, 1); // Restore
 		}
 	}
@@ -117,6 +130,8 @@ public abstract class PixelsBackend<T extends Color> implements IPixelsBackend {
 	public abstract int getCellPixelsWidth();
 
 	public abstract IPixelsTheme getPixelsTheme();
+
+	protected abstract boolean offset(IAnimate animate, Vector2 buf);
 
 	protected abstract /*@Nullable*/ T tint(IAnimate animate);
 }

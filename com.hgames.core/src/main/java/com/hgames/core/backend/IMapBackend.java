@@ -7,6 +7,7 @@ import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -51,6 +52,8 @@ public interface IMapBackend<T> {
 	public void slide(MapPanelKind pkind, Coord absoluteSrc, int xsrc, int ysrc,
 			/* @Nullable */ StandaloneTileMachine tiles, String s, T color, Coord absoluteDst, int xdst, int ydst,
 			float duration, /* @Nullable */ Runnable post);
+
+	public void slidenback(IAnimate animate, Direction dir);
 
 	/**
 	 * @param absolute

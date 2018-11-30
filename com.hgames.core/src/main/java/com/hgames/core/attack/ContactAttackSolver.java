@@ -2,6 +2,7 @@ package com.hgames.core.attack;
 
 import com.hgames.core.Utils;
 import com.hgames.core.animations.IAnimation;
+import com.hgames.core.backend.IMapBackend;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.effect.EffectKind;
@@ -73,6 +74,13 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 	@Override
 	public void solve() {
 		int nbHits = 0;
+
+		if ((doFirstHand || doSecondHand) && attacker.hasCoord() && attacked.hasCoord()) {
+			final IMapBackend<T> mbackend = game.getMapBackend();
+			if (mbackend != null)
+				mbackend.slidenback(attacker, Direction.toGoTo(attacker.toCoord(), attacked.toCoord()));
+		}
+
 		if (doFirstHand) {
 			final Weapon weapon = getFirstWeapon(attacker);
 			final boolean fstHit = hits(weapon, true);

@@ -12,6 +12,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -51,6 +53,7 @@ import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 
 /**
@@ -74,6 +77,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private final List<HAnimation<TextureRegion>> animations;
 
 	private /*@Nullable*/ Map<IAnimate, Actor> animateToColor;
+	private /*@Nullable*/ Map<IAnimate, Actor> animateToOffset;
 
 	private float stateTime = 0;
 
@@ -116,9 +120,17 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			protected Color tint(IAnimate animate) {
 				if (animateToColor == null) return null;
 				final Actor a = animateToColor.get(animate);
-				if (a != null && animate.isPlayer())
-					System.out.println("Actor mapped to player: " + a.hashCode());
 				return a == null ? null : a.getColor();
+			}
+
+			@Override
+			protected boolean offset(IAnimate animate, Vector2 buf) {
+				if (animateToOffset == null) return false;
+				final Actor a = animateToOffset.get(animate);
+				if (a == null) return false;
+				buf.x = a.getX();
+				buf.y = a.getY();
+				return true;
 			}
 		};
 	}
@@ -275,6 +287,33 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			}
 		}
 		addPost(duration, post);
+	}
+
+	@Override
+	public void slidenback(final IAnimate animate, Direction dir) {
+		if (actor == null) { Global.errLog(Tags.RENDER, "Cannot slidenback " + animate); return; }
+		if (animateToOffset == null) animateToOffset = new HashMap<IAnimate, Actor>();
+		else animateToOffset.remove(animate);
+		/* This Actor simply serves as a container to the updated color */
+		final Actor holder = new Actor();
+		final SizeManager szm = game.getSizeManager();
+		final float div = 5;
+		final Action action = Actions.sequence(
+				GDXActions.slidenbackAction(holder,
+						(szm.cellPixelsWidth / div) * dir.deltaX,
+						(szm.cellPixelsHeight / div) * (-dir.deltaY),
+						Interpolation.smooth, 0.1f),
+				Actions.run(new Runnable() {
+					@Override
+					public void run() {
+						if (animateToOffset.get(animate) == holder)
+							animateToOffset.remove(animate);
+					}
+				}),
+				Actions.removeActor());
+		holder.addAction(action);
+		actor.addActor(holder);
+		animateToOffset.put(animate, holder);
 	}
 
 	@Override

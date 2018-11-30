@@ -27,6 +27,7 @@ import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
 import com.hgames.lib.Exceptions;
 import com.hgames.rhogue.Tags;
 
+import squidpony.squidgrid.Direction;
 import squidpony.squidgrid.gui.gdx.SquidPanel;
 import squidpony.squidgrid.gui.gdx.TextCellFactory;
 import squidpony.squidgrid.mapping.DungeonUtility;
@@ -194,6 +195,11 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
+	public void slidenback(IAnimate animate, Direction dir) {
+		Global.errLog(Tags.RENDER, "Slidenback of an animate isn't supported by the ASCII backend");
+	}
+
+	@Override
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, Color tinter,
 			StandaloneTileMachine machine, float duration, Runnable post) {
 		final SquidPanel panel = getPanel(pkind);
@@ -205,7 +211,7 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 
 	@Override
 	public void tint(IAnimate animate, Color color) {
-		Global.errLog(Tags.RENDER, "Tinting an animate isn't supported by ASCII backend");
+		Global.errLog(Tags.RENDER, "Tinting an animate isn't supported by the ASCII backend");
 	}
 
 	@Override
