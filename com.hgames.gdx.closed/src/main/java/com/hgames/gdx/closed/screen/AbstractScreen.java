@@ -17,6 +17,7 @@ import com.hgames.core.Screen;
 import com.hgames.core.Utils;
 import com.hgames.core.achievements.Achievement.AchievementDifficulty;
 import com.hgames.core.color.HColorCenter;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.input.IKeysInterpretation;
 import com.hgames.core.level.colors.ColorTheme;
 import com.hgames.core.level.colors.IPixelsTheme;
@@ -66,7 +67,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	protected final RecordStore records;
 
 	private final IPlatformDependent<I> ipd;
-	private /*@Nullable*/ PixelsBackend pixelsBackend;
+	private /*@Nullable*/ PixelsBackend<T> pixelsBackend;
 
 	public float soundVolume;
 
@@ -166,7 +167,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	 * @param cheight
 	 * 			The cell height to use or anything negative for a default
 	 */
-	public final PixelsBackend getPixelsBackend(final ColorTheme colorTheme, final int cwidth,
+	public final PixelsBackend<T> getPixelsBackend(final ColorTheme colorTheme, final int cwidth,
 			final int cheight) {
 		if (getIPlatformDependent().isBackendAsciiOrPixels()) {
 			assert false;
@@ -181,7 +182,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			if (build) {
 				/* Initialize it */
 				final IPixelsTheme theme = new PixelsTheme(colorTheme);
-				pixelsBackend = new PixelsBackend(assetManager, getTitle()) {
+				pixelsBackend = new PixelsBackend<T>(assetManager, getTitle()) {
 					@Override
 					public int getCellPixelsWidth() {
 						return width;
@@ -196,6 +197,9 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 					public IPixelsTheme getPixelsTheme() {
 						return theme;
 					}
+
+					// Not supported
+					@Override protected T tint(IAnimate animate) { return null; }
 				};
 			}
 			return pixelsBackend;

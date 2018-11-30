@@ -235,6 +235,10 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 					desc.append(", finally: " + damage);
 				Global.infoLog(Tags.COMBAT, desc.toString());
 			}
+			if (damage == 0) return damage;
+
+			game.getMapBackend().tint(wounded, game.getColorCenter().get(255, 0, 0));
+
 			final int before = wounded.getHealth();
 			final int after = before - damage;
 			wounded.setHealth(after);

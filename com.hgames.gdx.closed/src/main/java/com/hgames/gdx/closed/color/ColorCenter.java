@@ -51,6 +51,11 @@ public final class ColorCenter extends HColorCenter.Skeleton<Color> {
 	}
 
 	@Override
+	public Color cpy(Color t) {
+		return t.cpy();
+	}
+
+	@Override
 	public Color set(Color base, com.hgames.core.color.HColorCenter.Component c, float f) {
 		switch (c) {
 		case RED:

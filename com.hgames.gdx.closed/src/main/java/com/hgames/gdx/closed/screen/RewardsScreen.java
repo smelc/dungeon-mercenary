@@ -202,7 +202,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		}
 		final int skillWidth = (int) Math.floor(((totalWidth * 3) / 4) / nbSkillLines);
 		final int skillHeight = skillWidth;
-		final PixelsBackend backend = getPixelsBackend(ColorTheme.GREY_CASTLE, skillWidth, skillHeight);
+		final PixelsBackend<Color> backend = getPixelsBackend(ColorTheme.GREY_CASTLE, skillWidth, skillHeight);
 
 		final HTitle<I> title = getTitle();
 

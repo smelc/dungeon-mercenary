@@ -76,6 +76,7 @@ public class TileMachine implements ITileMachine {
 	public final void pushAnimate(IAnimate animate, boolean drawAware) {
 		final MKind mkind = animate.getMonsterKind();
 		push(mkind == MKind.PLAYER ? Tile.MONSTER_SWORDMAN_BLUE : mkind.toTile(), drawAware);
+		current.animate(animate);
 	}
 
 	@Override

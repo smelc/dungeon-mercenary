@@ -64,6 +64,7 @@ def main():
     if build_code:
         checks.check_starting_depth(args.continue_, args.game)
         checks.check_game_input_processor(args.continue_)
+        checks.check_demo(args.continue_)
     butler_args_args = []
     if do_desktop:
         butler_desktop = desktop.compile_(args, VERSION)

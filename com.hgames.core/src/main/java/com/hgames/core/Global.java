@@ -27,7 +27,7 @@ public class Global {
 	public static boolean OMNISCIENT = false;
 
 	public static final boolean DEBUG;
-	public static final boolean DEMO = true;
+	public static final boolean DEMO = false;
 	public static final boolean EXTRA_DEBUG;
 	public static final String MAIL = "";
 

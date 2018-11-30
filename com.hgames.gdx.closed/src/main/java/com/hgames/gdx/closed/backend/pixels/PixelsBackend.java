@@ -17,7 +17,7 @@ import com.hgames.gdx.closed.assets.TileToTextureRegion;
 /**
  * @author smelC
  */
-public abstract class PixelsBackend implements IPixelsBackend {
+public abstract class PixelsBackend<T extends Color> implements IPixelsBackend {
 
 	protected final HTitle<?> title;
 	private final TileToTextureRegion<Tile> tile2TextureRegion;
@@ -55,9 +55,19 @@ public abstract class PixelsBackend implements IPixelsBackend {
 		for (int i = 0; i < sz; i++) {
 			final Tile tile = stack.get(i);
 			final boolean awareVisible = stack.aware(i);
-			if (awareVisible) batch.setColor(1, 0, 0, 1);
+			boolean btint = false;
+			{
+				if (awareVisible) batch.setColor(1, 0, 0, 1);
+			}
+			{
+				final IAnimate animate = stack.animate(i);
+				if (animate != null) {
+					final T tint = tint(animate);
+					if (tint != null) { batch.setColor(tint); btint |= true; }
+				}
+			}
 			drawTile(batch, tile, theme, xdrawn, ydrawn, rotation);
-			if (awareVisible) batch.setColor(1, 1, 1, 1); // Restore
+			if (awareVisible || btint) batch.setColor(1, 1, 1, 1); // Restore
 		}
 	}
 
@@ -107,4 +117,6 @@ public abstract class PixelsBackend implements IPixelsBackend {
 	public abstract int getCellPixelsWidth();
 
 	public abstract IPixelsTheme getPixelsTheme();
+
+	protected abstract /*@Nullable*/ T tint(IAnimate animate);
 }

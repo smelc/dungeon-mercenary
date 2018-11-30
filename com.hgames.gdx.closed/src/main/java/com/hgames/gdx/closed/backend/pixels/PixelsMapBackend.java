@@ -3,7 +3,9 @@ package com.hgames.gdx.closed.backend.pixels;
 import static com.hgames.gdx.actions.GDXActions.TINT_BACK_RATIO;
 import static com.hgames.gdx.actions.GDXActions.TINT_GO_RATIO;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -67,9 +69,11 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 	private final PixelsLayersDrawer<Color> ldrawer;
 
 	private Group mapGroup;
-	private final IPixelsBackend core;
+	private final PixelsBackend<Color> core;
 
 	private final List<HAnimation<TextureRegion>> animations;
+
+	private /*@Nullable*/ Map<IAnimate, Actor> animateToColor;
 
 	private float stateTime = 0;
 
@@ -92,7 +96,7 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 		};
 
 		final SizeManager szm = game.getSizeManager();
-		this.core = new PixelsBackend(game.gameScreen.getAssetManager(), title) {
+		this.core = new PixelsBackend<Color>(game.gameScreen.getAssetManager(), title) {
 			@Override
 			public int getCellPixelsHeight() {
 				return szm.cellPixelsHeight;
@@ -106,6 +110,15 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			@Override
 			public IPixelsTheme getPixelsTheme() {
 				return game.getColorCenter().getPixelsTheme();
+			}
+
+			@Override
+			protected Color tint(IAnimate animate) {
+				if (animateToColor == null) return null;
+				final Actor a = animateToColor.get(animate);
+				if (a != null && animate.isPlayer())
+					System.out.println("Actor mapped to player: " + a.hashCode());
+				return a == null ? null : a.getColor();
 			}
 		};
 	}
@@ -305,6 +318,28 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 			}
 		}
 		addPost(duration, post);
+	}
+
+	@Override
+	public void tint(final IAnimate animate, Color color) {
+		if (actor == null) { Global.errLog(Tags.RENDER, "Cannot tint " + animate); return; }
+		if (animateToColor == null) animateToColor = new HashMap<IAnimate, Actor>();
+		else animateToColor.remove(animate);
+		/* This Actor simply serves as a container to the updated color */
+		final Actor holder = new Actor();
+		final Action action = Actions.sequence(
+				GDXActions.tintAction(holder, color, 1),
+				Actions.run(new Runnable() {
+					@Override
+					public void run() {
+						if (animateToColor.get(animate) == holder)
+							animateToColor.remove(animate);
+					}
+				}),
+				Actions.removeActor());
+		holder.addAction(action);
+		actor.addActor(holder);
+		animateToColor.put(animate, holder);
 	}
 
 	@Override

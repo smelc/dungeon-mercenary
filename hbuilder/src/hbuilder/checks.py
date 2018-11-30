@@ -48,6 +48,33 @@ def check_game_input_processor(continue_):
     raise Exception("Could not extract ALLOW_COMMANDE_MODE from " + src)
 
 
+def check_demo(continue_):
+    """
+        :param continue_: Whether --continue was specified
+    """
+    assert isinstance(continue_, bool)
+    src = "com.hgames.core/src/main/java/com/hgames/core/Global.java"
+    content = hlib.file_to_strings(src)
+
+    assert isinstance(content, list)
+    assert all(isinstance(x, str) for x in content)
+    for line in content:
+        if "public static final boolean DEMO" not in line:
+            continue
+        m = re.match('.*public static final boolean DEMO = (.*);', line)
+        if m is None:
+            raise Exception("regexp didn't match line: " + line)
+        allow = m.group(1)
+        print("DEMO is " + allow)
+        read = input("Is that okay ?")
+        if read[0].lower() == 'y':
+            print("Read %s. Continuing." % read)
+            return    
+        else:
+            raise Exception("Read %s. Stopping." % read)
+    raise Exception("Could not extract DEMO from " + src)
+
+
 def check_gwt_debug(continue_):
     """
         :param continue_: Whether --continue was specified

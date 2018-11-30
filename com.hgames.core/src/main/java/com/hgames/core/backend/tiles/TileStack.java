@@ -4,10 +4,22 @@ import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.List;
 
+import com.hgames.core.gridelement.IAnimate;
+
 /**
  * @author smelC
  */
 public interface TileStack {
+
+	/** The animate at index {@code idx} or null if none */
+	public /*@Nullable*/ IAnimate animate(int idx);
+
+	/**
+	 * Record that the last tile {@link #push pushed} is the one of {@code animate}.
+	 * 
+	 * @param animate
+	 */
+	public void animate(IAnimate animate);
 
 	/** @return Whether tile at {@code idx} is aware visible */
 	public boolean aware(int idx);
@@ -37,6 +49,27 @@ public interface TileStack {
 		/** Indexes in {@link #stack} that are aware visible, or null */
 		private /*@Nullable*/ BitSet aware;
 
+		/** The animate in this stack, if any */
+		private /* @Nullable */ IAnimate animate;
+		/**
+		 * The position of {@link #animate} in {@link #stack}. Only makes sense if
+		 * {@link #animate} is non null.
+		 */
+		private /* @Nullable */ short animateIdx = -1;
+
+		@Override
+		public IAnimate animate(int idx) {
+			return idx == animateIdx ? animate : null;
+		}
+
+		@Override
+		public void animate(IAnimate animate) {
+			assert this.animate == null && animateIdx < 0;
+			this.animate = animate;
+			this.animateIdx = (short) (stack.size() - 1);
+			assert getLast().equals(animate.getMonsterKind().toTile());
+		}
+
 		@Override
 		public boolean aware(int idx) {
 			if (aware == null) return false;
@@ -48,6 +81,11 @@ public interface TileStack {
 		public void clear() {
 			stack.clear();
 			if (aware != null) aware.clear();
+			if (animate != null) {
+				animate = null;
+				assert 0 <= animateIdx;
+				animateIdx = -1;
+			}
 		}
 		@Override
 		public boolean contains(Tile tile) {

@@ -204,6 +204,11 @@ public final class AsciiMapBackend extends AbstractMapBackend<Color> {
 	}
 
 	@Override
+	public void tint(IAnimate animate, Color color) {
+		Global.errLog(Tags.RENDER, "Tinting an animate isn't supported by ASCII backend");
+	}
+
+	@Override
 	public int width() {
 		return bg == null ? -1 : bg.gridWidth();
 	}

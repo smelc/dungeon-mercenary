@@ -2,6 +2,7 @@ package com.hgames.core.backend;
 
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
 import com.hgames.core.grid.DrawOptions;
+import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCellAffector;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.draw.AbstractLayersDrawer;
@@ -66,6 +67,8 @@ public interface IMapBackend<T> {
 	 */
 	public void tint(MapPanelKind pkind, float delay, Coord absolute, int relativex, int relativey, T tinter,
 			/* @Nullable */ StandaloneTileMachine machine, float duration, /* @Nullable */ Runnable post);
+
+	public void tint(IAnimate animate, T color);
 
 	/**
 	 * @return The number of horizontal cells that this backend shows, or anything

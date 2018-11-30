@@ -122,6 +122,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 	 */
 	public List<IColoredString<T>> translate(Collection<? extends IColoredString<? extends IColor>> css);
 
+	/** @return A fresh copy of {@code t} */
+	public T cpy(T t);
+
 	List<T> copyOf(/* @Nullable */ List<? extends IColor> list);
 
 	public T getFGColor(/* @Nullable */IFGColorProvider icp);
