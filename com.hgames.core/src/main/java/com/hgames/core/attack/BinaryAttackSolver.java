@@ -9,6 +9,7 @@ import com.hgames.core.animations.IAnimation;
 import com.hgames.core.attack.attacker.AttackerKind;
 import com.hgames.core.attack.force.ForceSolver;
 import com.hgames.core.backend.tiles.StandaloneTileMachine;
+import com.hgames.core.backend.tiles.Tile;
 import com.hgames.core.effect.EffectKind;
 import com.hgames.core.effect.HEffect;
 import com.hgames.core.game.Game;
@@ -218,7 +219,15 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			if (lastHitBlockedByShield) {
 				handleArmorOrShieldRunics(weapon, -1, false);
 				if (isAttackedVisible()) {
-					addInfo(msgs.block(attacked, attacker, attacked.toCoord()));
+					final boolean text = game.isBackendAsciiOrPixels() || !attacked.isPlayer();
+					if (text) 
+						addInfo(msgs.block(attacked, attacker, attacked.toCoord()));
+					else {
+						assert attacked.isPlayer();
+						final StandaloneTileMachine machine =
+							  StandaloneTileMachine.create(game.getTitle(), Tile.SWORDMAN_BLUE_BUCKLER);
+						addAnimation(new IAnimation.Tint(attacked, /*unused*/ com.hgames.lib.color.Colors.WHITE, machine));
+					}
 				}
 			}
 		}
@@ -373,8 +382,9 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				if (slaying)
 					addInfo(msgs.yourFooGlowsAsYouHitTheBlah(attacker, w, attacked.getRace().getWeakness(), attacked),
 							attacked.getRace().getWeakness().getColor());
-				else
+				else if (game.isBackendAsciiOrPixels())
 					addInfo(msgs.dealtDamageWithTo(attacker, w, attacked, kill));
+				/* else the backend is pixels, damages were shown with red tinting */
 				if (slaying && kill)
 					addInfo(msgs.kills(attacker, attacked));
 			}

@@ -9,6 +9,7 @@ import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
 import com.hgames.core.Utils;
 import com.hgames.core.color.IBloodSpatterColorProvider;
+import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
@@ -75,7 +76,14 @@ public class TileMachine implements ITileMachine {
 	@Override
 	public final void pushAnimate(IAnimate animate, boolean drawAware) {
 		final MKind mkind = animate.getMonsterKind();
-		push(mkind == MKind.PLAYER ? Tile.MONSTER_SWORDMAN_BLUE : mkind.toTile(), drawAware);
+		final Tile tile;
+		if (mkind == MKind.PLAYER) {
+			tile = Animates.wieldsShield(animate) ?
+					Tile.MONSTER_SWORDMAN_BLUE_SHIELD :
+					Tile.MONSTER_SWORDMAN_BLUE;
+		}
+		else tile = mkind.toTile();
+		push(tile, drawAware);
 		current.animate(animate);
 	}
 

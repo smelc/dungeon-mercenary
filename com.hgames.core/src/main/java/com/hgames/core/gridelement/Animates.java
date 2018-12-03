@@ -18,6 +18,7 @@ import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.ring.RingKind;
+import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.weapon.Weapon;
@@ -236,6 +237,12 @@ public class Animates {
 		if (attrs != null && attrs.hasEffect(EffectKind.TOTEM_REGENERATION))
 			result += MKind.MOUNTAIN_TROLL.regeneration;
 		return result;
+	}
+
+	public static boolean wieldsShield(IAnimate ae) {
+		final IInventory inventory = ae.getInventory();
+		if (inventory == null) return false;
+		return inventory.getSecondHand() instanceof Shield;
 	}
 
 	public static boolean isHasted(IAnimate ae) {

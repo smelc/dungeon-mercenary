@@ -67,7 +67,7 @@ public interface TileStack {
 			assert this.animate == null && animateIdx < 0;
 			this.animate = animate;
 			this.animateIdx = (short) (stack.size() - 1);
-			assert getLast().equals(animate.getMonsterKind().toTile());
+			assert animate.isPlayer() || getLast().equals(animate.getMonsterKind().toTile());
 		}
 
 		@Override
