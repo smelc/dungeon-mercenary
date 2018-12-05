@@ -26,6 +26,7 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.scheduling.PotionSpillEvent;
+import com.hgames.core.sound.Sounds;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.color.Colors;
 import com.hgames.rhogue.Tags;
@@ -258,10 +259,15 @@ public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSo
 		final IMessageService ms = game.getMessageService();
 		final boolean drinkOrSpill = !solveSpill;
 		final boolean killedByNegation = item == Potion.NEGATION && ae.getMonsterKind().isAnimatedPurelyByMagic;
+		final boolean visible = visibleByPlayers(ae);
 		if (solveSpill) {
-			if (!killedByNegation)
-				ms.write(messages.thePotionSpillsOnTheFoo(ae, item));
-			/* else another message written below */
+			if (visible) {
+				if (!killedByNegation)
+					ms.write(messages.thePotionSpillsOnTheFoo(ae, item));
+				/* else another message written below */
+
+				game.getScreen().playSound(Sounds.sfx100v2_misc_21);
+			}
 		} else {
 			if (ae.isPlayer())
 				game.getAchievementsCenter().recordAchievement(Achievement.BARFLY);
@@ -329,7 +335,6 @@ public class PotionSolver<I extends ILevelIdentifier, T> extends ThrowableItemSo
 		case MANY_COLORS: {
 			final boolean hasAlready = Animates.isOfManyColors(ae);
 			ae.getAttributes().addTemporaryEffect(EffectKind.MANY_COLORS, /* Rely on EffectKind::getDuration() */ -1);
-			final boolean visible = visibleByPlayers(ae);
 			if (visible) {
 				final Level<?, ?> level = ae.getLevel();
 				assert level != null;

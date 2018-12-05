@@ -72,7 +72,7 @@ public class RangedAttackSolver<I extends ILevelIdentifier, T> extends BinaryAtt
 
 	@Override
 	protected void playMissSound() {
-		game.getScreen().playSound(Sounds.sfx100v2_air_03);
+		game.getScreen().playSound(Sounds.sfx100v2_misc_04);
 	}
 
 }

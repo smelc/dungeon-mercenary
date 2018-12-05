@@ -11,7 +11,6 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
@@ -771,8 +770,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// stage.setDebugAll(true);
 		stage.draw();
 
-		if (batch instanceof SpriteBatch)
-			Global.infoLog(Tags.RENDER, "Batch flushs: " + ((SpriteBatch) batch).renderCalls);
+		// if (batch instanceof SpriteBatch)
+			// Global.infoLog(Tags.RENDER, "Batch flushs: " + ((SpriteBatch) batch).renderCalls);
 
 		if (!menus.isDisplayingPanel() || menus.getDisplayedPanel().getPanelKind().shouldDrawGameInnerMargins()) {
 			batch.begin();

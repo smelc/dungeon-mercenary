@@ -902,6 +902,90 @@ public class LightLevelPlacement<I extends ILevelIdentifier> extends SkeletalPla
 		return getRandomStartMapIterator(bound);
 	}
 
+	public void placeTableCommit(List<Coord> table) {
+		if (table == null) { assert false; return; }
+		final int tsz = table.size();
+		if (tsz == 0) { assert false; return; }
+		assert 1 <= tsz && tsz <= 3;
+		final boolean dry = false;
+		for (int i = 0; i < tsz; i++) {
+			final Coord coord = table.get(i);
+			final boolean placed = placeBench(coord, dry);
+			assert placed;
+			final Tile terrain;
+			if (tsz == 1) terrain = Tile.TABLE_STANDALONE;
+			else if (tsz == 2) {
+				if (i == 0) terrain = detail.nextBoolean() ? Tile.TABLE_LEFT_0 : Tile.TABLE_LEFT_1;
+				else { assert i == 1; terrain = detail.nextBoolean() ? Tile.TABLE_RIGHT_0 : Tile.TABLE_RIGHT_1; }
+			} else {
+				assert tsz == 3;
+				if (i == 0)           terrain = detail.nextBoolean() ? Tile.TABLE_LEFT_0   : Tile.TABLE_LEFT_1;
+				else if (i == 1) 	  terrain = detail.nextBoolean() ? Tile.TABLE_MIDDLE_0 : Tile.TABLE_MIDDLE_1;
+				else { assert i == 2; terrain = detail.nextBoolean() ? Tile.TABLE_RIGHT_0  : Tile.TABLE_RIGHT_1; }
+			}
+			final IMapCell.Floor floor = (IMapCell.Floor) level.getMapCellAt(coord);
+			floor.terrainOverride = terrain;
+		}
+	}
+
+	/**
+	 * Call {@link #placeTableCommit} to commit {@code table}
+	 * 
+	 * @param room
+	 * @param table Where to record the table
+	 * @param msz The table's maximum size (must be in [1, 3])
+	 * @return Whether a table can be put (coords stored in {@code table})
+	 */
+	public boolean placeTableInRoomDry(Zone room, List<Coord> table, int msz) {
+		assert 1 <= msz && msz <= 3;
+		final int initial = table.size();
+		/* first shrink: To avoid being on the border of the room */
+		/* second shrink: To avoid having to check whether left/right of center is on border of room */
+		final List<Coord> shrink = room.shrink().shrink().getAll(true);
+		stable.shuffleInPlace(shrink);
+		/* Try size 3 table, then size 2, then size 1 */
+		for (int i = msz; 1 <= i; i--) {
+			assert table.isEmpty();
+			if (placeTableDry(shrink, i, table)) {
+				assert table.size() == (initial + i);
+				return true;
+			}
+		}
+		assert table.size() == initial;
+		return false;
+	}
+
+	/**
+	 * @param coords Possible centers of the table
+	 * @param tsz The table's desired size, must be in [1, 3]
+	 * @param table Where to store the table's coordinates, or null
+	 */
+	public boolean placeTableDry(List<Coord> coords, int tsz, /*@Nullable*/ List<Coord> table) {
+		final int sz = coords.size();
+		final boolean dry = true;
+		for (int i = 0; i < sz; i++) {
+			final Coord c = coords.get(i);
+			if (!placeBench(c, dry)) continue;
+			if (tsz == 1) { /* Success */ if (table != null) table.add(c); return true; }
+			final Coord left = c.translate(Direction.LEFT);
+			final boolean lplaced = placeBench(left, dry);
+			final Coord right = c.translate(Direction.RIGHT);
+			final boolean rplaced = placeBench(right, dry);
+			if ((lplaced || rplaced && (tsz == 2)) || (lplaced && rplaced && tsz == 3)) {
+				/* Success */
+				if (table != null) {
+					final int initial = table.size();
+					if (lplaced) table.add(left);
+					table.add(c);
+					if (rplaced) table.add(right);
+					assert (initial + 2) <= table.size() && table.size() <= (initial + 3);
+				}
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public boolean placeTorch(int x, int y, boolean isLit, boolean dry) {
 		final IMapCell mc = level.getMapCellAt(x, y);
 		if (mc == null)

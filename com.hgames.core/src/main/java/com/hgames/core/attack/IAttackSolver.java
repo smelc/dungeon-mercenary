@@ -526,7 +526,9 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 				final int howMany = inventory.countWorn(RingKind.TOUGHNESS);
 				if (wounded.isPlayer())
 					game.getMessageService()
-							.write(game.getMessages().toughnessProtectsYou(reduction, howMany, 0 < totemLevel));
+							.write(wounded.toCoord(),
+								   game.getMessages().toughnessProtectsYou(reduction, howMany, 0 < totemLevel),
+								   null);
 				final int result = damage - reduction;
 				assert 1 <= result;
 				return result;

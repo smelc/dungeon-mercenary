@@ -78,6 +78,7 @@ import com.hgames.core.player.PlayerState;
 import com.hgames.core.player.PrePlayerTurn;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.core.scheduling.Scheduler;
+import com.hgames.core.sound.Sounds;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.collection.array.ArrayBuilder;
@@ -871,8 +872,10 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 			final Key<?> key = door.getKey();
 			element.getInventory().removeNonStackable(key);
 			assert current.equals(element.getLevel());
-			if (current.getFovService().visibleByPlayersFOV(element.toCoord()))
+			if (current.getFovService().visibleByPlayersFOV(element.toCoord())) {
 				getMessageService().write(getMessages().theFooOpensTheLockedDoorWithAKey(element));
+				getScreen().playSound(Sounds.sfx100v2_lock_open_01);
+			}
 			/* Unlock the door */
 			door.setKey(null);
 			current.getEventHandler().unlocked(this, element, coord, door);

@@ -119,7 +119,7 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 
 		/* Perform install: Commit */
 		commitBookshelves(input);
-		commitTable(input);
+		input.getPlacement().placeTableCommit(table);
 		commitCauldron(input); /* Note that this makes the Zone slightly invalid, since it consumes a floor */
 		commitCandles(input);
 
@@ -168,34 +168,6 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 		final VanillaWall wall = new VanillaWall((short) 0);
 		wall.alternateTile = Tile.CAULDRON_0;
 		level.set(cauldron.x, cauldron.y, wall);
-	}
-
-	private void commitTable(SpecialRoomCreatorInput<I> input) {
-		final int tsz = table.size();
-		if (tsz == 0) return;
-		assert 1 <= tsz && tsz <= 3;
-		final Level<I, ?> level = input.getLevel();
-		final LightLevelPlacement<I> placement = input.getPlacement();
-		final IRNG detail = input.getDetailRNG();
-		final boolean dry = false;
-		for (int i = 0; i < tsz; i++) {
-			final Coord coord = table.get(i);
-			final boolean placed = placement.placeBench(coord, dry);
-			assert placed;
-			final Tile terrain;
-			if (tsz == 1) terrain = Tile.TABLE_STANDALONE;
-			else if (tsz == 2) {
-				if (i == 0) terrain = detail.nextBoolean() ? Tile.TABLE_LEFT_0 : Tile.TABLE_LEFT_1;
-				else { assert i == 1; terrain = detail.nextBoolean() ? Tile.TABLE_RIGHT_0 : Tile.TABLE_RIGHT_1; }
-			} else {
-				assert tsz == 3;
-				if (i == 0)           terrain = detail.nextBoolean() ? Tile.TABLE_LEFT_0   : Tile.TABLE_LEFT_1;
-				else if (i == 1) 	  terrain = detail.nextBoolean() ? Tile.TABLE_MIDDLE_0 : Tile.TABLE_MIDDLE_1;
-				else { assert i == 2; terrain = detail.nextBoolean() ? Tile.TABLE_RIGHT_0  : Tile.TABLE_RIGHT_1; }
-			}
-			final IMapCell.Floor floor = (IMapCell.Floor) level.getMapCellAt(coord);
-			floor.terrainOverride = terrain;
-		}
 	}
 
 	private boolean placeBookshelfs(SpecialRoomCreatorInput<I> input, Zone candidate) {
@@ -339,40 +311,7 @@ public class WizardLibraryRoomCreator<I extends ILevelIdentifier, T> extends Abs
 	private boolean placeTable(SpecialRoomCreatorInput<I> input, Zone candidate) {
 		if (table == null) table = Lists.newArrayList();
 		else table.clear();
-		/* first shrink: To avoid being on the border of the room */
-		/* second shrink: To avoid having to check whether left/right of center is on border of room */
-		final List<Coord> shrink = candidate.shrink().shrink().getAll(true);
-		input.getStableRNG().shuffleInPlace(shrink);
-		/* Try size 2-3 table, then size 1 */
-		return placeTable0(input, shrink, false) || placeTable0(input, shrink, true);
-	}
-
-	/**
-	 * @param small Whether a table of size 1 must be put
-	 */
-	private boolean placeTable0(SpecialRoomCreatorInput<I> input, List<Coord> coords, boolean small) {
-		assert table.isEmpty();
-		final int sz = coords.size();
-		final LightLevelPlacement<I> placement = input.getPlacement();
-		final boolean dry = true;
-		for (int i = 0; i < sz; i++) {
-			final Coord c = coords.get(i);
-			if (!placement.placeBench(c, dry)) continue;
-			if (small) { /* Success */ table.add(c); return true; }
-			final Coord left = c.translate(Direction.LEFT);
-			final boolean lplaced = placement.placeBench(left, dry);
-			final Coord right = c.translate(Direction.RIGHT);
-			final boolean rplaced = placement.placeBench(right, dry);
-			if (lplaced || rplaced) {
-				/* Success */
-				if (lplaced) table.add(left);
-				table.add(c);
-				if (rplaced) table.add(right);
-				assert 2 <= table.size() && table.size() <= 3;
-				return true;
-			}
-		}
-		return false;
+		return input.getPlacement().placeTableInRoomDry(candidate, table, 3);
 	}
 
 	@Override

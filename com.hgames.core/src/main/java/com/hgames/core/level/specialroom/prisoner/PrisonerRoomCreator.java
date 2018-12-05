@@ -2,15 +2,18 @@ package com.hgames.core.level.specialroom.prisoner;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.hgames.core.Global;
+import com.hgames.core.game.Game;
 import com.hgames.core.generation.SkeletalMapGenerator;
 import com.hgames.core.gridelement.IAnimate;
-import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.UnsafeMapCell;
 import com.hgames.core.gridelement.floor.IDoor;
 import com.hgames.core.item.misc.Key;
+import com.hgames.core.level.IEventHandler;
 import com.hgames.core.level.ILevelAddService;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LightLevelPlacement;
@@ -21,19 +24,21 @@ import com.hgames.core.level.specialroom.SpecialRoomCreatorInput;
 import com.hgames.core.level.specialroom.SpecialRoomCreatorResult;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.statuesguardeditem.StatuesGuardedItemCreator;
+import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MKind;
+import com.hgames.core.pool.HPool;
 import com.hgames.core.team.Team;
 import com.hgames.core.title.RVETitle.RVEDungeonKind;
 import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.game.IMessageService;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
 import com.hgames.rhogue.rng.ProbabilityTable;
 import com.hgames.rhogue.zone.Zone;
 
-import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
 import squidpony.squidmath.IRNG;
 
@@ -130,7 +135,8 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		key = new Key<I>(level.getIdentifier());
 		doorToLock.setKey(key);
 
-		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(zone, true, false, null, null);
+		final IEventHandler<I, T> stepEffect = createEventHandler(zone);
+		final SpecialRoomCreatorResult<I, T> result = new SpecialRoomCreatorResult<I, T>(zone, true, false, stepEffect, null);
 		final SpecialRoomCreator<I, T> successor = addKeyToLevel(input, result);
 		if (successor != null)
 			result.setNextCreator(successor);
@@ -141,8 +147,17 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		}
 		result.addForbiddenZonePlacement(zone);
 
-		// for the "ambiance"
-		placeBench(input, zone);
+		// for the "ambiance", place a table
+		final HPool pool = input.getPool();
+		final ArrayList<Coord> tableBuf = pool.obtainALC();
+		try {
+			final LightLevelPlacement<I> placement = input.getPlacement();
+			placement.placeTableInRoomDry(zone, tableBuf, 2);
+			if (!tableBuf.isEmpty())
+				placement.placeTableCommit(tableBuf);
+		} finally {
+			pool.freeALC(tableBuf);
+		}
 
 		return result;
 	}
@@ -185,6 +200,10 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		return null;
 	}
 
+	private IEventHandler<I, T> createEventHandler(Zone candidate) {
+		return new NopEventHandlerExtension<I, T>(candidate);
+	}
+
 	private ProbabilityTable<MKind> getProbabilityTable(SpecialRoomCreatorInput<I> input) {
 		final IRNG stable = input.getStableRNG();
 		final Level<I, ?> level = input.getLevel();
@@ -219,39 +238,66 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		return result;
 	}
 
-	private boolean placeBench(SpecialRoomCreatorInput<?> input, Zone zone) {
-		final Level<?, ?> level = input.getLevel();
-		final List<Coord> border = new ArrayList<Coord>(zone.getInternalBorder());
-		input.getDetailRNG().shuffleInPlace(border);
-		final int bsz = border.size();
-		final LightLevelPlacement<?> placement = input.getPlacement();
-		for (int i = 0; i < bsz; i++) {
-			final Coord c = border.get(i);
-			final IMapCell mc = level.getMapCellAt(c);
-			if (mc == null) {
-				assert false;
-				continue;
-			}
-			if (UnsafeMapCell.hasWalker(mc)) {
-				assert UnsafeMapCell.getWalker(mc).getTeam() == Team.PLAYER_ALLIES;
-				continue;
-			}
-			if (adjacentToDoor(level, c, Direction.CARDINALS))
-				continue;
-			final boolean done = placement.placeBench(c, false);
-			if (done)
-				return true;
-		}
-		return false;
-	}
+	private static final class NopEventHandlerExtension<I extends ILevelIdentifier, T>
+		extends IEventHandler.NopEventHandler<I, T> {
 
-	private boolean adjacentToDoor(Level<?, ?> level, Coord c, Direction[] dirs) {
-		for (Direction dir : dirs) {
-			final IMapCell neighbor = level.getMapCellAt(c.translate(dir));
-			if (neighbor != null && UnsafeMapCell.hasDoor(neighbor))
-				return true;
+		private final Set<Coord> room;
+		private boolean shouldBeRemoved = false;
+
+		private static final long serialVersionUID = 2282358963771208347L;
+	
+		private NopEventHandlerExtension(Zone room) {
+			this.room = new HashSet<Coord>(room.getAll(false));
 		}
-		return false;
+	
+		@Override
+		public void postPlacement(Game<I, T> game, IAnimate ae, Coord cdest, boolean placementOrMove) {
+			if (!ae.isPlayer()) return;
+			if (shouldBeRemoved) return;
+			if (!room.contains(cdest)) return;
+			shouldBeRemoved = true;
+			final IMessages msgs = game.getMessages();
+			final IMessageService service = game.getMessageService();
+			final Level<?, ?> level = ae.getLevel();
+			if (level == null)
+				assert false;
+			else {
+				final ILevelIdentifier id = level.getIdentifier();
+				boolean wrote = false;
+				switch (game.getTitle().getKind()) {
+				case DM:
+					break;
+				case RVE:
+					final RVELevelIdentifier rveID = (RVELevelIdentifier) id;
+					switch (rveID.toDungeonKind()) {
+					case UNDEAD_EASY:
+					case UNDEAD_HARD:
+						wrote = true;
+						service.write(msgs.bundle_get("ally_prisoner_save_undead_level"));
+						break;
+					case EVIL:
+					case GOBLINS:
+					case KOBOLDS:
+					case OGRES_N_TROLLS:
+					case ORCS:
+					case RATS:
+						break;
+					}
+					break;
+				}
+				if (!wrote) {
+					/* Default message */
+					final String kstart = "ally_prisoner_save_";
+					final IRNG detail = game.getDetailRNG();
+					service.write(msgs.bundle_get(kstart + (detail.nextBoolean() ? "1" : "2")));
+				}
+			}
+		}
+	
+		@Override
+		public boolean shouldBeRemoved() {
+			return shouldBeRemoved;
+		}
 	}
 
 }
