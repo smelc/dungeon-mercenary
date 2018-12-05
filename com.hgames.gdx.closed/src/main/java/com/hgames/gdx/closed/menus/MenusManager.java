@@ -13,7 +13,6 @@ import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.UI;
-import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.screen.AbstractScreen;
@@ -99,12 +98,9 @@ public abstract class MenusManager {
 	 */
 	public Table createBorderer(Actor actor, PanelKind panelKind) {
 		final Table borderer = UI.createBorderer(screen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
-		final int borderSize = HAssetManager.NPD_BORDER_SIZE;
-		final float diff = borderSize * 2;
-		// For some reason, I need extra padding. Note that it is necessary for all
-		// fonts
-		borderer.setWidth(actor.getWidth() + diff + getBordererPadding());
-		borderer.setHeight(actor.getHeight() + diff);
+		// At some point in the past I was adding padding here
+		borderer.setWidth(actor.getWidth() + getBordererPadding());
+		borderer.setHeight(actor.getHeight());
 		// System.out.println("Borderer size: " + borderer.getWidth() + "," + borderer.getHeight());
 		return borderer;
 	}

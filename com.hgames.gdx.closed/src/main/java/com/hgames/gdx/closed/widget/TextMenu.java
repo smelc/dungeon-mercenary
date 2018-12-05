@@ -122,18 +122,13 @@ public abstract class TextMenu extends Table implements HPanel {
 					cells.get(i).spaceBottom(space).spaceTop(space);
 			}
 		}
-		final float largestTextWidth = largestText;
-		final float aimedNinePatchWidth = largestTextWidth;
-		final float ninePatchWidth = HAssetManager.NPD_WIDTH;
-		final float scale = aimedNinePatchWidth / ninePatchWidth;
 		if (!tight) {
 			final SnapshotArray<Actor> children = getChildren();
+			final float padding = font.getSpaceWidth();
 			for (int i = 0; i < children.size; i++) {
 				final TextButton button = (TextButton) children.get(i);
-				final TextButtonStyle style = button.getStyle();
-				((NinePatchDrawable) style.up).getPatch().scale(scale, scale);
-				((NinePatchDrawable) style.down).getPatch().scale(scale, scale);
-				((NinePatchDrawable) style.checked).getPatch().scale(scale, scale);
+				button.padLeft(padding);
+				button.padRight(padding);
 			}
 		}
 		// doesn't hold at absurd small sizes

@@ -58,9 +58,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	public static final String GAME_MAPPING_FILE_TINY = "tiny_dungeon_tiles_mapping.json";
 	public static final String WORLDMAP_MAPPING_FILE = "rve_map.json";
 
-	public static final int NPD_HEIGHT = 32; // 16; // 64
-	public static final int NPD_WIDTH = 128; // 64; // 256
-	public static final int NPD_OFFSET = 12; // 2; // 12;
 	public static final int NPD_BORDER_SIZE = 4; // 2; // 7;
 
 	public HAssetManager(boolean asciiOrPixels) {
@@ -145,7 +142,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		if (ninePatchs == null)
 			ninePatchs = new EnumMap<NinePatchFlavor, NinePatchDrawable>(NinePatchFlavor.class);
 
-		String filename = "menus/default_button_" + String.valueOf(NPD_WIDTH) + "x" + String.valueOf(NPD_HEIGHT);
+		String filename = "menus/default_button_128x32";
 		final String suffix = flavor.getSuffix();
 		if (0 < suffix.length()) {
 			filename += "_";
