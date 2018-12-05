@@ -16,6 +16,8 @@ import com.hgames.core.item.armor.ArmorImpl;
 import com.hgames.core.item.foundry.Foundry;
 import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.item.inventory.InventoryBuilder;
+import com.hgames.core.item.spell.Spell.SpellKind;
+import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Dices;
 import com.hgames.core.item.weapon.IDamage;
 import com.hgames.core.item.weapon.Weapon;
@@ -123,6 +125,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			race = IRace.DOG;
 			break;
 		case CHAOS_DWARF_HANDGUNNER:
+		case DWARF_HANDGUNNER:
+		case DWARF_MINER:
 			attack = ORC_ATTACK;
 			evasion = ORC_EVASION;
 			health = ORC_HEALTH;
@@ -162,7 +166,8 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = GOBLIN_EVASION;
 			health = GOBLIN_HEALTH;
 			race = IRace.GOBLIN;
-			spellBook = SpellBook.createGoblinNecromancerSpellBook();
+			if (mkind == MKind.GOBLIN_NECROMANCER)
+				spellBook = SpellBook.createGoblinNecromancerSpellBook();
 			break;
 		case GOBLIN_ASSASSIN:
 			attack = GOBLIN_ATTACK * 3;
@@ -187,6 +192,29 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			evasion = GOBLIN_EVASION * 2;
 			health = GOBLIN_HEALTH * 2;
 			race = IRace.GOBLIN;
+			break;
+		case HUMAN_ARCHER:
+		case HUMAN_FIGHTER:
+			attack = ORC_ATTACK;
+			evasion = ORC_EVASION;
+			health = Players.INITIAL_PLAYER_HEALTH;
+			race = IRace.HUMAN;
+			break;
+		case HUMAN_DRUID:
+		case HUMAN_MAGE:
+		case HUMAN_PRIEST:
+			attack = GOBLIN_ATTACK;
+			evasion = GOBLIN_EVASION;
+			health = Players.INITIAL_PLAYER_HEALTH;
+			race = IRace.HUMAN;
+			if (mkind == MKind.HUMAN_DRUID)
+				spellBook = SpellBook.createHumanDruidSpellBook();
+			else if (mkind == MKind.HUMAN_MAGE)
+				spellBook = SpellBook.createHumanMageSpellBook();
+			else {
+				assert mkind == MKind.HUMAN_PRIEST;
+				spellBook = SpellBook.createHumanPriestSpellBook();
+			}
 			break;
 		case KNIGHT_BLUE:
 		case KNIGHT:
@@ -320,6 +348,12 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			health = SPIDER_HEALTH / 3;
 			race = IRace.SPIDER;
 			break;
+		case TREELING:
+			attack = GOBLIN_ATTACK;
+			evasion = GOBLIN_EVASION;
+			health = ORC_HEALTH;
+			race = IRace.VANILLA_MONSTER;
+			break;
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
@@ -382,7 +416,40 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 		}
 		final IInventory inventory = ibuilder.buildSimpleTight();
 		result.setInventory(inventory);
+
+		addDrop(result);
+
 		return result;
+	}
+
+	private void addDrop(IAnimate animate) {
+		final MKind mkind = animate.getMonsterKind();
+
+		switch (mkind) {
+		case DWARF_MINER:
+		case HUMAN_FIGHTER:
+			animate.setDrop(animate.getInventory().getFirstWieldedWeapon().deepClone());
+			break;
+		case HUMAN_MAGE:
+		case HUMAN_PRIEST:
+		case HUMAN_DRUID:
+			/* We cannot take a random spell from the spellbook, because it requires having a rng */
+			final SpellKind sk;
+			if (mkind == MKind.HUMAN_MAGE)
+				sk = SpellKind.FIREBOLT;
+			else if (mkind == MKind.HUMAN_PRIEST)
+				sk = SpellKind.HEALTH;
+			else {
+				assert (mkind == MKind.HUMAN_DRUID);
+				sk = SpellKind.PROTECTION;
+			}
+			assert animate.getAttributes().getSpellBook().hasSpell(sk);
+			animate.setDrop(SpellImpl.newSpellForItemPlacement(sk));
+			break;
+		default:
+			/* Do nothing */
+			break;
+		}
 	}
 
 	private void setArmorsAndWeapons(Foundry foundry) {
@@ -429,19 +496,23 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 				break;
 			case CHAOS_DANCER:
 				armor = zero;
-				weapon = createWeapon(twoD6);
+				weapon = createWeapon(twoD4);
 				break;
 			case CHAOS_DOG:
 				armor = zero;
 				weapon = createWeapon(oneD4);
 				break;
 			case CHAOS_DWARF_HANDGUNNER:
-				armor = Dices.oneD4_plus((short) 2);
+			case DWARF_HANDGUNNER:
+				armor = Dices.oneD4_plus((short) 2); // dwarf armor
 				weapon = createWeapon(WeaponKind.MUSKET, twoD6);
 				break;
 			case DEATH_MAGE:
 				armor = oneD2;
 				weapon = createWeapon(oneD5, RunicKind.QUIETUS, 2);
+			case DWARF_MINER:
+				armor = Dices.oneD4_plus((short) 2); // dwarf armor
+				weapon = createWeapon(WeaponKind.BATTLE_AXE, twoD6);
 				break;
 			case CHAOS_FAIRY:
 			case FAIRY:
@@ -483,6 +554,20 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case GOBLIN_KING:
 			case GOBLIN_QUEEN:
 				armor = oneD4;
+				break;
+			case HUMAN_ARCHER:
+				armor = oneD2;
+				weapon = createWeapon(WeaponKind.LONG_BOW, Dices.twoD4_plus((short) 2));
+				break;
+			case HUMAN_FIGHTER:
+				armor = oneD4;
+				weapon = createWeapon(WeaponKind.BATTLE_HAMMER, Dices.twoD6_plus((short) 2));
+				break;
+			case HUMAN_DRUID:
+			case HUMAN_MAGE:
+			case HUMAN_PRIEST:
+				armor = zero;
+				weapon = createWeapon(WeaponKind.DAGGER, oneD6);
 				break;
 			case KNIGHT_BLUE:
 			case KNIGHT:
@@ -578,6 +663,10 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case SKELETON_WARRIOR:
 				armor = oneD2;
 				weapon = createWeapon(twoD5);
+				break;
+			case TREELING:
+				armor = Dices.oneD4_plus((short) 2);
+				weapon = createWeapon(oneD6);
 				break;
 			case BANSHEE: case WHITE_GHOST:
 				armor = zero;

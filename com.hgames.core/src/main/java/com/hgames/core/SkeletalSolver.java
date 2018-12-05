@@ -50,9 +50,6 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 	protected Game<I, T> game; // Not final for deserialized solvers
 
 	/** Lazily allocated */
-	protected /* @Nullable */List<IColoredString<IColor>> infos;
-
-	/** Lazily allocated */
 	protected /* @Nullable */List<PositionedColoredString<IColor>> pinfos;
 
 	private final boolean asyncMessages;
@@ -68,12 +65,7 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 			return;
 
 		if (asyncMessages) {
-			if (game.useBriefs()) {
-				addPInfo(info.present());
-			} else {
-				ensureInfos();
-				infos.add(info);
-			}
+			addPInfo(info.present());
 		} else
 			game.getMessageService().write(info);
 	}
@@ -89,12 +81,7 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 			return;
 
 		if (asyncMessages) {
-			if (game.useBriefs()) {
-				addPInfo(info);
-			} else {
-				ensureInfos();
-				infos.add(IColoredString.Impl.create(info, color));
-			}
+			addPInfo(info);
 		} else
 			game.getMessageService().write(info, color);
 	}
@@ -219,8 +206,7 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 
 	@Deprecated
 	public List<IColoredString<IColor>> getInfos() {
-		if (infos == null) return Collections.emptyList();
-		else return infos;
+		return Collections.emptyList();
 	}
 
 	@Deprecated
@@ -334,7 +320,6 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 
 	/** Resets internal state, so that this solver can be reused later on. */
 	protected void clear() {
-		com.hgames.lib.collection.Collections.clear(infos);
 		com.hgames.lib.collection.Collections.clear(pinfos);
 	}
 
@@ -480,11 +465,6 @@ public abstract class SkeletalSolver<I extends ILevelIdentifier, T> implements I
 		final IMessages msgs = game.getMessages();
 		pinfos.add(new PositionedColoredString<IColor>(msgs.getWhere(), info, msgs.getColor()));
 		msgs.clearData();
-	}
-
-	private void ensureInfos() {
-		if (infos == null)
-			infos = Lists.newArrayList();
 	}
 
 	private void ensurePInfos() {

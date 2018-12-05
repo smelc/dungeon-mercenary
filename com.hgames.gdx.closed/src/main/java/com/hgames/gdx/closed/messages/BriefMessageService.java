@@ -87,7 +87,6 @@ final class BriefMessageService extends AbstractMessageService {
 		if (text == null)
 			return;
 
-		assert game.useBriefs();
 		write0(text.present(), null);
 		clearMessagesData();
 	}
@@ -110,7 +109,6 @@ final class BriefMessageService extends AbstractMessageService {
 		if (text == null)
 			return;
 
-		assert game.useBriefs();
 		write0(text, null);
 		clearMessagesData();
 	}
@@ -119,7 +117,6 @@ final class BriefMessageService extends AbstractMessageService {
 		if (text == null)
 			return;
 
-		assert game.useBriefs();
 		write0(text, color);
 		clearMessagesData();
 	}
@@ -130,7 +127,6 @@ final class BriefMessageService extends AbstractMessageService {
 			return;
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		assert game.useBriefs();
 		write0(text, hcc == null ? null : hcc.get(color));
 		clearMessagesData();
 	}

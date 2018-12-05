@@ -318,11 +318,6 @@ public final class DMTitle extends SkeletalHTitle<IntegerLevelIdentifier>
 	}
 
 	@Override
-	public boolean useBriefMessages() {
-		return false;
-	}
-
-	@Override
 	public boolean useSpecialAttacks() {
 		return true;
 	}

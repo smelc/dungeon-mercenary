@@ -558,11 +558,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String disappearsIntoTheVoid(IAnimate ae) {
-		return Quietus();
-	}
-
-	@Override
 	public String diveIntoTheDepthsQuestion() {
 		return bundle.get("dive_into_the_depths_question");
 	}
@@ -831,12 +826,6 @@ public final class BriefMessages implements IMessages {
 	}
 
 	@Override
-	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer) {
-		setWhere(hit);
-		return Quietus();
-	}
-
-	@Override
 	public String language() {
 		return bundle.get("Language");
 	}
@@ -1041,12 +1030,14 @@ public final class BriefMessages implements IMessages {
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
 		case DEATH_MAGE:
+		case DWARF_HANDGUNNER: case DWARF_MINER:	
 		case FAIRY:
 		case GARGOYLE:
 		case GHOUL:
 		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN:
 		case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA: case GOBLIN_QUEEN: case DRAGON_GOLD:
+		case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
 		case DRAGON_GREEN_BABY: case DRAGON_GREEN:
 		case KNIGHT:
 		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
@@ -1074,6 +1065,7 @@ public final class BriefMessages implements IMessages {
 		case SKELETON_SORCERER:
 		case SKELETON_WARRIOR:
 		case SPIDER_EGG:
+		case TREELING:
 		case TOTEM_FURY:
 		case TOTEM_HASTE:
 		case TOTEM_REGENERATION:
@@ -1131,6 +1123,11 @@ public final class BriefMessages implements IMessages {
 			return bundle.get("Unequip");
 		}
 		throw Exceptions.newUnmatchedISE(k);
+	}
+
+	@Override
+	public String presentRingKind(RingKind k) {
+		return bundle.get("ring_" + k.name() + "_kind");
 	}
 
 	@Override
@@ -1259,7 +1256,7 @@ public final class BriefMessages implements IMessages {
 		case LAY_EGG:
 		case FIREBOLT:
 		case HEALTH:
-		case DARK_INVOCATION:
+		case INVOCATION:
 		case MAGIC_DRAIN:
 		case PROTECTION:
 		case SLOWNESS:
@@ -2278,10 +2275,6 @@ public final class BriefMessages implements IMessages {
 
 	private String Pushed() {
 		return bundle.get("Pushed");
-	}
-
-	private String Quietus() {
-		return bundle.get("Quietus");
 	}
 
 	private String somethingIsTeleported(Coord w, boolean disappearance) {

@@ -203,7 +203,7 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 			Rectangle zone = null;
 			switch (sgik) {
 			case KEY_TO_TREASURE_ROOM:
-				/* Items will be around the item */
+				/* Statues will be around the item */
 				break;
 			case SLAYER_WEAPON:
 			case VAMPIRE_WEAPON:
@@ -554,14 +554,18 @@ public final class StatuesGuardedItemCreator<I extends ILevelIdentifier, T> exte
 		case TROLL: case ORC_WARRIOR: case YOUNG_VAMPIRE:
 			return true;
 		case BAT: case PINK_ARCHER: case CHAOS_DANCER: case CHAOS_DOG: case CHAOS_FAIRY:
-		case DEATH_MAGE: case FAIRY: case GARGOYLE: case GHOUL: case GOBLIN: case GOBLIN_ARCHER:
+		case DEATH_MAGE:
+		case DWARF_HANDGUNNER: case DWARF_MINER:	
+		case FAIRY: case GARGOYLE: case GHOUL: case GOBLIN: case GOBLIN_ARCHER:
 		case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
+		case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
 		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED:
 		case MASTER_OF_RATS: case PLAYER: case RAT: case TOTEM_FURY: case TOTEM_HASTE: case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS: case TOTEM_TOUGHNESS: 
 		case SKELETON: case SKELETON_ARCHER: case SKELETON_SOLDIER:
 		case SKELETON_SORCERER: case SKELETON_WARRIOR:
 		case SPIDER_BLACK: case SPIDER_GREEN: case SPIDER_EGG: case SPIDER_MOTHER: case SPIDER_PINK: case SPIDER_WHITE:
+		case TREELING:
 		case UNICORN: case WHITE_GHOST: case POISON_WORM:
 			return false;
 		}

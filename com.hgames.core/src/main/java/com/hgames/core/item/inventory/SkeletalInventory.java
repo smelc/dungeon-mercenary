@@ -293,7 +293,8 @@ public abstract class SkeletalInventory implements IInventory {
 					secondHand = s;
 				return InventoryEquipResult.get(true, false, true);
 			} else {
-				Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
+				if (!dry)
+					Global.errLog(Tags.GAME, "Cannot equip a shield while left hand holds something");
 				return InventoryEquipResult.get(false, false, false);
 			}
 		}

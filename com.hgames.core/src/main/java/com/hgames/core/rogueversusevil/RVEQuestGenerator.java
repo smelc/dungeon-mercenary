@@ -125,13 +125,24 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 			default: return 0;
 			}
 		}
+		case PRISONER_ROOM: {
+			switch (depth_.toDungeonKind()) {
+			case EVIL: case GOBLINS:
+			case KOBOLDS: case OGRES_N_TROLLS:
+			case ORCS: case RATS: case UNDEAD_HARD:
+				return 0;
+			case UNDEAD_EASY:
+				if (depth_.depthInDungeon() == 1)
+					return 1; /* 100% */
+				return 0;
+			}
+		}
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
 		case CRACKING_STATUE:
 		case PETRIFIED_ALLY:
 		case PETRIFIED_GARGOYLES:
 		case POISONOUS_AREA:
-		case PRISONER_ROOM:
 		case SLAYER_WEAPON:
 		case TREASURE_CHOICE_ROOM:
 		case VAMPIRE_CROSS:
@@ -143,7 +154,34 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 
 	@Override
 	protected boolean missShouldBePropagatedDownward(QuestKind qk, RVELevelIdentifier downwardDepth_) {
-		return false;
+		switch (qk) {
+		case PRISONER_ROOM:
+			return true;
+		case ABANDONED_THRONE_ROOM:
+		case ASSASSIN_CORRIDOR:
+		case CEMETERY:
+		case CLOSING_ROOM_TRAP:
+		case CRACKING_STATUE:
+		case DEFENDED_REWARD:
+		case DOGS_IN_A_ROOM:
+		case GOBLIN_KING:
+		case GOBLIN_QUEEN:
+		case INVOKE_EVIL_CELL:
+		case PETRIFIED_ALLY:
+		case PETRIFIED_GARGOYLES:
+		case POISONOUS_AREA:
+		case PRIESTS_INVOKING:
+		case SKELETONS_IN_A_ROOM:
+		case SLAYER_WEAPON:
+		case TREASURE_CHOICE_ROOM:
+		case VAMPIRE_CROSS:
+		case VAMPIRE_WEAPON:
+		case WIZARD_LIBRARY:
+			return false;
+		default:
+			assert false;
+			return false;
+		}
 	}
 
 }

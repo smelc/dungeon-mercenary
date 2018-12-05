@@ -210,7 +210,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			return solveDragonBreath();
 		case FINGER_OF_DEATH:
 			return solveFingerOfDeath();
-		case DARK_INVOCATION:
+		case INVOCATION:
 			return solveInvocation();
 		case LAY_EGG:
 			return solveLayEgg();
@@ -524,7 +524,23 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		 */
 		final IRNG stable = game.getStableRNG();
 		final ILevelAddService<I, T> addService = level.getAddService();
-		final InvocationKind invocation = stable.getRandomElement(InvocationKind.values());
+		final InvocationKind invocation;
+		switch (attacker.getMonsterKind()) {
+		case LICH:
+			switch (stable.nextInt(3)) {
+			case 0: invocation = InvocationKind.GHOUL_3; break;
+			case 1: invocation = InvocationKind.SKELETON_9; break;
+			case 2: invocation = InvocationKind.YOUNG_VAMPIRE_1; break;
+			default: assert false; return false;
+			}
+			break;
+		case HUMAN_DRUID:
+			invocation = InvocationKind.TREELING_3;
+			break;
+		default:
+			Global.errLog(Tags.GAME, "Unexpected caster of " + spell.getSpellKind() + ": " + attacker.getMonsterKind());
+			return false;
+		}
 		/* The number of monsters to invoke */
 		final int nbm = invocation.size();
 		final Coord casterCoord = attacker.toCoord();
@@ -583,7 +599,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 			}
 			if (color == null) {
 				assert false;
-				color = SpellKind.DARK_INVOCATION.getIColor(SpellColorClient.BEAM_OR_TINT);
+				color = SpellKind.INVOCATION.getIColor(SpellColorClient.BEAM_OR_TINT);
 			}
 			if (visibleByPlayersFOV(attacker))
 				addInfo(game.getMessages().wavesHisHandsToCastSomething(attacker));

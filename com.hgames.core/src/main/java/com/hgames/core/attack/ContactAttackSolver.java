@@ -15,14 +15,12 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
 import com.hgames.core.level.Level;
 import com.hgames.core.move.MoveOption;
-import com.hgames.core.sound.Sounds;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
 import squidpony.squidgrid.Direction;
 import squidpony.squidmath.Coord;
-import squidpony.squidmath.IRNG;
 
 /**
  * What happens when a player/monster hits another player/monster.
@@ -156,21 +154,7 @@ public class ContactAttackSolver<I extends ILevelIdentifier, T> extends BinaryAt
 
 	@Override
 	protected void playHitSound() {
-		final IRNG detail = game.getDetailRNG();
-		String sound = null;
-		if (attacker.isPlayer()) {
-			switch (detail.nextInt(2)) {
-			case 0: sound = Sounds.sfx100v2_metal_01; break;
-			case 1: sound = Sounds.sfx100v2_metal_04; break;
-			}
-		} else {
-			switch (detail.nextInt(2)) {
-			case 0: sound = Sounds.sfx100v2_wood_hit_01; break;
-			case 1: sound = Sounds.sfx100v2_wood_hit_02; break;
-			case 2: sound = Sounds.sfx100v2_wood_hit_03; break;
-			}
-		}
-		game.getScreen().playSound(sound);
+		playAttackedSound();
 	}
 
 	private void solveAxeSwing(boolean firstHand) {

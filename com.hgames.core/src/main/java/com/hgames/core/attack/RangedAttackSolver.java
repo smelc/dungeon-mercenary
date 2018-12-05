@@ -5,6 +5,7 @@ import com.hgames.core.game.Game;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
+import com.hgames.core.sound.Sounds;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.level.ILevelIdentifier;
 
@@ -35,6 +36,15 @@ public class RangedAttackSolver<I extends ILevelIdentifier, T> extends BinaryAtt
 	}
 
 	@Override
+	public final void run() {
+		solve();
+		final boolean putMaps = true; // because I can be ran
+		// as a Runnable, after the animation; where stuff like
+		// playUntilPlayerTurn do not apply.
+		game.resolve(this, putMaps);
+	}
+
+	@Override
 	public void solve() {
 		final WeaponKind wk = weapon == null ? null : weapon.getWeaponKind();
 		if (wk == null || wk.toRangedWeaponKind() == null) {
@@ -56,12 +66,13 @@ public class RangedAttackSolver<I extends ILevelIdentifier, T> extends BinaryAtt
 	}
 
 	@Override
-	public final void run() {
-		solve();
-		final boolean putMaps = true; // because I can be ran
-		// as a Runnable, after the animation; where stuff like
-		// playUntilPlayerTurn do not apply.
-		game.resolve(this, putMaps);
+	protected void playHitSound() {
+		playAttackedSound();
+	}
+
+	@Override
+	protected void playMissSound() {
+		game.getScreen().playSound(Sounds.sfx100v2_air_03);
 	}
 
 }

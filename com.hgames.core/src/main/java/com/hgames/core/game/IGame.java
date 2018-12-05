@@ -24,7 +24,6 @@ import com.hgames.core.input.KeysInterpretation;
 import com.hgames.core.item.ItemPresenter;
 import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
-import com.hgames.core.messages.Language;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.persistent.IPlatformHandler;
@@ -91,8 +90,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public IGameMenusManager getMenusManager();
 
 	public IMessages getMessages();
-
-	public IMessages getMessages(Language language, boolean brief);
 
 	public IGameMoveService<I, T> getMoveService();
 
@@ -216,8 +213,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 	public TryMoveResult tryMove(IAnimate element, Direction d, MoveOption moption, boolean dry)
 			throws PlayerChangeLevelException;
 
-	public boolean useBriefs();
-
 	public int xToSquidMapCell(float x);
 
 	public int yToSquidMapCell(Level<?, ?> current, float y);
@@ -337,11 +332,6 @@ public interface IGame<I extends ILevelIdentifier, T> extends com.hgames.rhogue.
 				}
 				throw Utils.newUnmatchedISE(solver.getTargetKind());
 			}
-		}
-
-		@Override
-		public final boolean useBriefs() {
-			return getTitle().useBriefMessages();
 		}
 	}
 }

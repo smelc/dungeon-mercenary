@@ -29,6 +29,7 @@ import com.hgames.core.level.specialroom.SpecialRoomCreator;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
 import com.hgames.core.level.specialroom.defendedreward.DefendedRewardCreator;
 import com.hgames.core.level.specialroom.packedmonsters.PackedMonstersRoomCreator;
+import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -236,10 +237,23 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 					configureDungeonForPackedMonstersRoomQuest(dgen);
 				continue;
 			}
-			case TREASURE_CHOICE_ROOM: 
-				/* Not supported yet here */
+			case PRISONER_ROOM:  {
+				final int count = dquests.count(qk);
+				assert 0 < count; // by contains(qk) above
+				for (int i = 0; i < count; i++) {
+					final IRoomGenerator rg = new RectangleRoomGenerator();
+					configureLockedRoomGenerator(rg);
+					rg.setMinSideSizes(PrisonerRoomCreator.MIN_SIDE_SIZE);
+					rg.setMaxSideSizes(PrisonerRoomCreator.MAX_SIDE_SIZE);
+					final int watermark = SkeletalMapGenerator.LOCKED_PRISONER_ROOM;
+					if (Global.DEBUG)
+						Global.infoLog(Tags.GENERATION,
+								"Installing room generator with watermark " + watermark + " for locked prisoner room");
+					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
+				}
 				continue;
-			case PRISONER_ROOM: 
+			}
+			case TREASURE_CHOICE_ROOM: 
 				/* Not supported yet here */
 				continue;
 			case ABANDONED_THRONE_ROOM:

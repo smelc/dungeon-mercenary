@@ -21,7 +21,6 @@ import com.hgames.core.item.spell.Spell.SpellKind;
 import com.hgames.core.item.spell.SpellImpl;
 import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.item.weapon.Weapon.WeaponKind;
-import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.lib.choice.PriorityCell;
@@ -74,7 +73,7 @@ public class CommandParser {
 					true) {
 				@Override
 				protected String presentKind(RingKind k) {
-					return emsgs.presentRingKind(k);
+					return emsgs.briefs.presentRingKind(k);
 				}
 
 				@Override
@@ -90,7 +89,7 @@ public class CommandParser {
 					RunicKind.values(), true) {
 				@Override
 				protected String presentKind(RunicKind k) {
-					return emsgs.presentRunicKind(k);
+					return emsgs.briefs.presentRunicKind(k);
 				}
 
 				@Override
@@ -106,7 +105,7 @@ public class CommandParser {
 					SpellKind.values(), true) {
 				@Override
 				protected String presentKind(SpellKind k) {
-					return emsgs.presentSpellKind(k);
+					return emsgs.briefs.presentSpellKind(k);
 				}
 
 				@Override
@@ -138,7 +137,7 @@ public class CommandParser {
 					WeaponKind.values(), true) {
 				@Override
 				protected String presentKind(WeaponKind k) {
-					return emsgs.presentWeaponKind(k);
+					return emsgs.briefs.presentWeaponKind(k);
 				}
 
 				@Override
@@ -178,7 +177,7 @@ public class CommandParser {
 					ShieldKind.values(), true) {
 				@Override
 				protected String presentKind(ShieldKind k) {
-					return emsgs.presentShieldKind(k);
+					return emsgs.briefs.presentShieldKind(k);
 				}
 
 				@Override
@@ -197,7 +196,7 @@ public class CommandParser {
 					false) {
 				@Override
 				protected String presentKind(BombKind k) {
-					return emsgs.presentBombKind(k);
+					return emsgs.briefs.presentBombKind(k);
 				}
 
 				@Override
@@ -362,8 +361,8 @@ public class CommandParser {
 		return text;
 	}
 
-	public static String presentMonsterKindInInvoke(IMessages msgs, MKind mk) {
-		return msgs.presentMonsterKind(mk);
+	public static String presentMonsterKindInInvoke(EnglishMessages msgs, MKind mk) {
+		return msgs.briefs.presentMonsterKind(mk);
 	}
 
 	static /* @Nullable */ Sum<IRunics, String> parseRunics(String tail) {

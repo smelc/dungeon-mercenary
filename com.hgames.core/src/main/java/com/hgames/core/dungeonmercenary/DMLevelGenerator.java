@@ -28,7 +28,6 @@ import com.hgames.core.level.MapGenerator;
 import com.hgames.core.level.QuestKind;
 import com.hgames.core.level.colors.LevelColorsBuilder;
 import com.hgames.core.level.specialroom.SpecialRoomKind;
-import com.hgames.core.level.specialroom.prisoner.PrisonerRoomCreator;
 import com.hgames.core.level.specialroom.treasurechoiceroom.TreasureChoiceRoomCreator;
 import com.hgames.core.monster.HMonstersGenerator;
 import com.hgames.core.monster.MKind;
@@ -369,7 +368,9 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 				continue;
 			switch (qk) {
 			case DEFENDED_REWARD:
-			case DOGS_IN_A_ROOM: case SKELETONS_IN_A_ROOM:
+			case DOGS_IN_A_ROOM:
+			case PRISONER_ROOM:
+			case SKELETONS_IN_A_ROOM:
 				/* Done in super call */
 				continue;
 			case TREASURE_CHOICE_ROOM: {
@@ -386,22 +387,6 @@ public class DMLevelGenerator<I extends ILevelIdentifier, T> extends SkeletalLev
 					if (Global.DEBUG)
 						Global.infoLog(Tags.GENERATION,
 								"Installing room generator with watermark " + watermark + " for locked treasure rooms");
-					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
-				}
-				continue;
-			}
-			case PRISONER_ROOM: {
-				final int count = dquests.count(qk);
-				assert 0 < count; // by contains(qk) above
-				for (int i = 0; i < count; i++) {
-					final IRoomGenerator rg = new RectangleRoomGenerator();
-					configureLockedRoomGenerator(rg);
-					rg.setMinSideSizes(PrisonerRoomCreator.MIN_SIDE_SIZE);
-					rg.setMaxSideSizes(PrisonerRoomCreator.MAX_SIDE_SIZE);
-					final int watermark = SkeletalMapGenerator.LOCKED_PRISONER_ROOM;
-					if (Global.DEBUG)
-						Global.infoLog(Tags.GENERATION,
-								"Installing room generator with watermark " + watermark + " for locked prisoner room");
 					dgen.installRoomGenerator(new DelegatingRoomGenerator(rg, watermark), 100, new OneShot());
 				}
 				continue;

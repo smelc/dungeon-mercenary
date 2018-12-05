@@ -63,6 +63,29 @@ public class SpellBook implements Serializable {
 		return result;
 	}
 
+	public static SpellBook createHumanDruidSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.PROTECTION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.INVOCATION));
+		return result;
+	}
+
+	public static SpellBook createHumanMageSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.LIGHTNING));
+		return result;
+	}
+
+	public static SpellBook createHumanPriestSpellBook() {
+		final SpellBook result = new SpellBook();
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.PROTECTION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.SLOWNESS));
+		return result;
+	}
+
 	public static SpellBook createFairySpellBook() {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.HEALTH));
@@ -91,7 +114,7 @@ public class SpellBook implements Serializable {
 		final SpellBook result = new SpellBook();
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.FIREBOLT));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.LIGHTNING));
-		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.DARK_INVOCATION));
+		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.INVOCATION));
 		result.addSpell(SpellImpl.createMonsterSpell(BASE, SpellKind.POISON));
 		return result;
 	}

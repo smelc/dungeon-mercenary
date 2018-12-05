@@ -10,7 +10,6 @@ import com.hgames.core.dungeonmercenary.DMMonstersGenerator;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
-import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.title.DMTitle;
@@ -32,7 +31,7 @@ public class MonsterGeneratorTest {
 
 	public static void main(String[] args) {
 		final HAssetManager assetManager = new HAssetManager(true);
-		final IMessages msgs = new EnglishMessages(assetManager.getBriefMessages(Language.ENGLISH));
+		final IMessages msgs = assetManager.getBriefMessages(Language.ENGLISH);
 		final HTitle<IntegerLevelIdentifier> title = new DMTitle(true);
 		final List<IntegerLevelIdentifier> allLevelIDs = title.getAllLevelIDs();
 		for (IntegerLevelIdentifier levelID : allLevelIDs) {

@@ -1181,14 +1181,12 @@ public abstract class AIForAll<I extends ILevelIdentifier, T> extends SkeletalAI
 		if (game.isBackendAsciiOrPixels())
 			return null;
 		final StandaloneTileMachine result = new StandaloneTileMachine(game.getTitle());
-		/* XXX Could use other symbols */
 		switch (rwk) {
-		case BOW:
-		case CANON:
-		case CROSSBOW:
-		case LONG_BOW:
-		case MUSKET:
-			result.push(Tile.BULLET1, false);
+		case BOW: case CROSSBOW: case LONG_BOW:
+			result.push(Tile.ARROW_FLYING_1, false);
+			break;
+		case CANON: case MUSKET:
+			result.push(Tile.BULLET_FLYING_1, false);
 			break;
 		}
 		return result;

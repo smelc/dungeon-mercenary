@@ -57,7 +57,6 @@ import com.hgames.core.level.ILevelBuildingInstructions.LevelKind;
 import com.hgames.core.level.Level.DestroyKind;
 import com.hgames.core.level.Movable;
 import com.hgames.core.level.specialroom.poisonous.PoisonousAreaKind;
-import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.monster.ImpossibleSlithing;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.monster.mkinds.DragonColor;
@@ -72,15 +71,9 @@ import squidpony.panel.IColoredString;
 import squidpony.squidmath.Coord;
 
 /**
- * Text displayed to the user. Each implementation gives the messages in a
- * specific language.
- * 
  * @author smelC
- * 
- * @see MessagesSkeleton
- * @see EnglishMessages
  */
-public interface IMessages extends com.hgames.rhogue.messages.IMessages {
+public interface IMessages {
 
 	public String aBarrel(BarrelKind bk);
 
@@ -348,8 +341,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String description();
 
-	public String disappearsIntoTheVoid(IAnimate ae);
-
 	public String diveIntoTheDepthsQuestion();
 
 	public String emptyInventory();
@@ -471,16 +462,6 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 
 	public String kills(IAnimate dealer, IAnimate killed);
 
-	/**
-	 * @param hit
-	 *            The element dealing the blow.
-	 * @param armorOrShield
-	 *            Whether {@code hit} is hitting {@code dealer}'s armor or shield.
-	 * @param dealer
-	 *            The defender with an armor or shield of quietus.
-	 */
-	public String landsABlowOnAndDisappearsIntoTheVoid(IAnimate hit, boolean armorOrShield, IAnimate dealer);
-
 	public String language();
 
 	public String language(Language l);
@@ -568,6 +549,8 @@ public interface IMessages extends com.hgames.rhogue.messages.IMessages {
 	public String presentPotionKind(Potion p);
 
 	public String presentRingActionKind(RingActionKind k);
+
+	public String presentRingKind(RingKind k);
 
 	public String presentRunicActionKind(RunicActionKind rak);
 

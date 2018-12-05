@@ -148,6 +148,10 @@ public class Dices implements IDamage {
 		return new Dices(0, 6, 2);
 	}
 
+	public static Dices twoD6_plus(short plus) {
+		return new Dices(plus, 6, 2);
+	}
+
 	/** @return An implementation that always return 0 */
 	public static Dices zero() {
 		return new Dices(0, 0, 0);

@@ -25,6 +25,8 @@ import com.hgames.core.monster.AI.AIState;
 import com.hgames.core.monster.HMonstersFactory;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.team.Team;
+import com.hgames.core.title.RVETitle.RVEDungeonKind;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.generation.monsters.generator.IMonstersGenerator;
 import com.hgames.rhogue.level.ILevelIdentifier;
@@ -103,23 +105,12 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 			return null;
 		}
 
-		final IRNG stable = input.getStableRNG();
-		final IMonstersGenerator<MKind, IAnimate> mgen = input.getMonstersGenerator()
-				.getDepthSpecificGenerator(input.getItemGenerator(), stable, level.getIdentifier(), true);
-		final EnumSet<MKind> may = EnumSet.noneOf(MKind.class);
-		mgen.addMay(may);
-
-		final ProbabilityTable<MKind> table = ProbabilityTable.create();
-
-		for (MKind mkind : may) {
-			final int weight = mkind.prisonerWeight;
-			if (0 < weight)
-				table.add(mkind, weight);
-		}
+		final ProbabilityTable<MKind> table = getProbabilityTable(input);
 
 		if (table.isEmpty())
 			return null;
 
+		final IRNG stable = input.getStableRNG();
 		final MKind prisonerKind = table.get(stable);
 		final HMonstersFactory hatchery = input.getMonstersFactory();
 		final IAnimate prisoner = hatchery.create(Team.PLAYER_ALLIES, prisonerKind, AIState.WANDERING);
@@ -192,6 +183,40 @@ public final class PrisonerRoomCreator<I extends ILevelIdentifier, T> extends Ab
 		 */
 		result.addItemToPutRandomlyInLevel(key);
 		return null;
+	}
+
+	private ProbabilityTable<MKind> getProbabilityTable(SpecialRoomCreatorInput<I> input) {
+		final IRNG stable = input.getStableRNG();
+		final Level<I, ?> level = input.getLevel();
+	
+		final ProbabilityTable<MKind> result = ProbabilityTable.create();
+	
+		switch (input.getTitle().getKind()) {
+		case DM:
+			final IMonstersGenerator<MKind, IAnimate> mgen = input.getMonstersGenerator()
+			.getDepthSpecificGenerator(input.getItemGenerator(), stable, level.getIdentifier(), true);
+			final EnumSet<MKind> may = EnumSet.noneOf(MKind.class);
+			mgen.addMay(may);
+			for (MKind mkind : may) {
+				final int weight = mkind.prisonerWeight;
+				if (0 < weight)
+					result.add(mkind, weight);
+			}
+			break;
+		case RVE:
+			assert ((RVELevelIdentifier) level.getIdentifier()).toDungeonKind() == RVEDungeonKind.UNDEAD_EASY;
+			result.add(MKind.DWARF_HANDGUNNER, 1);
+			result.add(MKind.DWARF_MINER, 1);
+			result.add(MKind.FAIRY, 1);
+			result.add(MKind.HUMAN_ARCHER, 1);
+			result.add(MKind.HUMAN_DRUID, 1);
+			result.add(MKind.HUMAN_FIGHTER, 1);
+			result.add(MKind.HUMAN_MAGE, 1);
+			result.add(MKind.HUMAN_PRIEST, 1);
+			break;
+		}
+	
+		return result;
 	}
 
 	private boolean placeBench(SpecialRoomCreatorInput<?> input, Zone zone) {

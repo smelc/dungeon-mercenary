@@ -467,7 +467,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				switch (skind) {
 				case BLOOD_LUST:
 				case CRUMBLE_WALL:
-				case DARK_INVOCATION:
+				case INVOCATION:
 				case FINGER_OF_DEATH:
 				case LAY_EGG:
 					text.append("Spell " + skind + " is not supposed to end up here. Please report this bug to " + Global.MAIL);

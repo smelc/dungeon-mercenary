@@ -800,6 +800,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return chaosDog;
 			case DEATH_MAGE:
 				return get(RunicKind.QUIETUS.getColor());
+			case DWARF_HANDGUNNER: case DWARF_MINER:
+				return rat;
 			case GOBLIN:
 				return goblin;
 			case CHAOS_DWARF_HANDGUNNER:
@@ -831,6 +833,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 				return blackDragon;
 			case DRAGON_GOLD:
 				return goldDragon;
+			case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
+				return getWhite();
 			case CERBERUS:
 			case FAIRY: case KOBOLD_WINGED:
 			case BOUNTY_HUNTRESS:
@@ -871,6 +875,8 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			case SPIDER_EGG:
 			case SPIDER_MOTHER:
 				return spiderMother;
+			case TREELING:
+				return get(102, 60, 16);
 			case TOTEM_FURY:
 			case TOTEM_REGENERATION:
 			case TOTEM_SLOWNESS:

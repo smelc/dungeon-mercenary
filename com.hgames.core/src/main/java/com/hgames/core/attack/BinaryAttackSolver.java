@@ -34,6 +34,7 @@ import com.hgames.core.level.Level;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.core.move.MoveOption;
+import com.hgames.core.sound.SoundKind;
 import com.hgames.core.title.HTitle;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
@@ -231,7 +232,10 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				}
 			}
 		}
-		if (hits && isAnyVisible()) playHitSound();
+		if (isAnyVisible()) {
+			if (hits) playHitSound();
+			else 	  playMissSound();
+		}
 		return hits;
 	}
 
@@ -454,20 +458,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 				final IMessages msgs = game.getMessages();
 				final IColor color = rkind.getColor();
 
-				if (title.useBriefMessages()) {
-					addPInfo(hit.toCoord(), msgs.presentRunicKind(rkind), color);
-				} else {
-					String msg = null;
-					switch (trigger) {
-					case ARMOR:
-						msg = msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, true, dealer); break;
-					case SHIELD:
-						msg = msgs.landsABlowOnAndDisappearsIntoTheVoid(hit, false, dealer); break;
-					case WEAPON:
-						msg = msgs.disappearsIntoTheVoid(attacked); break;
-					}
-					addInfo(msg, color);
-				}
+				addPInfo(hit.toCoord(), msgs.presentRunicKind(rkind), color);
 			}
 
 			doDamages(dealer, hit, hit.getHealth(), true);
@@ -625,6 +616,27 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	protected void playHitSound() {
 		/* Do nothing */
 	}
+
+	protected void playMissSound() {
+		/* Do nothing */
+	}
+
+	protected void playAttackedSound() {
+		if (attacked == null) return;
+		boolean monsterHit = false;
+		switch (attacked.getTeam()) {
+		case MONSTERS:
+		case NEUTRAL:
+			monsterHit = true;
+			break;
+		case PLAYER:
+		case PLAYER_ALLIES:
+			break;
+		}
+		game.getScreen().playSoundKind(game.getDetailRNG(),
+				monsterHit ? SoundKind.MONSTER_IS_HIT : SoundKind.PLAYER_OR_ALLY_IS_HIT);
+	}
+
 
 	protected void addPlayerDeathInfoIfAny() {
 		if (attacked.isDead() && attacked.isPlayer())

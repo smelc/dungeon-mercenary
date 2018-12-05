@@ -16,6 +16,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
+@Deprecated
 final class InfoPanelMessageService extends AbstractMessageService {
 
 	InfoPanelMessageService(GDXGame<?> game) {

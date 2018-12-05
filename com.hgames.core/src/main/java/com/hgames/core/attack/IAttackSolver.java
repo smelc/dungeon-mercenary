@@ -177,7 +177,7 @@ public interface IAttackSolver<I extends ILevelIdentifier, T> extends ISkeletalS
 
 		@Override
 		public final List<IColoredString<IColor>> getInfos() {
-			return infos == null ? Collections.<IColoredString<IColor>>emptyList() : infos;
+			return Collections.<IColoredString<IColor>>emptyList();
 		}
 
 		@Override

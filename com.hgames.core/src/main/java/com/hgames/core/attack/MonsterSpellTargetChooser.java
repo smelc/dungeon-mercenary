@@ -144,7 +144,7 @@ public final class MonsterSpellTargetChooser {
 					case TELEPORTATION:
 					case DRAGON_SLAYING:
 					case FORCE:
-					case DARK_INVOCATION:
+					case INVOCATION:
 					case LIGHTNING:
 					case MAGIC_DRAIN:
 					case ORC_N_GOBS_N_TROLLS_SLAYING:
@@ -430,7 +430,7 @@ public final class MonsterSpellTargetChooser {
 		case FIREBOLT:
 		case FORCE:
 		case HEALTH:
-		case DARK_INVOCATION:
+		case INVOCATION:
 		case LAY_EGG:
 		case LIGHTNING:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:
@@ -500,7 +500,7 @@ public final class MonsterSpellTargetChooser {
 		case FINGER_OF_DEATH:
 		case FIREBOLT:
 		case FORCE:
-		case DARK_INVOCATION:
+		case INVOCATION:
 		case LAY_EGG:
 		case LIGHTNING:
 		case ORC_N_GOBS_N_TROLLS_SLAYING:

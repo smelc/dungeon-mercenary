@@ -38,7 +38,7 @@ public class SpellPreview {
 				return wall.isVanilla();
 			}
 			throw Utils.newUnmatchedMapCellKind(mc);
-		case DARK_INVOCATION:
+		case INVOCATION:
 		case LAY_EGG:
 			switch (mc.getMapCellKind()) {
 			case CHASM:

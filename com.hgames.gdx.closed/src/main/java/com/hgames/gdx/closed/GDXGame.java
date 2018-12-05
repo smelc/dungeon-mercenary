@@ -11,6 +11,7 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
@@ -19,11 +20,9 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
@@ -58,8 +57,6 @@ import com.hgames.core.item.potion.Potion.PotionActionKind;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.level.Level;
 import com.hgames.core.level.LevelUtils;
-import com.hgames.core.messages.IMessages;
-import com.hgames.core.messages.Language;
 import com.hgames.core.move.MoveOption;
 import com.hgames.core.panel.InventoryPanel;
 import com.hgames.core.persistent.HProperties;
@@ -82,7 +79,6 @@ import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.input.MapInputListener;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.messages.AbstractMessageService;
-import com.hgames.gdx.closed.panel.HPanel.PanelKind;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.gdx.closed.panel.StatusPanel;
 import com.hgames.gdx.closed.panel.inventory.AbstractInventoryPanel;
@@ -93,7 +89,6 @@ import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.gdx.closed.solvers.GdxBombSolver;
 import com.hgames.gdx.closed.solvers.GdxPotionSolver;
 import com.hgames.gdx.closed.widget.FadeOutLabel;
-import com.hgames.gdx.closed.widget.TextPanel;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.game.IMessageService;
@@ -393,11 +388,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	@Override
-	public IMessages getMessages(Language language, boolean brief) {
-		return gameScreen.buildMessages(language, brief);
-	}
-
-	@Override
 	public IMessageService getMessageService() {
 		if (messageService == null) {
 			/*
@@ -536,7 +526,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		this.mapBackend = buildMapBackend(pixels, current.getWidth(), current.getHeight());
 		if (buildNonMapPanels) {
-			buildInfoPanel();
 			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
 			buildInventoryPanel();
 		}
@@ -782,6 +771,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// stage.setDebugAll(true);
 		stage.draw();
 
+		if (batch instanceof SpriteBatch)
+			Global.infoLog(Tags.RENDER, "Batch flushs: " + ((SpriteBatch) batch).renderCalls);
+
 		if (!menus.isDisplayingPanel() || menus.getDisplayedPanel().getPanelKind().shouldDrawGameInnerMargins()) {
 			batch.begin();
 			/* Doesn't work if called within drawMargins */
@@ -933,32 +925,17 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 			final Actor master;
 			final BitmapFont font = getSerifFont(SerifFontUser.INFO_PANEL);
-			if (title.showsInfoPanel()) {
-				final TextPanel button = new TextPanel(font, textList, PanelKind.CANCEL_CAST_THROW, false);
-				button.addListener(new ClickListener() {
-					@Override
-					public void clicked(InputEvent event, float x, float y) {
-						GDXGame.this.extras.turnPathChoosingModeOFF();
-					}
-				});
-				master = menus.createBorderer(button, PanelKind.CANCEL_CAST_THROW);
-				final float x = infoPanel.getX() + ((infoPanel.getWidth() - master.getWidth()) / 2);
-				final float y = infoPanel.getY() + ((infoPanel.getHeight() - master.getHeight()) / 2);
-				master.setPosition(x, y);
-				stage.addActor(master);
-			} else {
-				/* Show fading panel "right click to cancel" */
-				final FadeOutLabel rclickToCancel = new FadeOutLabel(null, font, getColorCenter(),
-						getMessages().rightClickToCancel());
-				float x = mapGroup.getX();
-				x += getSize(UIElement.MAP, true) / 2;
-				float y = mapGroup.getY();
-				y += getSize(UIElement.MAP, false) / 2;
-				rclickToCancel.setPosition(x, y, Align.center);
-				mapGroup.addActor(rclickToCancel);
-				rclickToCancel.addEndAction(Actions.removeActor());
-				master = null;
-			}
+			/* Show fading panel "right click to cancel" */
+			final FadeOutLabel rclickToCancel = new FadeOutLabel(null, font, getColorCenter(),
+					getMessages().rightClickToCancel());
+			float x = mapGroup.getX();
+			x += getSize(UIElement.MAP, true) / 2;
+			float y = mapGroup.getY();
+			y += getSize(UIElement.MAP, false) / 2;
+			rclickToCancel.setPosition(x, y, Align.center);
+			mapGroup.addActor(rclickToCancel);
+			rclickToCancel.addEndAction(Actions.removeActor());
+			master = null;
 
 			gdxThrowMode = new GdxThrowMode(master);
 
@@ -967,15 +944,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			/* Replace the Cancel button by the info panel */
 			update = gdxThrowMode != null || throwMode != null;
 			if (update) {
-				if (title.showsInfoPanel()) {
-					assert gdxThrowMode.cancelMenu != null;
-					stage.getActors().removeValue(gdxThrowMode.cancelMenu, true);
-					if (infoPanel == null)
-						assert false;
-					else
-						stage.getActors().add(infoPanel);
-				} else
-					assert gdxThrowMode.cancelMenu == null;
+				assert gdxThrowMode.cancelMenu == null;
 				throwMode = null;
 				gdxThrowMode = null;
 				extras.clearHighlights();
@@ -1146,19 +1115,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		requestRendering();
 
 		postProcessSquidPanels();
-	}
-
-	@Override
-	protected void buildInfoPanel() {
-		if (!title.showsInfoPanel())
-			return;
-		final int panelPixelHeight = sizeManager.infoPanelPixelsHeight;
-		infoPanel = new InfoPanel<Color>(this, gameScreen.getMarkup(), colorCenter, getSerifFont(SerifFontUser.INFO_PANEL),
-				panelPixelHeight);
-		infoPanel.setHeight(panelPixelHeight);
-		infoPanel.setWidth(sizeManager.infoPanelPixelsWidth);
-		final Coord bl = sizeManager.getInfoPanelBottomLeft();
-		infoPanel.setPosition(bl.x, bl.y);
 	}
 
 	@Override

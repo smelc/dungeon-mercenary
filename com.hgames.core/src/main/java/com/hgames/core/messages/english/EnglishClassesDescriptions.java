@@ -9,6 +9,7 @@ import com.hgames.lib.color.IColor;
 
 import squidpony.panel.IColoredString;
 
+@Deprecated
 public class EnglishClassesDescriptions implements IClassesDescriptions {
 
 	EnglishClassesDescriptions() {

@@ -379,7 +379,7 @@ public final class RVEItemGenerator extends IItemGenerator.Skeleton<RVELevelIden
 		switch (skind) {
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
-		case DARK_INVOCATION:
+		case INVOCATION:
 		case DRAGON_BREATH:
 		case DRAGON_SLAYING:
 		case FIREBOLT:

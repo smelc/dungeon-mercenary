@@ -423,11 +423,13 @@ public final class Animate implements IAnimate {
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
+		case DWARF_HANDGUNNER: case DWARF_MINER:
 		case FAIRY:
 		case GARGOYLE:
 		case GHOUL:
 		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN: case GOBLIN_KING:
 		case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
+		case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
 		case KNIGHT:
 		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WIZARD:
 		case MASTER_OF_RATS:
@@ -447,6 +449,7 @@ public final class Animate implements IAnimate {
 		case UNICORN:
 		case WHITE_GHOST:
 		case SPIDER_BLACK: case SPIDER_EGG: case SPIDER_GREEN: case SPIDER_PINK: case SPIDER_WHITE:
+		case TREELING:
 			/*
 			 * The default, if 'true' should be returned; it should have been handled
 			 * before.

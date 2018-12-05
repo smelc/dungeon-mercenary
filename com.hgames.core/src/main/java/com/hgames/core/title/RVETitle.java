@@ -109,11 +109,6 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 	}
 
 	@Override
-	public boolean useBriefMessages() {
-		return true;
-	}
-
-	@Override
 	public boolean useSpecialAttacks() {
 		return false;
 	}
@@ -171,6 +166,7 @@ public class RVETitle extends SkeletalHTitle<RVETitle.RVELevelIdentifier> {
 		/** EVIL4 */
 		EVIL4;
 
+		/** starts at 1 */
 		public int depthInDungeon() {
 			switch (this) {
 			case EVIL1:

@@ -83,8 +83,6 @@ public final class GameSolveService<I extends ILevelIdentifier, T> extends Skele
 				final Boolean filterWalls = Boolean.FALSE;
 				final IAnimation animation = IAnimation.Sequence.createHighlight(game, level, trapc, Colors.WHITE, filterWalls);
 				game.getAnimationsPerformer().enqueueAnimation(animation);
-				if (!game.useBriefs())
-					game.getMessageService().write(game.getMessages().bundle_get("you_notice_a_trap"));
 			}
 		}
 	}

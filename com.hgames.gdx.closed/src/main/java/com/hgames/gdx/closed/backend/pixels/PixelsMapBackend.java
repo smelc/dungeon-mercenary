@@ -350,7 +350,6 @@ public final class PixelsMapBackend extends AbstractMapBackend<Color> {
 				/* Finish actions */
 				actions[i++] = Actions.removeActor(tintedActor);
 				tintedActor.addAction(Actions.sequence(actions));
-				tintedActor.setDebug(true);
 
 				/* Prepare display */
 				GDXUtils.setPosition(tintedActor, gdxPos);

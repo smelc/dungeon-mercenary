@@ -25,10 +25,11 @@ import com.hgames.core.level.colors.IPixelsTheme;
 import com.hgames.core.level.colors.PixelsTheme;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.messages.Language;
-import com.hgames.core.messages.english.EnglishMessages;
 import com.hgames.core.persistent.HProperties;
 import com.hgames.core.persistent.HPropertiesKeys;
 import com.hgames.core.persistent.IPlatformHandler;
+import com.hgames.core.sound.SoundKind;
+import com.hgames.core.sound.Sounds;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.HPanelBuilder;
 import com.hgames.gdx.closed.HPoolImpl;
@@ -49,6 +50,7 @@ import squidpony.squidgrid.gui.gdx.GDXMarkup;
 import squidpony.squidgrid.gui.gdx.IPanelBuilder;
 import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 import squidpony.squidmath.Coord;
+import squidpony.squidmath.IRNG;
 
 /**
  * @author smelC
@@ -83,8 +85,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.assetManager = si.assetManager;
 		this.hcc = si.colorCenter;
 		final HProperties props = ipd.getProperties();
-		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(props),
-				ipd.getTitle().useBriefMessages());
+		this.msgs = buildMessages(PlatformDependent.getPreferredLanguage(props));
 		this.global = new Global(new HPoolImpl(), ipd.newRNG(ipd.getCommandLineSeed()));
 		this.soundVolume = PlatformDependent.getPreferredSoundVolume(props);
 	}
@@ -104,18 +105,18 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		this.soundVolume = PlatformDependent.getPreferredSoundVolume(ipd.getProperties());
 	}
 
-	public final IMessages buildMessages(Language language, boolean brief) {
+	public final IMessages buildMessages(Language language) {
 		/* Warning: this method is called from the constructor */
 		IMessages messages = null;
-		final IMessages briefs = assetManager.getBriefMessages(language);
+		final IMessages msgs = assetManager.getBriefMessages(language);
 		switch (language) {
 		case ENGLISH:
-			messages = brief ? briefs : new EnglishMessages(briefs);
+			messages = msgs;
 			break;
 		}
 		if (messages == null) {
 			Global.errLog(Tags.MESSAGES, "Unhandled language: " + language + ". Defaulting to English.");
-			return buildMessages(Language.ENGLISH, brief);
+			return buildMessages(Language.ENGLISH);
 		} else
 			return messages;
 	}
@@ -266,7 +267,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	@Override
-	public long playSound(String identifier) {
+	public final long playSound(String identifier) {
 		final Sound sound = records.get(identifier);
 		if (sound == null) {
 			Global.errLog(Tags.SOUND, "Unknown sound: " + identifier);
@@ -276,6 +277,31 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			return -1;
 		else
 			return sound.play(soundVolume);
+	}
+
+	@Override
+	public final long playSoundKind(IRNG detail, SoundKind skind) {
+		String sound = null;
+		switch (skind) {
+		case MONSTER_IS_HIT:
+			switch (detail.nextInt(2)) {
+			case 0: sound = Sounds.sfx100v2_metal_01; break;
+			case 1: sound = Sounds.sfx100v2_metal_04; break;
+			}
+			break;
+		case PLAYER_OR_ALLY_IS_HIT:
+			switch (detail.nextInt(2)) {
+			case 0: sound = Sounds.sfx100v2_wood_hit_01; break;
+			case 1: sound = Sounds.sfx100v2_wood_hit_02; break;
+			case 2: sound = Sounds.sfx100v2_wood_hit_03; break;
+			}
+			break;
+		default:
+			assert false;
+			return -2;
+		}
+		if (sound == null) return -2;
+		return playSound(sound);
 	}
 
 	/**
@@ -292,7 +318,7 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	}
 
 	public final void setMessages(Language language) {
-		this.msgs = buildMessages(language, ipd.getTitle().useBriefMessages());
+		this.msgs = buildMessages(language);
 	}
 
 	/**

@@ -19,7 +19,7 @@ public abstract class AbstractMessageService implements IMessageService {
 	public abstract boolean isActing();
 
 	public static AbstractMessageService create(GDXGame<?> game) {
-		return game.useBriefs() ? new BriefMessageService(game) : new InfoPanelMessageService(game);
+		return new BriefMessageService(game);
 	}
 
 }

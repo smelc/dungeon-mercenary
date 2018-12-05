@@ -45,6 +45,7 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public boolean showItemCharacter();
 
+	@Deprecated
 	public boolean showsInfoPanel();
 
 	public boolean showsInventoryBar();
@@ -55,6 +56,7 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public boolean supportsAchievement(Achievement a);
 
+	@Deprecated
 	public boolean supportsHelp();
 
 	/**
@@ -63,8 +65,6 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 	 * @return The achievement's ID or null if not supported
 	 */
 	public /* @Nullable */ Achievement trophyIDToGameJoltAchievement(String s);
-
-	public boolean useBriefMessages();
 
 	boolean useClasses();
 

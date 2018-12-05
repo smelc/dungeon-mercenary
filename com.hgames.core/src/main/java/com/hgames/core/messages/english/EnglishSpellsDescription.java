@@ -26,10 +26,7 @@ import squidpony.panel.IColoredString;
  */
 public class EnglishSpellsDescription {
 
-	protected final EnglishDescriptions encloser;
-
-	EnglishSpellsDescription(EnglishDescriptions encloser) {
-		this.encloser = encloser;
+	EnglishSpellsDescription() {
 	}
 
 	List<IColoredString<IColor>> describeSpell(@SuppressWarnings("unused") IAnimate ae, Spell spell) {
@@ -43,7 +40,7 @@ public class EnglishSpellsDescription {
 		case BLOOD_LUST:
 		case CRUMBLE_WALL:
 		case FINGER_OF_DEATH:
-		case DARK_INVOCATION:
+		case INVOCATION:
 		case LAY_EGG:
 			Global.errLog(Tags.GAME,
 					"Description of " + sk + " should not be requested, as it shouldn't be player-usable");
@@ -101,7 +98,7 @@ public class EnglishSpellsDescription {
 		final ColoredStringList<IColor> buf = ColoredStringList.create();
 		if (spell.isBlank()) {
 			buf.addText("Putting this ");
-			buf.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
+			// buf.addColoredText(encloser.messages.presentRunicKind(rk), rk.getColor());
 			buf.addText(" runic on your ");
 			addSpellLevel(buf, spell);
 			buf.addText("blank spell would ");
@@ -115,8 +112,8 @@ public class EnglishSpellsDescription {
 				final boolean added = addSpellLevel(buf, spell);
 				final SpellKind sk = rk.toSpellKind();
 				assert sk != null;
-				final String spellDesc = encloser.messages.presentSpellKind(sk);
-				if (!added && EnglishMessages.startsWithVowel(spellDesc))
+				final String spellDesc = null; // encloser.messages.presentSpellKind(sk);
+				if (!added) // && EnglishMessages.startsWithVowel(spellDesc))
 					buf.addText("n");
 				buf.addText(" ");
 				buf.addColoredText(spellDesc, sk.getIColor(SpellColorClient.TEXT));
@@ -131,7 +128,7 @@ public class EnglishSpellsDescription {
 			case BLOOD_LUST:
 			case CRUMBLE_WALL:
 			case FINGER_OF_DEATH:
-			case DARK_INVOCATION:
+			case INVOCATION:
 			case LAY_EGG:
 				Global.errLog(Tags.GAME,
 						"Description of boost of " + sk + " should not be requested, as it shouldn't be player-usable");
@@ -732,12 +729,12 @@ public class EnglishSpellsDescription {
 		buf.addText(thisOrYour ? "this" : "your");
 		buf.addText(" ");
 		addSpellLevel(buf, spell);
-		buf.addColoredText(encloser.messages.presentSpellKind(sk),
-				sk == null ? null : sk.getIColor(SpellColorClient.TEXT));
+//		buf.addColoredText(encloser.messages.presentSpellKind(sk),
+//				sk == null ? null : sk.getIColor(SpellColorClient.TEXT));
 		buf.addText(" spell");
 		if (sk != null && booster != RunicKind.VANILLA && booster != RunicKind.ofSpellKind(sk)) {
 			buf.addText(" with a ");
-			buf.addColoredText(encloser.messages.presentRunicKind(booster), booster.getColor());
+			// buf.addColoredText(encloser.messages.presentRunicKind(booster), booster.getColor());
 			buf.addText(" runic");
 		}
 		buf.addText(" would ");

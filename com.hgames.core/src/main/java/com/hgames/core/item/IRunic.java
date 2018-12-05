@@ -169,7 +169,7 @@ public interface IRunic extends Item {
 			case FINGER_OF_DEATH:
 			case FIREBOLT:
 			case HEALTH:
-			case DARK_INVOCATION:
+			case INVOCATION:
 			case LAY_EGG:
 			case MAGIC_DRAIN:
 			case PROTECTION:

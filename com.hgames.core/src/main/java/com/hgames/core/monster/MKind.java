@@ -51,9 +51,23 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	CHAOS_FAIRY(false, 0, false, false, 1, MoverKind.FLYER),
 	DEATH_MAGE(true, 0, false, false, 1, MoverKind.WALKER),
 	/** Usually an ally */
+	DWARF_HANDGUNNER(true, 0, false, false, 3, MoverKind.WALKER),
+	/** Usually an ally */
+	DWARF_MINER(true, 0, false, false, 3, MoverKind.WALKER),
+	/** Usually an ally */
 	FAIRY(false, 0, false, false, 1, MoverKind.FLYER), GARGOYLE(false, 0, true, false, 0, MoverKind.FLYER), WHITE_GHOST(false, 0, true, false, 0, MoverKind.WALKER),
 	GOBLIN(false, 0, false, false, 1, MoverKind.WALKER), GOBLIN_ARCHER(true, 0, false, false, 3, MoverKind.WALKER), GOBLIN_ASSASSIN(true, 0, false, false, 0, MoverKind.WALKER), GOBLIN_KING(true, 0, false, false, 0, MoverKind.WALKER),
 	GOBLIN_MECHANIC(true, 0, false, false, 1, MoverKind.WALKER), GOBLIN_NECROMANCER(true, 0, false, false, 1, MoverKind.WALKER), GOBLIN_NINJA(true, 0, false, false, 1, MoverKind.WALKER), GOBLIN_QUEEN(true, 0, false, false, 0, MoverKind.WALKER),
+	/** Usually an ally */
+	HUMAN_ARCHER(true, 0, false, false, 3, MoverKind.WALKER),
+	/** Usually an ally */
+	HUMAN_DRUID(true, 0, false, false, 3, MoverKind.WALKER),
+	/** Usually an ally */
+	HUMAN_FIGHTER(true, 0, false, false, 3, MoverKind.WALKER),
+	/** Usually an ally */
+	HUMAN_MAGE(true, 0, false, false, 3, MoverKind.WALKER),
+	/** Usually an ally */
+	HUMAN_PRIEST(true, 0, false, false, 3, MoverKind.WALKER),
 	DRAGON_GREEN_BABY(true, 0, false, false, 1, MoverKind.WALKER), DRAGON_BLUE_BABY(true, 0, false, false, 1, MoverKind.WALKER), DRAGON_GREEN(true, 0, false, false, 1, MoverKind.FLYER),
 	DRAGON_BLUE(true, 0, false, false, 1, MoverKind.FLYER), DRAGON_RED(true, 0, false, false, 1, MoverKind.FLYER), DRAGON_BLACK(true, 0, false, false, 1, MoverKind.FLYER), DRAGON_GOLD(true, 0, false, false, 1, MoverKind.FLYER),
 	GHOUL(true, 0, false, false, 0, MoverKind.WALKER),
@@ -73,6 +87,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 	TOTEM_HASTE(false, 0, true, true, 0, MoverKind.WALKER),
 	/** Totem that makes nearby monster as if they had a +5 toughness ring */
 	TOTEM_TOUGHNESS(false, 0, true, true, 0, MoverKind.WALKER),
+	TREELING(true, 0, false, false, 0, MoverKind.WALKER),
 	/** Vanilla troll */
 	TROLL(true, 1, false, false, 0, MoverKind.WALKER),
 	/** Usually an ally */
@@ -195,6 +210,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		switch (this) {
 		case BANSHEE:
 		case BAT:
+		case TREELING:
 		case WHITE_GHOST:
 		case POISON_WORM:
 		case TOTEM_FURY:
@@ -233,11 +249,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DOG:
 		case CHAOS_DWARF_HANDGUNNER:
 		case CHAOS_FAIRY:
+		case DWARF_HANDGUNNER: case DWARF_MINER:
 		case FAIRY:
 		case GARGOYLE:
 		case GHOUL:
 		case GOBLIN: case GOBLIN_ARCHER: case GOBLIN_ASSASSIN: case GOBLIN_KING: case GOBLIN_MECHANIC:
 		case GOBLIN_NECROMANCER: case GOBLIN_NINJA: case GOBLIN_QUEEN:
+		case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
 		case KNIGHT: case KNIGHT_BLUE:
 		case KOBOLD: case KOBOLD_SPEARMAN: case KOBOLD_WINGED: case KOBOLD_WIZARD:
 		case BOUNTY_HUNTRESS:
@@ -269,6 +287,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case CHAOS_DOG: return 'd';
 		case CHAOS_DWARF_HANDGUNNER: return 'ẁ'; // (GRAVE-CONSISTENCY)
 		case CHAOS_FAIRY: case FAIRY: return 'f';
+		case DWARF_HANDGUNNER: case DWARF_MINER: return 'd';
 		case GARGOYLE: return 'ģ';
 		case GHOUL: return 'ġ';
 		case WHITE_GHOST:
@@ -276,6 +295,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_KING: case GOBLIN_MECHANIC: case GOBLIN_NECROMANCER:
 		case GOBLIN_NINJA: case GOBLIN_QUEEN:
 			return 'g';
+		case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
+			return 'h';
 		case MUD_GOLEM: return 'G';
 		case BOUNTY_HUNTRESS: return 'h';
 		case KNIGHT: case KNIGHT_BLUE: return 'κ';
@@ -295,6 +316,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case SKELETON_GIANT: return 'S';
 		case TOTEM_FURY: case TOTEM_REGENERATION: case TOTEM_SLOWNESS: case TOTEM_HASTE: case TOTEM_TOUGHNESS:
 			return '‡';
+		case TREELING: return 't';
 		case TROLL: case MOUNTAIN_TROLL: return 'T';
 		case UNICORN: return 'Ú';
 		case YOUNG_VAMPIRE: return 'V';
@@ -322,6 +344,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_RED:
 		case DRAGON_GOLD:
 		case CHAOS_DWARF_HANDGUNNER:
+		case DWARF_HANDGUNNER: case DWARF_MINER:
 		case GARGOYLE:
 		case GOBLIN:
 		case GOBLIN_MECHANIC:
@@ -350,11 +373,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN_BABY:
 		case DRAGON_BLUE_BABY:
 		case GHOUL:
-		case GOBLIN_ARCHER:
-		case GOBLIN_ASSASSIN:
-		case GOBLIN_NINJA:
-		case GOBLIN_KING:
-		case GOBLIN_QUEEN:
+		case GOBLIN_ARCHER: case GOBLIN_ASSASSIN: case GOBLIN_NINJA: case GOBLIN_KING: case GOBLIN_QUEEN:
+		case HUMAN_ARCHER: case HUMAN_DRUID: case HUMAN_FIGHTER: case HUMAN_MAGE: case HUMAN_PRIEST:
 		case BOUNTY_HUNTRESS:
 		case LICH:
 		case MASTER_OF_RATS:
@@ -368,6 +388,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case ORC_WARRIOR:
 		case PLAYER:
 		case RAT:
+		case TREELING:
 		case TOTEM_FURY:
 		case TOTEM_REGENERATION:
 		case TOTEM_SLOWNESS:
@@ -451,6 +472,8 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case DRAGON_GREEN:     return Tile.MONSTER_DRAGON_GREEN;
 		case DRAGON_GREEN_BABY: return Tile.MONSTER_DRAGON_GREEN_BABY;
 		case DRAGON_RED:       return Tile.MONSTER_DRAGON_RED;
+		case DWARF_HANDGUNNER: return Tile.MONSTER_DWARF_HANDGUNNER;
+		case DWARF_MINER: 	   return Tile.MONSTER_DWARF_MINER;
 		case FAIRY:            return Tile.MONSTER_FAIRY;
 		case CHAOS_FAIRY: 	   return Tile.MONSTER_FAIRY_CHAOS;
 		case GHOUL: 		   return Tile.MONSTER_GHOUL;
@@ -459,8 +482,13 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case GOBLIN_ASSASSIN: return Tile.MONSTER_GOBLIN_ASSASSIN;
 		case GOBLIN_KING: return Tile.MONSTER_GOBLIN_KING;
 		case GOBLIN_NECROMANCER: return Tile.MONSTER_GOBLIN_NECROMANCER;
-		case GOBLIN_NINJA: return Tile.MONSTER_GOBLIN_NINJA;
-		case GOBLIN_QUEEN: return Tile.MONSTER_GOBLIN_QUEEN;
+		case GOBLIN_NINJA:  return Tile.MONSTER_GOBLIN_NINJA;
+		case GOBLIN_QUEEN:  return Tile.MONSTER_GOBLIN_QUEEN;
+		case HUMAN_ARCHER:  return Tile.MONSTER_HUMAN_ARCHER;
+		case HUMAN_DRUID:   return Tile.MONSTER_HUMAN_DRUID;
+		case HUMAN_FIGHTER: return Tile.MONSTER_HUMAN_FIGHTER;
+		case HUMAN_MAGE:    return Tile.MONSTER_HUMAN_MAGE;
+		case HUMAN_PRIEST:  return Tile.MONSTER_HUMAN_PRIEST;
 		case KNIGHT: return Tile.MONSTER_KNIGHT;
 		case KNIGHT_BLUE: return Tile.MONSTER_KNIGHT_BLUE;
 		case KOBOLD: return Tile.MONSTER_KOBOLD;
@@ -493,6 +521,7 @@ public enum MKind implements IMonstersGenerator<MKind, IAnimate>, IMonstersGroup
 		case SPIDER_MOTHER: return Tile.MONSTER_SPIDER_MOTHER;
 		case SPIDER_PINK: return Tile.MONSTER_SPIDER_PINK;
 		case SPIDER_WHITE: return Tile.MONSTER_SPIDER_WHITE;
+		case TREELING:     return Tile.MONSTER_TREELING;
 		case UNICORN: return Tile.MONSTER_UNICORN;
 		case WHITE_GHOST: return Tile.MONSTER_GHOST;
 		case YOUNG_VAMPIRE: return Tile.MONSTER_VAMPIRE;

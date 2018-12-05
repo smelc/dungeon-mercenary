@@ -8,7 +8,6 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.assets.AssetDescriptor;
 import com.badlogic.gdx.assets.AssetManager;
 import com.badlogic.gdx.files.FileHandle;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.NinePatch;
 import com.badlogic.gdx.graphics.g2d.Sprite;
@@ -53,7 +52,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	// Use for both menus, game, and world map
 	private /* @Nullable */ TextureAtlas atlas;
 
-	private /* @Nullable */ Texture menusTexture;
 	public static final String PACKED_DIR = "packed";
 	public static final String PACKED_BASE_FILENAME = "packed_texture";
 
@@ -160,10 +158,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		final AtlasRegion region = atlas.findRegion(filename);
 		if (region == null) Global.errLog(Tags.ASSETS, "Cannot find " + AtlasRegion.class.getSimpleName() + ": " + filename);
 
-		ensureMenusTexture();
-
 		final int[] splits = region.splits;
-
 		final NinePatch ninePatch = new NinePatch(region, splits[0], splits[1], splits[2], splits[3]);
 		final NinePatchDrawable drawable = new NinePatchDrawable(ninePatch);
 		ninePatchs.put(flavor, drawable);
@@ -215,7 +210,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		if (region != null) return region;
 
 		ensureAtlas();
-		ensureMenusTexture();
 
 		String name = "menus/" + textureKindToAssetName(tk);
 		{
@@ -327,14 +321,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case PIXMAP:      return tnp.getPixmap();
 		}
 		throw Utils.newUnmatchedISE(tk);
-	}
-
-	private void ensureMenusTexture() {
-		final String filepath = PACKED_DIR + "/" + HAssetManager.PACKED_BASE_FILENAME + ".png";
-		Global.infoLog(Tags.ASSETS, "About to load " + filepath);
-		super.load(filepath, Texture.class);
-		super.finishLoading();
-		menusTexture = super.get(filepath, Texture.class);
 	}
 
 	private boolean validFilenames(TilesMapping tilesMapping) {
