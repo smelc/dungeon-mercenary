@@ -24,14 +24,15 @@ import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.item.IRunic;
 import com.hgames.core.item.IRunic.RunicKind;
 import com.hgames.core.item.Item;
-import com.hgames.core.item.Item.ItemKind;
+import com.hgames.core.item.armor.Armor;
 import com.hgames.core.item.bomb.Bomb;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.IInventory;
-import com.hgames.core.item.inventory.IInventory.NonStackableItem;
+import com.hgames.core.item.inventory.IInventory.Equipped;
 import com.hgames.core.item.inventory.IInventory.StackableItem;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.item.ring.Ring;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actions.GDXActions;
@@ -42,7 +43,8 @@ import com.hgames.gdx.closed.backend.pixels.IPixelsBackend;
 import com.hgames.gdx.closed.backend.pixels.StandaloneTileActor;
 import com.hgames.gdx.closed.panel.InventoryBarWrapper;
 import com.hgames.gdx.closed.screen.AbstractScreen;
-import com.hgames.lib.Exceptions;
+import com.hgames.lib.collection.multiset.EnumMultiset;
+import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
 
 /**
@@ -311,11 +313,11 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	/** This method may set {@link #phantomPosition} */
-	private void addItem(int childIndex, Item item, boolean equipped, int count) {
+	private void addItem(int childIndex, Item item, IInventory.Equipped equipped, int count) {
 		assert 1 <= count;
 		final ToDraw td = pool.obtain();
 		td.item = item;
-		td.equipped = Boolean.valueOf(equipped);
+		td.equipped = equipped;
 		td.count = count;
 		final SnapshotArray<Actor> children = getChildren();
 		final InventoryBarSlotActor actor;
@@ -339,7 +341,7 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 	}
 
 	/** This method may set {@link #phantomPosition} */
-	private void addStackableItems(final int childIndex, Item item, boolean equipped, int count) {
+	private void addStackableItems(final int childIndex, Item item, IInventory.Equipped equipped, int count) {
 		final boolean stackItems = caller.getScreen().getTitle().stackItemsInInventoryBar();
 		if (stackItems) {
 			addItem(childIndex, item, equipped, count);
@@ -390,59 +392,101 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 		if (inventory == null)
 			return;
 		int childIndex = 0;
-		for (ItemKind ik : BASE_DRAWING_ORDER) {
-			final StackableItem si = StackableItem.of(ik);
-			if (si == null) {
-				/* A non stackable item */
-				final List<? extends Item> items = inventory.getItemsOfKind(NonStackableItem.of(ik));
-				if (items == null)
-					continue;
-				final int sz = items.size();
-				for (int i = 0; i < sz; i++) {
-					final Item item = items.get(i);
-					if (item == null) {
-						// (GWT-ASSERT-BUG) brackets needed
-						assert false;
-					} else {
-						addItem(childIndex, item, inventory.isEquipped(item), 1);
-						childIndex++;
-					}
-				}
-			} else {
-				switch (si) {
-				case BOMB:
-					for (BombKind kind : BombKind.values()) {
-						final int count = inventory.count(kind);
-						if (0 < count) {
-							final Bomb bomb = Bombs.getReadOnly(kind);
-							addStackableItems(childIndex, bomb, false, count);
-							childIndex += count;
-						}
-					}
-					continue;
-				case POTION:
-					for (Potion kind : Potion.values()) {
-						final int count = inventory.count(kind);
-						if (0 < count) {
-							addStackableItems(childIndex, kind, false, count);
-							childIndex += count;
-						}
-					}
-					continue;
-				case RUNIC:
-					for (RunicKind kind : RunicKind.values()) {
-						final int count = inventory.count(kind);
-						if (0 < count) {
-							final IRunic runic = IRunic.Util.getReadOnlyLevel1(kind);
-							addStackableItems(childIndex, runic, false, count);
-							childIndex += count;
-						}
-					}
-					continue;
-				}
-				throw Exceptions.newUnmatchedISE(si);
+
+		/* (INVENTORY-ORDER) */
+
+		final Item fstHand = inventory.getFirstHand();
+		if (fstHand != null)
+			addItem(childIndex++, fstHand, inventory.isEquippedStatus(fstHand), 1);
+		final Item sndHand = inventory.getSecondHand();
+		if (sndHand != null && fstHand != sndHand)
+			addItem(childIndex++, sndHand, inventory.isEquippedStatus(sndHand), 1);
+		final Armor armor = inventory.getWornArmor();
+		if (armor != null)
+			addItem(childIndex++, armor, Equipped.ARMOR, 1);
+		final List<Ring> rings = inventory.getRings();
+		if (rings != null) {
+			final int nbr = rings.size();
+			for (int i = 0; i < nbr; i++) {
+				final Ring ring = rings.get(i);
+				if (ring == null) assert false;
+				else if (inventory.isOnFinger(ring))
+					addItem(childIndex++, ring, inventory.isEquippedStatus(ring), 1);
 			}
 		}
+
+		childIndex += fillNonStackableNonEquipped(inventory.getWeapons(), childIndex);
+		childIndex += fillNonStackableNonEquipped(inventory.getArmors(), childIndex);
+		childIndex += fillNonStackableNonEquipped(inventory.getShields(), childIndex);
+		childIndex += fillNonStackableNonEquipped(inventory.getRings(), childIndex);
+		childIndex += fillRunics(inventory.getRunics(), childIndex);
+		childIndex += fillBombs(inventory.getBombs(), childIndex);
+		childIndex += fillPotions(inventory.getPotions(), childIndex);
+		childIndex += fillNonStackableNonEquipped(inventory.getMiscs(), childIndex);
+	}
+
+	private int fillNonStackableNonEquipped(List<? extends Item> items, int childIndex) {
+		if (items == null)
+			return 0;
+		int result = 0;
+		final IInventory inventory = animate.getInventory();
+		final int sz = items.size();
+		for (int i = 0; i < sz; i++) {
+			final Item item = items.get(i);
+			if (item == null) {
+				// (GWT-ASSERT-BUG) brackets needed
+				assert false;
+			} else if (inventory.isEquippedStatus(item) == Equipped.UNEQUIPPED) {
+				assert StackableItem.of(item.getItemKind()) == null;
+				addItem(childIndex + result, item, inventory.isEquippedStatus(item), 1);
+				result++;
+			}
+		}
+		return result;
+	}
+
+	private int fillRunics(EnumMultiset<RunicKind> runics, int childIndex) {
+		int result = 0;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null || runics == null || runics.isEmpty()) return result;
+		for (RunicKind kind : RunicKind.values()) {
+			final int count = inventory.count(kind);
+			if (0 < count) {
+				final IRunic runic = IRunic.Util.getReadOnlyLevel1(kind);
+				addStackableItems(childIndex + result, runic, IInventory.Equipped.UNEQUIPPED, count);
+				result += count;
+			}
+		}
+		return result;
+	}
+
+	private int fillBombs(EnumMultiset<BombKind> bombs, int childIndex) {
+		int result = 0;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null || bombs == null || bombs.isEmpty()) return result;
+		for (BombKind kind : BombKind.values()) {
+			final int count = inventory.count(kind);
+			if (0 < count) {
+				final Bomb bomb = Bombs.getReadOnly(kind);
+				addStackableItems(childIndex + result, bomb, IInventory.Equipped.UNEQUIPPED, count);
+				result += count;
+			}
+		}
+		return result;
+	}
+
+	private int fillPotions(EnumMultiset<Potion> potions, int childIndex) {
+		int result = 0;
+		final IInventory inventory = animate.getInventory();
+		if (inventory == null || potions == null || potions.isEmpty()) return result;
+		for (Potion kind : Potion.values()) {
+			final int count = inventory.count(kind);
+			if (0 < count) {
+				addStackableItems(childIndex + result, kind, IInventory.Equipped.UNEQUIPPED, count);
+				result += count;
+			}
+		}
+		return result;
 	}
 
 	private /* @Nullable */ InventoryBarSlotActor findActor(Item item) {
@@ -527,11 +571,17 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 			}
 			final /* @Nuullable */ Character binding = shortcutsSubscripts == null || toDraw.item == null ? null
 					: shortcutsSubscripts.get(toDraw.item);
+			final HColorCenter<Color> hcc = caller.getScreen().getColorCenter();
 			if (binding != null) {
 				final BitmapFont font = caller.getSubscriptFont();
 				final String str = String.valueOf(binding);
-				final HColorCenter<Color> hcc = caller.getScreen().getColorCenter();
 				writeSubscript(batch, font, str, hcc.getShortcutColor(), Align.bottomLeft);
+			}
+			final IColor equipc = toDraw.equipped == null ? null : toDraw.equipped.color();
+			if (equipc != null) {
+				GDXUtils.drawRectangleFrame(batch, pixmap, hcc.get(equipc),
+									        getX() - 1, getY() - 1,
+									        getSlotWidth(), getSlotHeight());
 			}
 			if (highlight != null) {
 				if (highlight == toDraw.item && !downlight) {
@@ -546,9 +596,10 @@ public final class InventoryBar extends AbstractInventoryPanel implements Invent
 					 * shown already and all next ones should be downlighted.
 					 */
 					final AbstractScreen<?,Color> screen = caller.getScreen();
-					GDXUtils.drawRectangle(batch, screen.getAssetManager().getTextureRegion(TextureKind.PIXMAP),
-							screen.getColorCenter().get(150, 150, 150, 150), getX(), getY(), getSlotWidth(),
-							getSlotHeight());
+					GDXUtils.drawRectangle(batch, pixmap,
+							screen.getColorCenter().get(150, 150, 150, 150),
+							getX(), getY(),
+							getSlotWidth(), getSlotHeight());
 				}
 			}
 		}

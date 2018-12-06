@@ -15,6 +15,7 @@ import com.hgames.core.item.IRunic;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb;
+import com.hgames.core.item.inventory.IInventory;
 import com.hgames.core.panel.InventoryPanel;
 import com.hgames.lib.Arrays;
 import com.hgames.rhogue.Tags;
@@ -46,6 +47,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 		}
 	};
 
+	@Deprecated
 	protected final static ItemKind[] BASE_DRAWING_ORDER;
 
 	static {
@@ -140,14 +142,14 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 	 */
 	protected static class ToDraw implements Poolable {
 
-		Boolean equipped;
+		IInventory.Equipped equipped;
 		Item item;
 		/**
 		 * The number of items, for stackable ones, in the inventory bar.
 		 */
 		int count;
 
-		protected ToDraw(Item item, Boolean equipped) {
+		protected ToDraw(Item item, IInventory.Equipped equipped) {
 			if (Global.DEBUG)
 				Global.log(Tags.MEMORY, "Allocating an instance of " + getClass().getSimpleName(), false);
 			this.item = item;
@@ -157,7 +159,7 @@ public abstract class AbstractInventoryPanel extends Group implements InventoryP
 		@Override
 		public void reset() {
 			this.item = null;
-			this.equipped = null;
+			this.equipped = IInventory.Equipped.UNEQUIPPED;
 			this.count = 1;
 		}
 

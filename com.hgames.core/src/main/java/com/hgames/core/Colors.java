@@ -30,6 +30,7 @@ public class Colors {
 	 * Used when displaying an armor amount.
 	 */
 	public static final IColor DESCRIPTION_PROTECTION = DESCRIPTION_DURATION;
+	public static final IColor HANDS_BOTH = ImmutableIColor.newOpaque(244, 120, 38);
 	public static final IColor HEALTH = new ImmutableIColor(255, 0, 0);
 	public static final IColor FORCE = new ImmutableIColor(248, 144, 131);
 	public static final IColor FORCE_DARKER = new ImmutableIColor(160, 81, 71);

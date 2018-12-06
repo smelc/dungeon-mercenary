@@ -502,7 +502,36 @@ public abstract class SkeletalInventory implements IInventory {
 
 	@Override
 	public final boolean isEquipped(Item i) {
-		return firstHand == i || secondHand == i || wornArmor == i || Arrays.contains(wornRings, i, true);
+		switch (isEquippedStatus(i)) {
+		case ARMOR:
+		case HANDS_BOTH:
+		case HAND_LEFT:
+		case HAND_RIGHT:
+			return true;
+		case UNEQUIPPED:
+			return false;
+		}
+		throw Exceptions.newUnmatchedISE(isEquippedStatus(i));
+	}
+
+	@Override
+	public final Equipped isEquippedStatus(Item i) {
+		if (i == null) return Equipped.UNEQUIPPED;
+		if (firstHand == i) {
+			if (secondHand == i) return Equipped.HANDS_BOTH;
+			else                 return Equipped.HAND_RIGHT;
+		}
+		if (secondHand == i) return Equipped.HAND_LEFT;
+		if (wornArmor == i)  return Equipped.ARMOR;
+		if (wornRings != null) {
+			int j = 0;
+			for (Item wornRing : wornRings) {
+				if (wornRing == i)
+					return isRightHandRingIndex(j) ? Equipped.HAND_RIGHT : Equipped.HAND_LEFT;
+				j++;
+			}
+		}
+		return Equipped.UNEQUIPPED;
 	}
 
 	@Override
@@ -683,24 +712,32 @@ public abstract class SkeletalInventory implements IInventory {
 			result.add(new InventoryItemDisplay<IColor>(null, header));
 		}
 
+		/* This is the (INVENTORY-ORDER). It is important the inventory bar uses it too. */
+
 		/* Put worn items first */
-		if (firstHand != null)
-			result.add(
-					present(ip, firstHand, msg.hand(firstHand.getWeaponKind().isTwoHanded() ? Hands.BOTH : Hands.RIGHT),
-							WIELDED, 1, showItemCharacter));
+		if (firstHand != null) {
+			final Hands hand = firstHand.getWeaponKind().isTwoHanded() ? Hands.BOTH : Hands.RIGHT;
+			result.add(present(ip, firstHand,
+							   msg.hand(hand), Equipped.of(hand).color(),
+							   1, showItemCharacter));
+		}
 		if (secondHand != null) {
 			// secondHand cannot hold a two-handed weapon
 			assert !(secondHand instanceof Weapon) || !((Weapon) secondHand).getWeaponKind().isTwoHanded();
-			result.add(present(ip, secondHand, msg.hand(Hands.LEFT), WIELDED, 1, showItemCharacter));
+			final Hands hand = Hands.LEFT;
+			result.add(present(ip, secondHand, msg.hand(hand), Equipped.of(hand).color(), 1, showItemCharacter));
 		}
 		if (wornArmor != null)
-			result.add(present(ip, wornArmor, msg.worn(), WIELDED, 1, showItemCharacter));
+			result.add(present(ip, wornArmor, msg.worn(), Equipped.ARMOR.color(), 1, showItemCharacter));
 		if (wornRings != null) {
 			for (int i = 0; i < wornRings.length; i++) {
 				final Ring r = wornRings[i];
-				if (r != null)
-					result.add(present(ip, r, msg.hand(isRightHandRingIndex(i) ? Hands.RIGHT : Hands.LEFT), WIELDED, 1,
-							showItemCharacter));
+				if (r != null) {
+					final Hands hand = isRightHandRingIndex(i) ? Hands.RIGHT : Hands.LEFT;
+					result.add(present(ip, r,
+									   msg.hand(hand), Equipped.of(hand).color(),
+									   1, showItemCharacter));
+				}
 			}
 		}
 

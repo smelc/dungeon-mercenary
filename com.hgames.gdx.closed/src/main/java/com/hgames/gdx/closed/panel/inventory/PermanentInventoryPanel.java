@@ -34,6 +34,7 @@ import com.hgames.core.item.Item.ItemKind;
 import com.hgames.core.item.bomb.Bomb.BombKind;
 import com.hgames.core.item.bomb.Bombs;
 import com.hgames.core.item.inventory.IInventory;
+import com.hgames.core.item.inventory.IInventory.Equipped;
 import com.hgames.core.item.inventory.IInventory.NonStackableItem;
 import com.hgames.core.item.potion.Potion;
 import com.hgames.core.item.ring.Ring;
@@ -333,13 +334,13 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 *            Whether {@code i} is equipped.
 	 * @return Whether the column can still accept something, if something was put.
 	 */
-	protected boolean addItem(int idx, /* @Nullable */ Item i, boolean equipped) {
+	protected boolean addItem(int idx, /* @Nullable */ Item i) {
 		if (i == null)
 			return true;
 		else {
 			final AbstractInventoryPanel.ToDraw td = pool.obtain();
 			td.item = i;
-			td.equipped = Boolean.valueOf(equipped);
+			td.equipped = animate.getInventory().isEquippedStatus(i);
 			td.count = 1;
 			final List<AbstractInventoryPanel.ToDraw> column = columns.get(idx);
 			column.add(td);
@@ -378,7 +379,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 						continue;
 				}
 				if (!inventory.isEquipped(item)) {
-					if (!addItem(idx, item, false))
+					if (!addItem(idx, item))
 						return false;
 				}
 			}
@@ -394,7 +395,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
-					if (!addItem(idx, Bombs.getReadOnly(k), false))
+					if (!addItem(idx, Bombs.getReadOnly(k)))
 						return false;
 				}
 			}
@@ -410,7 +411,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
-					if (!addItem(idx, k, false))
+					if (!addItem(idx, k))
 						return false;
 				}
 			}
@@ -426,7 +427,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 					continue;
 				for (int i = 0; i < nb; i++) {
 					/* Must match ToDraw::itemMatches */
-					if (!addItem(idx, IRunic.Util.getReadOnlyLevel1(k), false))
+					if (!addItem(idx, IRunic.Util.getReadOnlyLevel1(k)))
 						return false;
 				}
 			}
@@ -477,11 +478,11 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 */
 	private boolean addEquippedToColumn(int idx) {
 		final IInventory inventory = animate.getInventory();
-		if (!addItem(idx, inventory.getFirstHand(), true))
+		if (!addItem(idx, inventory.getFirstHand()))
 			return false;
-		if (!addItem(idx, inventory.getSecondHand(), true))
+		if (!addItem(idx, inventory.getSecondHand()))
 			return false;
-		if (!addItem(idx, inventory.getWornArmor(), true))
+		if (!addItem(idx, inventory.getWornArmor()))
 			return false;
 		// FIXME CH This is burning allocation-wise
 		final List<Ring> wornRings = inventory.getWornRings();
@@ -490,7 +491,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 			for (int i = 0; i < sz; i++) {
 				final Ring wornRing = wornRings.get(i);
 				if (wornRing != null) {
-					if (!addItem(idx, wornRing, true))
+					if (!addItem(idx, wornRing))
 						return false;
 				}
 			}
@@ -613,6 +614,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 	 * @param batch
 	 *            Can be null if {@code dry} holds.
 	 */
+	@SuppressWarnings("deprecation")
 	private void draw(/* @Nullable */ Batch batch, @SuppressWarnings("unused") float parentAlpha, boolean dry) {
 		if (cellsWidth == 0)
 			return;
@@ -865,7 +867,7 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 				phantomPosition = Coord.get(index, i);
 			} else {
 				if (!dry) {
-					final Color color = Boolean.TRUE.equals(toDraw.equipped) && equippedColor != null ? equippedColor
+					final Color color = toDraw.equipped != Equipped.UNEQUIPPED && equippedColor != null ? equippedColor
 							: hcc.getFGColor(toDraw.item);
 					final String string = colorize(String.valueOf(toDraw.item.toDraw()), color);
 					itemFont.draw(batch, string, x, y);

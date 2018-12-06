@@ -1132,7 +1132,7 @@ public interface IMessages {
 	/**
 	 * @author smelC
 	 */
-	static enum Hands {
+	public static enum Hands {
 		// Don't change names, they are used in i18n
 		BOTH, LEFT, RIGHT;
 	}

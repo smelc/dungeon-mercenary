@@ -18,6 +18,7 @@ import com.hgames.core.item.ring.RingKind;
 import com.hgames.core.item.shield.Shield;
 import com.hgames.core.item.spell.Spell;
 import com.hgames.core.item.weapon.Weapon;
+import com.hgames.core.messages.IMessages.Hands;
 import com.hgames.core.mutprimitive.MutableInt;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.multiset.EnumMultiset;
@@ -215,6 +216,8 @@ public interface IInventory extends Serializable {
 
 	public boolean isEquipped(Item i);
 
+	public Equipped isEquippedStatus(Item i);
+
 	public boolean isFirstHandFree();
 
 	public boolean isOnFinger(Ring r);
@@ -360,6 +363,40 @@ public interface IInventory extends Serializable {
 
 			}
 			throw Exceptions.newUnmatchedISE(ik);
+		}
+	}
+
+	/**
+	 * Whether an item is equipped.
+	 * 
+	 * @author churlin
+	 */
+	enum Equipped {
+		ARMOR,
+		HANDS_BOTH,
+		HAND_LEFT,
+		HAND_RIGHT,
+		UNEQUIPPED;
+
+		public /*@Nullable*/ IColor color() {
+			switch (this) {
+			case ARMOR:      return com.hgames.core.Colors.DESCRIPTION_POSITIVE; /* greenish */
+			case HANDS_BOTH: return com.hgames.core.Colors.HANDS_BOTH; /* greenish */
+			case HAND_LEFT:  return com.hgames.core.Colors.DESCRIPTION_DURATION; /* blueish */
+			case HAND_RIGHT: return com.hgames.core.Colors.MESSAGES_REDISH; /* redish */
+			case UNEQUIPPED: return null;
+			}
+			throw Exceptions.newUnmatchedISE(this);
+		}
+
+		static Equipped of(Hands hands) {
+			if (hands == null) return Equipped.UNEQUIPPED;
+			switch (hands) {
+			case BOTH:  return Equipped.HANDS_BOTH;
+			case LEFT:  return Equipped.HAND_LEFT;
+			case RIGHT: return Equipped.HAND_RIGHT;
+			}
+			throw Exceptions.newUnmatchedISE(hands);
 		}
 	}
 
