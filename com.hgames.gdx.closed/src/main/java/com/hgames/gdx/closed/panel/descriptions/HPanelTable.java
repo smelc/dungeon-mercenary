@@ -19,6 +19,13 @@ public abstract class HPanelTable extends Table implements HPanel {
 		return atClosing;
 	}
 
+	/**
+	 * @param strength The strength of minimizing. Starts at 0 and increased until
+	 *                 layout is broken and method return true.
+	 * @return Whether something could be done
+	 */
+	public abstract boolean minimizeWidth(int strength);
+
 	public void setAtClosing(Runnable r) {
 		if (atClosing != null) {
 			Global.errLog(Tags.UI, "Erasing " + this.getClass().getSimpleName() + "#atClosing");

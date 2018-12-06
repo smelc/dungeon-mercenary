@@ -8,13 +8,17 @@ import static com.hgames.gdx.closed.panel.descriptions.Descriptions.newLabel;
 import static com.hgames.gdx.closed.panel.descriptions.Descriptions.parenthesize;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import com.hgames.core.Global;
 import com.hgames.core.attack.BinaryAttackSolver;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.gridelement.Animates;
@@ -33,6 +37,7 @@ import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTable
 import com.hgames.gdx.closed.screen.GameScreen;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.Colors;
+import com.hgames.rhogue.Tags;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -49,8 +54,13 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private final IAnimate player;
 
 	private final short colspan;
+	private final Label monsterName;
 	private final DescriptionPanelStyle sty;
 	private final IMarkup<Color> markup;
+	/** A map from {@link Label} to shorter and shorter texts, for {@link #minimizeWidth} */
+	private final Map<Label, List<String>> labelToTexts;
+	/** The index in values of {@link #labelToTexts} that should be used at next width minimizing */
+	private int nextLabelAltText = 1;
 
 	public AnimateDescriptionPanel(GDXGame<?> game, IAnimate player, /* @Nullable */ IAnimate other, Coord explored) {
 		this.game = game;
@@ -59,6 +69,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		this.other = other;
 		this.explored = explored;
 		assert other == null | !other.isPlayer();
+		this.labelToTexts = new HashMap<Label, List<String>>();
 
 		this.sty = DescriptionPanelStyle.create(game);
 		sty.enableMarkup();
@@ -92,11 +103,13 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final IMessages msgs = game.getMessages();
 		root.add();
 		final String you = msgs.bundle_get("You");
-		if (other != null) {
+		if (other == null)
+			monsterName = null;
+		else {
 			final Actor image = backend.createStandaloneActor(sty.textFont, other);
 			final String monsterText = parenthesize(msgs.presentMonsterKind(other.getMonsterKind()));
-			root.add(newImageAndText(sty, image, newLabel(sty, monsterText)))
-					.padRight(Descriptions.LABEL_RIGHT_PAD);
+			this.monsterName = newLabel(sty, monsterText);
+			root.add(newImageAndText(sty, image, monsterName)).padRight(Descriptions.LABEL_RIGHT_PAD);
 		}
 		root.add(newImageAndText(sty, backend.createStandaloneActor(sty.textFont, player),
 				newLabel(sty, parenthesize(you))));
@@ -111,15 +124,15 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		final ItemTableContributor icontributor = new ItemTableContributor(
 				game, markup, sty, root, colspan);
 
-		final String attackLabelBase = ranged ? msgs.AttackRanged() : msgs.attack(true);
+		final String attackLabelBase = msgs.attack(true);
 		{
 			/* First attack */
 			final String tail = (twoWeapons ? " #1" : "");
 			String attackLabel = attackLabelBase + tail;
 			addLineFirstCell(root, newLabel(sty, attackLabel));
 			if (other != null)
-				addAttack(root, other, ranged, player, true, buf);
-			addAttack(root, player, ranged, other, true, buf);
+				addAttack(root, other, player, true, buf);
+			addAttack(root, player, other, true, buf);
 			if (ofstw != null || pinventory.hasFirstWieldedWeapon()) {
 				/* Damage */
 				row();
@@ -134,8 +147,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			final String attackLabel = attackLabelBase + " #2";
 			addLineFirstCell(root, newLabel(sty, attackLabel));
 			if (other != null)
-				addAttack(root, other, ranged, player, false, buf);
-			addAttack(root, player, ranged, other, false, buf);
+				addAttack(root, other, player, false, buf);
+			addAttack(root, player, other, false, buf);
 
 			/* Damage */
 			row();
@@ -244,6 +257,28 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	}
 
 	@Override
+	public boolean minimizeWidth(int strength) {
+		Global.infoLog(Tags.LAYOUT, "Table is too wide, trying minimizing it, strength " + strength);
+		if (strength == 0 && monsterName != null) {
+			monsterName.setText("");
+			return true;
+		} else {
+			boolean result = false;
+			for (Label label : labelToTexts.keySet()) {
+				final List<String> alts = labelToTexts.get(label);
+				if (nextLabelAltText < alts.size()) {
+					/* Change label */
+					label.setText(alts.get(nextLabelAltText));
+					result |= true;
+				}
+			}
+			if (result)
+				nextLabelAltText++;
+			return result;
+		}
+	}
+
+	@Override
 	public boolean needsBorder() {
 		return true;
 	}
@@ -256,7 +291,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	}
 
 	/** @return Whether there's such a weapon in {@code attacker } */
-	private boolean addAttack(Table root, IAnimate attacker, boolean ranged, /* @Nullable */ IAnimate defender,
+	private boolean addAttack(Table root, IAnimate attacker, /* @Nullable */ IAnimate defender,
 			boolean fstOrSecondWeapon, List<Pair<Short, String>> buf) {
 		assert attacker != null;
 		final /* @Nullable */ Weapon weapon = getWeapon(attacker, fstOrSecondWeapon);
@@ -265,10 +300,13 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			return false;
 		} else {
 			assert buf.isEmpty();
-			BinaryAttackSolver.getAttack(attacker, defender, weapon, ranged, buf, game.getMessages());
-			final /* @Nullable */ String sum = getSum(game.gameScreen, buf);
+			BinaryAttackSolver.getAttack(attacker, defender, weapon, buf, game.getMessages());
+			final /* @Nullable */ Label label = getSumLabel(game.gameScreen, buf);
 			buf.clear();
-			root.add(newLabel(sty, sum == null ? String.valueOf(0) : sum));
+			if (label == null)
+				root.add(newLabel(sty, String.valueOf(0)));
+			else
+				root.add(label);
 			return true;
 		}
 	}
@@ -340,21 +378,38 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			return;
 		assert buf.isEmpty();
 		getEvasion(animate, ranged, true, buf, game.getMessages());
-		final /* @Nullable */ String sum = getSum(game.gameScreen, buf);
+		final Label label = getSumLabel(game.gameScreen, buf);
 		buf.clear();
-		if (sum == null)
-			root.add();
-		else
-			root.add(newLabel(sty, sum));
+		root.add(label);
 	}
 
-	static /* @Nullable */ String getSum(GameScreen<?> screen, List<? extends Pair<Short, String>> buf) {
+	/**
+	 * Interface over {@link #getSum} that takes care of filling {@link #labelToTexts}
+	 * @return The label created, or null
+	 */
+	private Label getSumLabel(GameScreen<?> screen, List<? extends Pair<Short, String>> buf) {
+		final List<String> alts = getSum(screen, buf);
+		assert !alts.isEmpty();
+		final Label label = newLabel(sty, alts.isEmpty() ? "" : alts.get(0));
+		labelToTexts.put(label, alts);
+		return label;
+	}
+
+	/**
+	 * @param screen
+	 * @param buf
+	 * @return The alternative texts, by decreasing length (for minimizing consumed width)
+	 */
+	static List<String> getSum(GameScreen<?> screen, List<? extends Pair<Short, String>> buf) {
 		final int sz = buf.size();
+		final List<String> result = new ArrayList<String>(3);
 		switch (sz) {
 		case 0:
-			return String.valueOf(0);
+			result.add(String.valueOf(0));
+			break;
 		case 1:
-			return String.valueOf(buf.get(0).fst);
+			result.add(String.valueOf(buf.get(0).fst));
+			break;
 		default:
 			final StringBuilder builder = new StringBuilder();
 			int sum = 0;
@@ -367,7 +422,9 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 				sum += mod.intValue();
 			}
 			builder.append("=");
-			builder.append(String.valueOf(sum));
+			final String total = String.valueOf(sum);
+			builder.append(total);
+			final String short_ = builder.toString();
 
 			final IMarkup<Color> markup = screen.getMarkup();
 
@@ -381,8 +438,15 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			}
 			builder.append(")");
 			builder.append(markup.closeMarkup());
-			return builder.toString();
+			/* Long version sum+...+sum=total (explanation) */
+			result.add(builder.toString());
+			/* Short version: sum+...+sum=total */
+			result.add(short_);
+			/* Shortest version: only the total */
+			result.add(total);
+			break;
 		}
+		return result;
 	}
 
 	private static boolean hasTwoWeapons(/* @Nullable */ IAnimate animate) {

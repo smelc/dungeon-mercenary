@@ -29,7 +29,19 @@ public class DescriptionPanel extends TextPanel {
 
 	public static void open(GDXGame<?> game, HPanelTable panel) {
 		final GameMenusManager<?> menus = game.getMenusManager();
-		final float width = Math.min(menus.getInGamePanelWidth(), panel.getPrefWidth());
+		float prefWidth = panel.getPrefWidth();
+		final float maxWidth = menus.getInGamePanelWidth();
+		{
+			/* If panel is too large, try minimizing width */
+			int strength = 0;
+			while (maxWidth < prefWidth) {
+				if (!panel.minimizeWidth(strength++))
+					/* Nothing could be done */
+					break;
+				prefWidth = panel.getPrefWidth();
+			}
+		}
+		final float width = Math.min(maxWidth, prefWidth);
 		// System.out.println("Setting width: " + width);
 		panel.setWidth(width);
 		final float prefHeight = panel.getPrefHeight();

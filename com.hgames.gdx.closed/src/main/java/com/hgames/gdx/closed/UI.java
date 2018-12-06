@@ -34,6 +34,8 @@ public final class UI {
 		final Table borderer = new Table();
 		borderer.setBackground(ham.getButtonNinePatch(ninePatchFlavor));
 		borderer.add(actor);
+		// Yep required (try a small screen and an item with runics)
+		borderer.layout();
 		return borderer;
 	}
 

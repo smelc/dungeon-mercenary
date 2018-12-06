@@ -345,7 +345,15 @@ public interface IRunic extends Item {
 				}
 				throw Utils.newUnmatchedISE(rk);
 			case RVE:
-				return level <= 0 ? 0 : Math.min(100, (rk == RunicKind.QUIETUS ? 4 : 15) * level);
+				switch (rk) {
+				case DRAGON_SLAYING: case ORC_N_GOBS_N_TROLLS_SLAYING: case UNDEAD_SLAYING:
+					return 100;
+				default:
+					assert false;
+				case FORCE: case LIGHTNING: case PARALYSIS:
+				case POISON: case QUIETUS: case VAMPIRISM: case VANILLA:
+					return level <= 0 ? 0 : Math.min(100, (rk == RunicKind.QUIETUS ? 4 : 15) * level);
+				}
 			}
 			throw Utils.newUnmatchedTitle(title);
 		}

@@ -98,10 +98,8 @@ public abstract class MenusManager {
 	 */
 	public Table createBorderer(Actor actor, PanelKind panelKind) {
 		final Table borderer = UI.createBorderer(screen.getAssetManager(), actor, panelKind.getNinePatchFlavor());
-		// At some point in the past I was adding padding here
 		borderer.setWidth(actor.getWidth() + getBordererPadding());
 		borderer.setHeight(actor.getHeight());
-		// System.out.println("Borderer size: " + borderer.getWidth() + "," + borderer.getHeight());
 		return borderer;
 	}
 

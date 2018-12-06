@@ -195,7 +195,7 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 			hits = true;
 		else {
 			final boolean rangedAttack = weapon != null && weapon.getWeaponKind().isRangedWeapon();
-			final short attack = getAttack(attacker, attacked, weapon, rangedAttack, null, null);
+			final short attack = getAttack(attacker, attacked, weapon, null, null);
 			final short evasion = getEvasion(attacked, rangedAttack, true, null, null); // Can be negative
 			final short noShieldEvasion = getEvasion(attacked, rangedAttack, false, null, null); // Can be negative
 			assert noShieldEvasion <= evasion;
@@ -666,12 +666,13 @@ public abstract class BinaryAttackSolver<I extends ILevelIdentifier, T> extends 
 	 * @return
 	 */
 	public static short getAttack(IAnimate attacker, /* @Nullable */ IAnimate attacked, Weapon weapon,
-			boolean rangedAttack, /*@Nullable*/ List<Pair<Short, String>> buf, /*@Nullable*/ IMessages msgs) {
+			/*@Nullable*/ List<Pair<Short, String>> buf, /*@Nullable*/ IMessages msgs) {
 		assert buf == null == (msgs == null);
 		short result = attacker.getAttack(); 
 		if (buf != null && 0 != result)
 			buf.add(Pair.of(Short.valueOf(result), msgs.bundle_get("stat_base")));
-		if (!rangedAttack && weapon != null && attacked != null) {
+		final boolean ranged = weapon != null && weapon.getWeaponKind().isRangedWeapon();
+		if (!ranged && weapon != null && attacked != null) {
 			final RunicKind weakness = attacked.getRace().getWeakness();
 			if (weakness != null) {
 				assert weakness.isSlaying();

@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Pool;
 import com.badlogic.gdx.utils.SnapshotArray;
 import com.hgames.core.Global;
@@ -221,11 +222,19 @@ final class BriefMessageService extends AbstractMessageService {
 		if (where == null) {
 			// Because game.getMapGroup doesn't have its size set
 			final float width = game.getSize(UIElement.MAP, true);
-			final float height = game.getSize(UIElement.MAP, false);
-			// I though that Align.center would avoid the - below, but it doesn't here
-			final float xpos = (width / 2) - (actor.getPrefWidth() / 2);
-			final float ypos = (height / 2) - (actor.getPrefHeight() / 2);
-			actor.setPosition(xpos, ypos);
+			final float maxWidth = (width / 8) * 7;
+
+			actor.setWrap(false);
+			final float prefWidth = actor.getPrefWidth();
+			if (maxWidth < prefWidth) {
+				actor.setWrap(true);
+				actor.setWidth(maxWidth);
+			}
+
+			final SizeManager szm = game.getSizeManager();
+			final float xpos = szm.screenPixelsWidth / 2;
+			final float ypos = szm.screenPixelsHeight / 2;
+			actor.setPosition(xpos, ypos, Align.center);
 		} else {
 			final FullMapBackend<Color> backend = game.getMapBackend();
 			final AbstractLayersDrawer<?> drawer = backend == null ? null : backend.getLayersDrawer();

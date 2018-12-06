@@ -136,6 +136,11 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 	}
 
 	@Override
+	public boolean minimizeWidth(int strength) {
+		return false;
+	}
+
+	@Override
 	public boolean needsBorder() {
 		return true;
 	}
@@ -591,13 +596,17 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				final List<Pair<Short, String>> buf = Lists.newArrayList();
 				/* Critical, right after damage */
 				final short critical = Animates.critical(wielder, item, buf, msgs);
+				final int mult = 2 + (item.getWeaponKind().critical());
 				if (0 <= critical && critical < 20) {
 					final Color green = hcc.get(getLevelColor(1, true));
 					final String min = typeset(String.valueOf(critical), markup, green);
 					final String twenty = String.valueOf(20);
 					final String max = typeset(twenty, markup, green);
 					final StringBuilder text = new StringBuilder();
-					text.append(msgs.bundle_format("weapon_critical_desc", min, max, twenty));
+					final String smult = String.valueOf(mult);
+					text.append(msgs.bundle_format("weapon_critical_desc",
+							mult <= 2 ? smult : IColoredStrings.typeset(smult, markup, green),
+							min, max));
 					final int bsz = buf.size();
 					if (1 < bsz) {
 						text.append(markup.getMarkup(Descriptions.getPropertyColor(hcc)));
@@ -652,13 +661,6 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				if (item.getWeaponKind() == WeaponKind.SPEAR) {
 					table.row();
 					table.add(Descriptions.newLabel(sty, msgs.bundle_get("weapon_SPEAR_special"), propColor))
-						.colspan(colspan).align(align);
-				}
-				final int critical = item.getWeaponKind().critical();
-				if (0 < critical) {
-					assert critical == 1;
-					table.row();
-					table.add(Descriptions.newLabel(sty, msgs.bundle_get("weapon_critical_triple"), propColor))
 						.colspan(colspan).align(align);
 				}
 			}
