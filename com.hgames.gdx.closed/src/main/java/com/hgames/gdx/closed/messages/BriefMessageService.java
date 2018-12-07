@@ -107,17 +107,19 @@ final class BriefMessageService extends AbstractMessageService {
 
 	@Override
 	public void write(String text) {
-		if (text == null)
-			return;
-
+		if (text == null) return;
 		write0(text, null);
 		clearMessagesData();
 	}
 
-	public void write(String text, Color color) {
-		if (text == null)
-			return;
+	@Override
+	public void write(Coord coord, String text) {
+		if (text == null) return;
+		write1(coord, text, game.getColorCenter().getWhite());
+	}
 
+	public void write(String text, Color color) {
+		if (text == null) return;
 		write0(text, color);
 		clearMessagesData();
 	}
@@ -229,6 +231,8 @@ final class BriefMessageService extends AbstractMessageService {
 			if (maxWidth < prefWidth) {
 				actor.setWrap(true);
 				actor.setWidth(maxWidth);
+			} else {
+				actor.setWidth(actor.getPrefWidth());
 			}
 
 			final SizeManager szm = game.getSizeManager();

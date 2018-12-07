@@ -189,6 +189,14 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			return menus.getInGamePanelWidth();
 		}
 
+		protected Cell<Label> wrapAndAddLabel(Table table, Label label, int span) {
+			label.setWrap(true);
+			float prefWidth = getMaxWidth();
+			if (span < colspan)
+				prefWidth = prefWidth / span;
+			label.setWidth(prefWidth);
+			return table.add(label).colspan(span).prefWidth(prefWidth);
+		}
 	}
 
 	static class ItemTableContributor extends TableContributor {
@@ -302,8 +310,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			}
 
 			final Label label = Descriptions.newLabel(sty, text);
-			label.setWrap(true);
-			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+			wrapAndAddLabel(table, label, colspan).align(Align.left);
 		}
 
 		private void addMiscItem(MiscItem mi) {
@@ -319,8 +326,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			}
 
 			final Label label = Descriptions.newLabel(sty, text.toString());
-			label.setWrap(true);
-			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+			wrapAndAddLabel(table, label, colspan).align(Align.left);
 		}
 
 		private void addPotion(/* @Nullable */ IAnimate animate, Potion potion) {
@@ -411,8 +417,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			}
 
 			final Label label = Descriptions.newLabel(sty, text.toString());
-			label.setWrap(true);
-			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+			wrapAndAddLabel(table, label, colspan).align(Align.left);
 		}
 
 		private void addShield(Shield item) {
@@ -535,8 +540,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			}
 
 			final Label label = Descriptions.newLabel(sty, text.toString());
-			label.setWrap(true);
-			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+			wrapAndAddLabel(table, label, colspan).align(Align.left).prefWidth(getMaxWidth());
 		}
 
 		private void addRing(Ring item) {
@@ -575,8 +579,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			default: text = ""; assert false;
 			}
 			final Label label = Descriptions.newLabel(sty, text);
-			label.setWrap(true);
-			table.add(label).colspan(colspan).align(Align.left).prefWidth(getMaxWidth());
+			wrapAndAddLabel(table, label, colspan).align(Align.left).prefWidth(getMaxWidth());
 		}
 
 		/**
@@ -618,16 +621,12 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 							if (0 < i) text.append("-");
 							text.append(String.valueOf(pair.fst));
 						}
-						// for (int i = 0; i < bsz; i++) {
-						// final Pair<Short, String> pair = buf.get(i);
-						// text.append(i == 0 ? ": " : "-");
-						// text.append(pair.snd);
-						// }
 						text.append(")");
 						text.append(markup.closeMarkup());
 					}
 					table.row();
-					table.add(Descriptions.newLabel(sty, text.toString())).colspan(colspan).align(align);
+					final Label critLabel = Descriptions.newLabel(sty, text.toString());
+					wrapAndAddLabel(table, critLabel, colspan).align(align);
 				}
 			}
 
@@ -798,8 +797,13 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			left.append(msgs.presentRunicKind(rkind));
 
 			table.row();
-			table.add(newLabel(sty, markup, left.toString(), hcc.get(rkind.getColor())))
-					.padRight(sty.textFont.getSpaceWidth());
+			{
+				final Label runicLabel = newLabel(sty, markup, left.toString(), hcc.get(rkind.getColor()));
+				final float prefWidth = getMaxWidth() / 2;
+				runicLabel.setWrap(true);
+				runicLabel.setWidth(prefWidth);
+				table.add(runicLabel).padRight(sty.textFont.getSpaceWidth()).prefWidth(prefWidth);
+			}
 			final StringBuilder probaString = new StringBuilder();
 			probaString.append(String.valueOf(proba));
 			probaString.append('%');
@@ -856,13 +860,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 
 			assert !text.isEmpty();
 			final Label label = newLabel(sty, text);
-			label.setWrap(true);
-			final float prefWidth = getMaxWidth() / 2;
-			label.setWidth(prefWidth);
-			// final float prefHeight = label.getPrefHeight();
-			// label.setHeight(prefHeight);
-			table.add(label).align(Align.left).prefWidth(prefWidth);
-			// label.validate();
+			wrapAndAddLabel(table, label, 1).align(Align.left);
 		}
 
 		static boolean doRunics(IAnimate animate, boolean fstOrSnd) {

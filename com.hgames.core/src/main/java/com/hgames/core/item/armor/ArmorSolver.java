@@ -72,6 +72,7 @@ public class ArmorSolver<I extends ILevelIdentifier, U> extends ItemSolver<I, U,
 
 		final InventoryEquipResult res = inventory.equip(item, false);
 		if (res.equipped) {
+			/* No Coord given, we want the message to be big */
 			game.getMessageService().write(msgs.youPut(item));
 			setConsumeTurn();
 		}

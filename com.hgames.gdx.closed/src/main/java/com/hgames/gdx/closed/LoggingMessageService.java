@@ -51,6 +51,11 @@ final class LoggingMessageService implements IMessageService {
 	}
 
 	@Override
+	public void write(Coord coord, String text) {
+		write(text);
+	}
+
+	@Override
 	public void write(String text, IColor color) {
 		write(text);
 	}

@@ -74,6 +74,11 @@ final class InfoPanelMessageService extends AbstractMessageService {
 		write0(IColoredString.Impl.<Color>create(text));
 	}
 
+	@Override
+	public void write(Coord coord, String text) {
+		write(text);
+	}
+
 	public void write(String text, Color color) {
 		write0(IColoredString.Impl.create(text, color));
 	}
