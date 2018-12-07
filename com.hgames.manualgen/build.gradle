@@ -1,6 +1,7 @@
-project.ext.mainClassName = "com.hgames.manualgen.Main"
-
+apply plugin: "java"
 apply plugin: 'com.github.johnrengelman.shadow'
+
+project.ext.mainClassName = "com.hgames.manualgen.Main"
 
 dependencies {
 	compile project(":com.hgames.core")

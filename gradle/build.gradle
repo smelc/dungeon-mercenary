@@ -4,10 +4,11 @@ buildscript {
         mavenCentral()
         maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
         jcenter()
+        google() // for android
     }
     dependencies {
         classpath 'de.richsource.gradle.plugins:gwt-gradle-plugin:0.6'
-        // classpath 'com.android.tools.build:gradle:1.5.0'
+        classpath 'com.android.tools.build:gradle:3.2.0'
     }
 }
 
@@ -18,51 +19,42 @@ plugins {
 def javaVersion = JavaVersion.VERSION_1_7;
 
 allprojects {
+    // apply plugin: "java" // <- no, incompatible with android plugin
+    // apply plugin: "eclipse" <- nah yields pollution in .classpath when Gradle > Refresh Gradle is chosen
+    apply plugin: "idea"
+
     version = '1.0'
     ext {
         appName = "Rogue vs Evil"
         gdxVersion = '1.9.6'
-        roboVMVersion = '2.3.0'
-        box2DLightsVersion = '1.4'
-        ashleyVersion = '1.7.0'
-        aiVersion = '1.8.0'
+        // roboVMVersion = '2.3.0'
+        // box2DLightsVersion = '1.4'
+        // ashleyVersion = '1.7.0'
+        // aiVersion = '1.8.0'
     }
-
-    apply plugin: "java"
-    // apply plugin: "eclipse" <- nah yields pollution in .classpath when Gradle > Refresh Gradle is chosen
-
-    // Must be after apply plugin "java"
-    sourceCompatibility = javaVersion
-    targetCompatibility = javaVersion
 
     repositories {
         mavenLocal()
         mavenCentral()
+        google()
         maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
         maven { url "https://oss.sonatype.org/content/repositories/releases/" }
     }
 
-    task fatCodeJar(type: Jar, dependsOn: classes) {
-        /* Takes code of a project and its dependencies */
-        description 'Creates a standalone jar (libgdx excluded) containing classes'
-        classifier = 'code'
-        from sourceSets.main.output.classesDir
-        from { configurations.compile.collect { it.isDirectory() ? it : zipTree(it) } }
-        exclude 'com/badlogic/**'
-        exclude 'META-INF/**'
-    }
-
-    task javadocJar(type: Jar, dependsOn: javadoc) {
-        /* Takes javadoc of a single project */
-        description 'Creates a jar containing html javadoc'
-        classifier = 'javadoc'
-        from javadoc.destinationDir
-    }
-
 }
 
-// TODO CH Move me the project itself
+// Check out com.hgames.gdx.closed/build.gradle that provides stuff too
+project(":com.hgames.gdx.closed") {
+    apply plugin: "java"
+
+    // Must be after apply plugin "java"
+    sourceCompatibility = javaVersion
+    targetCompatibility = javaVersion
+}
+
+// Check out com.hgames.gdx.desktop/build.gradle that provides stuff too
 project(":com.hgames.gdx.desktop") {
+    apply plugin: "java"
     apply plugin: 'com.github.johnrengelman.shadow'
 
     def foundVersion = JavaVersion.current();
@@ -81,8 +73,25 @@ project(":com.hgames.gdx.desktop") {
     sourceSets.test.java.srcDirs += 'src/test/java'
 }
 
-// TODO CH Move me the project itself
+project(":com.hgames.gdx.android") {
+    apply plugin: "android"
+
+    configurations { natives }
+
+    dependencies {
+        compile project(":com.hgames.gdx.closed")
+        compile "com.badlogicgames.gdx:gdx-backend-android:$gdxVersion"
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi"
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a"
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a"
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86"
+        natives "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64"
+    }
+}
+
+// Check out com.hgames.gdx.html/build.gradle that provides stuff too
 project(":com.hgames.gdx.html") {
+    apply plugin: "java"
     apply plugin: "gwt"
     apply plugin: "war"
 

@@ -49,7 +49,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	private float deltaSinceLastGameJoltPing = 0f;
 
-	public GdxApplicationAdapter(PlatformDependent<?> ipd, String[] commandLine) {
+	public GdxApplicationAdapter(PlatformDependent<?> ipd, /*@Nullable*/ String[] commandLine) {
 		I18NBundle.setSimpleFormatter(true);
 		I18NBundle.setExceptionOnMissingKey(false);
 
@@ -68,7 +68,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		this.ipb = hpb;
 		this.assetManager.setSerifFontNameProvider(hpb);
 
-		if (0 < commandLine.length)
+		if (commandLine != null && 0 < commandLine.length)
 			Global.log(Tags.LIFE_CYCLE, "Command line parameters: " + Utils.toString(commandLine), false);
 
 		ipd.setGameJoltAPI(ipd.buildGdxGameJolt(commandLine));
@@ -242,7 +242,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		};
 	}
 
-	private static long readSeed(String[] commandLine) {
+	private static long readSeed(/*@Nullable*/ String[] commandLine) {
 		long result = -1;
 
 		if (commandLine != null) {

@@ -64,7 +64,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 	 * @param gameAcronym
 	 */
 	@SuppressWarnings("unchecked")
-	public PlatformDependent(ILogger logger, String[] commandLine) {
+	public PlatformDependent(ILogger logger, /*@Nullable*/ String[] commandLine) {
 		this.ascii = readAsciiOrPixels(commandLine);
 		this.title = (HTitle<I>) Global.getTitle(Global.DEBUG ? readGameAcronym(commandLine) : null, this.ascii);
 		this.logger = logger;
@@ -522,7 +522,7 @@ public abstract class PlatformDependent<I extends ILevelIdentifier> implements I
 		}
 	}
 
-	private static String readGameAcronym(String[] commandLine) {
+	private static String readGameAcronym(/*@Nullable*/ String[] commandLine) {
 		String result = null;
 
 		if (commandLine != null) {

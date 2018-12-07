@@ -6,6 +6,9 @@ project(':com.hgames.core').projectDir = new File('../com.hgames.core')
 include 'hgamesgdx'
 project(':hgamesgdx').projectDir = new File('../hgamesgdx')
 
+include 'com.hgames.gdx.android'
+project(':com.hgames.gdx.android').projectDir = new File('../com.hgames.gdx.android')
+
 include 'com.hgames.gdx.closed'
 project(':com.hgames.gdx.closed').projectDir = new File('../com.hgames.gdx.closed')
 

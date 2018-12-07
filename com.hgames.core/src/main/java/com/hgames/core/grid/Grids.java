@@ -15,7 +15,9 @@ import squidpony.squidmath.Coord;
  */
 public class Grids {
 
-	/**
+    public static final IGridConfiguration DEFAULT_CONFIG = new IGridConfiguration.DefaultGridConfiguration();
+
+    /**
 	 * @return The closest variant of {@code c} that is within a map with the given
 	 *         sizes.
 	 */

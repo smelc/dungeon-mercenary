@@ -158,7 +158,7 @@ public class HtmlLauncher extends GwtApplication {
 		}
 
 		@Override
-		public /* @Nullable */ GdxGameJolt buildGdxGameJolt(String[] commandLine) {
+		public /* @Nullable */ GdxGameJolt buildGdxGameJolt(/*@Nullable*/ String[] commandLine) {
 			final String gjUserName = com.google.gwt.user.client.Window.Location.getParameter("gjapi_username");
 			if (gjUserName == null)
 				return null;

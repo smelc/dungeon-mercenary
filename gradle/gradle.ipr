@@ -9,8 +9,14 @@
     <wildcardResourcePatterns>
       <entry name="!?*.java"/>
       <entry name="!?*.groovy"/>
+      <entry name="!?*.class"/>
+      <entry name="!?*.scala"/>
     </wildcardResourcePatterns>
     <annotationProcessing enabled="false" useClasspath="true"/>
+    <bytecodeTargetLevel target="1.8">
+      <module name="com.hgames.gdx.closed" target="1.7"/>
+      <module name="SquidLib" target="1.7"/>
+    </bytecodeTargetLevel>
   </component>
   <component name="CopyrightManager" default="">
     <module2copyright/>
@@ -46,13 +52,24 @@
   <component name="ProjectModuleManager">
     <modules>
       <module fileurl="file://$PROJECT_DIR$/gradle.iml" filepath="$PROJECT_DIR$/gradle.iml"/>
-      <module fileurl="file://$PROJECT_DIR$/android/android.iml" filepath="$PROJECT_DIR$/android/android.iml"/>
-      <module fileurl="file://$PROJECT_DIR$/core/core.iml" filepath="$PROJECT_DIR$/core/core.iml"/>
-      <module fileurl="file://$PROJECT_DIR$/desktop/desktop.iml" filepath="$PROJECT_DIR$/desktop/desktop.iml"/>
-      <module fileurl="file://$PROJECT_DIR$/html/html.iml" filepath="$PROJECT_DIR$/html/html.iml"/>
+      <!-- <module fileurl="file://$PROJECT_DIR$/android/android.iml" filepath="$PROJECT_DIR$/android/android.iml"/> -->
+      <!-- <module fileurl="file://$PROJECT_DIR$/core/core.iml" filepath="$PROJECT_DIR$/core/core.iml"/> -->
+      <!-- <module fileurl="file://$PROJECT_DIR$/desktop/desktop.iml" filepath="$PROJECT_DIR$/desktop/desktop.iml"/> -->
+      <!-- <module fileurl="file://$PROJECT_DIR$/html/html.iml" filepath="$PROJECT_DIR$/html/html.iml"/> -->
+      <module fileurl="file://$PROJECT_DIR$/../com.hgames.core/com.hgames.core.iml" filepath="$PROJECT_DIR$/../com.hgames.core/com.hgames.core.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../com.hgames.gdx.android/com.hgames.gdx.android.iml" filepath="$PROJECT_DIR$/../com.hgames.gdx.android/com.hgames.gdx.android.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../com.hgames.gdx.closed/com.hgames.gdx.closed.iml" filepath="$PROJECT_DIR$/../com.hgames.gdx.closed/com.hgames.gdx.closed.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../com.hgames.gdx.desktop/com.hgames.gdx.desktop.iml" filepath="$PROJECT_DIR$/../com.hgames.gdx.desktop/com.hgames.gdx.desktop.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../com.hgames.gdx.html/com.hgames.gdx.html.iml" filepath="$PROJECT_DIR$/../com.hgames.gdx.html/com.hgames.gdx.html.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../com.hgames.manualgen/com.hgames.manualgen.iml" filepath="$PROJECT_DIR$/../com.hgames.manualgen/com.hgames.manualgen.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../gdxgamejolt/gdxgamejolt.iml" filepath="$PROJECT_DIR$/../gdxgamejolt/gdxgamejolt.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../hgamesgdx/hgamesgdx.iml" filepath="$PROJECT_DIR$/../hgamesgdx/hgamesgdx.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../hgameslib/hgameslib.iml" filepath="$PROJECT_DIR$/../hgameslib/hgameslib.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../hgamesrhogue/hgamesrhogue.iml" filepath="$PROJECT_DIR$/../hgamesrhogue/hgamesrhogue.iml"/>
+      <module fileurl="file://$PROJECT_DIR$/../SquidLib/SquidLib.iml" filepath="$PROJECT_DIR$/../SquidLib/SquidLib.iml"/>
     </modules>
   </component>
-  <component name="ProjectRootManager" version="2" languageLevel="JDK_1_6" assert-keyword="true" jdk-15="true" project-jdk-type="JavaSDK" assert-jdk-15="true" project-jdk-name="1.8">
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_1_8" assert-keyword="true" jdk-15="true" project-jdk-type="JavaSDK" assert-jdk-15="true" project-jdk-name="1.8">
     <output url="file://$PROJECT_DIR$/out"/>
   </component>
   <component name="SvnBranchConfigurationManager">

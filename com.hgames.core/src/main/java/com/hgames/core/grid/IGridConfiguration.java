@@ -61,8 +61,6 @@ public interface IGridConfiguration extends Serializable {
 
 	public double getDefaultLightResistance();
 
-	public static final IGridConfiguration DEFAULT_CONFIG = new DefaultGridConfiguration();
-
 	/**
 	 * @author smelC
 	 */

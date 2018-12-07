@@ -12,6 +12,7 @@ import java.util.Set;
 import com.hgames.core.Global;
 import com.hgames.core.game.Game.UnbuildableLevel;
 import com.hgames.core.game.IQuestGenerator;
+import com.hgames.core.grid.Grids;
 import com.hgames.core.grid.IGridConfiguration;
 import com.hgames.core.gridelement.IAnimate;
 import com.hgames.core.gridelement.wall.Statue;
@@ -139,7 +140,7 @@ public abstract class SkeletalLevelGenerator<I extends ILevelIdentifier, T> impl
 
 	@Override
 	public final IGridConfiguration getGridConfig(I depth) {
-		return IGridConfiguration.DEFAULT_CONFIG;
+		return Grids.DEFAULT_CONFIG;
 	}
 
 	@Override

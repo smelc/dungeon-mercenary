@@ -42,7 +42,7 @@ import squidpony.squidmath.IRNG;
 @GwtIncompatible
 public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> extends PlatformDependent<I> {
 
-	public AndroidOrDesktopPlatformDependent(String[] commandLine) {
+	public AndroidOrDesktopPlatformDependent(/*@Nullable*/ String[] commandLine) {
 		super(buildLogger(), commandLine);
 	}
 
@@ -60,7 +60,7 @@ public class AndroidOrDesktopPlatformDependent<I extends ILevelIdentifier> exten
 
 	@Override
 	public /* @Nullable */ GdxGameJolt buildGdxGameJolt(String[] commandLine) {
-		if (commandLine.length < 2)
+		if (commandLine == null || commandLine.length < 2)
 			return null;
 
 		String gjUserName = null;
