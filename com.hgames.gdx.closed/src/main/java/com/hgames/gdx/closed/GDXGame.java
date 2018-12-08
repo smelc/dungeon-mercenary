@@ -24,7 +24,6 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.SnapshotArray;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.hgames.core.CurrentlyMoving;
 import com.hgames.core.Global;
 import com.hgames.core.InRightPartElement;
@@ -136,7 +135,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	protected final AbstractMessageService messageService;
 	protected double perlinCounter = 0d;
 
-	public Stage stage = buildStage();
+	public Stage stage;
 	private boolean disposed = false;
 	private final GameInputProcessor<I> gameInputProcessor;
 	/** Don't access me directly, use {@link #getGamePool()} instead */
@@ -149,6 +148,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	public GDXGame(GameScreen<I> gameScreen, GameInput<I, Color> gi, /* @Nullable */Save<I, Color> save)
 			throws UnbuildableLevel {
 		super(gi, save);
+		stage = gameScreen.buildStage();
 
 		this.gameScreen = gameScreen;
 
@@ -1258,7 +1258,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		gameScreen.setCellSize(sizeManager.cellPixelsHeight);
 
 		/* Build new stage */
-		stage = buildStage();
+		stage = gameScreen.buildStage();
 
 		/* Rebuilds an put all panels */
 		// FIXME CH Redo me
@@ -1334,10 +1334,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			putMapsOnScreen(DrawOptions.create(fst.getLevel(), fst.toCoord(), fst, perlin, shouldShowBurieds(),
 					getStatusPanelHighlight()));
 		}
-	}
-
-	private static Stage buildStage() {
-		return new Stage(new ScreenViewport());
 	}
 
 	public static enum UIElement {

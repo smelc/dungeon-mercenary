@@ -6,13 +6,17 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 import com.hgames.core.Global;
 import com.hgames.core.Screen;
 import com.hgames.core.Utils;
@@ -72,6 +76,8 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	private final IPlatformDependent<I> ipd;
 	private /*@Nullable*/ PixelsBackend<T> pixelsBackend;
 
+	public Camera camera;
+
 	public float soundVolume;
 
 	public AbstractScreen(ScreenInput<I, T> si) {
@@ -119,6 +125,19 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 			return buildMessages(Language.ENGLISH);
 		} else
 			return messages;
+	}
+
+	@Override
+	public Stage buildStage() {
+		// final ScreenSizeManager ssm = getScreenSizeManager();
+		// final float fpw = ssm.screenWidth / 1;
+		// final float fph = ssm.screenHeight / 1;
+		final Viewport viewport = new ScreenViewport(); // new StretchViewport(fpw, fph);
+		// camera = new OrthographicCamera();
+		// camera.zoom = 2;
+		// camera.translate(ssm.screenWidth / 2, ssm.screenHeight / 2);
+		// viewport.setCamera(camera);
+		return new Stage(viewport);
 	}
 
 	public final HAssetManager getAssetManager() {
@@ -309,8 +328,11 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 	 *            the time span between the current frame and the last frame in
 	 *            seconds. Might be smoothed over n frames.
 	 */
-	@Override
-	public abstract void render(float delta);
+	public final void render(float delta) {
+		render0(delta);
+	}
+
+	public abstract void render0(float delta);
 
 	public final void setCellSize(int cellSize) {
 		this.sizeManager = new ScreenSizeManager(sizeManager.screenWidth, sizeManager.screenHeight, cellSize, cellSize);

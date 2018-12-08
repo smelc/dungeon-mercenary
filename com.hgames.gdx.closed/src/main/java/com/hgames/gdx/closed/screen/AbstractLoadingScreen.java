@@ -57,7 +57,7 @@ public abstract class AbstractLoadingScreen<I extends ILevelIdentifier, T> exten
 	}
 
 	@Override
-	public void render(float delta) {
+	public void render0(float delta) {
 		renderingTime += delta;
 
 		if (future.isSet()) {

@@ -169,7 +169,7 @@ public class GameScreen<I extends ILevelIdentifier> extends AbstractScreen<I, Co
 	}
 
 	@Override
-	public void render(float delta) {
+	public void render0(float delta) {
 		game.render(delta);
 	}
 

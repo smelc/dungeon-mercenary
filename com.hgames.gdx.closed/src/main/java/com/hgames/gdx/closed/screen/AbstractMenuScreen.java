@@ -54,7 +54,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	}
 
 	@Override
-	public void render(float delta) {
+	public void render0(float delta) {
 		assert (menu == null) == (stage == null);
 		if (menu != null && stage != null) {
 			clearScreen();

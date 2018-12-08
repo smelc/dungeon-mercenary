@@ -59,7 +59,7 @@ public abstract class AbstractActorScreen<I extends ILevelIdentifier, T extends 
 	}
 
 	@Override
-	public final void render(float delta) {
+	public final void render0(float delta) {
 		if (master != null) {
 			if (stage == null) {
 				assert false;

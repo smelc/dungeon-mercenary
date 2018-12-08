@@ -29,7 +29,7 @@ public abstract class TimeoutedMenuScreen<I extends ILevelIdentifier> extends Ab
 	}
 
 	@Override
-	public void render(float delta) {
+	public void render0(float delta) {
 		renderingTime += delta;
 		if (timeout < renderingTime)
 			dispose();

@@ -114,7 +114,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 	}
 
 	@Override
-	public void render(float delta) {
+	public void render0(float delta) {
 		clearScreen();
 
 		if (stage != null) {
