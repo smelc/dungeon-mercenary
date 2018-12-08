@@ -18,12 +18,16 @@ function run() {
 }
 
 function do_font() {
-        for SIZE in `seq 6 2 50`
+        # for SIZE in `seq 6 2 50`
+        for SIZE in `seq 12 12 108`
         do
+                echo "./fontbm --font-file $1 --font-size $SIZE --output $2-${SIZE} --chars $CHARS &> /dev/null"
                 run ./fontbm --font-file "$1" --font-size $SIZE --output "$2-${SIZE}" --chars "$CHARS" &> /dev/null
                 if [[ "$?" == "0" ]]
                 then
-                        run mv "${2}*" ../com.hgames.gdx.closed/assets/.
+                        DEST="../com.hgames.gdx.closed/assets/fonts/."
+                        [[ -e "$DEST" ]] || mkdir $DEST
+                        run mv "${2}*" "$DEST"
                 else
                         echo "some crash happened"
                         exit $?

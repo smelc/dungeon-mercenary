@@ -1,7 +1,9 @@
 package com.hgames.gdx.closed.assets;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import com.badlogic.gdx.Gdx;
@@ -52,6 +54,8 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	// Use for both menus, game, and world map
 	private /* @Nullable */ TextureAtlas atlas;
 
+	private final int[] allFontSizes;
+
 	public static final String PACKED_DIR = "packed";
 	public static final String PACKED_BASE_FILENAME = "packed_texture";
 
@@ -60,6 +64,19 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
+		final List<Integer> afs = new ArrayList<Integer>();
+		final int min = asciiOrPixels ? HPanelBuilder.SMALLEST_FONT_SZ_ASCII_BACKEND:
+			                            HPanelBuilder.SMALLEST_FONT_SZ_PIXELS_BACKEND;
+		final int max = asciiOrPixels ? HPanelBuilder.LARGEST_FONT_SZ_ASCII_BACKEND:
+			                            HPanelBuilder.LARGEST_FONT_SZ_PIXELS_BACKEND;
+		final int inc = asciiOrPixels ? Global.ASCII_OFFSET : Global.PIXELS_OFFSET;
+		for (int i = min; i < max; i += inc) {
+			afs.add(i);
+		}
+		this.allFontSizes = new int[afs.size()];
+		int i = 0;
+		for (Integer j : afs)
+			this.allFontSizes[i++] = j.intValue();
 	}
 
 	public void setSerifFontNameProvider(ISerifFontNameProvider sfnp) {
@@ -183,8 +200,15 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			correction = true;
 			result = getSerifFontUnsafely(largestCellSz);
 		} else {
-			correction = cellHeight % 2 != 0;
-			result = getSerifFontUnsafely(cellHeight + (correction ? 1 : 0));
+			int chosen = 0;
+			for (int fsz : allFontSizes) {
+				final int glodiff = Math.abs(chosen - fsz);
+				final int locdiff = Math.abs(cellHeight - fsz);
+				if (locdiff < glodiff)
+					chosen = fsz;
+			}
+			result = getSerifFontUnsafely(chosen);
+			correction = true;
 		}
 		if (correction && shouldBeExact) {
 			Global.infoLog(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
