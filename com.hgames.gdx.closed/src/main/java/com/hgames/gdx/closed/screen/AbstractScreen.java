@@ -1,7 +1,5 @@
 package com.hgames.gdx.closed.screen;
 
-import static com.hgames.gdx.closed.assets.HAssetManager.NPD_BORDER_SIZE;
-
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.Input.Keys;
@@ -413,11 +411,12 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		 */
 		final int cellSize = 0 <= csize ? csize : getCellSize();
 		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
-		final float x = sizeManager.screenWidth - (cellSize * 2) - NPD_BORDER_SIZE;
+		final float pad = 4;
+		final float x = sizeManager.screenWidth - (cellSize * 2) - pad;
 		final float y = sizeManager.cellHeight;
 		final Table borderer = new Table();
 		borderer.add(zspinner);
-		borderer.setSize(zspinner.getWidth() + NPD_BORDER_SIZE, zspinner.getHeight() + NPD_BORDER_SIZE);
+		borderer.setSize(zspinner.getWidth() + pad, zspinner.getHeight() + pad);
 		borderer.setBackground(getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
 		final Actor result = borderer;
 		result.setPosition(x, y);

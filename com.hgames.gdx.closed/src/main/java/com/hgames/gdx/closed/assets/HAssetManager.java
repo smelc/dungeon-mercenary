@@ -58,8 +58,6 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	public static final String GAME_MAPPING_FILE_TINY = "tiny_dungeon_tiles_mapping.json";
 	public static final String WORLDMAP_MAPPING_FILE = "rve_map.json";
 
-	public static final int NPD_BORDER_SIZE = 4; // 2; // 7;
-
 	public HAssetManager(boolean asciiOrPixels) {
 		this.asciiOrPixels = asciiOrPixels;
 	}
