@@ -153,7 +153,7 @@ public class MapInputListener extends InputListener {
 
 	@Override
 	public boolean scrolled(InputEvent event, float x, float y, int amount) {
-		game.getMenusManager().openResumeSaveQuitMenu(amount < 0 ? Direction.DOWN : Direction.UP);
+		game.getMenusManager().openResumeSaveQuitMenu();
 		return true;
 	}
 

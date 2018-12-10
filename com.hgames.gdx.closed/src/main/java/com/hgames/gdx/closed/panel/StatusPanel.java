@@ -104,7 +104,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	 * When {@link #vertical} holds, there are only animates in there.
 	 */
 	protected final List<ArrayList<InRightPartElement>> columns;
-	protected final BitmapFont font;
+	public final BitmapFont font;
 	protected final GDXGame<?> game;
 	protected final IAnimate player;
 

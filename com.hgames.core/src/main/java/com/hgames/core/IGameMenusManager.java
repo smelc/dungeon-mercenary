@@ -64,11 +64,8 @@ public interface IGameMenusManager {
 	public void openSecondRunicsMenu(IAnimate player, ItemWithRunics item, IRunic toPut, boolean inventoryPanelRoot);
 
 	/**
-	 * @param d
-	 *            The sliding direction in which the panel opens. Use
-	 *            {@link Direction#NONE} to disable it.
 	 */
-	public void openResumeSaveQuitMenu(Direction d);
+	public void openResumeSaveQuitMenu();
 
 	/**
 	 * @param ae

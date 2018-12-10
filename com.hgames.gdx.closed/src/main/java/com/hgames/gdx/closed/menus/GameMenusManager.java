@@ -331,7 +331,7 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	}
 
 	@Override
-	public void openResumeSaveQuitMenu(final Direction d) {
+	public void openResumeSaveQuitMenu() {
 		if (panel != null) {
 			/*
 			 * Happens, because we receive many time the scrolled event and also because

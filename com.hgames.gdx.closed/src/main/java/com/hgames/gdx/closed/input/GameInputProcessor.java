@@ -300,7 +300,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 			} else if (escape && gextras.isInCommandMode()) {
 				gextras.exitCommandMode(false);
 			} else {
-				mm.openResumeSaveQuitMenu(Direction.NONE);
+				mm.openResumeSaveQuitMenu();
 			}
 			return true;
 		}
@@ -512,7 +512,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 				return true;
 		}
 
-		game.getMenusManager().openResumeSaveQuitMenu(0 < amount ? Direction.DOWN : Direction.UP);
+		game.getMenusManager().openResumeSaveQuitMenu();
 		return true;
 	}
 

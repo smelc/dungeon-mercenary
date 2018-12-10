@@ -11,6 +11,7 @@ import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.input.GestureDetector;
 import com.badlogic.gdx.input.GestureDetector.GestureListener;
@@ -66,6 +67,7 @@ import com.hgames.core.pool.HPool;
 import com.hgames.core.scheduling.IEvent;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.actor.TextureRegionActor;
+import com.hgames.gdx.closed.actor.RosaceNButtons;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.FullMapBackend;
@@ -122,7 +124,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	Group mapGroup;
 
-	/* @Nullable */StatusPanel statusPanel;
+	/* @Nullable */RosaceNButtons rosaceNButtons;
+	public /* @Nullable */StatusPanel statusPanel;
 
 	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
@@ -525,7 +528,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		this.mapBackend = buildMapBackend(pixels, current.getWidth(), current.getHeight());
 		if (buildNonMapPanels) {
-			buildStatusPanel(sizeManager.statusPanelHorizontalCells, sizeManager.statusPanelVerticalCells);
+			statusPanel = new StatusPanel(this, getPlayerService().getPlayers(false).get(0), extras.getHighlights());
+			/* Should be created after StatusPanel (coz uses its font) */
+			rosaceNButtons = new RosaceNButtons(this);
 			buildInventoryPanel();
 		}
 
@@ -770,8 +775,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		// stage.setDebugAll(true);
 		stage.draw();
 
-		// if (batch instanceof SpriteBatch)
-			// Global.infoLog(Tags.RENDER, "Batch flushs: " + ((SpriteBatch) batch).renderCalls);
+		if (batch instanceof SpriteBatch)
+			Global.infoLog(Tags.RENDER, "Batch flushs: " + ((SpriteBatch) batch).renderCalls);
 
 		if (!menus.isDisplayingPanel() || menus.getDisplayedPanel().getPanelKind().shouldDrawGameInnerMargins()) {
 			batch.begin();
@@ -1080,10 +1085,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		}
 
 		if (nonMapPanels) {
-			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
+			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft(null);
 			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
-
 			stage.addActor(statusPanel);
+
+			stage.addActor(rosaceNButtons);
 		}
 		statusPanel.setMapListener(mip);
 
@@ -1136,11 +1142,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	@Override
 	protected IEvent buildPlayerTurnEvent(IAnimate player) {
 		return new GDXPlayerTurnEvent<I>(this, player);
-	}
-
-	@Override
-	protected void buildStatusPanel(int width, int height) {
-		statusPanel = new StatusPanel(this, getPlayerService().getPlayers(false).get(0), extras.getHighlights());
 	}
 
 	@Override
