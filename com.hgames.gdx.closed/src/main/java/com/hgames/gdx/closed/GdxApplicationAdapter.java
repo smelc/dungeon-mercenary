@@ -5,6 +5,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics.DisplayMode;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.utils.I18NBundle;
 import com.hgames.core.Global;
 import com.hgames.core.Utils;
@@ -145,7 +146,11 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 
 	@Override
 	public void resize(int width, int height) {
-		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESIZE event");
+		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESIZE event. Actual screen size is: " + width + "," + height);
+		final int virtualWidth = 1024;
+		final float ratio = ((float) 1024) / width;
+		final int virtualHeight = MathUtils.floor(height * ratio);
+		Global.infoLog(Tags.LIFE_CYCLE, "Emulated screen size: " + virtualWidth + "," + virtualHeight);
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
 			final/* @Nullable */HProperties properties = ipd.getProperties();
@@ -199,9 +204,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 				Gdx.app.log(Tags.LAYOUT, "Loaded stored desired cell size: " + desiredCellSize);
 
 			/* Reload, in case it changed */
-			final int w = Gdx.graphics.getWidth();
-			final int h = Gdx.graphics.getHeight();
-			screenSize = Coord.get(w, h);
+			screenSize = Coord.get(virtualWidth, virtualHeight);
 			final IKeysInterpretation keys = new GdxKeysInterpretation();
 			final RecordStore records = recordStore();
 			@SuppressWarnings({ "rawtypes", "unchecked" })
@@ -213,7 +216,7 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 		} else {
 			/* A resize during the game's life */
 			final long start = System.currentTimeMillis();
-			screen.resize(width, height);
+			screen.resize(virtualWidth, virtualHeight);
 			final long end = System.currentTimeMillis();
 			Global.infoLog(Tags.SCREEN, "Handled resize in " + (end - start) + "ms");
 			if (!Gdx.graphics.isFullscreen()) {

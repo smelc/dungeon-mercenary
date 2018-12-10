@@ -17,9 +17,12 @@ function run() {
         $@
 }
 
+declare -r MIN_FONT_SIZE=12
+declare -r OFFSET="6"
+declare -r MAX_FONT_SIZE=48
+
 function do_font() {
-        # for SIZE in `seq 6 2 50`
-        for SIZE in `seq 12 12 108`
+        for SIZE in `seq $MIN_FONT_SIZE $OFFSET $MAX_FONT_SIZE`
         do
                 echo "./fontbm --font-file $1 --font-size $SIZE --output $2-${SIZE} --chars $CHARS &> /dev/null"
                 run ./fontbm --font-file "$1" --font-size $SIZE --output "$2-${SIZE}" --chars "$CHARS" &> /dev/null

@@ -35,7 +35,7 @@ public class Global {
 	public static final int ASCII_OFFSET = 2;
 	public static final int PIXELS_TILE_SIZE = 24;
 	/** The gap between two consecutive cell sizes */
-	public static final int PIXELS_OFFSET = 12;
+	public static final int PIXELS_OFFSET = 6;
 
 	/**
 	 * <b>No reference to this field should be added.</b>

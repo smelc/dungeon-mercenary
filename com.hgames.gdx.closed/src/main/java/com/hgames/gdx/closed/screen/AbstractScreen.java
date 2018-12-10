@@ -13,7 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.hgames.core.Global;
 import com.hgames.core.Screen;
@@ -127,14 +127,12 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 
 	@Override
 	public Stage buildStage() {
-		// final ScreenSizeManager ssm = getScreenSizeManager();
-		// final float fpw = ssm.screenWidth / 1;
-		// final float fph = ssm.screenHeight / 1;
-		final Viewport viewport = new ScreenViewport(); // new StretchViewport(fpw, fph);
-		// camera = new OrthographicCamera();
-		// camera.zoom = 2;
-		// camera.translate(ssm.screenWidth / 2, ssm.screenHeight / 2);
-		// viewport.setCamera(camera);
+		final ScreenSizeManager ssm = getScreenSizeManager();
+		/*
+		 * FitViewport required (instead of ScreenViewport) because we emulate a virtual
+		 * screen of size 1024xsomething (see GdxApplicationAdapter).
+		 */
+		final Viewport viewport = new FitViewport(ssm.screenWidth, ssm.screenHeight);
 		return new Stage(viewport);
 	}
 

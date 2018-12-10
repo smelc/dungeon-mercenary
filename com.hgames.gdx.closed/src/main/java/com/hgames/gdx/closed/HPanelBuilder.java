@@ -19,7 +19,7 @@ public class HPanelBuilder extends AbstractPanelBuilder implements ISerifFontNam
 	public static final int SMALLEST_FONT_SZ_ASCII_BACKEND = 6;
 	public static final int LARGEST_FONT_SZ_ASCII_BACKEND = 50;
 	public static final int SMALLEST_FONT_SZ_PIXELS_BACKEND = 12;
-	public static final int LARGEST_FONT_SZ_PIXELS_BACKEND = SMALLEST_FONT_SZ_PIXELS_BACKEND * 9;
+	public static final int LARGEST_FONT_SZ_PIXELS_BACKEND = SMALLEST_FONT_SZ_PIXELS_BACKEND * 4;
 
 	private final boolean asciiOrPixels;
 	/** null when running headless */
