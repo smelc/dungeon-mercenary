@@ -609,6 +609,9 @@ public abstract class AbstractLayersDrawer<T> implements ILayersDrawer<T> {
 	}
 
 	private void showPathDebug(Game<?, T> game, DrawOptions opts) {
+		if (!isAsciiOrTile())
+			/* setLightUnderFowMean is not supported in pixels backend */
+			return;
 		if (opts.highlight == null)
 			return;
 		if (!Global.DEBUG)

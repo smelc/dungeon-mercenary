@@ -121,6 +121,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	protected /* @Nullable */ List<? extends InRightPartElement> rightPart;
 
 	protected final TextureRegion texture;
+	protected final StatusPanelInputListener inputListener;
 
 	protected final boolean vertical;
 
@@ -198,195 +199,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		this.font.getData().markupEnabled |= true;
 		this.texture = game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
 
-		addListener(new InputListener() {
-
-			private Actor tapForStats = null;
-
-			@Override
-			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-				if (clearInternalHighlight())
-					update();
-			}
-
-			@Override
-			public boolean mouseMoved(InputEvent event, float x, float y) {
-				final boolean handled = mouseMoved0(x, y);
-				if (!handled && clearInternalHighlight()) {
-					update();
-					return true;
-				} else
-					return false;
-			}
-
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				/* We wanna receive touchUp */
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
-				final InRightPartElement rpe = findRPE(x, y);
-				if (rpe == null) return;
-				switch (rpe.getRightPartKind()) {
-				case ANIMATE_ELEMENT:
-					final IAnimate animate = (IAnimate) rpe;
-					if (!animate.hasLevel() || !animate.hasCoord()) return;
-					if (animate.isPlayer()) return; // FIXME FIXME Should show a panel
-					final Coord coord = animate.toCoord();
-					final GDXGame<?> g = StatusPanel.this.game;
-					final GameMenusManager<?> menus = g.getMenusManager();
-					final IExplorePanel existing = menus.getExploredPanel();
-					if (existing != null) {
-						if (coord.equals(existing.getExplored())) {
-							/* Toggle */
-							menus.closeAnyMenu();
-							return;
-						}
-					}
-					final Level<?, ?> level = animate.getLevel();
-					if (level == null) { assert false; return; }
-					final IMapCell mc = level.getMapCellAt(coord);
-					if (mc == null) { assert false; return; }
-					final HPanelTable xpanel = DescriptionSolver.createExplorePanel(g,
-							g.getPlayerService().getFirstPlayer(false),
-							mc, coord, false);
-					if (xpanel == null) return;
-					menus.closeAnyMenu();
-					DescriptionPanel.open(g, xpanel);
-					return;
-				case ALTAR:
-				case BARREL:
-				case BOOKSHELF:
-				case CHEST:
-				case DOOR:
-				case FORGE:
-				case ITEM:
-				case ITEM_ON_RACK:
-				case STAIR:
-				case STATUE:
-				case TEXT_NOTE:
-					return;
-				}
-				throw Exceptions.newUnmatchedISE(rpe.getRightPartKind());
-			}
-
-			private boolean mouseMoved0(float x, float y) {
-				final InRightPartElement rpe = findRPE(x, y);
-				if (rpe == null)
-					return false;
-				else {
-					final boolean update = rpe != internalHighlight;
-					internalHighlight = rpe;
-					if (update) {
-						update();
-						if (tapForStats == null || tapForStats.getParent() == null) {
-							final GDXGame<?> g = StatusPanel.this.game;
-							final Group group = g.getMapGroup();
-							if (group != null) {
-								final BitmapFont font = g.getSerifFont(SerifFontUser.GAME_TIP);
-								final String msg = g.getMessages().bundle_get("tap_click_for_stats");
-								tapForStats = new Label(msg, new Label.LabelStyle(font, g.getColorCenter().getWhite()));
-								tapForStats.setPosition(g.getSize(UIElement.MAP, true), y, Align.right);
-								tapForStats.addAction(Actions.sequence(Actions.fadeOut(3), Actions.removeActor()));
-								group.addActor(tapForStats);
-							}
-						}
-					}
-					return true;
-				}
-			}
-
-			private /*@Nullable*/ InRightPartElement findRPE(float x, float y) {
-				if (columns.isEmpty())
-					return null;
-				final float y_ = StatusPanel.this.getHeight() - y;
-				if (y_ < 0) {
-					assert false;
-					return null;
-				}
-				final List<InRightPartElement> column;
-				if (vertical) {
-					if (columns.isEmpty())
-						return null;
-					column = columns.get(0);
-					final int csz = column.size();
-					float y__ = y_;
-					IAnimate prev = null;
-					int i = 0;
-					final float barHeight = getBarRectangleHeight();
-					while (0 <= y__ && i < csz) {
-						final InRightPartElement rpe = column.get(i);
-						if (rpe instanceof IAnimate) {
-							final IAnimate animate = (IAnimate) rpe;
-							if (prev == null)
-								prev = animate;
-							else {
-								if (!prev.equals(animate)) {
-									/* skip over a gap */
-									y__ -= verticalPixelsGapBetweenAnimates;
-									prev = animate;
-									if (y__ < 0)
-										return null;
-								}
-							}
-							if (y__ < barHeight) {
-								/* It's a hit */
-								return rpe;
-							}
-							// System.out.println("Skip 1, y: " + y__ + "->" + (y__ - barHeight));
-							/* Continue */
-							y__ -= barHeight;
-							i++;
-						} else
-							Utils.logUnexpectedType(Tags.UI, rpe, IAnimate.class);
-					}
-					return null;
-				} else {
-					final float playerPartWidth = getPlayerPartWidthWhenHorizontal();
-					final boolean inPlayerPart = x < playerPartWidth;
-					final int chosenColumn;
-					if (inPlayerPart)
-						/* Valid access by 'isEmpty' test above */
-						chosenColumn = 0;
-					else {
-						float x_ = x - playerPartWidth;
-						assert 0 <= x_;
-						final int marginBetweenParts = getMarginBetweenParts();
-						if (x_ < marginBetweenParts)
-							/* In the margin between the parts */
-							return null;
-						x_ -= marginBetweenParts;
-						assert 0 <= x_;
-						final int nbRightPartColumns = columns.size() - 1;
-						if (nbRightPartColumns == 0)
-							return null;
-						final float rightPartWidth = getRightPartWidthWhenHorizontal();
-						final float columnWidth = rightPartWidth / nbRightPartColumns;
-						chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
-					}
-					assert 0 <= chosenColumn;
-					if (columns.size() <= chosenColumn)
-						return null;
-					column = columns.get(chosenColumn);
-					if (column == null)
-						return null;
-					final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
-					if (idx < 0) {
-						assert false;
-						return null;
-					}
-					if (column.size() <= idx)
-						return null;
-					return column.get(idx);
-				}
-			}
-
-			private void update() {
-				StatusPanel.this.game.putAllOnScreen();
-			}
-
-		});
+		this.inputListener = new StatusPanelInputListener();
+		addListener(inputListener);
 	}
 
 	public void addAnimation(StatusPanelAnimation animation) {
@@ -459,7 +273,18 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	public boolean isActing() {
 		final Array<Action> actions = getActions();
-		return actions != null && 0 < actions.size;
+		if (actions != null && 0 < actions.size)
+			return true;
+		if (inputListener != null) {
+			if (inputListener.tapForStats != null) {
+				if (inputListener.tapForStats.getParent() != null) {
+					final Array<Action> tactions = inputListener.tapForStats.getActions();
+					if (tactions != null && 0 < tactions.size)
+						return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -1592,6 +1417,204 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		} else {
 			Utils.logUnexpectedType(Tags.GAME, e, ProtectionEffect.class);
 			return false;
+		}
+	}
+
+	private /*non-static*/ final class StatusPanelInputListener extends InputListener {
+
+		private Actor tapForStats = null;
+		private float lastRpeDescent = 0;
+
+		@Override
+		public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+			if (clearInternalHighlight())
+				update();
+		}
+
+		@Override
+		public boolean mouseMoved(InputEvent event, float x, float y) {
+			final boolean handled = mouseMoved0(x, y);
+			if (!handled && clearInternalHighlight()) {
+				update();
+				return true;
+			} else
+				return false;
+		}
+
+		@Override
+		public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+			/* We wanna receive touchUp */
+			return true;
+		}
+
+		@Override
+		public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+			final InRightPartElement rpe = findRPE(x, y);
+			if (rpe == null) return;
+			switch (rpe.getRightPartKind()) {
+			case ANIMATE_ELEMENT:
+				final IAnimate animate = (IAnimate) rpe;
+				if (!animate.hasLevel() || !animate.hasCoord()) return;
+				if (animate.isPlayer()) return; // FIXME FIXME Should show a panel
+				final Coord coord = animate.toCoord();
+				final GDXGame<?> g = StatusPanel.this.game;
+				final GameMenusManager<?> menus = g.getMenusManager();
+				final IExplorePanel existing = menus.getExploredPanel();
+				if (existing != null) {
+					if (coord.equals(existing.getExplored())) {
+						/* Toggle */
+						menus.closeAnyMenu();
+						return;
+					}
+				}
+				final Level<?, ?> level = animate.getLevel();
+				if (level == null) { assert false; return; }
+				final IMapCell mc = level.getMapCellAt(coord);
+				if (mc == null) { assert false; return; }
+				final HPanelTable xpanel = DescriptionSolver.createExplorePanel(g,
+						g.getPlayerService().getFirstPlayer(false),
+						mc, coord, false);
+				if (xpanel == null) return;
+				menus.closeAnyMenu();
+				DescriptionPanel.open(g, xpanel);
+				return;
+			case ALTAR:
+			case BARREL:
+			case BOOKSHELF:
+			case CHEST:
+			case DOOR:
+			case FORGE:
+			case ITEM:
+			case ITEM_ON_RACK:
+			case STAIR:
+			case STATUE:
+			case TEXT_NOTE:
+				return;
+			}
+			throw Exceptions.newUnmatchedISE(rpe.getRightPartKind());
+		}
+
+		private boolean mouseMoved0(float x, float y) {
+			final InRightPartElement rpe = findRPE(x, y);
+			if (rpe == null)
+				return false;
+			else {
+				final boolean update = rpe != internalHighlight;
+				internalHighlight = rpe;
+				if (update) {
+					update();
+					if (tapForStats == null || tapForStats.getParent() == null) {
+						final GDXGame<?> g = StatusPanel.this.game;
+						final Group group = g.getMapGroup();
+						if (group != null) {
+							final BitmapFont font = g.getSerifFont(SerifFontUser.GAME_TIP);
+							final String msg = g.getMessages().bundle_get("tap_click_for_stats");
+							tapForStats = new Label(msg, new Label.LabelStyle(font, g.getColorCenter().getWhite()));
+							/* Center w.r.t to bar */
+							float buf = StatusPanel.this.getHeight();
+							buf -= lastRpeDescent;
+							buf -= getBarRectangleHeight() / 2;
+							final float y_ = buf;
+							tapForStats.setPosition(g.getSize(UIElement.MAP, true) - font.getSpaceWidth(), y_, Align.right);
+							tapForStats.addAction(Actions.sequence(Actions.fadeOut(3), Actions.removeActor()));
+							group.addActor(tapForStats);
+						}
+					}
+				}
+				return true;
+			}
+		}
+
+		private /*@Nullable*/ InRightPartElement findRPE(float x, float y) {
+			lastRpeDescent = 0;
+			if (columns.isEmpty())
+				return null;
+			final float y_ = StatusPanel.this.getHeight() - y;
+			if (y_ < 0) {
+				assert false;
+				return null;
+			}
+			final List<InRightPartElement> column;
+			if (vertical) {
+				if (columns.isEmpty())
+					return null;
+				column = columns.get(0);
+				final int csz = column.size();
+				float y__ = y_;
+				IAnimate prev = null;
+				int i = 0;
+				final float barHeight = getBarRectangleHeight();
+				while (0 <= y__ && i < csz) {
+					final InRightPartElement rpe = column.get(i);
+					if (rpe instanceof IAnimate) {
+						final IAnimate animate = (IAnimate) rpe;
+						if (prev == null)
+							prev = animate;
+						else {
+							if (!prev.equals(animate)) {
+								/* skip over a gap */
+								y__ -= verticalPixelsGapBetweenAnimates;
+								lastRpeDescent += verticalPixelsGapBetweenAnimates;
+								prev = animate;
+								if (y__ < 0)
+									return null;
+							}
+						}
+						if (y__ < barHeight) {
+							/* It's a hit */
+							return rpe;
+						}
+						// System.out.println("Skip 1, y: " + y__ + "->" + (y__ - barHeight));
+						/* Continue */
+						y__ -= barHeight;
+						lastRpeDescent += barHeight;
+						i++;
+					} else
+						Utils.logUnexpectedType(Tags.UI, rpe, IAnimate.class);
+				}
+				return null;
+			} else {
+				final float playerPartWidth = getPlayerPartWidthWhenHorizontal();
+				final boolean inPlayerPart = x < playerPartWidth;
+				final int chosenColumn;
+				if (inPlayerPart)
+					/* Valid access by 'isEmpty' test above */
+					chosenColumn = 0;
+				else {
+					float x_ = x - playerPartWidth;
+					assert 0 <= x_;
+					final int marginBetweenParts = getMarginBetweenParts();
+					if (x_ < marginBetweenParts)
+						/* In the margin between the parts */
+						return null;
+					x_ -= marginBetweenParts;
+					assert 0 <= x_;
+					final int nbRightPartColumns = columns.size() - 1;
+					if (nbRightPartColumns == 0)
+						return null;
+					final float rightPartWidth = getRightPartWidthWhenHorizontal();
+					final float columnWidth = rightPartWidth / nbRightPartColumns;
+					chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
+				}
+				assert 0 <= chosenColumn;
+				if (columns.size() <= chosenColumn)
+					return null;
+				column = columns.get(chosenColumn);
+				if (column == null)
+					return null;
+				final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
+				if (idx < 0) {
+					assert false;
+					return null;
+				}
+				if (column.size() <= idx)
+					return null;
+				return column.get(idx);
+			}
+		}
+
+		private void update() {
+			StatusPanel.this.game.putAllOnScreen();
 		}
 	}
 
