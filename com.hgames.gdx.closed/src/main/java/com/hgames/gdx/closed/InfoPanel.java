@@ -17,6 +17,7 @@ import squidpony.squidgrid.gui.gdx.LinesPanel;
 /**
  * @author smelC
  */
+@Deprecated
 public class InfoPanel<T extends Color> extends LinesPanel<T> {
 
 	protected final GDXGame<?> game;

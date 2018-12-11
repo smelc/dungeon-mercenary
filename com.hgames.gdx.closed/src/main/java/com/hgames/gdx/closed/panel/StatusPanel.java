@@ -11,9 +11,12 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.TemporalAction;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Pools;
@@ -23,6 +26,7 @@ import com.hgames.core.InRightPartElement;
 import com.hgames.core.InRightPartElement.BarrelRPE;
 import com.hgames.core.InRightPartElement.DoorRPE;
 import com.hgames.core.InRightPartElement.RightPartKind;
+import com.hgames.core.SerifFontUser;
 import com.hgames.core.SizeManager;
 import com.hgames.core.Utils;
 import com.hgames.core.animations.statuspanel.HealthPotionAnimation;
@@ -45,6 +49,7 @@ import com.hgames.core.grid.Constants;
 import com.hgames.core.gridelement.Animates;
 import com.hgames.core.gridelement.Attributes;
 import com.hgames.core.gridelement.IAnimate;
+import com.hgames.core.gridelement.IMapCell;
 import com.hgames.core.gridelement.wall.Altar;
 import com.hgames.core.gridelement.wall.Altar.AltarKind;
 import com.hgames.core.gridelement.wall.Bookshelf;
@@ -56,6 +61,7 @@ import com.hgames.core.gridelement.wall.Statue;
 import com.hgames.core.gridelement.wall.TextNote;
 import com.hgames.core.item.Item;
 import com.hgames.core.item.potion.Potion;
+import com.hgames.core.level.Level;
 import com.hgames.core.level.colors.ILevelColors;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.AI;
@@ -69,7 +75,9 @@ import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
-import com.hgames.gdx.closed.input.MapInputListener;
+import com.hgames.gdx.closed.menus.GameMenusManager;
+import com.hgames.gdx.closed.panel.descriptions.HPanelTable;
+import com.hgames.gdx.closed.panel.descriptions.IExplorePanel;
 import com.hgames.lib.Exceptions;
 import com.hgames.lib.collection.pair.Pair;
 import com.hgames.lib.color.IColor;
@@ -77,6 +85,7 @@ import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.effect.IEffect;
 
 import squidpony.panel.IColoredString;
+import squidpony.squidmath.Coord;
 
 /**
  * The panel that is below the map; or to its right. If below the map it
@@ -115,7 +124,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 
 	protected final boolean vertical;
 
-	private InputListener currentIP;
 	private final IColoredString<Color> effects = IColoredString.Impl.create();
 	/** A collection that is externally muted. Do not modify here */
 	private final List<InRightPartElement> externalHighlights;
@@ -189,6 +197,196 @@ public class StatusPanel extends Actor implements IStatusPanel {
 		this.font = game.getPanelBuilder().getFontSafely(false, szm.cellPixelsWidth / (vertical ? 2 : 1));
 		this.font.getData().markupEnabled |= true;
 		this.texture = game.gameScreen.getAssetManager().getTextureRegion(TextureKind.PIXMAP);
+
+		addListener(new InputListener() {
+
+			private Actor tapForStats = null;
+
+			@Override
+			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
+				if (clearInternalHighlight())
+					update();
+			}
+
+			@Override
+			public boolean mouseMoved(InputEvent event, float x, float y) {
+				final boolean handled = mouseMoved0(x, y);
+				if (!handled && clearInternalHighlight()) {
+					update();
+					return true;
+				} else
+					return false;
+			}
+
+			@Override
+			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+				/* We wanna receive touchUp */
+				return true;
+			}
+
+			@Override
+			public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+				final InRightPartElement rpe = findRPE(x, y);
+				if (rpe == null) return;
+				switch (rpe.getRightPartKind()) {
+				case ANIMATE_ELEMENT:
+					final IAnimate animate = (IAnimate) rpe;
+					if (!animate.hasLevel() || !animate.hasCoord()) return;
+					if (animate.isPlayer()) return; // FIXME FIXME Should show a panel
+					final Coord coord = animate.toCoord();
+					final GDXGame<?> g = StatusPanel.this.game;
+					final GameMenusManager<?> menus = g.getMenusManager();
+					final IExplorePanel existing = menus.getExploredPanel();
+					if (existing != null) {
+						if (coord.equals(existing.getExplored())) {
+							/* Toggle */
+							menus.closeAnyMenu();
+							return;
+						}
+					}
+					final Level<?, ?> level = animate.getLevel();
+					if (level == null) { assert false; return; }
+					final IMapCell mc = level.getMapCellAt(coord);
+					if (mc == null) { assert false; return; }
+					final HPanelTable xpanel = DescriptionSolver.createExplorePanel(g,
+							g.getPlayerService().getFirstPlayer(false),
+							mc, coord, false);
+					if (xpanel == null) return;
+					menus.closeAnyMenu();
+					DescriptionPanel.open(g, xpanel);
+					return;
+				case ALTAR:
+				case BARREL:
+				case BOOKSHELF:
+				case CHEST:
+				case DOOR:
+				case FORGE:
+				case ITEM:
+				case ITEM_ON_RACK:
+				case STAIR:
+				case STATUE:
+				case TEXT_NOTE:
+					return;
+				}
+				throw Exceptions.newUnmatchedISE(rpe.getRightPartKind());
+			}
+
+			private boolean mouseMoved0(float x, float y) {
+				final InRightPartElement rpe = findRPE(x, y);
+				if (rpe == null)
+					return false;
+				else {
+					final boolean update = rpe != internalHighlight;
+					internalHighlight = rpe;
+					if (update) {
+						update();
+						if (tapForStats == null || tapForStats.getParent() == null) {
+							final GDXGame<?> g = StatusPanel.this.game;
+							final Group group = g.getMapGroup();
+							if (group != null) {
+								final BitmapFont font = g.getSerifFont(SerifFontUser.GAME_TIP);
+								final String msg = g.getMessages().bundle_get("tap_click_for_stats");
+								tapForStats = new Label(msg, new Label.LabelStyle(font, g.getColorCenter().getWhite()));
+								tapForStats.setPosition(g.getSize(UIElement.MAP, true), y, Align.right);
+								tapForStats.addAction(Actions.sequence(Actions.fadeOut(3), Actions.removeActor()));
+								group.addActor(tapForStats);
+							}
+						}
+					}
+					return true;
+				}
+			}
+
+			private /*@Nullable*/ InRightPartElement findRPE(float x, float y) {
+				if (columns.isEmpty())
+					return null;
+				final float y_ = StatusPanel.this.getHeight() - y;
+				if (y_ < 0) {
+					assert false;
+					return null;
+				}
+				final List<InRightPartElement> column;
+				if (vertical) {
+					if (columns.isEmpty())
+						return null;
+					column = columns.get(0);
+					final int csz = column.size();
+					float y__ = y_;
+					IAnimate prev = null;
+					int i = 0;
+					final float barHeight = getBarRectangleHeight();
+					while (0 <= y__ && i < csz) {
+						final InRightPartElement rpe = column.get(i);
+						if (rpe instanceof IAnimate) {
+							final IAnimate animate = (IAnimate) rpe;
+							if (prev == null)
+								prev = animate;
+							else {
+								if (!prev.equals(animate)) {
+									/* skip over a gap */
+									y__ -= verticalPixelsGapBetweenAnimates;
+									prev = animate;
+									if (y__ < 0)
+										return null;
+								}
+							}
+							if (y__ < barHeight) {
+								/* It's a hit */
+								return rpe;
+							}
+							// System.out.println("Skip 1, y: " + y__ + "->" + (y__ - barHeight));
+							/* Continue */
+							y__ -= barHeight;
+							i++;
+						} else
+							Utils.logUnexpectedType(Tags.UI, rpe, IAnimate.class);
+					}
+					return null;
+				} else {
+					final float playerPartWidth = getPlayerPartWidthWhenHorizontal();
+					final boolean inPlayerPart = x < playerPartWidth;
+					final int chosenColumn;
+					if (inPlayerPart)
+						/* Valid access by 'isEmpty' test above */
+						chosenColumn = 0;
+					else {
+						float x_ = x - playerPartWidth;
+						assert 0 <= x_;
+						final int marginBetweenParts = getMarginBetweenParts();
+						if (x_ < marginBetweenParts)
+							/* In the margin between the parts */
+							return null;
+						x_ -= marginBetweenParts;
+						assert 0 <= x_;
+						final int nbRightPartColumns = columns.size() - 1;
+						if (nbRightPartColumns == 0)
+							return null;
+						final float rightPartWidth = getRightPartWidthWhenHorizontal();
+						final float columnWidth = rightPartWidth / nbRightPartColumns;
+						chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
+					}
+					assert 0 <= chosenColumn;
+					if (columns.size() <= chosenColumn)
+						return null;
+					column = columns.get(chosenColumn);
+					if (column == null)
+						return null;
+					final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
+					if (idx < 0) {
+						assert false;
+						return null;
+					}
+					if (column.size() <= idx)
+						return null;
+					return column.get(idx);
+				}
+			}
+
+			private void update() {
+				StatusPanel.this.game.putAllOnScreen();
+			}
+
+		});
 	}
 
 	public void addAnimation(StatusPanelAnimation animation) {
@@ -275,163 +473,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 	@Override
 	public void putRightPart(List<? extends InRightPartElement> elements) {
 		rightPart = elements;
-	}
-
-	/**
-	 * Use this method to forward events from this panel to the map.
-	 * 
-	 * @param mil
-	 *            The {@link MapInputListener} in use.
-	 */
-	public void setMapListener(final MapInputListener mil) {
-		if (currentIP != null)
-			removeListener(currentIP);
-
-		currentIP = new InputListener() {
-			@Override
-			public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-				if (clearInternalHighlight())
-					update();
-			}
-
-			@Override
-			public boolean mouseMoved(InputEvent event, float x, float y) {
-				final boolean handled = mouseMoved0(x, y);
-				if (!handled && clearInternalHighlight()) {
-					update();
-					return true;
-				} else
-					return false;
-			}
-
-			@Override
-			public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-				touch(true, event, x, y, pointer, button);
-				/* We wanna receive touchUp */
-				return true;
-			}
-
-			@Override
-			public void touchUp(InputEvent event, float gdxx, float gdxy, int pointer, int button) {
-				touch(false, event, gdxx, gdxy, pointer, button);
-			}
-
-			private boolean mouseMoved0(float x, float y) {
-				if (columns.isEmpty())
-					return false;
-				final float y_ = StatusPanel.this.getHeight() - y;
-				if (y_ < 0) {
-					assert false;
-					return false;
-				}
-				final List<InRightPartElement> column;
-				if (vertical) {
-					if (columns.isEmpty())
-						return false;
-					column = columns.get(0);
-					final int csz = column.size();
-					float y__ = y_;
-					IAnimate prev = null;
-					int i = 0;
-					final float barHeight = getBarRectangleHeight();
-					while (0 <= y__ && i < csz) {
-						final InRightPartElement rpe = column.get(i);
-						if (rpe instanceof IAnimate) {
-							final IAnimate animate = (IAnimate) rpe;
-							if (prev == null)
-								prev = animate;
-							else {
-								if (!prev.equals(animate)) {
-									/* skip over a gap */
-									y__ -= verticalPixelsGapBetweenAnimates;
-									prev = animate;
-									if (y__ < 0)
-										return false;
-								}
-							}
-							if (y__ < barHeight) {
-								/* It's a hit */
-								setHighlight(rpe);
-								return true;
-							}
-							// System.out.println("Skip 1, y: " + y__ + "->" + (y__ - barHeight));
-							/* Continue */
-							y__ -= barHeight;
-							i++;
-						} else
-							Utils.logUnexpectedType(Tags.UI, rpe, IAnimate.class);
-					}
-					return false;
-				} else {
-					final float playerPartWidth = getPlayerPartWidthWhenHorizontal();
-					final boolean inPlayerPart = x < playerPartWidth;
-					final int chosenColumn;
-					if (inPlayerPart)
-						/* Valid access by 'isEmpty' test above */
-						chosenColumn = 0;
-					else {
-						float x_ = x - playerPartWidth;
-						assert 0 <= x_;
-						final int marginBetweenParts = getMarginBetweenParts();
-						if (x_ < marginBetweenParts)
-							/* In the margin between the parts */
-							return false;
-						x_ -= marginBetweenParts;
-						assert 0 <= x_;
-						final int nbRightPartColumns = columns.size() - 1;
-						if (nbRightPartColumns == 0)
-							return false;
-						final float rightPartWidth = getRightPartWidthWhenHorizontal();
-						final float columnWidth = rightPartWidth / nbRightPartColumns;
-						chosenColumn = MathUtils.floor(x_ / columnWidth) + 1;
-					}
-					assert 0 <= chosenColumn;
-					if (columns.size() <= chosenColumn)
-						return false;
-					column = columns.get(chosenColumn);
-					if (column == null)
-						return false;
-					final int idx = MathUtils.floor(y_ / getBarRectangleHeight());
-					if (idx < 0) {
-						assert false;
-						return false;
-					}
-					if (column.size() <= idx)
-						return false;
-					final InRightPartElement element = column.get(idx);
-					setHighlight(element);
-					return true;
-				}
-			}
-
-			private void setHighlight(InRightPartElement element) {
-				final boolean update = element != internalHighlight;
-				internalHighlight = element;
-				if (update)
-					update();
-			}
-
-			private void touch(boolean downOrUp, InputEvent event, float gdxx, float gdxy, int pointer, int button) {
-				/*
-				 * We wanna forward to the map input listener, exactly as if it was larger and
-				 * the player clicked in its low area. Except for the ON/OFF button.
-				 */
-				if (!downOrUp && game.getMenusManager().closeAnyMenu())
-					/* Like unrecognized stuff in GameInputProcessor */
-					return;
-				final float screenXPos = game.getPosition(UIElement.STATUS_PANEL, true);
-				final float screenYPos = game.getPosition(UIElement.STATUS_PANEL, false);
-				if (screenXPos < 0 || screenYPos < 0)
-					return;
-				mil.touchFromTheOutside(downOrUp, screenXPos, screenYPos, event, gdxx, gdxy, pointer, button);
-			}
-
-			private void update() {
-				StatusPanel.this.game.putAllOnScreen();
-			}
-
-		};
-		addListener(currentIP);
 	}
 
 	protected void clearColumns() {

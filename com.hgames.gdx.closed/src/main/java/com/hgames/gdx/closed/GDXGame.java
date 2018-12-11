@@ -433,6 +433,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		final int cellHeight = sizeManager.cellPixelsHeight;
 		final HAssetManager ham = gameScreen.getAssetManager();
 		switch (sfu) {
+		case GAME_TIP:
+			return ham.getSerifFont(cellHeight / 2, false);
 		case INFO_PANEL:
 		case TEXT_PANEL:
 			return ham.getSerifFont(cellHeight, true);
@@ -1090,7 +1092,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 			stage.addActor(rosaceNButtons);
 		}
-		statusPanel.setMapListener(mip);
 
 		if (nonMapPanels) {
 			if (inventoryPanel != null) {

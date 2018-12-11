@@ -251,6 +251,7 @@ public class MapInputListener extends InputListener {
 	 * @param screenYPos
 	 *            The position of the caller, screen-wise.
 	 */
+	@Deprecated
 	public void touchFromTheOutside(boolean downOrUp, float screenXPos, float screenYPos, InputEvent event, float fx,
 			float fy, int pointer, int button) {
 		final float mx = game.getPosition(GDXGame.UIElement.MAP, true);
