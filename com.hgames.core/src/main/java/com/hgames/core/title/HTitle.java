@@ -45,9 +45,6 @@ public interface HTitle<I extends ILevelIdentifier> extends Title<I> {
 
 	public boolean showItemCharacter();
 
-	@Deprecated
-	public boolean showsInfoPanel();
-
 	public boolean showsInventoryBar();
 
 	public boolean showsPermanentInventoryPanel();

@@ -2,7 +2,6 @@ package com.hgames.gdx.closed.panel;
 
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.hgames.core.Utils;
-import com.hgames.gdx.closed.InfoPanel;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.items.CastPanel;

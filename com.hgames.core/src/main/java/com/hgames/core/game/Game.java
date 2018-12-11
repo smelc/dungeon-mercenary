@@ -168,7 +168,7 @@ public abstract class Game<I extends ILevelIdentifier, T> extends IGame.Skeletal
 		scheduler.setPool(gi.global.pool);
 
 		final SizeManagerStyle sty = new SizeManagerStyle(gi.title.showsPermanentInventoryPanel(),
-				gi.title.showsInventoryBar(), false, gi.statusPanelDirection, true);
+				gi.title.showsInventoryBar(), gi.statusPanelDirection, true);
 		this.sizeManager = new SizeManager(gi.screenSize.x, gi.screenSize.y, gi.desiredMapCellSize, sty);
 
 		this.global = gi.global;

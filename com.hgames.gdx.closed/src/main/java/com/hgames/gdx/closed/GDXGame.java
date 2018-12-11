@@ -129,8 +129,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
 
 	protected /* @Nullable */ GdxThrowMode gdxThrowMode;
-	/** The panel backing the info area */
-	protected/* @Nullable */InfoPanel<Color> infoPanel;
 
 	protected /* @Nullable */AbstractInventoryPanel inventoryPanel;
 	protected GameMenusManager<I> menus;
@@ -352,11 +350,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		return new HighScore.Impl(extras.getScore(), date[0] + "-" + date[1] + "-" + date[2], -1, -1, null, desc);
 	}
 
-	/** No caller to this method should be added */
-	public /* @Nullable */ InfoPanel<Color> getInfoPanel() {
-		return infoPanel;
-	}
-
 	@Override
 	public InputService getInputService() {
 		return inputService;
@@ -417,8 +410,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	public float getPosition(UIElement ui, boolean xOrY) {
 		switch (ui) {
-		case INFO_PANEL:
-			return infoPanel == null ? -1 : (xOrY ? infoPanel.getX() : infoPanel.getY());
 		case MAP:
 			return mapGroup == null ? -1 : (xOrY ? mapGroup.getX() : mapGroup.getY());
 		case STATUS_PANEL:
@@ -452,9 +443,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	public float getSize(UIElement ui, boolean widthOrHeight) {
 		Actor a = null;
 		switch (ui) {
-		case INFO_PANEL:
-			a = infoPanel;
-			break;
 		case MAP:
 			final SnapshotArray<Actor> children = mapGroup.getChildren();
 			if (children.size == 0)
@@ -834,8 +822,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		this.colorCenter = novel;
 		for (Level<I, Color> lvl : toSchedule)
 			lvl.setColorCenter(novel, stable);
-		if (infoPanel != null)
-			infoPanel.setColorCenter(novel);
 		if (inventoryPanel != null)
 			inventoryPanel.invalidateColoredText();
 		if (itemPresenter != null)
@@ -917,9 +903,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			if (line != null)
 				throwMode.set(this, player, line);
 
-			/* Replace the info panel by a Cancel button */
-			if (infoPanel != null)
-				stage.getActors().removeValue(infoPanel, true);
 			/* Close item menu */
 			menus.closeAnyMenu();
 
@@ -1103,20 +1086,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			}
 		}
 
-		if (nonMapPanels) {
-			/*
-			 * Done last, to be consistent with toggleThrowMode; even if it should not
-			 * matter
-			 */
-			if (infoPanel != null) {
-				Coord infoPanelBottomLeft = sizeManager.getInfoPanelBottomLeft();
-				infoPanel.setPosition(infoPanelBottomLeft.x, infoPanelBottomLeft.y);
-				stage.addActor(infoPanel);
-			}
-		}
-		if (infoPanel != null)
-			infoPanel.setMapListener(mip);
-
 		requestRendering();
 
 		postProcessSquidPanels();
@@ -1196,8 +1165,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			drawMarginsWithinStage(batch);
 		if (0 < sizeManager.topMargin)
 			GDXUtils.drawRectangle(batch, texture, color, 0,
-					sizeManager.getInfoPanelBottomLeft().y
-							+ (sizeManager.infoPanelVerticalCells * sizeManager.cellPixelsHeight),
+					sizeManager.screenPixelsHeight - sizeManager.topMargin,
 					sizeManager.screenPixelsWidth, sizeManager.topMargin);
 		if (0 < sizeManager.leftMargin)
 			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
@@ -1215,11 +1183,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 					batch, texture, color, 0, sizeManager.botMargin + sizeManager.statusPanelPixelsHeight
 							+ sizeManager.statusPanelMapMarginHeight + 1,
 					sizeManager.screenPixelsWidth, sizeManager.statusPanelMapMarginHeight);
-		if (0 < sizeManager.mapInfoPanelMarginHeight) {
-			final Coord bl = sizeManager.getInfoPanelBottomLeft();
-			GDXUtils.drawRectangle(batch, texture, color, 0, (bl.y - sizeManager.mapInfoPanelMarginHeight) + 1,
-					sizeManager.screenPixelsWidth, sizeManager.mapInfoPanelMarginHeight);
-		}
 	}
 
 	private void handleWindowOrCellResize(SizeManager novel) {
@@ -1338,6 +1301,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 	}
 
 	public static enum UIElement {
-		INFO_PANEL, MAP, STATUS_PANEL
+		MAP, STATUS_PANEL
 	}
 }

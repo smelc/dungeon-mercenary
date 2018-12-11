@@ -18,15 +18,6 @@ public class SizeManager {
 	/** The total number of cells horizontally */
 	public final int horizontalCells;
 
-	public final int infoPanelBotLeftX;
-
-	public final int infoPanelBotLeftY;
-	public final int infoPanelHorizontalCells;
-
-	public final int infoPanelPixelsHeight;
-	public final int infoPanelPixelsWidth;
-
-	public final int infoPanelVerticalCells;
 	/** 0 for the inventory bar */
 	public final int inventoryHorizontalCells;
 
@@ -117,22 +108,10 @@ public class SizeManager {
 
 		this.wide = screenPixelsWidth >= screenPixelsHeight;
 
-		final int infoPanelWouldBeVCells = getInfoPanelVerticallCells(verticalCells);
 		final int inventoryPanelWouldBeHCells = getInventoryPanelHorizontalCells(horizontalCells);
 
-		this.infoPanelHorizontalCells = sty.showInfoPanel ? horizontalCells : 0;
-		this.infoPanelVerticalCells = sty.showInfoPanel ? infoPanelWouldBeVCells : 0;
-
-		this.infoPanelPixelsWidth = infoPanelHorizontalCells * cellPixelsWidth;
-		this.infoPanelPixelsHeight = infoPanelVerticalCells * cellPixelsHeight;
-
-		this.infoPanelBotLeftX = leftMargin;
-		this.infoPanelBotLeftY = screenPixelsHeight - (topMargin + infoPanelPixelsHeight);
-		assert 0 <= infoPanelBotLeftY;
-
 		this.statusPanelHorizontalCells = horizontalStatusPanel ? horizontalCells : inventoryPanelWouldBeHCells;
-		this.statusPanelVerticalCells = horizontalStatusPanel ? infoPanelWouldBeVCells
-				: (verticalCells - (sty.showInfoPanel ? infoPanelWouldBeVCells : 0));
+		this.statusPanelVerticalCells =   verticalCells / (horizontalStatusPanel ? 8 : 1);
 
 		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellPixelsWidth;
 		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
@@ -146,7 +125,7 @@ public class SizeManager {
 		if (sty.showPermanentInventoryPanel) {
 			assert horizontalStatusPanel : "Vertical status panel and permanent inventory panels are incompatible";
 			this.inventoryHorizontalCells = inventoryPanelWouldBeHCells;
-			this.inventoryVerticalCells = verticalCells - (infoPanelVerticalCells + statusPanelVerticalCells);
+			this.inventoryVerticalCells = verticalCells - statusPanelVerticalCells;
 			assert 0 <= inventoryVerticalCells;
 
 			this.inventoryPixelsWidth = inventoryHorizontalCells * cellPixelsWidth;
@@ -174,7 +153,7 @@ public class SizeManager {
 		 * this breaks the final assertion.
 		 */
 		this.mapMaximumVisibleVerticalCells = verticalCells
-				- (infoPanelVerticalCells + (horizontalStatusPanel ? statusPanelVerticalCells : 0));
+				- (horizontalStatusPanel ? statusPanelVerticalCells : 0);
 
 		this.mapMaximumVisibleHorizontalPixels = mapMaximumVisibleHorizontalCells * cellPixelsWidth;
 		this.mapMaximumVisibleVerticalPixels = mapMaximumVisibleVerticalCells * cellPixelsHeight;
@@ -182,11 +161,10 @@ public class SizeManager {
 		if (Global.DEBUG)
 			print();
 
-		assert !sty.showInfoPanel || leftMargin + infoPanelPixelsWidth + rightMargin == screenPixelsWidth;
 		if (horizontalStatusPanel) {
 			assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
 			final int consumedHeight = botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
-					+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + infoPanelPixelsHeight + topMargin;
+					+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + topMargin;
 			assert consumedHeight == screenPixelsHeight;
 			assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
 					+ rightMargin == screenPixelsWidth;
@@ -224,10 +202,6 @@ public class SizeManager {
 		final int off = game.isBackendAsciiOrPixels() ? (Global.ASCII_OFFSET - (Utils.isEven(cellPixelsWidth) ? 0 : 1))
 				: Global.PIXELS_OFFSET;
 		return new SizeManager(screenPixelsWidth, screenPixelsHeight, cellPixelsWidth + (plus ? off : -off), sty);
-	}
-
-	public Coord getInfoPanelBottomLeft() {
-		return Coord.get(infoPanelBotLeftX, infoPanelBotLeftY);
 	}
 
 	public Coord getMapPixelsBottomLeft(int mapWidthInCells, int mapHeightInCells) {
@@ -327,10 +301,6 @@ public class SizeManager {
 		Global.infoLog(Tags.LAYOUT, s);
 	}
 
-	public static int getInfoPanelVerticallCells(int fullScreenCells) {
-		return fullScreenCells / 8;
-	}
-
 	private static int getInventoryPanelHorizontalCells(int horizontalCells) {
 		return horizontalCells / 8;
 	}
@@ -353,16 +323,14 @@ public class SizeManager {
 
 		public final boolean showPermanentInventoryPanel;
 		public final boolean showInventoryBar;
-		public final boolean showInfoPanel;
 		/** One of DOWN, LEFT, or RIGHT */
 		public final Direction statusPanelDirection;
 		public final boolean showRosaceNButtons;
 
-		public SizeManagerStyle(boolean showPermanentInventoryPanel, boolean showInventoryBar, boolean showInfoPanel,
-				Direction statusPanelDirection, boolean showRosaceNButtons) {
+		public SizeManagerStyle(boolean showPermanentInventoryPanel, boolean showInventoryBar, Direction statusPanelDirection,
+				boolean showRosaceNButtons) {
 			this.showPermanentInventoryPanel = showPermanentInventoryPanel;
 			this.showInventoryBar = showInventoryBar;
-			this.showInfoPanel = showInfoPanel;
 			this.showRosaceNButtons = showRosaceNButtons;
 
 			switch (statusPanelDirection) {

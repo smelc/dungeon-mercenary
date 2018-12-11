@@ -81,11 +81,6 @@ public abstract class SkeletalHTitle<I extends ILevelIdentifier> extends Skeleta
 	}
 
 	@Override
-	public final boolean showsInfoPanel() {
-		return false;
-	}
-
-	@Override
 	public final boolean showsInventoryBar() {
 		return !showsPermanentInventoryPanel();
 	}
