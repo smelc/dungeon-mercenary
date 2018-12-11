@@ -147,10 +147,19 @@ public final class GdxApplicationAdapter extends ApplicationAdapter {
 	@Override
 	public void resize(int width, int height) {
 		Global.infoLog(Tags.LIFE_CYCLE, "Receiving a RESIZE event. Actual screen size is: " + width + "," + height);
-		final int virtualWidth = 1024;
-		final float ratio = ((float) 1024) / width;
-		final int virtualHeight = MathUtils.floor(height * ratio);
-		Global.infoLog(Tags.LIFE_CYCLE, "Emulated screen size: " + virtualWidth + "," + virtualHeight);
+		final int maxWidth = 1920;
+		final int maxHeight = 1080;
+		final boolean virtual = maxWidth < width || maxHeight < height;
+		final int virtualWidth = virtual ? maxWidth : width;
+		final float ratio = ((float) virtualWidth) / width;
+		final int virtualHeight = virtual ? MathUtils.floor(height * ratio) : height;
+		if (virtual)
+			Global.infoLog(Tags.LIFE_CYCLE,
+					"Emulated screen size (FitViewport: scaling will happen): " + virtualWidth + "," + virtualHeight);
+		else
+			Global.infoLog(Tags.LIFE_CYCLE,
+					"Screen size is not emulated. Taking it as it is (ScreenViewport: optimal rendering): "
+							+ virtualWidth + "," + virtualHeight);
 		if (screen == null) {
 			/* The initial call to resize(), right after create() */
 			final/* @Nullable */HProperties properties = ipd.getProperties();

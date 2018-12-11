@@ -201,14 +201,17 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			result = getSerifFontUnsafely(largestCellSz);
 		} else {
 			int chosen = 0;
+			int diff = 0;
 			for (int fsz : allFontSizes) {
 				final int glodiff = Math.abs(chosen - fsz);
 				final int locdiff = Math.abs(cellHeight - fsz);
-				if (locdiff < glodiff)
+				if (locdiff < glodiff) {
 					chosen = fsz;
+					diff = locdiff;
+				}
 			}
 			result = getSerifFontUnsafely(chosen);
-			correction = true;
+			correction = diff != 0;
 		}
 		if (correction && shouldBeExact) {
 			Global.infoLog(Tags.LAYOUT, "Font size shouldn't need any correction: " + cellHeight
