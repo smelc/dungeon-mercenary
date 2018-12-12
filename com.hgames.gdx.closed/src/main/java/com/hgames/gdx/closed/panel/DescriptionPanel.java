@@ -35,9 +35,16 @@ public class DescriptionPanel extends TextPanel {
 			/* If panel is too large, try minimizing width */
 			int strength = 0;
 			while (maxWidth < prefWidth) {
-				if (!panel.minimizeWidth(strength++))
-					/* Nothing could be done */
+				if (!panel.minimizeWidth(strength++)) {
+					/* Cannot be minimized anymore */
+					final HPanelTable minVariant = panel.minimizedVariant();
+					if (minVariant != null) {
+						/* Recurse */
+						open(game, minVariant);
+						return;
+					}
 					break;
+				}
 				prefWidth = panel.getPrefWidth();
 			}
 		}

@@ -52,8 +52,10 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private final GDXGame<?> game;
 	private /* @Nullable */ final IAnimate other;
 	private final IAnimate player;
+	private final boolean showPlayer;
 
 	private final short colspan;
+	private final boolean orunics;
 	private final Label monsterName;
 	private final DescriptionPanelStyle sty;
 	private final IMarkup<Color> markup;
@@ -63,21 +65,28 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private int nextLabelAltText = 1;
 
 	public AnimateDescriptionPanel(GDXGame<?> game, IAnimate player, /* @Nullable */ IAnimate other, Coord explored) {
+		this(game, player, other, explored, true);
+	}
+
+	private AnimateDescriptionPanel(GDXGame<?> game, IAnimate player, /* @Nullable */ IAnimate other,
+			Coord explored, boolean showPlayer) {
 		this.game = game;
 		this.player = player;
 		assert player.isPlayer();
 		this.other = other;
 		this.explored = explored;
-		assert other == null | !other.isPlayer();
+		assert other == null || !other.isPlayer();
+		assert showPlayer || other != null;
+		this.showPlayer = showPlayer;
 		this.labelToTexts = new HashMap<Label, List<String>>();
 
 		this.sty = DescriptionPanelStyle.create(game);
 		sty.enableMarkup();
 		final FullMapBackend<Color> backend = game.getMapBackend();
 		final HColorCenter<Color> hcc = game.getColorCenter();
-		final boolean orunics = RunicsTableContributor.doRunics(other, true)
+		this.orunics = RunicsTableContributor.doRunics(other, true)
 				|| RunicsTableContributor.doRunics(other, false);
-		this.colspan = 3;
+		this.colspan = (short) (2 + (showPlayer || orunics ? 1 : 0));
 		this.markup = game.gameScreen.getMarkup();
 
 		final float padding = Descriptions.getPadding(sty);
@@ -89,8 +98,7 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		if (other == null) {
 			ranged = false;
 			ofstw = null; osndw = null;
-		}
-		else {
+		} else {
 			boolean ranged_ = false;
 			final IInventory oinventory = other.getInventory();
 			ofstw = oinventory.getFirstWieldedWeapon();
@@ -111,15 +119,16 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			this.monsterName = newLabel(sty, monsterText);
 			root.add(newImageAndText(sty, image, monsterName)).padRight(Descriptions.LABEL_RIGHT_PAD);
 		}
-		root.add(newImageAndText(sty, backend.createStandaloneActor(sty.textFont, player),
-				newLabel(sty, parenthesize(you))));
+		if (showPlayer)
+			root.add(newImageAndText(sty, backend.createStandaloneActor(sty.textFont, player),
+					newLabel(sty, parenthesize(you))));
 		root.row();
 
 		final List<Pair<Short, String>> buf = new ArrayList<Pair<Short, String>>();
 		addEvasions(root, ranged, buf);
 
 		final IInventory pinventory = player.getInventory();
-		final boolean twoWeapons = hasTwoWeapons(player) || hasTwoWeapons(other);
+		final boolean twoWeapons = (showPlayer && hasTwoWeapons(player)) || hasTwoWeapons(other);
 
 		final ItemTableContributor icontributor = new ItemTableContributor(
 				game, markup, sty, root, colspan);
@@ -132,13 +141,15 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			addLineFirstCell(root, newLabel(sty, attackLabel));
 			if (other != null)
 				addAttack(root, other, player, true, buf);
-			addAttack(root, player, other, true, buf);
-			if (ofstw != null || pinventory.hasFirstWieldedWeapon()) {
+			if (showPlayer)
+				addAttack(root, player, other, true, buf);
+			if (ofstw != null || (showPlayer && pinventory.hasFirstWieldedWeapon())) {
 				/* Damage */
 				row();
 				addLineFirstCell(root, newLabel(sty, msgs.bundle_get("Damage") + tail));
 				icontributor.addDamage(other, ofstw, false);
-				icontributor.addDamage(player, pinventory.getFirstWieldedWeapon(), false);
+				if (showPlayer)
+					icontributor.addDamage(player, pinventory.getFirstWieldedWeapon(), false);
 			}
 		}
 		if (twoWeapons) {
@@ -148,13 +159,15 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 			addLineFirstCell(root, newLabel(sty, attackLabel));
 			if (other != null)
 				addAttack(root, other, player, false, buf);
-			addAttack(root, player, other, false, buf);
+			if (showPlayer)
+				addAttack(root, player, other, false, buf);
 
 			/* Damage */
 			row();
 			addLineFirstCell(root, newLabel(sty, msgs.bundle_get("Damage") + " #2"));
 			icontributor.addDamage(other, osndw, false);
-			icontributor.addDamage(player, pinventory.getSecondWieldedWeapon(), false);
+			if (showPlayer)
+				icontributor.addDamage(player, pinventory.getSecondWieldedWeapon(), false);
 		}
 
 		addHealths(root);
@@ -279,6 +292,15 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	}
 
 	@Override
+	public HPanelTable minimizedVariant() {
+		/* Cannot do or minimized already or need 3 columns anyway */
+		if (other == null || !showPlayer || orunics) return null;
+		Global.infoLog(Tags.LAYOUT, "Minimized panel without player is being tried");
+		/* Do not show player */
+		return new AnimateDescriptionPanel(game, player, other, explored, false);
+	}
+
+	@Override
 	public boolean needsBorder() {
 		return true;
 	}
@@ -287,7 +309,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		row();
 		addLineFirstCell(root, newLabel(sty, game.getMessages().bundle_get("Health")));
 		addHealth(root, other);
-		addHealth(root, player);
+		if (showPlayer)
+			addHealth(root, player);
 	}
 
 	/** @return Whether there's such a weapon in {@code attacker } */
@@ -314,7 +337,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 	private void addEvasion(Table root, boolean ranged, List<Pair<Short, String>> buf) {
 		if (other != null)
 			addEvasion(root, ranged, other, buf);
-		addEvasion(root, ranged, player, buf);
+		if (showPlayer)
+			addEvasion(root, ranged, player, buf);
 	}
 
 	private void addEvasions(Table root, boolean ranged, List<Pair<Short, String>> buf) {

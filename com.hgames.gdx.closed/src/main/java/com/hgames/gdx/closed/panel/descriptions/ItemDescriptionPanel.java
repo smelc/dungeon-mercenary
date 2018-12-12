@@ -141,6 +141,11 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 	}
 
 	@Override
+	public HPanelTable minimizedVariant() {
+		return null;
+	}
+
+	@Override
 	public boolean needsBorder() {
 		return true;
 	}
@@ -758,6 +763,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 
 			table.row();
 			final IMessages msgs = game.getMessages();
+			assert 3 <= colspan;
 			addLineFirstCell(newLabel(sty, msgs.bundle_get("Runic")));
 			addLineMiddleCell(newLabel(sty, msgs.bundle_get("Probability")));
 			addLineMiddleCell(newLabel(sty, msgs.bundle_get("Effect")));

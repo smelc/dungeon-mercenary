@@ -43,6 +43,7 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		final Object affected = LevelUtils.getToDescribe(mc);
 		if (affected == null)
 			return null;
+		assert doer.isPlayer();
 		HPanelTable result = null;
 		if (affected instanceof ItemWithRunics) {
 			final ItemWithRunics item = (ItemWithRunics) affected;
@@ -53,9 +54,9 @@ public final class DescriptionSolver implements PathChoosingSolver {
 		} else if (affected instanceof Altar) {
 			// final Altar altar = (Altar) affected;
 			// text = hcc.translate(descs.describe(altar.ak));
-		} else if (affected instanceof IAnimate && !((IAnimate) affected).isPlayer()) {
+		} else if (affected instanceof IAnimate) {
 			final IAnimate animate = (IAnimate) affected;
-			result = new AnimateDescriptionPanel(game, doer, animate, where);
+			result = new AnimateDescriptionPanel(game, doer, animate == doer ? null : animate, where);
 			// text = hcc.translate(descs.describe(animate,
 			// player));
 		} else if (affected instanceof Statue) {

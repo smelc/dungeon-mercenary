@@ -26,6 +26,9 @@ public abstract class HPanelTable extends Table implements HPanel {
 	 */
 	public abstract boolean minimizeWidth(int strength);
 
+	/** @return A variant of this if {@link #minimizeWidth(int)} failed or null if none */
+	public abstract /*@Nullable*/ HPanelTable minimizedVariant();
+
 	public void setAtClosing(Runnable r) {
 		if (atClosing != null) {
 			Global.errLog(Tags.UI, "Erasing " + this.getClass().getSimpleName() + "#atClosing");

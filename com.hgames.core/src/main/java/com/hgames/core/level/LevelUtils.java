@@ -633,7 +633,7 @@ public class LevelUtils {
 	}
 
 	private static boolean descriptible(IAnimate walker) {
-		return walker != null && !walker.isPlayer();
+		return walker != null;
 	}
 
 	private static void cachesAreCorrect0(IAnimate walker, Set<IAnimate> monsters,

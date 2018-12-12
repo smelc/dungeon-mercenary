@@ -1455,7 +1455,6 @@ public class StatusPanel extends Actor implements IStatusPanel {
 			case ANIMATE_ELEMENT:
 				final IAnimate animate = (IAnimate) rpe;
 				if (!animate.hasLevel() || !animate.hasCoord()) return;
-				if (animate.isPlayer()) return; // FIXME FIXME Should show a panel
 				final Coord coord = animate.toCoord();
 				final GDXGame<?> g = StatusPanel.this.game;
 				final GameMenusManager<?> menus = g.getMenusManager();
