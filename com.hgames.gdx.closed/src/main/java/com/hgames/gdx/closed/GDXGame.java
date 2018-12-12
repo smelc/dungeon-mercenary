@@ -518,7 +518,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		this.mapBackend = buildMapBackend(pixels, current.getWidth(), current.getHeight());
 		if (buildNonMapPanels) {
 			statusPanel = new StatusPanel(this, getPlayerService().getPlayers(false).get(0), extras.getHighlights());
-			/* Should be created after StatusPanel (coz uses its font) */
 			rosaceNButtons = new RosaceNButtons(this);
 			buildInventoryPanel();
 		}

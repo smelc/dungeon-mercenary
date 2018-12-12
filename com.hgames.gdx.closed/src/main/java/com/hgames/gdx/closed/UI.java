@@ -24,6 +24,10 @@ import squidpony.panel.IMarkup;
  */
 public final class UI {
 
+	public static LabelStyle clone(LabelStyle sty) {
+		return new LabelStyle(sty);
+	}
+
 	/**
 	 * @param actor
 	 * @param panelKind

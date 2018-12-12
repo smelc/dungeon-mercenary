@@ -52,6 +52,7 @@ import com.hgames.lib.collection.multiset.EnumMultiset;
 import com.hgames.lib.color.Colors;
 import com.hgames.lib.color.IColor;
 import com.hgames.rhogue.Tags;
+import com.hgames.rhogue.text.IColoredStrings;
 
 import squidpony.panel.IColoredString;
 import squidpony.panel.IMarkup;
@@ -904,23 +905,9 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 		if (typesetTitle == null) {
 			/* Need to compute it */
 
-			final int idx = firstIndexOf(title, 'I');
-			if (idx < 0) {
-				typesetTitle = title;
-			} else {
-				final char c = title.charAt(idx);
-				assert c == 'i' || c == 'I';
-				/* Can show binding to 'i' */
-				final IColoredString<Color> ics = IColoredString.Impl.create();
-				if (0 < idx)
-					ics.append(title.substring(0, idx), null);
-				final HColorCenter<Color> hcc = game.getColorCenter();
-				ics.append(c, hcc.filter(hcc.getShortcutColor()));
-				if (idx != title.length() - 1)
-					/* Not the last one */
-					ics.append(title.substring(idx + 1), null);
-				typesetTitle = ics.presentWithMarkup(game.gameScreen.getMarkup());
-			}
+			final HColorCenter<Color> hcc = game.getColorCenter();
+			typesetTitle = IColoredStrings.colorizeFirstCharIn(title, game.gameScreen.getMarkup(), hcc.getWhite(),
+					hcc.getShortcutColor(), 'i', 'I');
 			assert typesetTitle != null;
 		}
 		return typesetTitle;
@@ -955,11 +942,6 @@ public final class PermanentInventoryPanel extends AbstractInventoryPanel {
 	private String colorize(String text, Color color) {
 		final IMarkup<Color> markup = game.gameScreen.getMarkup();
 		return markup.getMarkup(color) + text + markup.closeMarkup();
-	}
-
-	private static int firstIndexOf(String s, char high) {
-		final int idx = s.indexOf(high);
-		return 0 <= idx ? idx : s.indexOf(Character.toLowerCase(high));
 	}
 
 	/**
