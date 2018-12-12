@@ -137,7 +137,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	public Stage stage;
 	private boolean disposed = false;
-	private final GameInputProcessor<I> gameInputProcessor;
+	public final GameInputProcessor<I> gameInputProcessor;
 	/** Don't access me directly, use {@link #getGamePool()} instead */
 	private GamePool<I, Color> gamePool;
 	private final InputService inputService;
@@ -1168,8 +1168,9 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			GDXUtils.drawRectangle(batch, texture, color, 0,
 					sizeManager.screenPixelsHeight - sizeManager.topMargin,
 					sizeManager.screenPixelsWidth, sizeManager.topMargin);
-		if (0 < sizeManager.leftMargin)
+		if (0 < sizeManager.leftMargin && sizeManager.sty.statusPanelDirection == Direction.LEFT)
 			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
+		/* else if statusPanelDirection is Direction.LEFT, RosaceNButtons uses the margin */
 		if (0 < sizeManager.rightMargin)
 			GDXUtils.drawRectangle(batch, texture, color, sizeManager.leftMargin + sizeManager.pixelsWidth, 0,
 					sizeManager.rightMargin, sizeManager.screenPixelsHeight);

@@ -133,7 +133,12 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		{
 			/* The rosace */
 			final RosaceActorStyle sty = new RosaceActorStyle(false);
-			rosace = new RosaceActor(assets, sty);
+			rosace = new RosaceActor(assets, sty) {
+				@Override
+				protected void pressed(Direction dir) {
+					WorldMapScreen.this.handleDirection(dir);
+				}
+			};
 			rosace.setSize(leftWidth, leftWidth);
 			rosace.setPosition(0, (ssm.screenHeight - rosace.getHeight()) / 2);
 			stage.addActor(rosace);

@@ -560,7 +560,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 	}
 
 	/** #return Whether the direction was handled */
-	private boolean handleDirection(Direction d) {
+	public boolean handleDirection(Direction d) {
 		if (d == Direction.NONE) {
 			if (INPUT_DEBUG.booleanValue())
 				Global.infoLog(Tags.INPUT, "GIP::handleDirection 1/2 (wait)");

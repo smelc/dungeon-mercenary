@@ -18,6 +18,7 @@ import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.UI;
+import com.hgames.gdx.closed.actor.RosaceActor.RosaceActorStyle;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.menus.GameMenusManager;
@@ -31,7 +32,6 @@ import squidpony.squidmath.Coord;
 public class RosaceNButtons extends Table {
 
 	private final GDXGame<?> game;
-	private final Label menu;
 
 	private static final boolean DEBUG = false;
 
@@ -43,27 +43,59 @@ public class RosaceNButtons extends Table {
 			Global.errLog(Tags.LAYOUT, "Unhandled status panel direction: " + szm.sty.statusPanelDirection);
 		final Coord bottomLeft = szm.getRosaceNButtonsBottomLeft();
 		setPosition(bottomLeft.x, bottomLeft.y);
-		setSize(szm.statusPanelPixelsWidth, szm.statusPanelPixelsHeight);
+		setSize(szm.statusPanelPixelsWidth, szm.statusPanelPixelsHeight +
+				  (szm.sty.statusPanelDirection == Direction.LEFT ? szm.rightMargin : szm.leftMargin));
+
 		setDebug(DEBUG);
 
-		final IMessages msgs = game.getMessages();
-		final IMarkup<Color> markup = game.gameScreen.getMarkup();
 		final HColorCenter<Color> hcc = game.getColorCenter();
 		final BitmapFont font = game.getSerifFont(SerifFontUser.INFO_PANEL);
 		font.getData().markupEnabled |= true;
+		final HAssetManager ham = game.gameScreen.getAssetManager();
 
 		final Color white = hcc.getWhite();
-		final Color highlight = hcc.getShortcutColor();
 		final LabelStyle sty = new LabelStyle(font, white);
 
-		align(Align.bottom);
+		final float rosaceSize = getWidth();
+		final float subtableHeight = (getHeight() - rosaceSize) / 2;
 
-		/* Inventory button */
-		addHorizontalSeparator();
+		/* 1/3: zoomer */
+		final Table placeholder = new Table();
+		placeholder.setSize(getWidth(), subtableHeight);
+		add(placeholder).align(Align.top).expandY();
+		row();
+
+		/* 2/3: rosace */
+		final RosaceActorStyle rsty = new RosaceActorStyle(false);
+		final RosaceActor rosace = new RosaceActor(ham, rsty) {
+			@Override
+			protected void pressed(Direction dir) {
+				final boolean handled = game.gameInputProcessor.handleDirection(dir);
+				pressed(dir, handled);
+			}
+		};
+		rosace.setSize(rosaceSize, rosaceSize);
+		add(rosace).align(Align.center);
+		row();
+
+		/* 3/3: menu */
+		final Table menu = new Table();
+		menu.setSize(getWidth(), subtableHeight);
+		addInventoryButton(menu, sty);
+		addMenuButton(menu, sty);
+		add(menu).align(Align.bottom).expandY();
+	}
+
+	private void addInventoryButton(Table table, LabelStyle sty) {
+		addHorizontalSeparator(table);
+		final IMessages msgs = game.getMessages();
+		final IMarkup<Color> markup = game.gameScreen.getMarkup();
+
 		String invName = msgs.getMenuName(ToggableMenu.INVENTORY, true);
-		invName = IColoredStrings.colorizeFirstCharIn(invName, markup, white, highlight, 'i', 'I');
+		invName = IColoredStrings.colorizeFirstCharIn(invName, markup, getMenuTextColor(), getMenuHighlightColor(), 'i',
+				'I');
 		final Label inventory = new Label(invName, UI.clone(sty));
-		add(inventory).align(Align.center);
+		table.add(inventory).align(Align.center);
 		inventory.addListener(new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
@@ -71,13 +103,15 @@ public class RosaceNButtons extends Table {
 				mm.toggleMenu(ToggableMenu.INVENTORY);
 			}
 		});
-		row();
+		table.row();
+	}
 
-		/* Menu button */
-		addHorizontalSeparator();
-		this.menu = new Label(msgs.bundle_get("Menu"), UI.clone(sty));
-		add(menu).align(Align.center);
-		this.menu.addListener(new ClickListener() {
+	private void addMenuButton(Table table, LabelStyle sty) {
+		addHorizontalSeparator(table);
+		final IMessages msgs = game.getMessages();
+		final Label menu = new Label(msgs.bundle_get("Menu"), UI.clone(sty));
+		table.add(menu).align(Align.center);
+		menu.addListener(new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
 				final GameMenusManager<?> mm = RosaceNButtons.this.game.getMenusManager();
@@ -85,15 +119,19 @@ public class RosaceNButtons extends Table {
 				mm.openResumeSaveQuitMenu();
 			}
 		});
+		table.row();
 	}
 
-	private void addHorizontalSeparator() {
+	private Color getMenuTextColor() { return game.getColorCenter().getWhite(); }
+	private Color getMenuHighlightColor() { return game.getColorCenter().getShortcutColor(); }
+
+	private void addHorizontalSeparator(Table table) {
 		final HAssetManager ham = game.gameScreen.getAssetManager();
 		final TextureRegion region = ham.getTextureRegion(TextureKind.PIXMAP);
 		final TextureRegionActor actor = new TextureRegionActor(getWidth(), 1, region);
 		actor.setColor(game.getColorCenter().getWhite());
-		add(actor).fillX();
-		row();
+		table.add(actor).fillX();
+		table.row();
 	}
 
 }

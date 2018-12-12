@@ -33,6 +33,7 @@ public class SizeManager {
 	public final int inventoryPixelsWidth;
 	/** 0 for the inventory bar */
 	public final int inventoryVerticalCells;
+	/** Recall that this margin can get consumed by RosaceNButtons if it is on the left */
 	public final int leftMargin;
 	/** A map-wide margin, in between the map and the info panel. */
 	public final int mapInfoPanelMarginHeight;
@@ -50,6 +51,7 @@ public class SizeManager {
 	/** The pixels height of the screen, margins excluded */
 	public final int pixelsWidth;
 
+	/** Recall that this margin can get consumed by RosaceNButtons if it is on the right */
 	public final int rightMargin;
 
 	public final int rosaceNButtonsPixelsWidth;
@@ -249,7 +251,12 @@ public class SizeManager {
 	}
 
 	public Coord getRosaceNButtonsBottomLeft() {
-		return getStatusPanelBottomLeft(sty.statusPanelDirection.opposite());
+		final Coord base = getStatusPanelBottomLeft(sty.statusPanelDirection.opposite());
+		if (sty.statusPanelDirection == Direction.RIGHT) {
+			/* rosace n buttons panel consumes left margin, shift it to the left */
+			return Coord.get(base.x - leftMargin, base.y);
+		} else
+			return base;
 	}
 
 	/**
