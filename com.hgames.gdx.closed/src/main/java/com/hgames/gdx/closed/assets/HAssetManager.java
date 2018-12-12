@@ -334,6 +334,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 		case BRACKET_LEFT_DISABLED:
 		case BRACKET_RIGHT_DISABLED:
 			return tnp.getBracketDisabled(tk == TextureKind.BRACKET_LEFT_DISABLED);
+		case CROSS:       return tnp.getCross();
 		case HSCROLL:     return tnp.getScroll(ScrollBarKind.HORIZONTAL);
 		case HSCROLLKNOB: return tnp.getScrollKnob(ScrollBarKind.HORIZONTAL);
 		case MAIN_BANNER: return tnp.getMainBanner();
@@ -385,7 +386,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 	 */
 	public static enum TextureKind {
 		BRACKET_LEFT, BRACKET_LEFT_DISABLED, BRACKET_RIGHT, BRACKET_RIGHT_DISABLED, 
-		HSCROLL, HSCROLLKNOB, MAIN_BANNER,
+		CROSS, HSCROLL, HSCROLLKNOB, MAIN_BANNER,
 		PANELBG, PIXMAP, VSCROLL, VSCROLLKNOB
 	}
 

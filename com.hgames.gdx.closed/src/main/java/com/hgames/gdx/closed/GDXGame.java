@@ -710,6 +710,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		gameScreen.clearScreen();
 
+		if (menus != null) menus.clean();
+
 		/* Do animations */
 		animationsPerformer.perform();
 

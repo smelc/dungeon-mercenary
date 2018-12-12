@@ -51,7 +51,7 @@ public abstract class MenusManager {
 	}
 
 	/** @return Whether something was done */
-	public final boolean clearPanel(boolean force) {
+	public boolean clearPanel(boolean force) {
 		if (panel == null)
 			/* Nothing to do */
 			return false;

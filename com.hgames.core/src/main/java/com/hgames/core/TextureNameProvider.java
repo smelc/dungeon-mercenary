@@ -5,6 +5,8 @@ package com.hgames.core;
  */
 public class TextureNameProvider {
 
+	public String getCross() { return "cross.png"; }
+
 	public String getBracket(boolean leftOrRight) {
 		return leftOrRight ? "chevron_left.png" : "chevron_right.png";
 	}

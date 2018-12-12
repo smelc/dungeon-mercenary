@@ -3,14 +3,19 @@ package com.hgames.gdx.closed.menus;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.AlphaAction;
+import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
 import com.hgames.core.IGameMenusManager;
@@ -41,10 +46,13 @@ import com.hgames.core.messages.IHelp;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.Disposables;
+import com.hgames.gdx.actor.TextureRegionActor;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.GDXGame.UIElement;
 import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
+import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.panel.AddRunicPanel;
 import com.hgames.gdx.closed.panel.AltarPanel;
 import com.hgames.gdx.closed.panel.ChooseBoostRunicDestinationPanel;
@@ -94,12 +102,17 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 		implements IGameMenusManager, AchievementsRecordingHandler {
 
 	public Boolean rootPanelIsTemporaryInventory;
+	protected /*@Nullable*/ Actor cross;
 
 	protected final GDXGame<I> game;
 
 	public GameMenusManager(GDXGame<I> game) {
 		super(game.gameScreen, true);
 		this.game = game;
+	}
+
+	public void clean() {
+		if (!isSomeMenuOpen()) clearCross();
 	}
 
 	@Override
@@ -470,6 +483,12 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 	}
 
 	@Override
+	public boolean clearPanel(boolean force) {
+		clearCross();
+		return super.clearPanel(force);
+	}
+
+	@Override
 	protected float getBordererPadding() {
 		// For some reason, I need extra padding, hence using szm.cellPixelsWidth
 		// Note that the padding is necessary for all fonts
@@ -512,6 +531,39 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 		pw.addActorToStage(game.stage, takeFocus);
 		actor.setPosition(0, 0);
 		game.requestRendering();
+	}
+
+	@Override
+	protected <T extends Actor & HPanel> PanelWrapper<T> openPanelAtMapWhat0(T bp, boolean takeFocus,
+			Direction layout_) {
+		final PanelWrapper<T> wrapper = super.openPanelAtMapWhat0(bp, takeFocus, layout_);
+		if (wrapper != null && takeFocus) {
+			final HAssetManager ham = game.gameScreen.getAssetManager();
+			final float sz = game.getSizeManager().cellPixelsWidth / 2;
+			cross = new TextureRegionActor(sz, sz, ham.getTextureRegion(TextureKind.CROSS));
+			final Container<Actor> container = new Container<Actor>(cross);
+			container.setBackground(ham.getButtonNinePatch(bp.getPanelKind().getNinePatchFlavor()));
+			container.setSize(sz + (sz / 4), sz + (sz / 4));
+			cross = container;
+			final Actor stageActor = wrapper.getStageActor();
+			if (stageActor == null)
+				assert false;
+			else {
+				final Stage stage = getStage();
+				final float x = stageActor.getX(Align.right);
+				final float y = stageActor.getY(Align.top);
+				cross.setPosition(x, y, Align.center);
+				stage.addActor(cross);
+				cross.addListener(new ClickListener() {
+					@Override
+					public void clicked(InputEvent event, float x, float y) {
+						closeAnyMenu();
+						stage.getActors().removeValue(cross, true);
+					}
+				});
+			}
+		}
+		return wrapper;
 	}
 
 	@Override
@@ -591,6 +643,16 @@ public final class GameMenusManager<I extends ILevelIdentifier> extends MenusMan
 		final MenusManager.PanelWrapper<TextPanel> result = openPanelAtMapWhat0(tp, false, layout);
 		result.getStageActor().addAction(fadeout);
 		return result;
+	}
+
+	private void clearCross() {
+		if (cross == null) return;
+		final Stage stage = getStage();
+		if (stage == null) return;
+	
+		stage.getActors().removeValue(cross, true);
+		cross = null;
+		Gdx.graphics.requestRendering();
 	}
 
 	private ItemPanel<I, ? extends Item, ?> createItemPanel(IAnimate player, Item item,
