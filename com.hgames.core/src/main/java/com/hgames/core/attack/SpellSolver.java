@@ -537,6 +537,7 @@ public class SpellSolver<I extends ILevelIdentifier, T> extends IAttackSolver.Sk
 		case HUMAN_DRUID:
 			invocation = InvocationKind.TREELING_3;
 			break;
+			//$CASES-OMITTED$
 		default:
 			Global.errLog(Tags.GAME, "Unexpected caster of " + spell.getSpellKind() + ": " + attacker.getMonsterKind());
 			return false;

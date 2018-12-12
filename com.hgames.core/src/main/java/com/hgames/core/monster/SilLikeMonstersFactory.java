@@ -446,6 +446,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			assert animate.getAttributes().getSpellBook().hasSpell(sk);
 			animate.setDrop(SpellImpl.newSpellForItemPlacement(sk));
 			break;
+			//$CASES-OMITTED$
 		default:
 			/* Do nothing */
 			break;
@@ -510,6 +511,7 @@ public class SilLikeMonstersFactory extends SkeletalMonstersFactory {
 			case DEATH_MAGE:
 				armor = oneD2;
 				weapon = createWeapon(oneD5, RunicKind.QUIETUS, 2);
+				break;
 			case DWARF_MINER:
 				armor = Dices.oneD4_plus((short) 2); // dwarf armor
 				weapon = createWeapon(WeaponKind.BATTLE_AXE, twoD6);

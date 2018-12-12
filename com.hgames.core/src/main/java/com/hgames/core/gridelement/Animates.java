@@ -1,6 +1,7 @@
 package com.hgames.core.gridelement;
 
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.List;
 
 import com.hgames.core.Colors;
@@ -150,6 +151,22 @@ public class Animates {
 	public static boolean drankStoneHeart(IAnimate animate) {
 		final Attributes attrs = animate.getAttributes();
 		return attrs != null && attrs.hasEffect(EffectKind.STONE_HEART);
+	}
+
+	/**
+	 * @param animates
+	 * @param possibles
+	 * @return The first member of {@code animates} whose {@lini Mkind} is in {@code possibles}
+	 */
+	public static IAnimate find(List<IAnimate> animates, EnumSet<MKind> possibles) {
+		if (animates == null) return null;
+		final int sz = animates.size();
+		for (int i = 0; i < sz; i++) {
+			final IAnimate animate = animates.get(i);
+			if (animate == null) continue;
+			if (possibles.contains(animate.getMonsterKind())) return animate;
+		}
+		return null;
 	}
 
 	public static/* @Nullable */IColor getLightUnderFow(IAnimate ae) {

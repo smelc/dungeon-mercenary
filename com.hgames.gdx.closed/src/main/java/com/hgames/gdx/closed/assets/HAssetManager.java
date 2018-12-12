@@ -266,6 +266,7 @@ public final class HAssetManager extends AssetManager implements ITextMapsInAsse
 			case SIXTEEN_BITS_FANTASY:
 			default:
 				Global.errLog(Tags.ASSETS, "Oryx 16 bits fantasy theme is unsupported. Using tiny dungeon.");
+				//$FALL-THROUGH$
 			case TINY_DUNGEON:
 				filepath = GAME_MAPPING_FILE_TINY;
 			}

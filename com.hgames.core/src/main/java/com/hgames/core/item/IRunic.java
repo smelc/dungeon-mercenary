@@ -350,6 +350,7 @@ public interface IRunic extends Item {
 					return 100;
 				default:
 					assert false;
+					//$FALL-THROUGH$
 				case FORCE: case LIGHTNING: case PARALYSIS:
 				case POISON: case QUIETUS: case VAMPIRISM: case VANILLA:
 					return level <= 0 ? 0 : Math.min(100, (rk == RunicKind.QUIETUS ? 4 : 15) * level);

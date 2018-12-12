@@ -83,6 +83,41 @@ public final class RVELevelGenerator<T> extends SkeletalLevelGenerator<RVELevelI
 			if (stable.roll(0, 33)) result.add(Potion.LIFE);
 		}
 		result.add(Potion.HEALTH); // A health potion in each level
+
+		switch (depth) {
+		case UNDEAD_EASY1:
+			/* Add some negation potions, otherwise next level is too hard (clean up in front
+			 * of escape stair) */
+			result.add(Potion.NEGATION);
+			result.add(stable.nextBoolean() ? Potion.FURY : Potion.NEGATION);
+			break;
+		case EVIL1:
+		case EVIL2:
+		case EVIL3:
+		case EVIL4:
+		case GOBLINS1:
+		case GOBLINS2:
+		case KOBOLDS1:
+		case KOBOLDS2:
+		case KOBOLDS3:
+		case OGRES_N_TROLLS1:
+		case OGRES_N_TROLLS2:
+		case OGRES_N_TROLLS3:
+		case ORCS1:
+		case ORCS2:
+		case RATS1:
+		case UNDEAD_EASY2:
+		case UNDEAD_HARD1:
+		case UNDEAD_HARD2:
+		case UNDEAD_HARD3:
+		case UNDEAD_HARD4:
+		case UNDEAD_HARD5:
+		case UNDEAD_HARD6:
+		case UNDEAD_HARD7:
+		case UNDEAD_HARD8:
+			break;
+		}
+
 		final int bound = 1 + stable.nextInt(3);
 		final IItemGenerator<RVELevelIdentifier> gen = getItemGenerator(depth);
 

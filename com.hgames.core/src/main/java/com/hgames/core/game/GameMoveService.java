@@ -775,7 +775,6 @@ public final class GameMoveService<I extends ILevelIdentifier, T> implements IGa
 			final RVELevelIdentifier nextID = down ? nowID.getMoreDifficult() : nowID.getLessDifficult();
 			if (down && nowID == nextID)
 				throw new DeathByFallingIntoTheAbyss();
-			Global.errLog(Tags.GAME, "One should not go up one level in " + title.getName());
 			if (nowID == nextID) {
 				assert !down;
 				Global.errLog(Tags.GAME, "Fact that going up leads to the same level should likely be handled before");

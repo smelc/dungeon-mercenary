@@ -8,7 +8,7 @@ buildscript {
     }
     dependencies {
         classpath 'de.richsource.gradle.plugins:gwt-gradle-plugin:0.6'
-        classpath 'com.android.tools.build:gradle:3.2.0'
+        classpath 'com.android.tools.build:gradle:3.2.1'
     }
 }
 
@@ -58,8 +58,8 @@ project(":com.hgames.gdx.desktop") {
     apply plugin: 'com.github.johnrengelman.shadow'
 
     def foundVersion = JavaVersion.current();
-    // if (foundVersion != javaVersion)
-        // throw new IllegalStateException("Found java version: " + foundVersion + " but " + javaVersion + " was expected.")
+    if (foundVersion != javaVersion)
+        System.err.println("Found java version: " + foundVersion + " but " + javaVersion + " was expected.")
 
     dependencies {
         compile project(":com.hgames.gdx.closed")

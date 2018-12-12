@@ -38,8 +38,11 @@ public final class AchievementsScreen<I extends ILevelIdentifier> extends Abstra
 	@Override
 	protected Actor buildMaster() {
 		final BitmapFont titleFont = getTitleFont();
+		titleFont.getData().markupEnabled |= true;
 		final BitmapFont subtitleFont = getSubTitleFont();
+		subtitleFont.getData().markupEnabled |= true;
 		final BitmapFont textFont = getTextFont();
+		textFont.getData().markupEnabled |= true;
 
 		final Color black = colorCenter.getBlack();
 		final Color grey = colorCenter.get(50, 50, 50);

@@ -136,6 +136,7 @@ public class RVEQuestGenerator extends AbstractQuestsGenerator<RVELevelIdentifie
 					return 1; /* 100% */
 				return 0;
 			}
+			throw Exceptions.newUnmatchedISE(depth_.toDungeonKind());
 		}
 		case CEMETERY:
 		case CLOSING_ROOM_TRAP:
