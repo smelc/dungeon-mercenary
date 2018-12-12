@@ -33,8 +33,6 @@ public class SizeManager {
 	public final int inventoryPixelsWidth;
 	/** 0 for the inventory bar */
 	public final int inventoryVerticalCells;
-	/** Recall that this margin can get consumed by RosaceNButtons if it is on the left */
-	public final int leftMargin;
 	/** A map-wide margin, in between the map and the info panel. */
 	public final int mapInfoPanelMarginHeight;
 
@@ -50,9 +48,6 @@ public class SizeManager {
 	public final int pixelsHeight;
 	/** The pixels height of the screen, margins excluded */
 	public final int pixelsWidth;
-
-	/** Recall that this margin can get consumed by RosaceNButtons if it is on the right */
-	public final int rightMargin;
 
 	public final int rosaceNButtonsPixelsWidth;
 	public final int rosaceNButtonsPixelsHeight;
@@ -89,8 +84,8 @@ public class SizeManager {
 		this.pixelsHeight = this.verticalCells * cellPixelsHeight;
 
 		int horizontalPixelDiff = screenPixelsWidth - (horizontalCells * cellPixelsWidth);
-		this.leftMargin = getMargin(horizontalPixelDiff, true);
-		this.rightMargin = getMargin(horizontalPixelDiff, false);
+		final int leftMargin = getMargin(horizontalPixelDiff, true);
+		final int rightMargin = getMargin(horizontalPixelDiff, false);
 
 		int verticalPixelDiff = screenPixelsHeight - (verticalCells * cellPixelsHeight);
 		final boolean horizontalStatusPanel = horizontalStatusPanel();
@@ -118,8 +113,8 @@ public class SizeManager {
 		this.statusPanelPixelsWidth = statusPanelHorizontalCells * cellPixelsWidth;
 		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
 
-		this.rosaceNButtonsPixelsWidth  = sty.showRosaceNButtons ? inventoryPanelWouldBeHCells * cellPixelsWidth : 0;
-		this.rosaceNButtonsPixelsHeight = sty.showRosaceNButtons ? verticalCells * cellPixelsHeight : 0;
+		this.rosaceNButtonsPixelsWidth  = (inventoryPanelWouldBeHCells * cellPixelsWidth) + leftMargin + rightMargin;
+		this.rosaceNButtonsPixelsHeight = verticalCells * cellPixelsHeight;
 
 		assert !(sty.showPermanentInventoryPanel
 				&& sty.showInventoryBar) : "The inventory panel and the inventory bar both at the same time is unsupported";
@@ -162,17 +157,6 @@ public class SizeManager {
 
 		if (Global.DEBUG)
 			print();
-
-		if (horizontalStatusPanel) {
-			assert leftMargin + statusPanelPixelsWidth + rightMargin == screenPixelsWidth;
-			final int consumedHeight = botMargin + statusPanelPixelsHeight + statusPanelMapMarginHeight
-					+ mapMaximumVisibleVerticalPixels + mapInfoPanelMarginHeight + topMargin;
-			assert consumedHeight == screenPixelsHeight;
-			assert leftMargin + mapMaximumVisibleHorizontalPixels + inventoryPixelsWidth
-					+ rightMargin == screenPixelsWidth;
-		} else {
-			// XXX CH Verify stuff
-		}
 	}
 
 	/**
@@ -235,7 +219,7 @@ public class SizeManager {
 
 	public Coord getMapPixelsBottomLeftIfTakingWholeSpace() {
 		final boolean horizontalStatusPanel = horizontalStatusPanel();
-		int x = leftMargin;
+		int x = 0;
 		int y = botMargin + ((horizontalStatusPanel ? statusPanelVerticalCells : 0) * cellPixelsHeight)
 				+ (horizontalStatusPanel ? statusPanelMapMarginHeight : 0);
 		if (sty.statusPanelDirection == Direction.LEFT)
@@ -251,31 +235,23 @@ public class SizeManager {
 	}
 
 	public Coord getRosaceNButtonsBottomLeft() {
-		final Coord base = getStatusPanelBottomLeft(sty.statusPanelDirection.opposite());
-		if (sty.statusPanelDirection == Direction.RIGHT) {
-			/* rosace n buttons panel consumes left margin, shift it to the left */
-			return Coord.get(base.x - leftMargin, base.y);
-		} else
-			return base;
+		final Direction dir = sty.statusPanelDirection.opposite();
+		assert dir == Direction.LEFT || dir == Direction.RIGHT;
+		return Coord.get(dir == Direction.LEFT ? 0 : screenPixelsWidth - rosaceNButtonsPixelsWidth, 0);
 	}
 
-	/**
-	 * @param dir
-	 * 			The direction to consider, or null to consider the current direction.
-	 * @return
-	 */
-	public Coord getStatusPanelBottomLeft(/*@Nullable*/ Direction dir) {
-		final Direction considereddir = dir == null ? sty.statusPanelDirection : dir;
-		if (considereddir == Direction.DOWN)
-			return Coord.get(leftMargin, botMargin);
+	public Coord getStatusPanelBottomLeft() {
+		final Direction dir = sty.statusPanelDirection;
+		if (dir == Direction.DOWN)
+			return Coord.get(0, botMargin);
 		else {
 			final int y = botMargin;
 			final int x;
-			if (considereddir == Direction.RIGHT)
-				x = screenPixelsWidth - rightMargin - statusPanelPixelsWidth;
+			if (dir == Direction.RIGHT)
+				x = screenPixelsWidth - statusPanelPixelsWidth;
 			else {
-				assert considereddir == Direction.LEFT;
-				x = leftMargin;
+				assert dir == Direction.LEFT;
+				x = 0;
 			}
 			return Coord.get(x, y);
 		}
@@ -300,7 +276,6 @@ public class SizeManager {
 		print("pixelsWidth: " + pixelsWidth + ", pixelsHeight: " + pixelsHeight);
 		print("map max width: " + mapMaximumVisibleHorizontalCells + ", map max height: "
 				+ mapMaximumVisibleVerticalCells);
-		print("leftMargin: " + leftMargin + ", rightMargin: " + rightMargin);
 		print("botMargin: " + botMargin + ", topMargin: " + topMargin);
 	}
 
@@ -332,13 +307,10 @@ public class SizeManager {
 		public final boolean showInventoryBar;
 		/** One of DOWN, LEFT, or RIGHT */
 		public final Direction statusPanelDirection;
-		public final boolean showRosaceNButtons;
 
-		public SizeManagerStyle(boolean showPermanentInventoryPanel, boolean showInventoryBar, Direction statusPanelDirection,
-				boolean showRosaceNButtons) {
+		public SizeManagerStyle(boolean showPermanentInventoryPanel, boolean showInventoryBar, Direction statusPanelDirection) {
 			this.showPermanentInventoryPanel = showPermanentInventoryPanel;
 			this.showInventoryBar = showInventoryBar;
-			this.showRosaceNButtons = showRosaceNButtons;
 
 			switch (statusPanelDirection) {
 			case DOWN:

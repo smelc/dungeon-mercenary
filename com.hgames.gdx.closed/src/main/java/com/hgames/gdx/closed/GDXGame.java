@@ -1047,7 +1047,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			final int mx, my;
 			if (mpl == null) {
 				Global.errLog(Tags.LAYOUT, "Using a default position for the map as I cannot determine it correctly.");
-				mx = sizeManager.leftMargin;
+				mx = 0;
 				my = sizeManager.statusPanelVerticalCells * sizeManager.cellPixelsHeight;
 			} else {
 				mx = mpl.x;
@@ -1070,7 +1070,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		}
 
 		if (nonMapPanels) {
-			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft(null);
+			final Coord statusPanelBottomLeft = sizeManager.getStatusPanelBottomLeft();
 			statusPanel.setPosition(statusPanelBottomLeft.x, statusPanelBottomLeft.y);
 			stage.addActor(statusPanel);
 
@@ -1168,12 +1168,6 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 			GDXUtils.drawRectangle(batch, texture, color, 0,
 					sizeManager.screenPixelsHeight - sizeManager.topMargin,
 					sizeManager.screenPixelsWidth, sizeManager.topMargin);
-		if (0 < sizeManager.leftMargin && sizeManager.sty.statusPanelDirection == Direction.LEFT)
-			GDXUtils.drawRectangle(batch, texture, color, 0, 0, sizeManager.leftMargin, sizeManager.screenPixelsHeight);
-		/* else if statusPanelDirection is Direction.LEFT, RosaceNButtons uses the margin */
-		if (0 < sizeManager.rightMargin)
-			GDXUtils.drawRectangle(batch, texture, color, sizeManager.leftMargin + sizeManager.pixelsWidth, 0,
-					sizeManager.rightMargin, sizeManager.screenPixelsHeight);
 	}
 
 	private void drawMarginsWithinStage(Batch batch) {

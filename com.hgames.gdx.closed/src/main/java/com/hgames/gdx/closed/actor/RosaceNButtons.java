@@ -43,8 +43,7 @@ public class RosaceNButtons extends Table {
 			Global.errLog(Tags.LAYOUT, "Unhandled status panel direction: " + szm.sty.statusPanelDirection);
 		final Coord bottomLeft = szm.getRosaceNButtonsBottomLeft();
 		setPosition(bottomLeft.x, bottomLeft.y);
-		setSize(szm.statusPanelPixelsWidth, szm.statusPanelPixelsHeight +
-				  (szm.sty.statusPanelDirection == Direction.LEFT ? szm.rightMargin : szm.leftMargin));
+		setSize(szm.rosaceNButtonsPixelsWidth, szm.rosaceNButtonsPixelsHeight);
 
 		setDebug(DEBUG);
 
