@@ -19,7 +19,7 @@ function run() {
 
 declare -r MIN_FONT_SIZE=12
 declare -r OFFSET="6"
-declare -r MAX_FONT_SIZE=60
+declare -r MAX_FONT_SIZE=54
 
 function do_font() {
         for SIZE in `seq $MIN_FONT_SIZE $OFFSET $MAX_FONT_SIZE`

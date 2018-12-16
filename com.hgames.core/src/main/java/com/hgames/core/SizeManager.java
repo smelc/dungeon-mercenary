@@ -114,7 +114,7 @@ public class SizeManager {
 		this.statusPanelPixelsHeight = statusPanelVerticalCells * cellPixelsHeight;
 
 		this.rosaceNButtonsPixelsWidth  = (inventoryPanelWouldBeHCells * cellPixelsWidth) + leftMargin + rightMargin;
-		this.rosaceNButtonsPixelsHeight = screenPixelsHeight;
+		this.rosaceNButtonsPixelsHeight = verticalCells * cellPixelsHeight;
 
 		assert !(sty.showPermanentInventoryPanel
 				&& sty.showInventoryBar) : "The inventory panel and the inventory bar both at the same time is unsupported";
