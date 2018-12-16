@@ -38,6 +38,7 @@ import com.hgames.core.player.PlayerState;
 import com.hgames.core.scheduling.Scheduler;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.actor.RosaceNButtons;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.gdx.closed.panel.DescriptionSolver;
 import com.hgames.gdx.closed.panel.item.SpellCastingSolver;
@@ -105,7 +106,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 				if (INPUT_DEBUG.booleanValue())
 					Global.infoLog(Tags.INPUT, "GIP::keyDown 1, marking player(s) as moving to: " + dir);
 				currentlyMoving.setMoving(dir);
-				if (handleDirection(dir))
+				if (handleDirection(dir, true))
 					return true;
 			}
 		}
@@ -197,7 +198,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		final Direction d = ki.getDirection(character);
 		if (!someCapturingMenu && !lost && d != null) {
 			/* Move, disallowed when 'lost' */
-			if (handleDirection(d))
+			if (handleDirection(d, true))
 				return true;
 		}
 		if (!someCapturingMenu && !lost && handleAlternativeKeyTypedDirection(character))
@@ -357,7 +358,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		if (d == null)
 			return false;
 		else {
-			final boolean result = handleDirection(d);
+			final boolean result = handleDirection(d, true);
 			if (result && INPUT_DEBUG.booleanValue())
 				Global.infoLog(Tags.INPUT, "GIP::handleAlternativeKeyTypedDirection success");
 			return result;
@@ -535,7 +536,7 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 			assert false;
 			return false;
 		}
-		final boolean handled = handleDirection(dir);
+		final boolean handled = handleDirection(dir, true);
 		if (!handled)
 			return false;
 		if (INPUT_DEBUG.booleanValue())
@@ -559,8 +560,22 @@ public class GameInputProcessor<I extends ILevelIdentifier> implements InputProc
 		return pip == null ? false : handleSpellSelection(game, pip.getSpellBoundBy(nb));
 	}
 
-	/** #return Whether the direction was handled */
-	public boolean handleDirection(Direction d) {
+	/**
+	 * @param hlRosace Whether to ping the rosace
+	 * @return Whether the direction was handled
+	 */
+	public boolean handleDirection(Direction d, boolean hlRosace) {
+		final boolean result = handleDirection(d);
+		if (hlRosace) {
+			final RosaceNButtons rosace = game.rosaceNButtons;
+			if (rosace != null && rosace.rosace != null)
+				rosace.rosace.pressed(d, true);
+		}
+		return result;
+	}
+
+	/** @kreturn Whether the direction was handled */
+	private boolean handleDirection(Direction d) {
 		if (d == Direction.NONE) {
 			if (INPUT_DEBUG.booleanValue())
 				Global.infoLog(Tags.INPUT, "GIP::handleDirection 1/2 (wait)");

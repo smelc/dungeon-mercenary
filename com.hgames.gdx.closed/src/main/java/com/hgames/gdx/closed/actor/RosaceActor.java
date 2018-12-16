@@ -8,11 +8,13 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.scenes.scene2d.Action;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.actions.ColorAction;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.Disposable;
 import com.hgames.core.Global;
 import com.hgames.gdx.closed.assets.HAssetManager;
@@ -78,6 +80,11 @@ public abstract class RosaceActor extends Actor implements Disposable {
 			if (style.showDiagonals || !dir.isDiagonal())
 				drawArrow(batch, dir);
 		}
+	}
+
+	public boolean isActing() {
+		final Array<Action> actions = getActions();
+		return actions != null && 0 < actions.size;
 	}
 
 	/**

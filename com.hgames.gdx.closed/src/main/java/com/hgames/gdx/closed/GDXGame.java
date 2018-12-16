@@ -123,7 +123,7 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 	Group mapGroup;
 
-	/* @Nullable */RosaceNButtons rosaceNButtons;
+	public /* @Nullable */RosaceNButtons rosaceNButtons;
 	public /* @Nullable */StatusPanel statusPanel;
 
 	protected final AnimationsPerformer animationsPerformer = new AnimationsPerformer(this);
@@ -632,6 +632,8 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		if (inventoryPanel != null && inventoryPanel.isActing())
 			return true;
 		if (statusPanel != null && statusPanel.isActing())
+			return true;
+		if (rosaceNButtons != null && rosaceNButtons.isActing())
 			return true;
 		return false;
 	}

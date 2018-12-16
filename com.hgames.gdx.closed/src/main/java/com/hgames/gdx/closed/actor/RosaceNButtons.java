@@ -32,6 +32,7 @@ import squidpony.squidmath.Coord;
 public class RosaceNButtons extends Table {
 
 	private final GDXGame<?> game;
+	public final RosaceActor rosace;
 
 	private static final boolean DEBUG = false;
 
@@ -66,11 +67,10 @@ public class RosaceNButtons extends Table {
 
 		/* 2/3: rosace */
 		final RosaceActorStyle rsty = new RosaceActorStyle(false);
-		final RosaceActor rosace = new RosaceActor(ham, rsty) {
+		this.rosace = new RosaceActor(ham, rsty) {
 			@Override
 			protected void pressed(Direction dir) {
-				final boolean handled = game.gameInputProcessor.handleDirection(dir);
-				pressed(dir, handled);
+				game.gameInputProcessor.handleDirection(dir, true);
 			}
 		};
 		rosace.setSize(rosaceSize, rosaceSize);
@@ -83,6 +83,10 @@ public class RosaceNButtons extends Table {
 		addInventoryButton(menu, sty);
 		addMenuButton(menu, sty);
 		add(menu).align(Align.bottom).expandY();
+	}
+
+	public boolean isActing() {
+		return rosace.isActing();
 	}
 
 	private void addInventoryButton(Table table, LabelStyle sty) {
