@@ -16,13 +16,15 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.gdx.GDXUtils;
 import com.hgames.gdx.closed.HPanelBuilder;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.screen.AbstractScreen;
 
 /**
  * @author smelC
  */
-public class ZoomSpinner extends Table {
+public abstract class ZoomSpinner extends Table {
 
 	protected final BitmapFont font;
 
@@ -53,6 +55,14 @@ public class ZoomSpinner extends Table {
 		processButtonCell(add(minus));
 	}
 
+	public static Table createBorderer(HAssetManager ham, ZoomSpinner zspinner, float pad) {
+		final Table borderer = new Table();
+		borderer.add(zspinner);
+		borderer.setSize(zspinner.getWidth() + pad, zspinner.getHeight() + pad);
+		borderer.setBackground(ham.getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
+		return borderer;
+	}
+
 	protected Label createButton(boolean plusOrMinus) {
 		final Label.LabelStyle style = new Label.LabelStyle(font, null);
 		{
@@ -73,11 +83,13 @@ public class ZoomSpinner extends Table {
 		return new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
-				screen.internalResize(plusOrMinus);
-				super.clicked(event, x, y);
+				zoom(plusOrMinus);
 			}
 		};
 	}
+
+	/** Callback done when + or - is pressed */
+	protected abstract void zoom(boolean plusOrMinus);
 
 	private class Stripes extends Actor {
 

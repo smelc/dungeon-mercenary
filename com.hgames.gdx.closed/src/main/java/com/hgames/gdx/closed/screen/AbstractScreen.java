@@ -12,7 +12,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.ScreenViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -39,7 +38,6 @@ import com.hgames.gdx.closed.HPoolImpl;
 import com.hgames.gdx.closed.IPlatformDependent;
 import com.hgames.gdx.closed.PlatformDependent;
 import com.hgames.gdx.closed.assets.HAssetManager;
-import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.backend.pixels.PixelsBackend;
 import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.widget.ZoomSpinner;
@@ -413,15 +411,16 @@ public abstract class AbstractScreen<I extends ILevelIdentifier, T extends Color
 		 * saved
 		 */
 		final int cellSize = 0 <= csize ? csize : getCellSize();
-		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize);
+		final ZoomSpinner zspinner = new ZoomSpinner(this, cellSize) {
+			@Override
+			protected void zoom(boolean plusOrMinus) {
+				internalResize(plusOrMinus);
+			}
+		};
 		final float pad = 4;
 		final float x = sizeManager.screenWidth - (cellSize * 2) - pad;
 		final float y = sizeManager.cellHeight;
-		final Table borderer = new Table();
-		borderer.add(zspinner);
-		borderer.setSize(zspinner.getWidth() + pad, zspinner.getHeight() + pad);
-		borderer.setBackground(getAssetManager().getButtonNinePatch(NinePatchFlavor.TRANS_CENTER));
-		final Actor result = borderer;
+		final Actor result = ZoomSpinner.createBorderer(getAssetManager(), zspinner, pad);
 		result.setPosition(x, y);
 
 		if (plugInputProcessor) {

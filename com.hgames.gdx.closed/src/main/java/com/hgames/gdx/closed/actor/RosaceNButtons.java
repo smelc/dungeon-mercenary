@@ -22,6 +22,7 @@ import com.hgames.gdx.closed.actor.RosaceActor.RosaceActorStyle;
 import com.hgames.gdx.closed.assets.HAssetManager;
 import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.menus.GameMenusManager;
+import com.hgames.gdx.closed.widget.ZoomSpinner;
 import com.hgames.rhogue.Tags;
 import com.hgames.rhogue.text.IColoredStrings;
 
@@ -60,9 +61,15 @@ public class RosaceNButtons extends Table {
 		final float subtableHeight = (getHeight() - rosaceSize) / 2;
 
 		/* 1/3: zoomer */
-		final Table placeholder = new Table();
-		placeholder.setSize(getWidth(), subtableHeight);
-		add(placeholder).align(Align.top).expandY();
+		final ZoomSpinner zspinner = new ZoomSpinner(game.gameScreen, szm.cellPixelsWidth) {
+			@Override
+			protected void zoom(boolean plusOrMinus) {
+				if (game.getSizeManager().acceptsCellSizeOffset(game, plusOrMinus))
+					game.handleCellSizeOffset(plusOrMinus);
+			}
+		};
+		final Table zborderer = ZoomSpinner.createBorderer(ham, zspinner, 0);
+		add(zborderer).align(Align.top).prefWidth(zspinner.getWidth()).expandY();
 		row();
 
 		/* 2/3: rosace */
@@ -74,7 +81,7 @@ public class RosaceNButtons extends Table {
 			}
 		};
 		rosace.setSize(rosaceSize, rosaceSize);
-		add(rosace).align(Align.center);
+		add(rosace).align(Align.top).expandY();
 		row();
 
 		/* 3/3: menu */
