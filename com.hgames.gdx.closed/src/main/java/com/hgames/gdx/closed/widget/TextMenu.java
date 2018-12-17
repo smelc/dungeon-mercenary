@@ -124,7 +124,7 @@ public abstract class TextMenu extends Table implements HPanel {
 		}
 		if (!tight) {
 			final SnapshotArray<Actor> children = getChildren();
-			final float padding = font.getSpaceWidth();
+			final float padding = font.getSpaceXadvance();
 			for (int i = 0; i < children.size; i++) {
 				final TextButton button = (TextButton) children.get(i);
 				button.padLeft(padding);

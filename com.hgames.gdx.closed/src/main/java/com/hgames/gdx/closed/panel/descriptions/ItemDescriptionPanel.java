@@ -808,7 +808,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 				final float prefWidth = getMaxWidth() / 2;
 				runicLabel.setWrap(true);
 				runicLabel.setWidth(prefWidth);
-				table.add(runicLabel).padRight(sty.textFont.getSpaceWidth()).prefWidth(prefWidth);
+				table.add(runicLabel).padRight(sty.textFont.getSpaceXadvance()).prefWidth(prefWidth);
 			}
 			final StringBuilder probaString = new StringBuilder();
 			probaString.append(String.valueOf(proba));
@@ -817,7 +817,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			case SHIELD: { probaString.append(" ").append(msgs.bundle_get("at_shield_block")); break; }
 			case ARMOR: case RING: case SPELL: case WEAPON: break;
 			}
-			table.add(newLabel(sty, probaString.toString())).padRight(sty.textFont.getSpaceWidth());
+			table.add(newLabel(sty, probaString.toString())).padRight(sty.textFont.getSpaceXadvance());
 			addRunicEffect(rkind, level);
 			table.row();
 		}

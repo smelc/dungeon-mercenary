@@ -1514,7 +1514,7 @@ public class StatusPanel extends Actor implements IStatusPanel {
 							buf -= lastRpeDescent;
 							buf -= getBarRectangleHeight() / 2;
 							final float y_ = buf;
-							tapForStats.setPosition(g.getSize(UIElement.MAP, true) - font.getSpaceWidth(), y_, Align.right);
+							tapForStats.setPosition(g.getSize(UIElement.MAP, true) - font.getSpaceXadvance(), y_, Align.right);
 							tapForStats.addAction(Actions.sequence(Actions.fadeOut(3), Actions.removeActor()));
 							group.addActor(tapForStats);
 						}

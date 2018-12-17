@@ -37,7 +37,7 @@ public abstract class CounterInc extends Table {
 			cell = add(middle);
 			if (vertical) row();
 			else {
-				final float pad = font.getSpaceWidth();
+				final float pad = font.getSpaceXadvance();
 				cell.padLeft(pad); cell.padRight(pad);
 			}
 		}

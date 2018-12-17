@@ -335,7 +335,7 @@ public final class RewardsScreen<I extends ILevelIdentifier> extends AbstractAct
 		else			     evasionCounter = chooser;
 		chooser.minus.setDisabled(true);
 		chooser.setDisabledFontColor(getDisabledColorForGreyBG());
-		stats.add(chooser).padLeft(font.getSpaceWidth() * 3);
+		stats.add(chooser).padLeft(font.getSpaceXadvance() * 3);
 		colspan++;
 		stats.row();
 

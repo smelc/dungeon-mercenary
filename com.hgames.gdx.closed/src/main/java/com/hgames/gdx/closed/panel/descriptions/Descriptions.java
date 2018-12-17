@@ -35,7 +35,7 @@ public class Descriptions {
 	}
 
 	static float getPadding(DescriptionPanelStyle sty) {
-		return sty.textFont.getSpaceWidth();
+		return sty.textFont.getSpaceXadvance();
 	}
 
 	static Color getPropertyColor(IColorCenter<Color> cc) {
