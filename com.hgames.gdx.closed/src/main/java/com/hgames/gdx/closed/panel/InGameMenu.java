@@ -14,6 +14,7 @@ import com.hgames.core.color.HColorCenter;
 import com.hgames.core.game.IGame;
 import com.hgames.core.messages.IMessages;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.widget.TextMenu;
 import com.hgames.rhogue.Tags;
@@ -36,6 +37,11 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		super(game.gameScreen.getAssetManager(), buildStyle(game, buttons), buttons,
 				interceptShortcutsHelper(game, shelper, buttons.size(), true));
 		this.game = game;
+
+		/* Subclassers may change it */
+		setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
+
+		// setDebug(true, true);
 
 		final HColorCenter<Color> hcc = game.getColorCenter();
 

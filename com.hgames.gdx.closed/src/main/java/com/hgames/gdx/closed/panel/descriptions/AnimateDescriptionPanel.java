@@ -31,6 +31,7 @@ import com.hgames.core.item.weapon.Weapon;
 import com.hgames.core.messages.IMessages;
 import com.hgames.core.monster.MKind;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.ItemTableContributor;
 import com.hgames.gdx.closed.panel.descriptions.ItemDescriptionPanel.RunicsTableContributor;
@@ -79,6 +80,8 @@ public class AnimateDescriptionPanel extends HPanelTable implements IExplorePane
 		assert showPlayer || other != null;
 		this.showPlayer = showPlayer;
 		this.labelToTexts = new HashMap<Label, List<String>>();
+
+		setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
 
 		this.sty = DescriptionPanelStyle.create(game);
 		sty.enableMarkup();

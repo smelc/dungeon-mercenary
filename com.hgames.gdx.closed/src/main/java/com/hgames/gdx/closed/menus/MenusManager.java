@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.Array;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
 import com.hgames.core.messages.IMessages;
+import com.hgames.core.world.WorldMapUIService;
 import com.hgames.gdx.closed.UI;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.panel.HPanel.PanelKind;
@@ -24,6 +25,9 @@ import squidpony.squidgrid.gui.gdx.ScreenSizeManager;
 
 /**
  * @author smelC
+ * 
+ * @see GameMenusManager
+ * @see WorldMapUIService
  */
 public abstract class MenusManager {
 
@@ -150,7 +154,16 @@ public abstract class MenusManager {
 		final Direction layout = layout_ == null ? Direction.NONE : layout_;
 
 		/* Install border. */
-		final Table borderer = bp.needsBorder() ? createBorderer(bp, bp.getPanelKind()) : null;
+		boolean needsBorder = bp.needsBorder();
+		if (needsBorder && bp instanceof Table) {
+			final Table table = (Table) bp;
+			if (table.getBackground() != null)
+				/* Border was set before. Ideally it should always be the case */
+				needsBorder = false;
+			else
+				Global.errLog(Tags.LAYOUT, bp.getClass().getSimpleName() + " needs a late border, this is bad; set the border beforehand");
+		}
+		final Table borderer = needsBorder ? createBorderer(bp, bp.getPanelKind()) : null;
 
 		/* Install scrollpane. It is the parent of the borderer (if any) */
 		final ScrollPane scroller;
@@ -158,8 +171,10 @@ public abstract class MenusManager {
 			final Actor son = borderer == null ? bp : borderer;
 			final float maxWidth = Math.max(0, getPanelMaxSize(true));
 			final float maxHeight = Math.max(0, getPanelMaxSize(false));
+			// System.out.println("maximums: " + maxWidth + "," + maxHeight);
 			final float sonw = son.getWidth();
 			final float sonh = son.getHeight();
+			// System.out.println("final size: " + sonw + "," + sonh);
 			final boolean tooWide = maxWidth < sonw;
 			final boolean tooHigh = maxHeight < sonh;
 			if (tooWide || tooHigh) {

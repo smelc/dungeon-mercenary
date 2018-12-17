@@ -133,7 +133,10 @@ public abstract class TextMenu extends Table implements HPanel {
 		}
 		// doesn't hold at absurd small sizes
 		// assert tight || consumedHeight <= height;
-		setSize(tight || sty.ignoresWidth() ? getPrefWidth() : sty.width,
+		// getSpaceXadvance adds horizontal padding which is required to avoid the text
+		// to overlap the nine patch. I don't have this need in ItemDescriptionPanel; I
+		// don't understand why
+		setSize(tight || sty.ignoresWidth() ? (getPrefWidth() + font.getSpaceXadvance()) : sty.width,
 				tight || sty.ignoresHeight() ? consumedHeight : sty.height);
 		if (DEBUG)
 			setDebug(true);

@@ -16,6 +16,7 @@ import com.hgames.core.item.inventory.InventoryItemDisplay;
 import com.hgames.core.ui.CommonMenuAction;
 import com.hgames.core.ui.ToggableMenu;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.list.Lists;
@@ -60,6 +61,8 @@ public final class InventoryPanel<I extends ILevelIdentifier> extends ItemsInInv
 			MenuShortcutsHelper shelper) {
 		super(game, buttons, shelper, items);
 		this.player = player;
+
+		setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.INVENTORY));
 	}
 
 	public static <I extends ILevelIdentifier> InventoryPanel<I> create(GDXGame<I> game, IAnimate player) {

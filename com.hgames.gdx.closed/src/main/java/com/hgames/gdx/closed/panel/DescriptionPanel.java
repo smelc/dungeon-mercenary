@@ -58,6 +58,7 @@ public class DescriptionPanel extends TextPanel {
 		// before checking the need for a scroller. Required for ItemDescriptionPanel
 		// for example (try a lot of runics: Label wrapping is the cause)
 		panel.setHeight(panel.getPrefHeight()); // Yep required
+		// System.out.println("size: " + panel.getWidth() + "," + panel.getHeight());
 		menus.openPanelAtMapWhat(panel, true, Direction.NONE);
 	}
 

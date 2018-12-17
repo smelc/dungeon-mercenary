@@ -48,6 +48,7 @@ import com.hgames.core.messages.IMessages;
 import com.hgames.core.scheduling.BombOrBarrelEvent;
 import com.hgames.core.title.HTitle;
 import com.hgames.gdx.closed.GDXGame;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.menus.GameMenusManager;
 import com.hgames.lib.collection.list.Lists;
 import com.hgames.lib.collection.pair.Pair;
@@ -84,6 +85,8 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 			/*@Nullable*/ IAnimate wielder, I item, Coord explored) {
 		this.explored = explored;
 
+		setBackground(game.gameScreen.getAssetManager().getButtonNinePatch(NinePatchFlavor.VANILLA));
+
 		sty.enableMarkup();
 
 		final IMarkup<Color> markup = game.gameScreen.getMarkup();
@@ -102,7 +105,7 @@ public class ItemDescriptionPanel<I extends Item> extends HPanelTable implements
 		if (doRunics && item instanceof ItemWithRunics)
 			new RunicsTableContributor(game, markup, sty, this, colspan).add((ItemWithRunics) item, true);
 
-		// setDebug(true);
+		setDebug(false);
 	}
 
 	@Override
