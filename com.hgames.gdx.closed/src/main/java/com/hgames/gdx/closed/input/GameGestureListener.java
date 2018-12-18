@@ -17,6 +17,7 @@ import squidpony.squidmath.Coord;
 /**
  * @author smelC
  */
+@Deprecated
 public class GameGestureListener extends GestureAdapter {
 
 	protected final GDXGame<?> game;

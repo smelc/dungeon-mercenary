@@ -12,8 +12,6 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.input.GestureDetector;
-import com.badlogic.gdx.input.GestureDetector.GestureListener;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.scenes.scene2d.Action;
@@ -72,7 +70,6 @@ import com.hgames.gdx.closed.assets.HAssetManager.TextureKind;
 import com.hgames.gdx.closed.backend.FullMapBackend;
 import com.hgames.gdx.closed.backend.ascii.AsciiMapBackend;
 import com.hgames.gdx.closed.backend.pixels.PixelsMapBackend;
-import com.hgames.gdx.closed.input.GameGestureListener;
 import com.hgames.gdx.closed.input.GameInputProcessor;
 import com.hgames.gdx.closed.input.GdxKeysInterpretation;
 import com.hgames.gdx.closed.input.MapInputListener;
@@ -154,10 +151,11 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 
 		this.gameInputProcessor = new GameInputProcessor<I>(this, getKeysInterpretation());
 		this.inputService = new InputService(this);
-		final GestureListener gl = new GameGestureListener(this);
 
-		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen), new GestureDetector(gl),
-				gameInputProcessor);
+		// final GestureListener gl = new GameGestureListener(this);
+		this.inputProcessor = new InputMultiplexer(new AnywhereInputProcessor(gameScreen),
+				                                   /* new GestureDetector(gl), */
+												   gameInputProcessor);
 
 		this.menus = new GameMenusManager<I>(this);
 		this.messageService = AbstractMessageService.create(this);

@@ -1,6 +1,6 @@
 android {
     buildToolsVersion "28.0.3"
-    compileSdkVersion 22
+    compileSdkVersion 26
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
@@ -19,9 +19,8 @@ android {
     defaultConfig {
         applicationId "com.hgames.gdx.android"
         minSdkVersion 9
-        // minSdkVersion 24
-        targetSdkVersion 15
-        compileSdkVersion 15
+        targetSdkVersion 26 // Google recommends this version number to be specified
+        // See also compileSdkVersion above (should be equal to targetSdkVersion)
         versionCode 1
         versionName "1.0"
     }
@@ -32,8 +31,9 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_7
-        targetCompatibility JavaVersion.VERSION_1_7
+        // https://stackoverflow.com/questions/53832815/error-default-interface-methods-are-only-supported-starting-with-nougat-min
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
 }
 // called every time gradle gets executed, takes the native dependencies of
