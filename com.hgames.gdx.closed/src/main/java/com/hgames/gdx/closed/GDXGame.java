@@ -715,18 +715,16 @@ public final class GDXGame<I extends ILevelIdentifier> extends Game<I, Color> {
 		animationsPerformer.perform();
 
 		/*
-		 * We need to check getStatusPanelHighlight, because StatusPanel listens to exit
-		 * events, which are triggered from Stage::act().
+		 * Since showing hovering over buttons, we always need to act; because
+		 * enter/exit events are triggered from Stage::act()
 		 */
-		if (isActing() || getStatusPanelHighlightRPE() != null) {
-			menus.act();
-			stage.act();
-			if (gameScreen.isDisposed())
-				/*
-				 * Because this can be disposed from the WinOrLose Fade action, this can happen.
-				 */
-				return;
-		}
+		menus.act();
+		stage.act();
+		if (gameScreen.isDisposed())
+			/*
+			 * Because this can be disposed from the WinOrLose Fade action, this can happen.
+			 */
+			return;
 
 		if (enqueuedChangeLevelRunnable != null && !enqueuedChangeLevelRunnable.isEmpty()) {
 			final Runnable fst = enqueuedChangeLevelRunnable.remove(0);

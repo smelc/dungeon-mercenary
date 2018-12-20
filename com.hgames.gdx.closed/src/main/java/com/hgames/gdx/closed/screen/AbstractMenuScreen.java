@@ -87,7 +87,7 @@ public abstract class AbstractMenuScreen<I extends ILevelIdentifier> extends Abs
 	protected abstract List<IColoredString<Color>> buildButtonsText();
 
 	protected final TextMenuStyle buildStyle(BitmapFont font) {
-		return new TextMenuStyle(font, menuWidth(), menuHeight(), false);
+		return new TextMenuStyle(font, menuWidth(), menuHeight(), false, getColorCenter().getOverColor());
 	}
 
 	/**

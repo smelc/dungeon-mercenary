@@ -89,6 +89,7 @@ public abstract class TextMenu extends Table implements HPanel {
 			final TextButtonStyle style = new TextButtonStyle(npd == null ? null : GDXUtils.clone(npd),
 					npd == null ? null : GDXUtils.clone(npd), npd == null ? null : GDXUtils.clone(npdFocused), font);
 			style.fontColor = shortcutsHelper.fontColor;
+			style.overFontColor = sty.overFontColor;
 			final TextButton textButton = new TextButton(str, style);
 			if (i == focusedIndex) {
 				textButton.setChecked(true);
@@ -297,6 +298,7 @@ public abstract class TextMenu extends Table implements HPanel {
 		public final float width;
 		public final float height;
 		public final boolean tight;
+		public final Color overFontColor;
 
 		/**
 		 * @param font
@@ -306,11 +308,12 @@ public abstract class TextMenu extends Table implements HPanel {
 		 *            Ignored for tight menus or if negative
 		 * @param tight
 		 */
-		public TextMenuStyle(BitmapFont font, float width, float height, boolean tight) {
+		public TextMenuStyle(BitmapFont font, float width, float height, boolean tight, Color overFontColor) {
 			this.font = font;
 			this.width = width;
 			this.height = height;
 			this.tight = tight;
+			this.overFontColor = overFontColor;
 		}
 
 		protected boolean ignoresHeight() {

@@ -186,6 +186,9 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 
 	public T getArchOrEscapeOrStairColor();
 
+	/** @return The color when hovering over a button */
+	public T getOverColor();
+
 	/** @return The color for characters that are shortcuts. */
 	public T getShortcutColor();
 
@@ -615,20 +618,10 @@ public interface HColorCenter<T> extends IColorCenter<T> {
 			return item;
 		}
 
-		@Override
-		public T getArchOrEscapeOrStairColor() {
-			return item;
-		}
-
-		@Override
-		public T getShortcutColor() {
-			return get(245, 151, 8);
-		}
-
-		@Override
-		public T getStageMarginColor() {
-			return get(30, 30, 30);
-		}
+		@Override public T getArchOrEscapeOrStairColor() { return item; }
+		@Override public T getOverColor() { return get(255, 0, 0); }
+		@Override public T getShortcutColor() { return get(245, 151, 8); }
+		@Override public T getStageMarginColor() { return get(30, 30, 30); }
 
 		@Override
 		public void setLevelColors(LevelColorsBuilder igc) {

@@ -212,6 +212,8 @@ public interface IInventory extends Serializable {
 
 	public boolean hasGlobalSizeBound();
 
+	public boolean hasReadySpell();
+
 	public boolean hasSecondWieldedWeapon();
 
 	public boolean isEquipped(Item i);

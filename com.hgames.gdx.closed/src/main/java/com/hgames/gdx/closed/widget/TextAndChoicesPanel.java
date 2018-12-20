@@ -36,7 +36,7 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 	public TextAndChoicesPanel(GDXGame<?> game, float width, List<? extends IColoredString<Color>> text,
 			List<? extends IColoredString<Color>> buttons, int focusedIdx) {
 		this(game.gameScreen.getAssetManager(),
-				new TextAndChoicesStyle(game.getSerifFont(SerifFontUser.TEXT_PANEL), width), text, buttons,
+				new TextAndChoicesStyle(game.getSerifFont(SerifFontUser.TEXT_PANEL), width, game.getColorCenter().getOverColor()), text, buttons,
 				new MenuShortcutsHelper(game.getColorCenter(), /* horizontal buttons */ false)
 						.setFocusedIndex(buttons.size(), focusedIdx));
 	}
@@ -140,14 +140,16 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 		public final BitmapFont font;
 		public final float width;
 		// height is not specified, it automatically computed
+		public final Color overFontColor;
 
-		public TextAndChoicesStyle(BitmapFont font, float width) {
+		public TextAndChoicesStyle(BitmapFont font, float width, Color overFontColor) {
 			this.font = font;
 			this.width = width;
+			this.overFontColor = overFontColor;
 		}
 
 		public TextMenuStyle toTextMenuStyle(boolean tight) {
-			return new TextMenuStyle(font, width, -1, tight);
+			return new TextMenuStyle(font, width, -1, tight, overFontColor);
 		}
 
 	}

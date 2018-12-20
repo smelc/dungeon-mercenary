@@ -124,7 +124,7 @@ public abstract class InGameMenu<I extends ILevelIdentifier> extends TextMenu {
 		final BitmapFont font = getFont(game);
 		final float width = getSize(font, buttons, true);
 		final float height = getSize(font, buttons, false);
-		return new TextMenuStyle(font, width, height, true);
+		return new TextMenuStyle(font, width, height, true, game.getColorCenter().getOverColor());
 	}
 
 	/*

@@ -427,7 +427,10 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		public void openOKPanel(IColoredString<? extends IColor> itext, final Runnable atOK) {
 			clearPanel(false);
 
-			final TextAndChoicesStyle sty = new TextAndChoicesStyle(getTextFont(), getPanelPreferredWidth());
+			final TextAndChoicesStyle sty = new TextAndChoicesStyle(
+					getTextFont(),
+					getPanelPreferredWidth(),
+					getColorCenter().getOverColor());
 
 			final HColorCenter<Color> hcc = WorldMapScreen.this.getColorCenter();
 			final IColoredString<Color> text = hcc.translate(itext);
@@ -452,7 +455,10 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 		public void openYesNoPanel(IColoredString<? extends IColor> itext, final Runnable atYes, final Runnable atNo) {
 			clearPanel(false);
 
-			final TextAndChoicesStyle sty = new TextAndChoicesStyle(getTextFont(), getPanelPreferredWidth());
+			final TextAndChoicesStyle sty = new TextAndChoicesStyle(
+					getTextFont(),
+					getPanelPreferredWidth(),
+					getColorCenter().getOverColor());
 
 			final HColorCenter<Color> hcc = WorldMapScreen.this.getColorCenter();
 			final IColoredString<Color> text = hcc.translate(itext);

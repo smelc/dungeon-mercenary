@@ -171,15 +171,19 @@ public abstract class SkeletalInventory implements IInventory {
 
 	@Override
 	public final int countKinds(StackableItem si) {
+		EnumMultiset<?> set = null;
 		switch (si) {
 		case BOMB:
-			return getBombs().keySet().size();
+			set = getBombs();
+			break;
 		case POTION:
-			return getPotions().keySet().size();
+			set = getPotions();
+			break;
 		case RUNIC:
-			return getRunics().keySet().size();
+			set = getRunics();
+			break;
 		}
-		throw Exceptions.newUnmatchedISE(si);
+		return set == null ? 0 : set.size();
 	}
 
 	@Override
@@ -493,6 +497,19 @@ public abstract class SkeletalInventory implements IInventory {
 	@Override
 	public final boolean hasFirstWieldedWeapon() {
 		return getFirstWieldedWeapon() != null;
+	}
+
+	@Override
+	public final boolean hasReadySpell() {
+		final List<Spell> spells = getSpells();
+		if (spells == null) return false;
+		final int sz = spells.size();
+		for (int i = 0; i < sz; i++) {
+			final Spell spell = spells.get(i);
+			if (spell == null) continue;
+			if (!spell.isBlank() && spell.isReady()) return true;
+		}
+		return false;
 	}
 
 	@Override
