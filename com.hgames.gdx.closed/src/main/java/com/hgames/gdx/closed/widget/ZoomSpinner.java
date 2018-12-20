@@ -5,7 +5,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.EventListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Cell;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
@@ -28,6 +27,11 @@ public abstract class ZoomSpinner extends Table {
 
 	protected final BitmapFont font;
 
+	private final Label plus;
+	private final ClickListener plusListener;
+	private final Label minus;
+	private final ClickListener minusListener;
+
 	/** The enclosing screen */
 	protected final AbstractScreen<?, ? extends Color> screen;
 
@@ -42,9 +46,10 @@ public abstract class ZoomSpinner extends Table {
 
 		setSize(width, height);
 
-		final Label plus = createButton(true);
-		plus.setAlignment(Align.center);
-		final Label minus = createButton(false);
+		this.plus = createButton(true);
+		this.plusListener = (ClickListener) this.plus.getListeners().first();
+		this.minus = createButton(false);
+		this.minusListener = (ClickListener) this.minus.getListeners().first();
 		processButtonCell(add(plus));
 		row();
 		final float stripesWidth = width;
@@ -63,6 +68,14 @@ public abstract class ZoomSpinner extends Table {
 		return borderer;
 	}
 
+	@Override
+	public void draw(Batch batch, float parentAlpha) {
+		final HColorCenter<? extends Color> hcc = screen.getColorCenter();
+		plus.getStyle().fontColor = plusListener.isOver() ? hcc.getOverColor() : hcc.getWhite();
+		minus.getStyle().fontColor = minusListener.isOver() ? hcc.getOverColor() : hcc.getWhite();
+		super.draw(batch, parentAlpha);
+	}
+
 	protected Label createButton(boolean plusOrMinus) {
 		final Label.LabelStyle style = new Label.LabelStyle(font, null);
 		{
@@ -79,7 +92,7 @@ public abstract class ZoomSpinner extends Table {
 		cell.fill(true, false);
 	}
 
-	private EventListener createButtonListener(final boolean plusOrMinus) {
+	private ClickListener createButtonListener(final boolean plusOrMinus) {
 		return new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
