@@ -1006,6 +1006,8 @@ public class StatusPanel extends Actor implements IStatusPanel {
 				tilex = x + halfCellWidth;
 			else
 				tilex = x + (width / 2) - halfCellWidth;
+			batch.setColor(1, 1, 1, 1); // Should not be necessary but I don't know
+			// which code doesn't restores the Batch's initial color
 			backend.getCore().drawTile(batch, tileStack.getLast(), null, tilex, y);
 			textx = x + sizeManager.cellPixelsWidth;
 			textwidth = width - sizeManager.cellPixelsWidth;

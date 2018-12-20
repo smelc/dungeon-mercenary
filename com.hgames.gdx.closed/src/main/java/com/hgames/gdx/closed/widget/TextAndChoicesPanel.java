@@ -11,6 +11,7 @@ import com.badlogic.gdx.utils.Align;
 import com.hgames.core.SerifFontUser;
 import com.hgames.gdx.closed.GDXGame;
 import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.assets.HAssetManager.NinePatchFlavor;
 import com.hgames.gdx.closed.input.MenuShortcutsHelper;
 import com.hgames.gdx.closed.panel.HPanel;
 import com.hgames.gdx.closed.widget.TextMenu.TextMenuStyle;
@@ -51,6 +52,8 @@ public abstract class TextAndChoicesPanel extends Table implements HPanel {
 			List<? extends IColoredString<Color>> buttons, MenuShortcutsHelper shelper) {
 		// assert !shelper.isVertical();
 		this.panelKind = PanelKind.INGAME;
+
+		setBackground(ham.getButtonNinePatch(NinePatchFlavor.VANILLA));
 
 		/* The text */
 		final boolean wrap = true;

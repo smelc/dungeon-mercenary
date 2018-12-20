@@ -163,16 +163,11 @@ public abstract class RosaceActor extends Actor implements Disposable {
 		y += getDirectionOffset(dir, false);
 
 		final /* @Nullable */ Color color = dir2Color == null ? null : dir2Color.get(dir);
-		final Color save;
-		if (color == null)
-			save = null;
-		else {
-			save = batch.getColor();
-			batch.setColor(color);
-		}
+		final float save = color == null ? -1 : batch.getPackedColor();
 		batch.draw(arrow, x, y, originX, originY, drawnWidth, drawnHeight, 1, 1, rotation);
-		if (save != null)
-			batch.setColor(save);
+		if (0 <= save)
+			/* Restore */
+			batch.setPackedColor(save);
 
 		if (DEBUG) {
 			batch.end();

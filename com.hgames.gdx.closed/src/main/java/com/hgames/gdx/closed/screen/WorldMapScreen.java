@@ -16,6 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.hgames.core.Global;
 import com.hgames.core.color.HColorCenter;
@@ -531,7 +532,7 @@ public final class WorldMapScreen<I extends ILevelIdentifier> extends AbstractSc
 			return getPanelMaxSize(true) * (7f / 8f); // * MenusManager.MENU_WIDTH_RATIO;
 		}
 
-		private <T extends Actor & HPanel> void openPanel(T actor, boolean takeFocus) {
+		private <T extends Table & HPanel> void openPanel(T actor, boolean takeFocus) {
 			clearPanel(false);
 			openPanelAtMapWhat0(actor, takeFocus, Direction.NONE);
 		}
