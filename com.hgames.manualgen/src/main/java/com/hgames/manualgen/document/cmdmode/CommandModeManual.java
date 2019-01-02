@@ -5,12 +5,27 @@ import static java.lang.System.lineSeparator;
 import java.io.PrintStream;
 import java.util.List;
 
+import com.badlogic.gdx.Application;
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.ApplicationListener;
+import com.badlogic.gdx.backends.headless.HeadlessApplication;
+import com.badlogic.gdx.graphics.Color;
 import com.hgames.core.Global;
+import com.hgames.core.color.HColorCenter;
 import com.hgames.core.command.Command;
 import com.hgames.core.command.CommandParser;
 import com.hgames.core.command.DisjunctiveParser;
 import com.hgames.core.command.Parser;
 import com.hgames.core.item.ItemWithRunics.ItemWithRunicKind;
+import com.hgames.core.messages.Language;
+import com.hgames.core.messages.english.EnglishMessages;
+import com.hgames.core.title.HTitle;
+import com.hgames.core.title.RVETitle;
+import com.hgames.core.title.RVETitle.RVELevelIdentifier;
+import com.hgames.gdx.closed.assets.HAssetManager;
+import com.hgames.gdx.closed.color.ColorCenter;
+import com.hgames.gdx.closed.messages.brief.BriefMessages;
+import com.hgames.gdx.rng.GdxRNG;
 import com.hgames.lib.Strings;
 import com.hgames.lib.sum.Sum;
 import com.hgames.manualgen.document.Document;
@@ -20,31 +35,50 @@ import com.hgames.manualgen.document.Document;
  */
 public class CommandModeManual extends Document {
 
+	private final HTitle<RVELevelIdentifier> title;
+	private final boolean ASCII = false;
+
+	protected Application app;
+	private ApplicationListener listener;
+
+	protected HAssetManager assMan;
+
+	protected BriefMessages briefs;
+	protected HColorCenter<Color> hcc;
+
 	public CommandModeManual(PrintStream output) {
 		super(output);
+	   	title = new RVETitle(false);
+
+    	listener = new ApplicationAdapter() {};
+    	app = new HeadlessApplication(listener);
+
+    	assMan = new HAssetManager(ASCII);
+    	briefs = (BriefMessages) assMan.getBriefMessages(Language.ENGLISH);
+    	hcc = new ColorCenter(new GdxRNG(), null);
 	}
 
 	@Override
 	public void build() {
-		final String title = "Dungeon Mercenary's Command Mode";
-		output.append("% " + title + lineSeparator());
+		final String name = title.getName();
+		output.append("% " + (name + "'s Command Mode") + lineSeparator());
 		// addYaml(output, null);
 		output.append(lineSeparator());
 		output.append("# Introduction");
 		output.append(lineSeparator());
-		output.append("Dungeon Mercenary's _command mode_ concerns everything that can be entered after typing ':'. ");
+		output.append(name + "'s _command mode_ concerns everything that can be entered after typing ':'. ");
 		output.append(
 				"It is a set of backdoors that are only available in alpha versions, to help testers test new stuff and progress faster in the game.");
 		output.append(lineSeparator());
 		output.append(lineSeparator());
-		output.append(" This manual applies to Dungeon Mercenary version " + Global.VERSION + ".");
+		output.append(" This manual applies to " + name + " version " + Global.VERSION + ".");
 		output.append(" For a quick glance, look for **bold** content: it shows commands ready to be entered.");
 		output.append(lineSeparator());
 		output.append(lineSeparator());
 		output.append("# Command Mode");
 		output.append(lineSeparator());
 
-		final CommandParser commandParser = new CommandParser("");
+		final CommandParser commandParser = new CommandParser(title.getFoundry(), new EnglishMessages(briefs), "");
 
 		final List<Parser> topLevelParsers = commandParser.getParsers();
 		final int nbtl = topLevelParsers.size();
@@ -100,7 +134,7 @@ public class CommandModeManual extends Document {
 		output.append("---" + lineSeparator());
 	}
 
-	private static void appendGimmeParserHelp(PrintStream output, DisjunctiveParser gimme) {
+	private void appendGimmeParserHelp(PrintStream output, DisjunctiveParser gimme) {
 		output.append(lineSeparator());
 		output.append(lineSeparator());
 		final String gimmePrefix = gimme.getDiscriminatingPrefix();
@@ -143,7 +177,7 @@ public class CommandModeManual extends Document {
 		output.append("), commands can be suffixed by +n to obtain a boosted item. For example, type ");
 		final String wExample = "great axe";
 		final String boostExample = gimmePrefix + " weapon " + wExample + " +4";
-		final Sum<Command, String> parsed = new CommandParser(boostExample).parse();
+		final Sum<Command, String> parsed = new CommandParser(title.getFoundry(), new EnglishMessages(briefs), boostExample).parse();
 		if (!parsed.isLeft())
 			throw new IllegalStateException("Example is wrong: " + parsed.getRight());
 		output.append(cmd(":" + boostExample));

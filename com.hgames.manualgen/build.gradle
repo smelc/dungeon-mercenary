@@ -1,10 +1,13 @@
 apply plugin: "java"
+apply plugin: "eclipse"
 apply plugin: 'com.github.johnrengelman.shadow'
 
 project.ext.mainClassName = "com.hgames.manualgen.Main"
 
 dependencies {
-	compile project(":com.hgames.core")
+        compile project(":com.hgames.gdx.closed")
+        compile "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+        compile "com.badlogicgames.gdx:gdx-backend-headless:$gdxVersion"
 }
 
 shadowJar {

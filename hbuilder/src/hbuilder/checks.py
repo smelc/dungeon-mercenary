@@ -10,6 +10,9 @@ import os
 from hbuilder import hlib
 
 def check_java_version():
+    return
+
+    # In the past:
     if not "JAVA_HOME" in os.environ:
         value = "/usr/lib/jvm/jdk1.7.0_80"  # specified in gradle/gradle.properties too
         if not os.path.isdir(value):
@@ -66,7 +69,7 @@ def check_demo(continue_):
             raise Exception("regexp didn't match line: " + line)
         allow = m.group(1)
         print("DEMO is " + allow)
-        read = input("Is that okay ?")
+        read = input("Is that okay (y/n) ?")
         if read[0].lower() == 'y':
             print("Read %s. Continuing." % read)
             return    
