@@ -1,6 +1,6 @@
 {
  "classpath": [
-  "www/releases/rve/rve-2018-demo-2.jar"
+  "www/releases/rve/rve-2019-demo-1.jar"
  ],
  "executable": "RogueVsEvil",
  "jdk": "jdks/openjdk-1.7.0-u80-unofficial-macosx-x86_64-image.zip",
@@ -9,7 +9,7 @@
  "output": "RogueVsEvil",
  "platform": "mac",
  "removelibs": [
-  "www/releases/rve/rve-2018-demo-2.jar"
+  "www/releases/rve/rve-2019-demo-1.jar"
  ],
  "vmargs": [
   "XmX1G"

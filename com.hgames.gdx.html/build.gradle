@@ -45,7 +45,7 @@ draftWar {
 task addSource << {
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.html').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx.closed').sourceSets.main.allJava.srcDirs)
-	sourceSets.main.compileClasspath += files(project(':com.hgames.gdx').sourceSets.main.allJava.srcDirs)
+	sourceSets.main.compileClasspath += files(project(':hgamesgdx').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':gdxgamejolt').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':com.hgames.core').sourceSets.main.allJava.srcDirs)
 	sourceSets.main.compileClasspath += files(project(':hgamesrhogue').sourceSets.main.allJava.srcDirs)

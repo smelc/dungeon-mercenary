@@ -23,7 +23,7 @@ def _clean_build_files():
 
 
 def _get_destination_dir(game):
-    return os.path.join(constants.WEBSITE_DIRECTORY, game)
+    return os.path.join(constants.HTML_PROJECT, "pack")
 
 
 def _fill_directory(builddir):
@@ -40,7 +40,7 @@ def _fill_directory(builddir):
     hlib.copy_directory(os.path.join(constants.HTML_PROJECT, "build", "gwt", "out", "html"),
                         os.path.join(builddir, "html"))
 
-    src = os.path.join("com.hgames.gdx.closed", "assets", "at-icon-48x48.png")
+    src = os.path.join("com.hgames.gdx.closed", "assets", "icons", "at-icon-48x48.png")
     dest = os.path.join(builddir, "assets")
     print(dest)
     hlib.copy_file_to_dir(src, dest)
