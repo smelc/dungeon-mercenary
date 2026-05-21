@@ -20,6 +20,5 @@ parser.add_argument("--html5-all", dest="html5_all", default=False, action='stor
 parser.add_argument("--no-gradle", dest="no_gradle", default=False, action='store_true', help="specify to skip gradle compilation")
 parser.add_argument("--no-packr", dest="no_packr", default=False, action='store_true', help="specify to skip packr compilation")
 parser.add_argument("--serve", dest="serve", default=False, action='store_true', help="serve an http server on %s" % constants.WEBSITE_DIRECTORY)
-parser.add_argument("--ship-website", dest="ship_website", default=False, action='store_true', help="send directory %s/ to " % constants.WEBSITE_DIRECTORY)
 parser.add_argument("--verbose", dest="verbose", default=False, action='store_true', help="output debug information")
 parser.add_argument("--www", dest="www", default=False, action='store_true', help="build the website")

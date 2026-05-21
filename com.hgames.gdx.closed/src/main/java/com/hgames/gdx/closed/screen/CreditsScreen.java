@@ -64,9 +64,7 @@ public class CreditsScreen<I extends ILevelIdentifier> extends AbstractTextScree
 			result.append("www.oryxdesignlab.com", hcc.get(222, 179, 5));
 		}
 		result.append("\n\n");
-		result.append("Visit ");
-		result.append("/hgames", hcc.get(0, 255, 0));
-		result.append(" for the latest news about " + name + ". Thanks for playing and supporting an indie game!");
+		result.append("Thanks for playing and supporting an indie game!");
 		return result;
 	}
 

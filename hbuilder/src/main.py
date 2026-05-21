@@ -10,7 +10,7 @@ import re
 
 # My libraries
 from hbuilder.argparser import parser
-from hbuilder import checks, constants, desktop, gamejolt, itch, hlib, html5, kongregate, ship, \
+from hbuilder import checks, constants, desktop, gamejolt, itch, hlib, html5, kongregate, \
                      utils, wwwgen
 
 args = parser.parse_args()
@@ -95,8 +95,6 @@ def main():
             hlib.run_cmd(cmd)
     else:
         print("but not sending them because --butler wasn't given")
-    if args.ship_website:
-        ship.ship_to_website()
     if args.serve:
         cmd = ["python3", "-m", "http.server"]
         served_dir = html5._get_destination_dir(args.game)
